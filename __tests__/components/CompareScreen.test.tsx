@@ -113,14 +113,9 @@ describe("CompareScreen — renderização, jogabilidade e navegação", () => {
     expect(screen.getByRole("button", { name: "Conferir duelo" }).props.accessibilityState).toEqual({ disabled: true });
   });
 
-  it("exibe moedas e botão de som no cabeçalho via Screen", async () => {
+  it("headerless não exibe moedas no cabeçalho", async () => {
     await render(<CompareScreen />);
-
-    await waitFor(() => {
-      expect(screen.getByText(/42\s+Queijos/)).toBeTruthy();
-    });
-
-    expect(screen.getByText("Som")).toBeTruthy();
+    expect(screen.queryByText(/42\s*Q/)).toBeNull();
   });
 
   it("habilita botão Conferir após selecionar uma pizza", async () => {
@@ -326,18 +321,6 @@ describe("CompareScreen — renderização, jogabilidade e navegação", () => {
     expect(progressUseCases.playSound).toHaveBeenCalledWith("pop", true);
   });
 
-  it("alterna som ao clicar no botão de som", async () => {
-    await render(<CompareScreen />);
-
-    await waitFor(() => {
-      expect(screen.getByRole("button", { name: "Desligar sons do jogo" })).toBeTruthy();
-    });
-
-    await fireEvent.press(screen.getByRole("button", { name: "Desligar sons do jogo" }));
-
-    expect(progressUseCases.toggleSound).toHaveBeenCalledTimes(1);
-  });
-
   it("não quebra se loadProgress falhar com erro não-DomainError", async () => {
     jest.spyOn(progressUseCases, "loadProgress").mockRejectedValueOnce(new Error("falha de armazenamento"));
 
@@ -397,6 +380,5 @@ describe("CompareScreen — renderização, jogabilidade e navegação", () => {
     });
 
     expect(screen.getByText("Empate\n(=)")).toBeTruthy();
-    expect(screen.getByText(/42\s+Q/)).toBeTruthy();
   });
 });

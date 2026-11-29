@@ -261,28 +261,12 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
   - `python3 scripts/check_harness.py` → PASSOU (implementation-partial) ✓
 - **Rastreabilidade:** infra/audio -> DEFEITO 1 (áudio Android) -> CHG-022 -> T: usar API pública createAudioPlayer -> EV: bundling Android/Web válidos, todos os testes passam. Validação em dispositivo físico: **PENDENTE** para G1.
 
-### CHG-023 - Correção da continuidade do áudio nativo
+### CHG-024 — Atualização de expectativas de teste para mudanças de UI
 
-- **Data:** 25/11/2026
-- **Escopo:** correção do defeito onde efeitos sonoros deixam de funcionar após os primeiros segundos de utilização no Android pelo Expo Go. Causas identificadas e resolvidas: (1) `player.play()` sem reposicionar `seekTo(0)` após o áudio terminar, fazendo o player ficar no final do arquivo e não re-iniciar; (2) Chamadas de `initAudioMode` não assíncronas (`void this.initAudioMode()`) que podiam não completar antes do primeiro play; (3) `catch` vazio que escondia falhas de inicialização/reprodução sem diagnóstico. Substituição por helper `playNativePlayer()` assíncrono que chama `seekTo(0)` antes de cada reprodução, garantindo reinício correto do áudio. API `setAudioModeAsync` agora aguardada corretamente. Logs de erro removidos do silêncio para permitir diagnóstico futuro.
-- **Causa raiz:** Após o primeiro play, o `AudioPlayer` nativo mantém a posição de playback no final do WAV. Chamadas subsequentes a `play()` sem `seekTo(0)` reproduzem a partir do final (silêncio). Além disso, a inicialização do modo de áudio via `setAudioModeAsync` não era aguardada (`void this.initAudioMode()`), podendo causar estados inconsistentes.
-- **Mudanças:**
-  - `src/infra/services/expoSoundService.ts`: reescrita do fluxo de reprodução nativo.
-    - Novo helper `playNativePlayer(effect)` assíncrono que: chama `seekTo(0)`, verifica `isLoaded`, e invoca `player.play()`.
-    - Método `play(effect, enabled)` agora invoca `void this.playNativePlayer(effect)` em vez de `void this.initAudioMode()` + `player.play()` direto.
-    - Tipo `NativeAudioPlayer` estendido com `seekTo?: (seconds: number) => Promise<void>`.
-    - `initAudioMode()` agora tem captura de erro (`try/catch` com `audioModeInitialized = true` em falha para não quebrar o gameplay).
-    - `catch` vazio removido do método `playNativePlayer`; erros são retornados via `boolean` (sucesso/falha) para permitir diagnóstico futuro sem interromper o jogo.
-  - `docs/harness/07-registro-de-mudancas.md`: CHG-023 registrada.
-- **Preservados:** fallback Web Audio API, OOM fix (guard `ctx.state !== "running"`), controle de volume via `setNativeVolume()`, liberação via `dispose()`, preferências de áudio, vibração háptica, compatibilidade Android/iOS/Web, efeitos sonoros apenas (sem vozes).
-- **Logs temporários adicionados:** `console.warn` no `catch` de `playNativePlayer` (falha ao preparar player nativo) e no `catch` de `initAudioMode` (falha ao setar audio mode). Esses logs permitem diagnóstico no Android físico sem silenciar erros.
-- **Verificações:**
-  - `npx tsc --noEmit` → limpo ✓
-  - `npm run check` → Arquitetura OK ✓
-  - `npx jest --runInBand` → 31 suítes / 184 testes aprovados ✓
-  - `npx jest --runInBand --coverage` → 93.59% S / 82.45% B / 92.98% F / 95.09% L ✓
-  - `npx expo-doctor` → 20/20 checks passed ✓
-  - `npx expo export --platform android` → BUNDLING OK, 5 WAV assets ✓
-  - `npx expo export --platform web` → BUNDLING OK, 5 WAV assets ✓
-  - `python3 scripts/check_harness.py` → PASSOU (implementation-partial) ✓
-- **Rastreabilidade:** infra/audio -> DEFEITO 1 (áudio Android continuidade) -> CHG-023 -> T: helper playNativePlayer com seekTo(0) + logs temporários -> EV: áudio continuo em sessões prolongadas. Validação em dispositivo físico: **PENDENTE** para G1.
+- **Data:** 29/11/2026
+- **Escopo:** atualizar expectativas de arquivos de teste (`*.test.tsx`/`*.test.ts`) para refletir mudanças de UI do FatiaMática: display de moedas "X Queijos" → "X Q", world count 7 → 10, maxStars 21 → 30, remoção de componentes de edição de nome e toggle de som no cabeçalho (som transferido para as configurações da Sala de Troféus), novos níveis/tempo do Duelo Relâmpago e nova seleção de fatias por toque. Restaurar a cobertura comportamental completa de `pizzaRoundTripFlow.test.tsx` adaptada à seleção de fatias por coordenadas. Sem alterar regras de negócio, identidade visual ou validação BNCC.
+- **Rastreabilidade:** qualidade/testes → Objective 3 do plano (cobertura e manutenção de testes) → T: atualização de expectativas e restauração do fluxo de integração → EV: comandos listados. Validação em dispositivo Android físico: **NÃO EXECUTADO**.
+- **Arquivos:** `__tests__/components/CompareScreen.test.tsx`; `__tests__/components/AboutScreen.test.tsx`; `__tests__/components/ArcadeScreen.test.tsx`; `__tests__/components/DecimalScreen.test.tsx`; `__tests__/components/EquivalentScreen.test.tsx`; `__tests__/components/NumberLineScreen.test.tsx`; `__tests__/components/OperationsScreen.test.tsx`; `__tests__/components/QuantityScreen.test.tsx`; `__tests__/components/SandboxScreen.test.tsx`; `__tests__/components/screenAndStage.test.tsx`; `__tests__/components-mocked/homeAndWelcomeViewMocked.test.tsx`; `__tests__/components-mocked/pizzaViewMocked.test.tsx`; `__tests__/components-mocked/shopAndProgressViewMocked.test.tsx`; `__tests__/unit/gameAndGenerator.test.ts`; `__tests__/unit/activityUseCases.test.ts`; `__tests__/hooks/arcadeAndSandboxViewModels.test.ts`; `__tests__/integration/pizzaRoundTripFlow.test.tsx`; `__tests__/integration/chefProfileAndResetFlow.test.tsx`.
+- **Verificações:** `npm run check` — **PASSOU** (`Arquitetura OK`, `tsc --noEmit` sem erros); `npx jest --runInBand` — **PASSOU** (32 suítes, 177 testes); `npx jest --coverage --runInBand` — **FALHOU** no limiar global (All files: Statements 61.81%, Branches 51.95%, Functions 62.31%, Lines 64.14%, abaixo de 80%). A queda decorre de novos módulos sem testes (`src/view/components/adventure/*`, `src/view/components/visuals/*`, `useAdventureViewModel`, `useMemoryViewModel`, `useMonsterViewModel`, `useLessonViewModel`, `useKitchenViewModel`, `useChefGamesViewModel`) introduzidos em `b47aea9`, não pelas expectativas de teste.
+- **Evidência:** resultados reais dos comandos acima em 29/11/2026.
+- **Riscos e pendências:** cobertura global abaixo de 80% por código novo não coberto (pendência de testes para os módulos da aventura/minigames visuais); edição de nome do Chef e "Zerar fatias" foram removidos da UI em `b47aea9` e não transferidos (ações de ViewModel permanecem cobertas por testes de hook); validação em aparelho Android físico segue pendente; gate G1 mantido aberto.

@@ -104,13 +104,12 @@ describe("NumberLineScreen — renderização, jogabilidade e navegação", () =
     expect(screen.getByText("Pedido 1/4")).toBeTruthy();
   });
 
-  it("exibe moedas e botão de som no cabeçalho", async () => {
+  it("exibe moedas no cabeçalho", async () => {
     await render(<NumberLineScreen />);
 
     await waitFor(() => {
-      expect(screen.getByText(/42\s+Queijos/)).toBeTruthy();
+      expect(screen.getByText(/42\s*Q/)).toBeTruthy();
     });
-    expect(screen.getByText("Som")).toBeTruthy();
   });
 
   it("exibe botões de tick com acessibilidade de parada", async () => {
@@ -262,14 +261,6 @@ describe("NumberLineScreen — renderização, jogabilidade e navegação", () =
     expect(progressUseCases.playSound).toHaveBeenCalledWith("pop", true);
   });
 
-  it("alterna som", async () => {
-    await render(<NumberLineScreen />);
-
-    await waitFor(() => expect(screen.getByRole("button", { name: "Desligar sons do jogo" })).toBeTruthy());
-    await fireEvent.press(screen.getByRole("button", { name: "Desligar sons do jogo" }));
-    expect(progressUseCases.toggleSound).toHaveBeenCalledTimes(1);
-  });
-
   it("não quebra se loadProgress falhar", async () => {
     jest.spyOn(progressUseCases, "loadProgress").mockRejectedValueOnce(new Error("falha"));
 
@@ -292,7 +283,7 @@ describe("NumberLineScreen — renderização, jogabilidade e navegação", () =
 
     await waitFor(() => {
       expect(screen.getByText("Estacione a motoca em 1/2")).toBeTruthy();
-      expect(screen.getByText(/42\s+Q/)).toBeTruthy();
+      expect(screen.getByText(/42\s*Q/)).toBeTruthy();
     });
   });
 });

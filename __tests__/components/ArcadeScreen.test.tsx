@@ -63,30 +63,26 @@ describe("ArcadeScreen — renderização, jogabilidade e navegação", () => {
     });
   });
 
-  it("renderiza estado pronto: título, moedas, modo e botão iniciar", async () => {
+  it("renderiza estado pronto: título, modo e botão iniciar", async () => {
     await render(<ArcadeScreen />);
 
     await waitFor(() => {
       expect(screen.getByText("Duelo Relâmpago!")).toBeTruthy();
     });
 
-    expect(screen.getByText(/42\s+Queijos/)).toBeTruthy();
     expect(screen.getByText("Recorde atual: 250 pontos")).toBeTruthy();
-
-    expect(screen.getByText("Sem Relógio")).toBeTruthy();
-    expect(screen.getByText("Com Relógio (45s)")).toBeTruthy();
-
+    expect(screen.getByText("Médio")).toBeTruthy();
     expect(screen.getByText("Começar Duelo!")).toBeTruthy();
   });
 
   it("alternna modo de jogo via SegmentedTabs", async () => {
     await render(<ArcadeScreen />);
 
-    await waitFor(() => expect(screen.getByText("Sem Relógio")).toBeTruthy());
+    await waitFor(() => expect(screen.getByText("Tempo de partida: 45s")).toBeTruthy());
 
-    await fireEvent.press(screen.getByRole("tab", { name: "Com Relógio (45s)" }));
+    await fireEvent.press(screen.getByRole("tab", { name: "Difícil" }));
 
-    await waitFor(() => expect(screen.getByText("Com Relógio (45s)")).toBeTruthy());
+    await waitFor(() => expect(screen.getByText("Tempo de partida: 25s")).toBeTruthy());
   });
 
   it("inicia jogo e exibe primeira pergunta", async () => {
@@ -132,17 +128,9 @@ describe("ArcadeScreen — renderização, jogabilidade e navegação", () => {
   it("navega de volta ao Mapa", async () => {
     await render(<ArcadeScreen />);
 
-    await waitFor(() => expect(screen.getByRole("button", { name: "Ir para o Mapa da Pizzaria" })).toBeTruthy());
-    await fireEvent.press(screen.getByRole("button", { name: "Ir para o Mapa da Pizzaria" }));
+    await waitFor(() => expect(screen.getByRole("tab", { name: "Mapa" })).toBeTruthy());
+    await fireEvent.press(screen.getByRole("tab", { name: "Mapa" }));
     expect(progressUseCases.playSound).toHaveBeenCalledWith("pop", true);
-  });
-
-  it("alterna som", async () => {
-    await render(<ArcadeScreen />);
-
-    await waitFor(() => expect(screen.getByRole("button", { name: "Desligar sons do jogo" })).toBeTruthy());
-    await fireEvent.press(screen.getByRole("button", { name: "Desligar sons do jogo" }));
-    expect(progressUseCases.toggleSound).toHaveBeenCalledTimes(1);
   });
 
   it("não quebra se loadProgress falhar", async () => {
@@ -167,7 +155,6 @@ describe("ArcadeScreen — renderização, jogabilidade e navegação", () => {
 
     await waitFor(() => {
       expect(screen.getByText("Duelo Relâmpago!")).toBeTruthy();
-      expect(screen.getByText(/42\s+Q/)).toBeTruthy();
     });
   });
 });

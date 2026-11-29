@@ -147,14 +147,12 @@ describe("OperationsScreen — renderização, jogabilidade e navegação", () =
     expect(screen.getByRole("button", { name: "Conferir resposta" }).props.accessibilityState).toEqual({ disabled: true });
   });
 
-  it("exibe moedas e botão de som no cabeçalho via Screen", async () => {
+  it("exibe moedas no cabeçalho via Screen", async () => {
     await render(<OperationsScreen />);
 
     await waitFor(() => {
-      expect(screen.getByText(/42\s+Queijos/)).toBeTruthy();
+      expect(screen.getByText(/42\s*Q/)).toBeTruthy();
     });
-
-    expect(screen.getByText("Som")).toBeTruthy();
   });
 
   it("habilita botão Conferir após selecionar uma resposta", async () => {
@@ -316,18 +314,6 @@ describe("OperationsScreen — renderização, jogabilidade e navegação", () =
     await fireEvent.press(screen.getByRole("button", { name: "Voltar para o Mapa" }));
 
     expect(progressUseCases.playSound).toHaveBeenCalledWith("pop", true);
-  });
-
-  it("alterna som ao clicar no botão de som", async () => {
-    await render(<OperationsScreen />);
-
-    await waitFor(() => {
-      expect(screen.getByRole("button", { name: "Desligar sons do jogo" })).toBeTruthy();
-    });
-
-    await fireEvent.press(screen.getByRole("button", { name: "Desligar sons do jogo" }));
-
-    expect(progressUseCases.toggleSound).toHaveBeenCalledTimes(1);
   });
 
   it("não quebra se loadProgress falhar com erro não-DomainError", async () => {

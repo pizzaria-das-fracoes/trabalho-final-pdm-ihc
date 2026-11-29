@@ -1,7 +1,23 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
 import { progressUseCases } from "@/di/container";
 import PizzaScreen from "@/view/pizza";
 import ProgressScreen from "@/view/progress";
+
+const tapSlice = async (denominator: number, sliceIndex: number) => {
+  const pizzaButton = screen.getByRole("button", { name: /^Pizza cortada em/ });
+  const style = StyleSheet.flatten(pizzaButton.props.style) as { width?: number; height?: number };
+  const size = style.width ?? style.height ?? 244;
+  const center = size / 2;
+  const radius = center * 0.55;
+  const angle = (Math.PI * 2 * (sliceIndex + 0.5)) / denominator - Math.PI / 2;
+  await fireEvent.press(pizzaButton, {
+    nativeEvent: {
+      locationX: center + radius * Math.cos(angle),
+      locationY: center + radius * Math.sin(angle)
+    }
+  });
+};
 
 describe("Integração Real: Sessão Completa de Pedidos de Pizza até Estrelas na Sala de Troféus", () => {
   beforeEach(async () => {
@@ -33,10 +49,9 @@ describe("Integração Real: Sessão Completa de Pedidos de Pizza até Estrelas 
       await fireEvent.changeText(cutInput, String(targetDen));
       await fireEvent(cutInput, "blur");
 
-      await fireEvent.changeText(
-        screen.getByLabelText("Quantidade de fatias pintadas"),
-        String(targetNum)
-      );
+      for (let slice = 0; slice < targetNum; slice++) {
+        await tapSlice(targetDen, slice);
+      }
 
       await fireEvent.press(screen.getByRole("button", { name: "Entregar pizza!" }));
       await waitFor(() => expect(screen.getByText("Pedido Perfeito!")).toBeTruthy());
@@ -52,6 +67,6 @@ describe("Integração Real: Sessão Completa de Pedidos de Pizza até Estrelas 
 
     await render(<ProgressScreen />);
     await waitFor(() => expect(screen.getByText("4 acertos")).toBeTruthy());
-    expect(screen.getByText(/2\/21 estrelas/)).toBeTruthy();
+    expect(screen.getByText(/2\/30 estrelas/)).toBeTruthy();
   });
 });

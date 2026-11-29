@@ -25,6 +25,7 @@ jest.mock("expo-router", () => ({
     back: jest.fn()
   })),
   usePathname: jest.fn(() => "/home"),
+  useLocalSearchParams: jest.fn(() => ({})),
   Stack: Object.assign(({ children }: { children?: React.ReactNode }) => children ?? null, {
     Screen: () => null
   })
@@ -44,11 +45,15 @@ jest.mock("react-native-safe-area-context", () => {
 
 jest.mock("react-native-svg", () => {
   const React = require("react");
-  const { View } = require("react-native");
+  const { View, Text } = require("react-native");
+  const wrapTextChildren = (children: React.ReactNode): React.ReactNode =>
+    typeof children === "string" || typeof children === "number"
+      ? React.createElement(Text, null, children)
+      : children;
   const createSvgMock =
     (name: string) =>
     ({ children, ...rest }: { children?: React.ReactNode; onPress?: () => void; "aria-label"?: string }) =>
-      React.createElement(View, { accessibilityLabel: rest["aria-label"], ...rest, testID: name }, children);
+      React.createElement(View, { accessibilityLabel: rest["aria-label"], ...rest, testID: name }, wrapTextChildren(children));
 
   return {
     __esModule: true,

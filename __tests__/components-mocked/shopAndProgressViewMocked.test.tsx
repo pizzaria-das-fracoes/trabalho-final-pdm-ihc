@@ -75,7 +75,7 @@ const makeProgressMock = (
     currentXp: 0,
     settingsOpen: false,
     totalStars: 3,
-    maxStars: 21,
+    maxStars: 30,
     totalCorrect: 8,
     activeTitle: "Aprendiz do Forno",
     achievements: ACHIEVEMENTS,
@@ -167,5 +167,21 @@ describe("Views Shop e Progress com ViewModel mockado", () => {
 
     await fireEvent.press(screen.getByRole("button", { name: "Cancelar" }));
     expect(actions.handleCancelReset).toHaveBeenCalledTimes(1);
+  });
+
+  it("ProgressScreen abre configurações e alterna o som do jogo", async () => {
+    const [, actions] = makeProgressMock();
+    mockedProgressVm.mockReturnValue(makeProgressMock({ settingsOpen: true }, actions));
+
+    await render(<ProgressScreen />);
+
+    await fireEvent.press(screen.getByRole("button", { name: "Configurações" }));
+    expect(actions.handleToggleSettings).toHaveBeenCalledTimes(1);
+
+    await fireEvent.press(screen.getByRole("button", { name: "Desligar sons do jogo" }));
+    expect(actions.handleToggleSound).toHaveBeenCalledTimes(1);
+
+    await fireEvent.press(screen.getByRole("button", { name: "Fechar configurações" }));
+    expect(actions.handleToggleSettings).toHaveBeenCalledTimes(2);
   });
 });

@@ -73,17 +73,8 @@ describe("PizzaScreen com ViewModel mockado", () => {
 
     expect(screen.getByText("Comanda #1 · Balcão")).toBeTruthy();
     expect(screen.getByText("Pedido de Leo: quero 3 quartos da pizza!")).toBeTruthy();
-    expect(screen.getByText("2 de 4 fatias")).toBeTruthy();
+    expect(screen.getByText("2 de 4 fatias pintadas")).toBeTruthy();
     expect(screen.getByText("Aviso de teste")).toBeTruthy();
-
-    await fireEvent.press(screen.getByRole("button", { name: "Zerar fatias selecionadas" }));
-    expect(actions.handleSetSelectedCount).toHaveBeenCalledWith(0);
-
-    await fireEvent.changeText(screen.getByLabelText("Quantidade de fatias pintadas"), "3");
-    expect(actions.handleSetSelectedCount).toHaveBeenCalledWith(3);
-
-    await fireEvent(screen.getByLabelText("Selecionar quantidade de fatias"), "valueChange", 2.6);
-    expect(actions.handleSetSelectedCount).toHaveBeenCalledWith(3);
 
     await fireEvent.press(screen.getByRole("button", { name: "Entregar pizza!" }));
     expect(actions.handleCheck).toHaveBeenCalledTimes(1);

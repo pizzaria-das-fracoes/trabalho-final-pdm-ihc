@@ -24,7 +24,7 @@ describe("ActivityUseCases — correção de pizza, cálculo de estrelas e sess�
     const empty = useCases.getHomeWorldsSummary(DEFAULT_PROFILE);
     expect(empty.completedWorlds).toBe(0);
     expect(empty.totalStars).toBe(0);
-    expect(empty.maxStars).toBe(21);
+    expect(empty.maxStars).toBe(30);
 
     const active = useCases.getHomeWorldsSummary({
       ...DEFAULT_PROFILE,

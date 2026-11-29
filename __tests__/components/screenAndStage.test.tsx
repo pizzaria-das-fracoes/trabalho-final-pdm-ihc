@@ -36,34 +36,27 @@ describe("Componentes Screen, StageProgress, PizzaAvatar e ActivityShell", () =>
     jest.restoreAllMocks();
   });
 
-  it("Screen exibe saldo de Queijos, botão de som acessível e marca guia ativa em tela ampla e compacta", async () => {
+  it("Screen exibe saldo de Q, marca guia ativa e navega em tela ampla e compacta", async () => {
     const onNavigate = jest.fn();
-    const onToggleSound = jest.fn();
     const { rerender } = await render(
       <Screen
         navigation
         coins={45}
-        soundEnabled
         equippedTopping="pepperoni"
         activeRoute="/pizza"
         onNavigate={onNavigate}
-        onToggleSound={onToggleSound}
       >
         <Text>Conteúdo da Pizzaria</Text>
       </Screen>
     );
 
-    expect(screen.getByText(/45\s+Queijos/)).toBeTruthy();
-    expect(screen.getByText("Som")).toBeTruthy();
+    expect(screen.getByText(/45\s*Q/)).toBeTruthy();
     expect(screen.getByRole("tab", { name: "Mapa" }).props.accessibilityState).toEqual({
       selected: true
     });
 
     await fireEvent.press(screen.getByRole("button", { name: "Ir para o Mapa da Pizzaria" }));
     expect(onNavigate).toHaveBeenCalledWith("/home");
-
-    await fireEvent.press(screen.getByRole("button", { name: "Desligar sons do jogo" }));
-    expect(onToggleSound).toHaveBeenCalledTimes(1);
 
     expect(screen.getAllByRole("tab").map(tab => tab.props.accessibilityLabel)).toEqual(["Mapa", "Arcade", "Aventura", "Perfil"]);
 
@@ -79,20 +72,15 @@ describe("Componentes Screen, StageProgress, PizzaAvatar e ActivityShell", () =>
       <Screen
         navigation={false}
         coins={45}
-        soundEnabled={false}
         equippedTopping="olive"
         activeRoute="/about"
         onNavigate={onNavigate}
-        onToggleSound={onToggleSound}
       >
         <Text>Sobre compacto</Text>
       </Screen>
     );
 
     expect(screen.getByText("45 Q")).toBeTruthy();
-    expect(screen.getByText("Mudo")).toBeTruthy();
-    await fireEvent.press(screen.getByRole("button", { name: "Ligar sons do jogo" }));
-    expect(onToggleSound).toHaveBeenCalledTimes(2);
   });
 
   it("StageHeader e VictoryCard exibem progresso, combo, estrelas e ações de saída", async () => {

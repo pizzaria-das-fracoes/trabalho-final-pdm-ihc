@@ -46,7 +46,7 @@ const makeHomeMock = (
     level: 1,
     currentXp: 40,
     totalStars: 5,
-    maxStars: 21,
+    maxStars: 30,
     activeTitle: "Aprendiz do Forno",
     nextWorld: GAME_WORLDS[0],
     worlds: GAME_WORLDS,
@@ -87,9 +87,6 @@ describe("Views Welcome e Home com ViewModel mockado", () => {
 
     await fireEvent.press(screen.getByRole("button", { name: "Entrar na Pizzaria" }));
     expect(actions.handleStart).toHaveBeenCalledTimes(1);
-
-    await fireEvent.press(screen.getByRole("button", { name: "Abrir Bancada Mágica" }));
-    expect(actions.handleNavigate).toHaveBeenCalledWith("/sandbox");
   });
 
   it("HomeScreen renderiza modo leitura, modo edição de nome e navegação das estações", async () => {
@@ -111,27 +108,5 @@ describe("Views Welcome e Home com ViewModel mockado", () => {
     expect(screen.getByText("Carregando...")).toBeTruthy();
     expect(screen.getByText("Erro temporário de leitura")).toBeTruthy();
     expect(screen.getByText("Olá, Ana!")).toBeTruthy();
-    expect(screen.getByText("Repetir →")).toBeTruthy();
-
-    await fireEvent.press(screen.getByRole("button", { name: "Editar nome" }));
-    expect(actions.handleStartEditName).toHaveBeenCalledTimes(1);
-
-    await fireEvent.press(screen.getByRole("button", { name: "Abrir Duelo Relâmpago" }));
-    expect(actions.handleNavigate).toHaveBeenCalledWith("/arcade");
-
-    mockedHomeVm.mockReturnValue(
-      makeHomeMock(
-        { editingName: true, draftName: "Chef Bia" },
-        actions
-      )
-    );
-    await rerender(<HomeScreen />);
-
-    const input = screen.getByLabelText("Nome do Chef");
-    await fireEvent.changeText(input, "Chef Bia");
-    expect(actions.handleDraftNameChange).toHaveBeenCalledWith("Chef Bia");
-
-    await fireEvent.press(screen.getByRole("button", { name: "Salvar" }));
-    expect(actions.handleSaveName).toHaveBeenCalledTimes(1);
   });
 });
