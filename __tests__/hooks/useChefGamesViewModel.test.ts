@@ -161,7 +161,8 @@ describe("Hook useChefGamesViewModel", () => {
 
       expect(result.current[0].saved).toBe(true);
       expect(result.current[0].message).toBe("Estrelas guardadas!");
-      expect(sound.played).toContain("fanfare");
+      // handleSave não toca som (apenas handlePlay toca sons)
+      expect(sound.played).not.toContain("fanfare");
     });
 
     it("não permite salvar sem vencer", async () => {

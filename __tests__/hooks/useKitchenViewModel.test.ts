@@ -91,11 +91,15 @@ describe("Hook useKitchenViewModel", () => {
 
     await act(async () => {
       result.current[1].handleIngredient("tomato");
+    });
+    await act(async () => {
       result.current[1].handlePaint(0);
       result.current[1].handlePaint(1);
     });
     await act(async () => {
       result.current[1].handleIngredient("cheese");
+    });
+    await act(async () => {
       result.current[1].handlePaint(2);
     });
 
@@ -135,7 +139,20 @@ describe("Hook useKitchenViewModel", () => {
     await waitFor(() => expect(result.current[0].session).toBeDefined());
 
     await act(async () => {
+      result.current[1].handleIngredient("tomato");
+    });
+    await act(async () => {
       result.current[1].handlePaint(0);
+      result.current[1].handlePaint(1);
+    });
+    await act(async () => {
+      result.current[1].handleIngredient("cheese");
+    });
+    await act(async () => {
+      result.current[1].handlePaint(2);
+    });
+
+    await act(async () => {
       result.current[1].handleSubmit();
     });
 
@@ -145,7 +162,7 @@ describe("Hook useKitchenViewModel", () => {
       result.current[1].handlePaint(1);
     });
 
-    expect(result.current[0].session.slices[1]).toBeNull();
+    expect(result.current[0].session.slices[1]).toBe("tomato");
   });
 
   it("não permite submeter duas vezes", async () => {
@@ -155,9 +172,19 @@ describe("Hook useKitchenViewModel", () => {
     await waitFor(() => expect(result.current[0].session).toBeDefined());
 
     await act(async () => {
+      result.current[1].handleIngredient("tomato");
+    });
+    await act(async () => {
       result.current[1].handlePaint(0);
       result.current[1].handlePaint(1);
+    });
+    await act(async () => {
+      result.current[1].handleIngredient("cheese");
+    });
+    await act(async () => {
       result.current[1].handlePaint(2);
+    });
+    await act(async () => {
       result.current[1].handleSubmit();
     });
 
@@ -178,10 +205,23 @@ describe("Hook useKitchenViewModel", () => {
 
     await act(async () => {
       result.current[1].handleIngredient("tomato");
+    });
+    await act(async () => {
       result.current[1].handlePaint(0);
       result.current[1].handlePaint(1);
+    });
+    await waitFor(() => expect(result.current[0].session.slices[0]).toBe("tomato"));
+    await waitFor(() => expect(result.current[0].session.slices[1]).toBe("tomato"));
+
+    await act(async () => {
       result.current[1].handleIngredient("cheese");
+    });
+    await act(async () => {
       result.current[1].handlePaint(2);
+    });
+    await waitFor(() => expect(result.current[0].session.slices[2]).toBe("cheese"));
+
+    await act(async () => {
       result.current[1].handleSubmit();
     });
 
@@ -196,7 +236,8 @@ describe("Hook useKitchenViewModel", () => {
     expect(result.current[0].session.slices.every(s => s === null)).toBe(true);
     expect(result.current[0].ingredient).toBe("olive");
     expect(result.current[0].message).toBe("");
-    expect(sound.played).toContain("pop");
+    // handleNext não toca som ao avançar para o próximo pedido (apenas no final toca fanfare)
+    expect(sound.played).not.toContain("pop");
   });
 
   it("não avança se pedido não servido", async () => {

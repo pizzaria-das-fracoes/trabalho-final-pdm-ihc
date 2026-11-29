@@ -26,7 +26,7 @@ describe("Hook useMemoryViewModel", () => {
       back: jest.fn()
     } as never);
     jest.mocked(usePathname).mockReturnValue("/memory");
-    jest.mocked(useLocalSearchParams).mockReturnValue({ origin: "/adventure" });
+    jest.mocked(useLocalSearchParams).mockReturnValue({ origin: "adventure" });
   });
 
   afterEach(() => {
@@ -149,6 +149,10 @@ describe("Hook useMemoryViewModel", () => {
 
     await act(async () => {
       result.current[1].handleFlipCard(firstIdx);
+    });
+    expect(result.current[0].flippedIndices).toEqual([firstIdx]);
+
+    await act(async () => {
       result.current[1].handleFlipCard(secondIdx);
     });
 
@@ -175,8 +179,11 @@ describe("Hook useMemoryViewModel", () => {
     const firstIdx = 0;
     const secondIdx = cards.findIndex(c => c.pairId !== cards[0].pairId);
 
+    jest.useFakeTimers();
     await act(async () => {
       result.current[1].handleFlipCard(0);
+    });
+    await act(async () => {
       result.current[1].handleFlipCard(secondIdx);
     });
 
@@ -186,11 +193,10 @@ describe("Hook useMemoryViewModel", () => {
     expect(result.current[0].feedbackText).toContain("Quase!");
     expect(sound.played).toContain("oops");
 
-    jest.useFakeTimers();
     await act(async () => {
       jest.advanceTimersByTime(900);
     });
-    expect(result.current[0].locked).toBe(false);
+    await waitFor(() => expect(result.current[0].locked).toBe(false));
     expect(result.current[0].flippedIndices).toEqual([]);
     jest.useRealTimers();
   });
@@ -218,6 +224,8 @@ describe("Hook useMemoryViewModel", () => {
       const [firstIdx, secondIdx] = pair;
       await act(async () => {
         result.current[1].handleFlipCard(firstIdx);
+      });
+      await act(async () => {
         result.current[1].handleFlipCard(secondIdx);
       });
       await waitFor(() => expect(result.current[0].matchedPairIds.length).toBeGreaterThan(0));
@@ -240,6 +248,8 @@ describe("Hook useMemoryViewModel", () => {
 
     await act(async () => {
       result.current[1].handleFlipCard(0);
+    });
+    await act(async () => {
       result.current[1].handleFlipCard(1);
     });
     await waitFor(() => expect(result.current[0].moves).toBe(1));
@@ -298,9 +308,18 @@ describe("Hook useMemoryViewModel", () => {
       result.current[1].handleSelectDifficulty("facil");
     });
 
+    const cards = result.current[0].cards;
+    const firstIdx = 0;
+    const secondIdx = cards.findIndex(c => c.pairId !== cards[0].pairId);
+
     await act(async () => {
-      result.current[1].handleFlipCard(0);
+      result.current[1].handleFlipCard(firstIdx);
     });
+    await act(async () => {
+      result.current[1].handleFlipCard(secondIdx);
+    });
+
+    await waitFor(() => expect(result.current[0].moves).toBe(1));
 
     await act(async () => {
       result.current[1].handleBackToDifficulties();
@@ -326,9 +345,18 @@ describe("Hook useMemoryViewModel", () => {
       result.current[1].handleSelectDifficulty("facil");
     });
 
+    const cards = result.current[0].cards;
+    const firstIdx = 0;
+    const secondIdx = cards.findIndex(c => c.pairId !== cards[0].pairId);
+
     await act(async () => {
-      result.current[1].handleFlipCard(0);
+      result.current[1].handleFlipCard(firstIdx);
     });
+    await act(async () => {
+      result.current[1].handleFlipCard(secondIdx);
+    });
+
+    await waitFor(() => expect(result.current[0].moves).toBe(1));
 
     await act(async () => {
       result.current[1].handleBackToDifficulties();
@@ -354,9 +382,18 @@ describe("Hook useMemoryViewModel", () => {
       result.current[1].handleSelectDifficulty("facil");
     });
 
+    const cards = result.current[0].cards;
+    const firstIdx = 0;
+    const secondIdx = cards.findIndex(c => c.pairId !== cards[0].pairId);
+
     await act(async () => {
-      result.current[1].handleFlipCard(0);
+      result.current[1].handleFlipCard(firstIdx);
     });
+    await act(async () => {
+      result.current[1].handleFlipCard(secondIdx);
+    });
+
+    await waitFor(() => expect(result.current[0].moves).toBe(1));
 
     await act(async () => {
       result.current[1].handleRequestRestart();
@@ -377,13 +414,22 @@ describe("Hook useMemoryViewModel", () => {
 
     await waitFor(() => expect(result.current[0].loading).toBe(false));
 
+    const cards = result.current[0].cards;
+    const firstIdx = 0;
+    const secondIdx = cards.findIndex(c => c.pairId !== cards[0].pairId);
+
     await act(async () => {
       result.current[1].handleSelectDifficulty("facil");
     });
 
     await act(async () => {
-      result.current[1].handleFlipCard(0);
+      result.current[1].handleFlipCard(firstIdx);
     });
+    await act(async () => {
+      result.current[1].handleFlipCard(secondIdx);
+    });
+
+    await waitFor(() => expect(result.current[0].moves).toBe(1));
 
     await act(async () => {
       result.current[1].handleRequestRestart();
@@ -439,7 +485,7 @@ describe("Hook useMemoryViewModel", () => {
 
   it("captura DomainError ao carregar progresso", async () => {
     const { progUseCases, actUseCases, sound } = setup();
-    jest.spyOn(progUseCases, "loadProgress").mockRejectedValueOnce(new Error("Falha ao ler memória"));
+    jest.spyOn(progUseCases, "loadProgress").mockRejectedValueOnce(new DomainError("Falha ao ler memória"));
 
     const { result } = await renderHook(() => useMemoryViewModel(progUseCases, actUseCases));
 
