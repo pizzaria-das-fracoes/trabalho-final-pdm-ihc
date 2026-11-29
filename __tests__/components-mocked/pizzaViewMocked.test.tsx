@@ -5,7 +5,7 @@
  *   visuais da PizzaScreen: pedido na comanda, botão Zerar desabilitado/habilitado, input numérico,
  *   feedback positivo, transição para VictoryCard e botão de erro/próximo pedido.
  */
-import { fireEvent, render, screen } from "@testing-library/react-native";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import { DEFAULT_PROFILE } from "@/model/entities/progress";
 import PizzaScreen from "@/view/pizza";
 import {
@@ -78,6 +78,18 @@ describe("PizzaScreen com ViewModel mockado", () => {
 
     await fireEvent.press(screen.getByRole("button", { name: "Entregar pizza!" }));
     expect(actions.handleCheck).toHaveBeenCalledTimes(1);
+  });
+
+  it("limpa todas as fatias selecionadas", async () => {
+    const [, actions] = makePizzaMock();
+    mockedPizzaVm.mockReturnValue(makePizzaMock({ selected: [0, 1] }, actions));
+    await render(<PizzaScreen />);
+
+    await waitFor(() => expect(screen.getByText("2 de 4 fatias pintadas")).toBeTruthy());
+    expect(screen.getByRole("button", { name: "Limpar fatias" })).toBeTruthy();
+
+    await fireEvent.press(screen.getByRole("button", { name: "Limpar fatias" }));
+    expect(actions.handleSetSelectedCount).toHaveBeenCalledWith(0);
   });
 
   it("exibe feedback de acerto, botão Pegar estrelas! na última rodada e VictoryCard ao concluir", async () => {

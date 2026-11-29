@@ -91,6 +91,15 @@ const PizzaScreen = () => {
               </View>
               <Text style={styles.tapHint}>Toque nas fatias para pintar!</Text>
               <Text style={styles.statusSub}>{state.selected.length} de {state.denominator} fatias pintadas</Text>
+              <View style={styles.clearBtnWrap}>
+                <ActionButton
+                  label="Limpar fatias"
+                  variant="outline"
+                  size="sm"
+                  disabled={state.selected.length === 0}
+                  onPress={() => actions.handleSetSelectedCount(0)}
+                />
+              </View>
             </View>
 
             <View style={[styles.controlsCol, isCompact && styles.controlsColCompact, isWide && styles.halfCol]}>
@@ -257,6 +266,9 @@ const styles = StyleSheet.create({
     fontFamily: theme.font.bodyExtraBold,
     fontSize: 10.5,
     color: theme.color.action
+  },
+  clearBtnWrap: {
+    width: 132
   }
 });
 
