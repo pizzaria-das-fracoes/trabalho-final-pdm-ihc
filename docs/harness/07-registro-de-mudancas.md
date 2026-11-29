@@ -310,3 +310,13 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 - **Verificações:** `npm run check` — **PASSOU**; `npm test -- --runInBand --coverage` — **PASSOU**; `git diff --check` — **PASSOU**.
 - **Evidência:** resultados reais em 29/11/2026.
 - **Riscos e pendências:** suspeitas que dependem de validação física (cortes de conteúdo em telas pequenas; desempenho real; ciclo de vida do áudio em sessões prolongadas) não confirmadas; G1 aberto; sem push.
+
+### CHG-029 — Validação técnica final (dependências, Expo e exportações)
+
+- **Data:** 29/11/2026
+- **Escopo:** validação técnica antes da validação física. Executados: `git status` (limpo), `npm ls --depth=0` (íntegro), `npx expo install --check` (dependências atualizadas), `npx expo-doctor` (20/20), `npx expo export --platform android` (bundle 3.3MB OK), `npx expo export --platform web` (OK). Auditoria: `app.json` (package `br.edu.ifpi.fatiamatica`, sem permissões explícitas), `eas.json` (projectId definido), ausência de `expo-speech`/TTS/voz, ausência de segredos versionados, assets/caminhos válidos, `dist/` e `coverage/` ignorados e não versionados. Nenhuma dependência corrigida; `package.json`/`package-lock.json` inalterados nesta etapa.
+- **Rastreabilidade:** qualidade/entrega → validação técnica → T: comandos listados → EV: resultados. Validação física Android: **NÃO EXECUTADO**.
+- **Arquivos:** `docs/harness/07-registro-de-mudancas.md`; `docs/harness/04-checklist-entrega.md`.
+- **Verificações:** `npm run check` — **PASSOU**; `npm test -- --runInBand --coverage` — **PASSOU** (S 91.88%, B 80.03%, F 92.47%, L 93.87%); `git diff --check` — **PASSOU**; `git status` — limpo.
+- **Evidência:** resultados reais em 29/11/2026.
+- **Riscos e pendências:** exportação JS não equivale a APK/validação física; G1 aberto; sem push.

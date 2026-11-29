@@ -16,6 +16,7 @@
 - [x] FlatList em vez de ScrollView (`CHG-025`): `screen.tsx` sem `ScrollView`; coleções em `FlatList` (home/progress/shop/memory/quantity/adventure); conteúdo fixo em `View`; verificação automática `scripts/check-scrollview.mjs` no `npm run check` (**PASSOU**)
 - [x] Regressões funcionais corrigidas (`CHG-026`): edição de nome no Perfil, botão "Limpar fatias", som mantido em Perfil/Aventura com props mortas removidas, Duelo Relâmpago com Modo Treino sem relógio; 181 testes aprovados (**PASSOU**)
 - [x] Auditoria de estabilidade/desempenho (`CHG-028`): guardas de montagem em VMs assíncronas; timers/áudio/FlatList/persistência verificados; **PASSOU**
+- [x] Validação técnica final (`CHG-029`): `expo install --check`, `expo-doctor` 20/20, export Android/Web OK, `npm ls` íntegro, sem TTS/segredos; **PASSOU**
 - [x] Vozes gravadas e expo-speech removidos; sons sintetizados e hápticos mantidos (**PASSOU**, `CHG-012`)
 - [x] 11 telas testadas (activities, arcade, compare, decimal, equivalent, number-line, operations, quantity, review, sandbox, pizza) — **concluído (11/11) via `CHG-017`**
 - [x] **DEFEITO 1 (áudio não toca no Android): CORRIGIDO** — `expo-audio` nativo + fallback Web Audio API; `setAudioModeAsync`; testes de regressão; assets WAV em `assets/audio/`
