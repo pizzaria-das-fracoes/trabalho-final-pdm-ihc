@@ -205,6 +205,47 @@ describe("Hooks ViewModel do Arcade e Bancada Mágica", () => {
     await waitFor(() => expect(sbErr.result.current[0].error).toBe("Erro bancada"));
   });
 
+  it("useArcadeViewModel Modo Treino não inicia temporizador e não pontua na economia", async () => {
+    jest.useFakeTimers();
+    const { progUseCases, actUseCases } = setup();
+    const recordSpy = jest.spyOn(progUseCases, "recordArcadeScore");
+    const { result, unmount } = await renderHook(() => useArcadeViewModel(progUseCases, actUseCases));
+
+    await waitFor(() => expect(result.current[0].phase).toBe("ready"));
+    await act(async () => {
+      result.current[1].handleSetLevel("training");
+    });
+    expect(result.current[0].level).toBe("training");
+
+    await act(async () => {
+      result.current[1].handleStartGame();
+    });
+    expect(result.current[0].phase).toBe("playing");
+
+    await act(async () => {
+      jest.advanceTimersByTime(600000);
+    });
+    expect(result.current[0].phase).toBe("playing");
+    expect(result.current[0].timeLeft).toBe(0);
+
+    for (let i = 0; i < 3; i++) {
+      const current = result.current[0].current!;
+      const wrong = current.options.find((o) => o !== current.answer)!;
+      await act(async () => {
+        result.current[1].handleAnswerQuestion(wrong);
+      });
+      await act(async () => {
+        jest.advanceTimersByTime(1200);
+      });
+    }
+
+    await waitFor(() => expect(result.current[0].phase).toBe("gameover"));
+    expect(recordSpy).not.toHaveBeenCalled();
+    await unmount();
+    jest.clearAllTimers();
+    jest.useRealTimers();
+  });
+
   it("Arcade e Bancada usam os Use Cases padrão do container", async () => {
     const arcade = await renderHook(() => useArcadeViewModel());
     await waitFor(() => expect(arcade.result.current[0].phase).toBe("ready"));

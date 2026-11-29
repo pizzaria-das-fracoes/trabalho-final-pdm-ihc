@@ -9,7 +9,7 @@ import type { IProgressUseCases } from "@/usecase/iProgressUseCases";
 
 export const ARCADE_MAX_LIVES = 3;
 
-export const ARCADE_LEVELS = { easy: 60, medium: 45, hard: 25 } as const;
+export const ARCADE_LEVELS = { easy: 60, medium: 45, hard: 25, training: 0 } as const;
 export type ArcadeLevel = keyof typeof ARCADE_LEVELS;
 export type ArcadePhase = "ready" | "playing" | "gameover";
 
@@ -57,6 +57,8 @@ export function useArcadeViewModel(
   const [reveal, setReveal] = useState<{ picked: string; correct: boolean } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const deadline = useRef<number | null>(null);
+  const runningRef = useRef(false);
+  const timedRef = useRef(true);
   const latestScore = useRef(0);
   const revealTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -86,7 +88,8 @@ export function useArcadeViewModel(
   }, []);
 
   const finishGame = useCallback(() => {
-    if (deadline.current === null) return;
+    if (!runningRef.current) return;
+    runningRef.current = false;
     deadline.current = null;
     if (revealTimerRef.current !== null) {
       clearTimeout(revealTimerRef.current);
@@ -95,7 +98,9 @@ export function useArcadeViewModel(
     setReveal(null);
     setLostHeartIdx(null);
     setPhase("gameover");
-    void progUseCases.recordArcadeScore(latestScore.current);
+    if (timedRef.current) {
+      void progUseCases.recordArcadeScore(latestScore.current);
+    }
   }, [progUseCases]);
 
   const expireGame = useCallback(() => {
@@ -105,7 +110,7 @@ export function useArcadeViewModel(
   }, [finishGame, profile.soundEnabled, progUseCases]);
 
   useEffect(() => {
-    if (phase !== "playing") return;
+    if (phase !== "playing" || !timedRef.current) return;
     const timer = setInterval(() => {
       if (deadline.current === null) return;
       const remaining = Math.max(0, Math.ceil((deadline.current - Date.now()) / 1000));
@@ -145,7 +150,7 @@ export function useArcadeViewModel(
   );
 
   const handleStartGame = useCallback(() => {
-    if (deadline.current !== null) return;
+    if (runningRef.current) return;
     progUseCases.playSound("pop", profile.soundEnabled);
     setQuestions(actUseCases.createArcadeSession());
     setQIdx(0);
@@ -154,17 +159,25 @@ export function useArcadeViewModel(
     setCombo(0);
     setLives(ARCADE_MAX_LIVES);
     setLostHeartIdx(null);
-    const duration = ARCADE_LEVELS[level];
-    deadline.current = Date.now() + duration * 1000;
-    setTimeLeft(duration);
+    const timed = level !== "training";
+    timedRef.current = timed;
+    runningRef.current = true;
+    if (timed) {
+      const duration = ARCADE_LEVELS[level];
+      deadline.current = Date.now() + duration * 1000;
+      setTimeLeft(duration);
+    } else {
+      deadline.current = null;
+      setTimeLeft(0);
+    }
     setReveal(null);
     setPhase("playing");
   }, [actUseCases, level, profile.soundEnabled, progUseCases]);
 
   const handleAnswerQuestion = useCallback(
     (option: string) => {
-      if (deadline.current === null || revealTimerRef.current !== null) return;
-      if (Date.now() >= deadline.current) {
+      if (!runningRef.current || revealTimerRef.current !== null) return;
+      if (timedRef.current && deadline.current !== null && Date.now() >= deadline.current) {
         expireGame();
         return;
       }
@@ -195,8 +208,8 @@ export function useArcadeViewModel(
 
       revealTimerRef.current = setTimeout(() => {
         revealTimerRef.current = null;
-        if (deadline.current === null) return;
-        if (Date.now() >= deadline.current) {
+        if (!runningRef.current) return;
+        if (timedRef.current && deadline.current !== null && Date.now() >= deadline.current) {
           expireGame();
           return;
         }

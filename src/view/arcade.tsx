@@ -115,13 +115,16 @@ const ArcadeScreen = () => {
               items={[
                 { id: "easy", label: "Fácil", activeColor: theme.color.success },
                 { id: "medium", label: "Médio", activeColor: theme.color.magic },
-                { id: "hard", label: "Difícil", activeColor: theme.color.action }
+                { id: "hard", label: "Difícil", activeColor: theme.color.action },
+                { id: "training", label: "Treino", activeColor: theme.color.gold }
               ]}
             />
           </View>
 
           <Text style={styles.readySub}>
-            Tempo de partida: {state.level === "easy" ? "1 min" : `${ARCADE_LEVELS[state.level]}s`}
+            {state.level === "training"
+              ? "Modo Treino: sem relógio, sem pontuação na economia."
+              : `Tempo de partida: ${state.level === "easy" ? "1 min" : `${ARCADE_LEVELS[state.level]}s`}`}
           </Text>
 
           <View style={styles.startBtnWrap}>
@@ -164,7 +167,7 @@ const ArcadeScreen = () => {
               <Text style={styles.statMagic}>{state.score} pts</Text>
               {state.combo >= 2 && <Text style={styles.statAction}>Combo ×{state.combo}</Text>}
               <Text style={[styles.statTimer, state.timeLeft <= 10 && styles.statUrgent]}>
-                {state.timeLeft}s
+                {state.level === "training" ? "∞" : `${state.timeLeft}s`}
               </Text>
             </View>
           </View>
@@ -266,7 +269,11 @@ const ArcadeScreen = () => {
         <View style={[styles.endCard, styles.endCardOver]}>
           <PizzaAvatar size={96} hat={state.profile.equippedHat} mood="thinking" animated />
           <Text style={styles.endTitle}>
-            {state.lives === 0 ? "Acabaram as Vidas!" : "Tempo Esgotado!"}
+            {state.level === "training"
+              ? "Treino Encerrado!"
+              : state.lives === 0
+                ? "Acabaram as Vidas!"
+                : "Tempo Esgotado!"}
           </Text>
 
           <View style={styles.heartsRow} accessibilityLabel={`${state.lives} vidas restantes`}>
@@ -277,7 +284,9 @@ const ArcadeScreen = () => {
 
           <Text style={styles.finalScore}>{state.score} pontos</Text>
           <Text style={styles.endSub}>
-            Você marcou {state.score} pontos e ganhou +{Math.max(5, Math.floor(state.score / 10))} Queijos.
+            {state.level === "training"
+              ? "O Modo Treino não pontua na economia."
+              : `Você marcou ${state.score} pontos e ganhou +${Math.max(5, Math.floor(state.score / 10))} Queijos.`}
           </Text>
           <View style={styles.endBtnWrap}>
             <ActionButton label="Novo Duelo!" variant="magic" onPress={actions.handleStartGame} />
