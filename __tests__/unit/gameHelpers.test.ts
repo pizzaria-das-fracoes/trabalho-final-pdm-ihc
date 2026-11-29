@@ -24,7 +24,7 @@ describe("getPizzeriaLevelInfo", () => {
   });
 
   it("nivel maximo", () => {
-    const info = getPizzeriaLevelInfo({ ...base, worldStars: { pizza: 3, compare: 3, equivalent: 3, memory: 3, decimal: 3, quantity: 3, monster: 3, kitchen: 3, boss: 3, sequence: 3 }, xp: 5000, unlockedDecorations: ["a", "b", "c"] });
+    const info = getPizzeriaLevelInfo({ ...base, worldStars: { pizza: 3, compare: 3, equivalent: 3, memory: 3, decimal: 3, quantity: 3, monster: 3, kitchen: 3, boss: 3, sequence: 3 }, xp: 5000, unlockedDecorations: ["wood_oven", "gold_oven", "rustic_table"] });
     expect(info.level).toBe(10);
     expect(info.nextGoalLabel).toContain("máximo");
   });
