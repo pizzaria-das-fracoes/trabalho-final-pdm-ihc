@@ -10,7 +10,6 @@ const OperationsScreen = () => {
       visual="operations"
       coins={state.profile.coins}
       streak={state.profile.streak}
-      soundEnabled={state.profile.soundEnabled}
       equippedTopping={state.profile.equippedTopping}
       equippedHat={state.profile.equippedHat}
       chefName={state.profile.chefName}
@@ -24,7 +23,6 @@ const OperationsScreen = () => {
       completed={state.completed}
       earnedStars={state.earnedStars}
       onNavigate={actions.handleNavigate}
-      onToggleSound={actions.handleToggleSound}
       onBackToMap={actions.handleBackToMap}
       onSelectAnswer={actions.handleSelectAnswer}
       onSubmit={actions.handleSubmit}

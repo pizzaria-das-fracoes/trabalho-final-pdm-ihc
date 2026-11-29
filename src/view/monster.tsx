@@ -24,8 +24,6 @@ const MonsterScreen = () => {
       navigation={false}
       coins={state.profile.coins}
       equippedTopping={state.profile.equippedTopping}
-      soundEnabled={state.profile.soundEnabled}
-      onToggleSound={actions.handleToggleSound}
       activeRoute={state.activeRoute}
       onNavigate={actions.handleNavigate}
     >

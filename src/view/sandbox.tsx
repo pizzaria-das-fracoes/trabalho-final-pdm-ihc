@@ -121,11 +121,9 @@ const SandboxScreen = () => {
       title="Bancada Mágica"
       navigation
       coins={state.profile.coins}
-      soundEnabled={state.profile.soundEnabled}
       equippedTopping={state.profile.equippedTopping}
       activeRoute={state.activeRoute}
       onNavigate={actions.handleNavigate}
-      onToggleSound={actions.handleToggleSound}
     >
       <View style={styles.page}>
         {state.error && <Text style={styles.errorText}>{state.error}</Text>}

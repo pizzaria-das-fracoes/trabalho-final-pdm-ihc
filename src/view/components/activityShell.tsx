@@ -14,7 +14,6 @@ type ActivityShellProps = {
   visual: ActivityVisualKind;
   coins: number;
   streak: number;
-  soundEnabled: boolean;
   equippedTopping: ToppingId;
   equippedHat: HatId;
   chefName: string;
@@ -28,7 +27,6 @@ type ActivityShellProps = {
   completed: boolean;
   earnedStars: number;
   onNavigate: (route: string) => void;
-  onToggleSound: () => void;
   onBackToMap: () => void;
   onSelectAnswer: (option: string) => void;
   onSubmit: () => void;

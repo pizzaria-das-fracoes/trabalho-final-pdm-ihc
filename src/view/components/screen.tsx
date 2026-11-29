@@ -34,8 +34,6 @@ const navItems: NavItem[] = [
 type ScreenProps = PropsWithChildren<{
   navigation?: boolean;
   customHeader?: ReactNode;
-  soundEnabled?: boolean;
-  onToggleSound?: () => void;
   title?: string;
   onOpenSettings?: () => void;
   headerless?: boolean;
