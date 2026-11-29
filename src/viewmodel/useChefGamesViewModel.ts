@@ -16,6 +16,8 @@ export function useChefGamesViewModel(mode: ChefGameId, rules: IChefGamesUseCase
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);
   const lock = useRef(false);
+  const mounted = useRef(true);
+  useEffect(() => () => { mounted.current = false; }, []);
   const [message, setMessage] = useState('');
   useEffect(() => { let active = true; void progress.loadProgress().then(value => { if (active) setProfile(value.profile); }).catch(() => { if (active) setMessage('Não foi possível carregar o progresso.'); }); return () => { active = false; }; }, [progress]);
   const handlePlay = (choice: number) => {
@@ -31,7 +33,7 @@ export function useChefGamesViewModel(mode: ChefGameId, rules: IChefGamesUseCase
   const handleSave = () => {
     if (!current.current.won || lock.current || saved) return;
     lock.current = true; setBusy(true);
-    void progress.awardWorldStars(mode, Math.max(1, 3 - current.current.mistakes)).then(value => { setProfile(value); setSaved(true); setMessage('Estrelas guardadas!'); }).catch(() => setMessage('Falha ao salvar. Tente novamente.')).finally(() => { lock.current = false; setBusy(false); });
+    void progress.awardWorldStars(mode, Math.max(1, 3 - current.current.mistakes)).then(value => { if (!mounted.current) return; setProfile(value); setSaved(true); setMessage('Estrelas guardadas!'); }).catch(() => { if (mounted.current) setMessage('Falha ao salvar. Tente novamente.'); }).finally(() => { lock.current = false; if (mounted.current) setBusy(false); });
   };
   return [{ game, profile, challenge: rules.challenge(game.round), sequence: rules.sequence(game.round), showing, busy, saved, message }, { handlePlay, handleSave, handleHide: () => setShowing(false), handleRestart: () => { if (lock.current) return; current.current = rules.start(mode); setGame(current.current); setShowing(mode === 'sequence'); setSaved(false); setMessage(''); }, handleBack: () => { if (!lock.current) router.replace('/home'); } }];
 }

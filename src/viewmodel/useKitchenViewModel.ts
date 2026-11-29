@@ -15,6 +15,8 @@ export function useKitchenViewModel(game: IKitchenUseCases = kitchenUseCases, pr
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const lock = useRef(false);
+  const mounted = useRef(true);
+  useEffect(() => () => { mounted.current = false; }, []);
   useEffect(() => { let active = true; void progress.loadProgress().then(snapshot => { if (active) setProfile(snapshot.profile); }).catch(() => { if (active) setMessage("Não foi possível carregar o progresso."); }); return () => { active = false; }; }, [progress]);
   const order = game.orders()[session.index];
   const handleSubmit = () => {
@@ -29,7 +31,7 @@ export function useKitchenViewModel(game: IKitchenUseCases = kitchenUseCases, pr
     const updated = game.next(session);
     if (!updated.finished) { setSession(updated); setIngredient(game.orders()[updated.index].targets[0].ingredient); setMessage(""); return; }
     lock.current = true; setBusy(true);
-    void progress.awardWorldStars("kitchen", game.stars(updated)).then(value => { setProfile(value); setSession(updated); setMessage(""); progress.playSound("fanfare", value.soundEnabled); }).catch(() => setMessage("Não foi possível salvar as estrelas. Tente novamente.")).finally(() => { lock.current = false; setBusy(false); });
+    void progress.awardWorldStars("kitchen", game.stars(updated)).then(value => { if (!mounted.current) return; setProfile(value); setSession(updated); setMessage(""); progress.playSound("fanfare", value.soundEnabled); }).catch(() => { if (mounted.current) setMessage("Não foi possível salvar as estrelas. Tente novamente."); }).finally(() => { lock.current = false; if (mounted.current) setBusy(false); });
   };
   return [{ session, order, total: game.orders().length, ingredient, profile, busy, message, stars: game.stars(session) }, {
     handleIngredient: setIngredient,
