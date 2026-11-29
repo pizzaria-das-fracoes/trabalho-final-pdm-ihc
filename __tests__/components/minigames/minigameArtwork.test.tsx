@@ -30,7 +30,7 @@ describe("minigameArtwork", () => {
   });
 
   it("renderiza arte de dificuldade da memoria", async () => {
-    for (const difficulty of ["facil", "medio", "dificil", "mestre"] as const) {
+    for (const difficulty of ["facil", "medio", "dificil"] as const) {
       const { toJSON } = await render(<MemoryDifficultyArtwork difficulty={difficulty} size={48} />);
       expect(toJSON()).toBeTruthy();
     }

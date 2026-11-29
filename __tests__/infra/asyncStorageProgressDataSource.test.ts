@@ -17,7 +17,7 @@ describe("AsyncStorageProgressDataSource", () => {
     const profile = await ds.getProfile();
     expect(profile.chefName).toBe("Chef");
 
-    await ds.saveAttempt({ id: "a1", questionId: "q", worldId: "pizza", correct: true, answer: "1", timestamp: 1 });
+    await ds.saveAttempt({ questionId: "q", worldId: "pizza", correct: true, answer: "1", timestamp: "1" });
     const attempts = await ds.listAttempts();
     expect(attempts.length).toBe(1);
   });

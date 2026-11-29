@@ -24,7 +24,7 @@ describe("TicketsAndCouponsVisual", () => {
 
   it("renderiza ferramenta de medida", async () => {
     const { toJSON } = await render(
-      <TicketsAndCouponsVisual kind="measure-tool" tool="ruler" primaryValue="5 cm" secondaryValue="2 cm" />
+      <TicketsAndCouponsVisual kind="measure-tool" tool="ruler" primaryValue="5 cm" secondaryValue="2 cm" badgeText="5" />
     );
     expect(toJSON()).toBeTruthy();
   });

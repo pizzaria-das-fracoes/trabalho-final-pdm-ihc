@@ -33,9 +33,9 @@ describe("Variantes de componentes", () => {
   });
 
   it("PizzeriaArt variantes", async () => {
-    for (const tier of [1, 2, 3] as const) {
+    for (const tier of ["small", "city", "empire"] as const) {
       const { toJSON } = await render(
-        <PizzeriaFacade tier={tier} equippedOven="oven1" equippedAmbience="ambience1" unlockedDecorations={["d1", "d2", "d3"]} size={120} />
+        <PizzeriaFacade tier={tier} equippedOven="wood_oven" equippedAmbience="basil_pot" unlockedDecorations={["wood_oven", "gold_oven", "rustic_table"]} size={120} />
       );
       expect(toJSON()).toBeTruthy();
     }
