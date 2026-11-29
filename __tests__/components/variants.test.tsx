@@ -1,0 +1,54 @@
+import { render } from "@testing-library/react-native";
+import { MemoryCardView } from "@/view/components/memoryCardView";
+import { MonsterSprite } from "@/view/components/monsterSprite";
+import { CustomerPortrait, PizzeriaFacade } from "@/view/components/pizzeriaArt";
+import { ChipButton } from "@/view/components/chipButton";
+import { SegmentedTabs } from "@/view/components/segmentedTabs";
+
+const card = { id: "c1", pairId: "p1", kind: "fraction" as const, numerator: 1, denominator: 2, label: "1/2", equivalentLabel: "2/4" };
+
+describe("Variantes de componentes", () => {
+  it("MemoryCardView estados", async () => {
+    const variants = [
+      { faceUp: false, matched: false, disabled: false },
+      { faceUp: true, matched: false, disabled: false },
+      { faceUp: false, matched: true, disabled: true },
+      { faceUp: false, matched: false, disabled: true }
+    ];
+    for (const v of variants) {
+      const { toJSON } = await render(
+        <MemoryCardView card={card} faceUp={v.faceUp} matched={v.matched} topping="olive" disabled={v.disabled} onPress={jest.fn()} />
+      );
+      expect(toJSON()).toBeTruthy();
+    }
+  });
+
+  it("MonsterSprite humores e movimento", async () => {
+    for (const mood of ["hungry", "happy", "surprised"] as const) {
+      const { toJSON } = await render(<MonsterSprite mood={mood} animated reducedMotion={false} />);
+      expect(toJSON()).toBeTruthy();
+    }
+    const reduced = await render(<MonsterSprite mood="happy" reducedMotion />);
+    expect(reduced.toJSON()).toBeTruthy();
+  });
+
+  it("PizzeriaArt variantes", async () => {
+    for (const tier of [1, 2, 3] as const) {
+      const { toJSON } = await render(
+        <PizzeriaFacade tier={tier} equippedOven="oven1" equippedAmbience="ambience1" unlockedDecorations={["d1", "d2", "d3"]} size={120} />
+      );
+      expect(toJSON()).toBeTruthy();
+    }
+    const a = await render(<CustomerPortrait customerName="Bia" happy={false} />);
+    expect(a.toJSON()).toBeTruthy();
+  });
+
+  it("ChipButton e SegmentedTabs variantes", async () => {
+    const a = await render(<ChipButton label="A" onPress={jest.fn()} />);
+    expect(a.toJSON()).toBeTruthy();
+    const b = await render(
+      <SegmentedTabs value="x" onChange={jest.fn()} items={[{ id: "x", label: "X", activeColor: "action" }, { id: "y", label: "Y" }]} />
+    );
+    expect(b.toJSON()).toBeTruthy();
+  });
+});
