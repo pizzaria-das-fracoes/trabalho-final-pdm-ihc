@@ -20,6 +20,25 @@ describe("Integração Real: Perfil do Chef, Som e Reset entre View -> ViewModel
     await waitFor(() => expect(screen.getByText("Olá, Chef Lara!")).toBeTruthy());
   });
 
+  it("edita e persiste o nome do Chef pelas Configurações do Perfil", async () => {
+    const firstMount = await render(<ProgressScreen />);
+    await waitFor(() => expect(screen.getByText("Perfil")).toBeTruthy());
+
+    await fireEvent.press(screen.getByRole("button", { name: "Configurações" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Editar nome" }));
+    await fireEvent.changeText(screen.getByLabelText("Nome do Chef"), "Chef Bia");
+    await waitFor(() =>
+      expect(screen.getByLabelText("Nome do Chef").props.value).toBe("Chef Bia")
+    );
+    await fireEvent.press(screen.getByRole("button", { name: "Salvar" }));
+
+    await waitFor(() => expect(screen.getByText(/Chef Bia/)).toBeTruthy());
+    await firstMount.unmount();
+
+    await render(<ProgressScreen />);
+    await waitFor(() => expect(screen.getByText(/Chef Bia/)).toBeTruthy());
+  });
+
   it("exibe estrelas/acertos gravados nos Use Cases e executa reset completo pela UI", async () => {
     await progressUseCases.updateChefName("Lucas");
     await progressUseCases.recordAttempt({

@@ -26,6 +26,8 @@ export type ProgressState = {
   level: number;
   currentXp: number;
   settingsOpen: boolean;
+  editingName: boolean;
+  draftName: string;
   totalStars: number;
   maxStars: number;
   totalCorrect: number;
@@ -38,6 +40,10 @@ export type ProgressActions = {
   handleNavigate: (route: string) => void;
   handleToggleSound: () => void;
   handleToggleSettings: () => void;
+  handleStartEditName: () => void;
+  handleDraftNameChange: (value: string) => void;
+  handleSaveName: () => void;
+  handleCancelEditName: () => void;
   handleSelectTab: (next: ProgressTab) => void;
   handleRequestReset: () => void;
   handleCancelReset: () => void;
@@ -79,6 +85,8 @@ export function useProgressViewModel(
   }, [load, progUseCases]);
 
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [editingName, setEditingName] = useState(false);
+  const [draftName, setDraftName] = useState(DEFAULT_PROFILE.chefName);
   const handleToggleSettings = useCallback(() => setSettingsOpen((open) => !open), []);
 
   const { level, currentXp } = getLevelFromXp(profile.xp);
@@ -110,6 +118,35 @@ export function useProgressViewModel(
     },
     [profile.soundEnabled, progUseCases]
   );
+
+  const handleStartEditName = useCallback(() => {
+    setDraftName(profile.chefName);
+    setEditingName(true);
+  }, [profile.chefName]);
+
+  const handleDraftNameChange = useCallback((value: string) => {
+    setDraftName(value);
+  }, []);
+
+  const handleCancelEditName = useCallback(() => {
+    setEditingName(false);
+    setDraftName(profile.chefName);
+  }, [profile.chefName]);
+
+  const handleSaveName = useCallback(() => {
+    void (async () => {
+      try {
+        const updated = await progUseCases.updateChefName(draftName);
+        setProfile(updated);
+        setEditingName(false);
+        progUseCases.playSound("success", updated.soundEnabled);
+      } catch (err: unknown) {
+        if (err instanceof DomainError) {
+          setError(err.message);
+        }
+      }
+    })();
+  }, [draftName, progUseCases]);
 
   const handleRequestReset = useCallback(() => {
     setConfirmReset(true);
@@ -144,6 +181,8 @@ export function useProgressViewModel(
       level,
       currentXp,
       settingsOpen,
+      editingName,
+      draftName,
       totalStars,
       maxStars: GAME_WORLDS.length * 3,
       totalCorrect,
@@ -155,6 +194,10 @@ export function useProgressViewModel(
       handleNavigate,
       handleToggleSound,
       handleToggleSettings,
+      handleStartEditName,
+      handleDraftNameChange,
+      handleSaveName,
+      handleCancelEditName,
       handleSelectTab,
       handleRequestReset,
       handleCancelReset,

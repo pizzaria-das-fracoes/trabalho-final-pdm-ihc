@@ -41,8 +41,6 @@ const makeHomeMock = (
     loading: false,
     error: null,
     activeRoute: "/home",
-    editingName: false,
-    draftName: DEFAULT_PROFILE.chefName,
     level: 1,
     currentXp: 40,
     totalStars: 5,
@@ -55,9 +53,6 @@ const makeHomeMock = (
   {
     handleNavigate: jest.fn(),
     handleToggleSound: jest.fn(),
-    handleStartEditName: jest.fn(),
-    handleDraftNameChange: jest.fn(),
-    handleSaveName: jest.fn(),
     ...actionOverrides
   }
 ];

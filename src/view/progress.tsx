@@ -1,4 +1,4 @@
-import { FlatList, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { FlatList, Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
 import { ChefIdentity } from "@/view/components/chefIdentity";
 import { ActionButton } from "@/view/components/actionButton";
 import { PizzaAvatar } from "@/view/components/pizzaAvatar";
@@ -21,6 +21,31 @@ const ProgressScreen = () => {
         <View style={styles.section}>
           <Text style={styles.heading}>Configurações</Text>
           <ActionButton label={state.profile.soundEnabled ? "Desligar sons do jogo" : "Ligar sons do jogo"} variant="outline" onPress={actions.handleToggleSound} />
+          {state.editingName ? (
+            <View style={styles.nameEditBox}>
+              <Text style={styles.metricLabel}>Nome do Chef</Text>
+              <TextInput
+                value={state.draftName}
+                onChangeText={actions.handleDraftNameChange}
+                accessibilityLabel="Nome do Chef"
+                placeholder="Nome do Chef"
+                placeholderTextColor={theme.color.onSurfaceMuted}
+                style={styles.nameInput}
+                maxLength={24}
+                autoCapitalize="words"
+              />
+              <View style={styles.confirmRow}>
+                <View style={styles.confirmBtnWrap}>
+                  <ActionButton label="Salvar" variant="primary" size="sm" onPress={actions.handleSaveName} />
+                </View>
+                <View style={styles.confirmBtnWrap}>
+                  <ActionButton label="Cancelar" variant="outline" size="sm" onPress={actions.handleCancelEditName} />
+                </View>
+              </View>
+            </View>
+          ) : (
+            <ActionButton label="Editar nome" variant="outline" onPress={actions.handleStartEditName} />
+          )}
           <ActionButton label="Fechar configurações" variant="outline" onPress={actions.handleToggleSettings} />
         </View>
       )}
@@ -306,6 +331,20 @@ const styles = StyleSheet.create({
   },
   confirmBtnWrap: {
     width: 104
+  },
+  nameEditBox: {
+    gap: theme.space.sm
+  },
+  nameInput: {
+    minHeight: theme.touchTarget,
+    paddingHorizontal: theme.space.md,
+    borderRadius: theme.shape.md,
+    backgroundColor: theme.color.surfaceLow,
+    borderWidth: 1.5,
+    borderColor: theme.color.outlineVariant,
+    fontFamily: theme.font.body,
+    fontSize: 15,
+    color: theme.color.onSurface
   }
 });
 
