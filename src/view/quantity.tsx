@@ -79,8 +79,6 @@ const QuantityScreen = () => {
             scrollEnabled={false}
             renderItem={({ item: groupIdx }) => {
               const active = state.selectedGroups.includes(groupIdx);
-              const circleSize =
-                state.challenge.denominator >= 5 && !isWide ? 14 : isCompact ? 16 : 20;
 
               return (
                 <Pressable
@@ -237,9 +235,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: theme.space.smPlus,
     alignItems: "stretch"
-  },
-  traySpacer: {
-    flex: 1
   },
   trayCard: {
     flex: 1,
