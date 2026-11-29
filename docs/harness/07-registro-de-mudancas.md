@@ -300,3 +300,13 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 - **Verificações:** `npm run check` — **PASSOU**; `npm test -- --runInBand --coverage` — **PASSOU** (Cobertura: Statements 92.03%, Branches 80.09%, Functions 92.43%, Lines 93.86%); `git diff --check` — **PASSOU**.
 - **Evidência:** resultados reais em 29/11/2026.
 - **Riscos e pendências:** validação física Android pendente (G1 aberto); sem push.
+
+### CHG-028 — Auditoria final de estabilidade e desempenho
+
+- **Data:** 29/11/2026
+- **Escopo:** auditoria de estabilidade/desempenho antes da entrega. Verificados: timers/intervals e limpeza (`useMemoryViewModel` limpa `timerRef` no desmonte; `useArcadeViewModel` limpa `revealTimerRef` e `setInterval`; `pizzaAvatar` para o loop de animação); ciclo de vida do áudio (`ExpoSoundService` com players nativos cacheados e `dispose` disponível); atualizações assíncronas após desmontagem (adicionadas guardas `mounted` em `useKitchenViewModel` e `useChefGamesViewModel`); FlatList (coleções reais, sem item único, sem aninhamento na mesma direção); persistência (infra inalterada); Modo Treino (encerra por vidas; saída por navegação sem perder vidas); dependências (`npm ls` íntegro). Correção real aplicada: setState após desmontagem em `useKitchenViewModel`/`useChefGamesViewModel`.
+- **Rastreabilidade:** qualidade/estabilidade → auditoria final → T: `npm run check`, `npm test -- --runInBand --coverage`, `git diff --check` → EV: resultados listados. Validação física Android: **NÃO EXECUTADO**.
+- **Arquivos:** `src/viewmodel/useKitchenViewModel.ts`; `src/viewmodel/useChefGamesViewModel.ts`; `docs/harness/07-registro-de-mudancas.md`; `docs/harness/04-checklist-entrega.md`.
+- **Verificações:** `npm run check` — **PASSOU**; `npm test -- --runInBand --coverage` — **PASSOU**; `git diff --check` — **PASSOU**.
+- **Evidência:** resultados reais em 29/11/2026.
+- **Riscos e pendências:** suspeitas que dependem de validação física (cortes de conteúdo em telas pequenas; desempenho real; ciclo de vida do áudio em sessões prolongadas) não confirmadas; G1 aberto; sem push.
