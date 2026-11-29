@@ -16,6 +16,7 @@ export type MemoryResetTarget = "restart" | "levels" | null;
 
 export type MemoryState = {
   profile: PlayerProfile;
+  loading: boolean;
   activeRoute: string;
   difficulty: MemoryDifficulty;
   difficulties: typeof MEMORY_DIFFICULTIES;
@@ -71,6 +72,7 @@ export function useMemoryViewModel(
   const [feedbackText, setFeedbackText] = useState("Vire duas cartas com frações equivalentes!");
   const [fatinhoMood, setFatinhoMood] = useState<"happy" | "excited" | "thinking">("happy");
   const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const clearPendingTimer = useCallback(() => {
@@ -89,6 +91,8 @@ export function useMemoryViewModel(
       if (err instanceof DomainError) {
         setError(err.message);
       }
+    } finally {
+      setLoading(false);
     }
   }, [progUseCases]);
 
@@ -289,6 +293,7 @@ export function useMemoryViewModel(
   return [
     {
       profile,
+      loading,
       activeRoute: pathname,
       difficulty,
       difficulties: MEMORY_DIFFICULTIES,

@@ -10,6 +10,7 @@ import type { IProgressUseCases } from "@/usecase/iProgressUseCases";
 
 export type MonsterState = {
   profile: PlayerProfile;
+  loading: boolean;
   activeRoute: string;
   challenge: MonsterChallenge;
   roundIndex: number;
@@ -22,6 +23,7 @@ export type MonsterState = {
   feedback: { correct: boolean; message: string; xp?: number } | null;
   completed: boolean;
   earnedStars: number;
+  mistakes: number;
   error: string | null;
 };
 
@@ -62,6 +64,7 @@ export function useMonsterViewModel(
   const [completed, setCompleted] = useState(false);
   const [earnedStars, setEarnedStars] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
     try {
@@ -72,6 +75,8 @@ export function useMonsterViewModel(
       if (err instanceof DomainError) {
         setError(err.message);
       }
+    } finally {
+      setLoading(false);
     }
   }, [progUseCases]);
 
@@ -187,13 +192,22 @@ export function useMonsterViewModel(
           xp: reward.xpEarned,
           message: challenge.reactionSuccess
         });
+
+        // Se for a última rodada e acertou, completa a sessão
+        if (roundIndex === challenges.length - 1) {
+          const stars = actUseCases.computeStars(mistakes);
+          setEarnedStars(stars);
+          await progUseCases.awardWorldStars("monster", stars);
+          progUseCases.playSound("fanfare", profile.soundEnabled);
+          setCompleted(true);
+        }
       } catch (err: unknown) {
         if (err instanceof DomainError) {
           setError(err.message);
         }
       }
     })();
-  }, [actUseCases, challenge, denominator, profile.soundEnabled, progUseCases, totalSelected]);
+  }, [actUseCases, challenge, challenges, denominator, mistakes, profile.soundEnabled, progUseCases, roundIndex, totalSelected]);
 
   const handleNextRound = useCallback(() => {
     void (async () => {
@@ -239,6 +253,7 @@ export function useMonsterViewModel(
   return [
     {
       profile,
+      loading,
       activeRoute: pathname,
       challenge,
       roundIndex,
@@ -251,6 +266,7 @@ export function useMonsterViewModel(
       feedback,
       completed,
       earnedStars,
+      mistakes,
       error
     },
     {

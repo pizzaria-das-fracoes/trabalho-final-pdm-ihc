@@ -1,0 +1,277 @@
+import { act, renderHook, waitFor } from "@testing-library/react-native";
+import { useLocalSearchParams, usePathname, useRouter } from "expo-router";
+import { MemoryProgressDataSource } from "@/infra/datasources/memoryProgressDataSource";
+import { MemorySoundService } from "@/infra/services/memorySoundService";
+import { DomainError, ValidationError } from "@/model/errors";
+import { ActivityUseCases } from "@/usecase/activityUseCases";
+import { ProgressUseCases } from "@/usecase/progressUseCases";
+import { useLessonViewModel } from "@/viewmodel/useLessonViewModel";
+
+const setup = (lessonId = "u1-romanos") => {
+  const ds = new MemoryProgressDataSource();
+  const sound = new MemorySoundService();
+  const progUseCases = new ProgressUseCases(ds, sound);
+  const actUseCases = new ActivityUseCases();
+  return { ds, sound, progUseCases, actUseCases };
+};
+
+describe("Hook useLessonViewModel", () => {
+  const push = jest.fn();
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    jest.mocked(useRouter).mockReturnValue({
+      push,
+      replace: jest.fn(),
+      back: jest.fn()
+    } as never);
+    jest.mocked(usePathname).mockReturnValue("/lesson/u1-romanos");
+    jest.mocked(useLocalSearchParams).mockReturnValue({ id: "u1-romanos", origin: "adventure" });
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it("carrega sessão de lição e exibe primeira questão", async () => {
+    const { progUseCases, actUseCases, sound } = setup();
+    const { result } = await renderHook(() => useLessonViewModel(progUseCases, actUseCases, "u1-romanos"));
+
+    await waitFor(() => expect(result.current[0].loading).toBe(false));
+
+    expect(result.current[0].session.lessonId).toBe("u1-romanos");
+    expect(result.current[0].roundIndex).toBe(0);
+    expect(result.current[0].totalRounds).toBeGreaterThan(0);
+    expect(result.current[0].question!).toBeDefined();
+    expect(result.current[0].question!.id).toBeDefined();
+    expect(result.current[0].question!.prompt).toBeDefined();
+    expect(result.current[0].question!.options).toBeDefined();
+    expect(result.current[0].question!.options.length).toBeGreaterThan(0);
+    expect(result.current[0].selectedAnswer).toBeNull();
+    expect(result.current[0].feedback).toBeNull();
+    expect(result.current[0].completed).toBe(false);
+  });
+
+  it("responde corretamente e avança para próxima questão", async () => {
+    const { progUseCases, actUseCases, sound } = setup();
+    const { result } = await renderHook(() => useLessonViewModel(progUseCases, actUseCases, "u1-romanos"));
+
+    await waitFor(() => expect(result.current[0].loading).toBe(false));
+
+    await act(async () => {
+      result.current[1].handleSelectAnswer(question.expected);
+    });
+    await act(async () => {
+      result.current[1].handleSubmit();
+    });
+
+    await waitFor(() => expect(result.current[0].feedback).toBeDefined());
+    expect(result.current[0].feedback?.correct).toBe(true);
+    expect(result.current[0].feedback?.message).toContain(question.explanation);
+    expect(result.current[0].sessionXpEarned).toBeGreaterThan(0);
+    expect(result.current[0].sessionCoinsEarned).toBeGreaterThan(0);
+
+    await act(async () => {
+      result.current[1].handleNextRound();
+    });
+
+    expect(result.current[0].roundIndex).toBe(1);
+    expect(result.current[0].selectedAnswer).toBeNull();
+    expect(result.current[0].feedback).toBeNull();
+    expect(result.current[0].wrongAttempts).toEqual([]);
+  });
+
+  it("resposta incorreta incrementa erros e mostra dica", async () => {
+    const { progUseCases, actUseCases, sound } = setup();
+    const { result } = await renderHook(() => useLessonViewModel(progUseCases, actUseCases, "u1-romanos"));
+
+    await waitFor(() => expect(result.current[0].loading).toBe(false));
+
+    const wrongAnswer = question!.options!.find(o => o !== question.expected)!;
+
+    await act(async () => {
+      result.current[1].handleSelectAnswer(wrongAnswer);
+    });
+    await act(async () => {
+      result.current[1].handleSubmit();
+    });
+
+    await waitFor(() => expect(result.current[0].feedback).toBeDefined());
+    expect(result.current[0].feedback?.correct).toBe(false);
+    expect(result.current[0].feedback?.message).toContain("Dica:");
+    expect(result.current[0].mistakes).toBe(1);
+    expect(result.current[0].wrongAttempts).toContain(wrongAnswer);
+  });
+
+  it("não permite submeter sem selecionar resposta", async () => {
+    const { progUseCases, actUseCases, sound } = setup();
+    const { result } = await renderHook(() => useLessonViewModel(progUseCases, actUseCases, "u1-romanos"));
+
+    await waitFor(() => expect(result.current[0].loading).toBe(false));
+
+    await act(async () => {
+      result.current[1].handleSubmit();
+    });
+
+    expect(result.current[0].feedback).toBeNull();
+  });
+
+  it("não permite submeter após feedback correto", async () => {
+    const { progUseCases, actUseCases, sound } = setup();
+    const { result } = await renderHook(() => useLessonViewModel(progUseCases, actUseCases, "u1-romanos"));
+
+    await waitFor(() => expect(result.current[0].loading).toBe(false));
+
+    await act(async () => {
+      result.current[1].handleSelectAnswer(question.expected);
+      result.current[1].handleSubmit();
+    });
+    await waitFor(() => expect(result.current[0].feedback?.correct).toBe(true));
+
+    await act(async () => {
+      result.current[1].handleSubmit();
+    });
+
+    expect(result.current[0].feedback?.correct).toBe(true);
+  });
+
+  it("completa sessão e ganha estrelas ao acertar todas", async () => {
+    const { progUseCases, actUseCases, sound } = setup();
+    const { result } = await renderHook(() => useLessonViewModel(progUseCases, actUseCases, "u1-romanos"));
+
+    await waitFor(() => expect(result.current[0].loading).toBe(false));
+
+    const totalRounds = result.current[0].totalRounds;
+    for (let i = 0; i < totalRounds; i++) {
+      await act(async () => {
+        result.current[1].handleSelectAnswer(question.expected);
+        result.current[1].handleSubmit();
+      });
+      await waitFor(() => expect(result.current[0].feedback?.correct).toBe(true));
+
+      if (i < totalRounds - 1) {
+        await act(async () => {
+          result.current[1].handleNextRound();
+        });
+      }
+    }
+
+    await waitFor(() => expect(result.current[0].completed).toBe(true));
+    expect(result.current[0].earnedStars).toBeGreaterThan(0);
+    expect(result.current[0].isFirstClear).toBe(true);
+  });
+
+  it("reinicia sessão corretamente", async () => {
+    const { progUseCases, actUseCases, sound } = setup();
+    const { result } = await renderHook(() => useLessonViewModel(progUseCases, actUseCases, "u1-romanos"));
+
+    await waitFor(() => expect(result.current[0].loading).toBe(false));
+
+    await act(async () => {
+      result.current[1].handleSelectAnswer(question.expected);
+      result.current[1].handleSubmit();
+    });
+    await waitFor(() => expect(result.current[0].feedback?.correct).toBe(true));
+
+    await act(async () => {
+      result.current[1].handleRestart();
+    });
+
+    expect(result.current[0].roundIndex).toBe(0);
+    expect(result.current[0].selectedAnswer).toBeNull();
+    expect(result.current[0].feedback).toBeNull();
+    expect(result.current[0].completed).toBe(false);
+    expect(result.current[0].earnedStars).toBe(0);
+    expect(result.current[0].mistakes).toBe(0);
+    expect(result.current[0].wrongAttempts).toEqual([]);
+  });
+
+  it("volta ao mapa corretamente", async () => {
+    const { progUseCases, actUseCases, sound } = setup();
+    const { result } = await renderHook(() => useLessonViewModel(progUseCases, actUseCases, "u1-romanos"));
+
+    await waitFor(() => expect(result.current[0].loading).toBe(false));
+
+    await act(async () => {
+      result.current[1].handleBackToMap();
+    });
+
+    expect(push).toHaveBeenCalledWith("/adventure");
+    expect(sound.played).toContain("pop");
+  });
+
+  it("alterna som corretamente", async () => {
+    const { progUseCases, actUseCases, sound } = setup();
+    const { result } = await renderHook(() => useLessonViewModel(progUseCases, actUseCases, "u1-romanos"));
+
+    await waitFor(() => expect(result.current[0].loading).toBe(false));
+
+    await act(async () => {
+      result.current[1].handleToggleSound();
+    });
+    await waitFor(() => expect(result.current[0].profile.soundEnabled).toBe(false));
+
+    await act(async () => {
+      result.current[1].handleToggleSound();
+    });
+    await waitFor(() => expect(result.current[0].profile.soundEnabled).toBe(true));
+  });
+
+  it("não permite resposta após completar sessão", async () => {
+    const { progUseCases, actUseCases, sound } = setup();
+    const { result } = await renderHook(() => useLessonViewModel(progUseCases, actUseCases, "u1-romanos"));
+
+    await waitFor(() => expect(result.current[0].loading).toBe(false));
+
+    const totalRounds = result.current[0].totalRounds;
+    for (let i = 0; i < totalRounds; i++) {
+      await act(async () => {
+        result.current[1].handleSelectAnswer(question.expected);
+        result.current[1].handleSubmit();
+      });
+      await waitFor(() => expect(result.current[0].feedback?.correct).toBe(true));
+      if (i < totalRounds - 1) {
+        await act(async () => {
+          result.current[1].handleNextRound();
+        });
+      }
+    }
+
+    await waitFor(() => expect(result.current[0].completed).toBe(true));
+
+    await act(async () => {
+      result.current[1].handleSelectAnswer(question.expected);
+      result.current[1].handleSubmit();
+    });
+
+    expect(result.current[0].feedback?.correct).toBe(true);
+  });
+
+  it("captura DomainError ao carregar progresso", async () => {
+    const { progUseCases, actUseCases, sound } = setup();
+    jest.spyOn(progUseCases, "loadProgress").mockRejectedValueOnce(new DomainError("Falha ao ler lição"));
+
+    const { result } = await renderHook(() => useLessonViewModel(progUseCases, actUseCases, "u1-romanos"));
+
+    await waitFor(() => expect(result.current[0].error).toBe("Falha ao ler lição"));
+  });
+
+  it("não permite selecionar resposta após feedback correto", async () => {
+    const { progUseCases, actUseCases, sound } = setup();
+    const { result } = await renderHook(() => useLessonViewModel(progUseCases, actUseCases, "u1-romanos"));
+
+    await waitFor(() => expect(result.current[0].loading).toBe(false));
+
+    await act(async () => {
+      result.current[1].handleSelectAnswer(question.expected);
+      result.current[1].handleSubmit();
+    });
+    await waitFor(() => expect(result.current[0].feedback?.correct).toBe(true));
+
+    await act(async () => {
+      result.current[1].handleSelectAnswer("outra resposta");
+    });
+
+    expect(result.current[0].selectedAnswer).toBe(question.expected);
+  });
+});

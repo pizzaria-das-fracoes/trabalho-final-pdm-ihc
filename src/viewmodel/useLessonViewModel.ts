@@ -10,6 +10,7 @@ import type { IProgressUseCases } from "@/usecase/iProgressUseCases";
 
 export type LessonState = {
   profile: PlayerProfile;
+  loading: boolean;
   activeRoute: string;
   originRoute: string;
   session: LessonSessionSpec;
@@ -24,6 +25,7 @@ export type LessonState = {
   isFirstClear: boolean;
   sessionXpEarned: number;
   sessionCoinsEarned: number;
+  mistakes: number;
   error: string | null;
 };
 
@@ -69,6 +71,7 @@ export function useLessonViewModel(
   const [sessionXpEarned, setSessionXpEarned] = useState(0);
   const [sessionCoinsEarned, setSessionCoinsEarned] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     setSession(actUseCases.createLessonSession(lessonId));
@@ -93,6 +96,8 @@ export function useLessonViewModel(
       if (err instanceof DomainError) {
         setError(err.message);
       }
+    } finally {
+      setLoading(false);
     }
   }, [progUseCases]);
 
@@ -243,6 +248,7 @@ export function useLessonViewModel(
   return [
     {
       profile,
+      loading,
       activeRoute: pathname,
       originRoute,
       session,
@@ -257,6 +263,7 @@ export function useLessonViewModel(
       isFirstClear,
       sessionXpEarned,
       sessionCoinsEarned,
+      mistakes,
       error
     },
     {
