@@ -26,6 +26,13 @@ describe("Hook useMonsterViewModel", () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    jest.mocked(useRouter).mockReturnValue({
+      push,
+      replace: jest.fn(),
+      back: jest.fn()
+    } as never);
+    jest.mocked(usePathname).mockReturnValue("/monster");
+    jest.mocked(useLocalSearchParams).mockReturnValue({ origin: "adventure" });
   });
 
   afterEach(() => {
@@ -304,13 +311,21 @@ describe("Hook useMonsterViewModel", () => {
 
     for (let round = 0; round < 5; round++) {
       const challenge = result.current[0].challenge;
-      const correctTotal = challenge.targetNumerator;
+      const denominator = challenge.requiredDenominator ?? challenge.targetDenominator;
+      const correctTotal =
+        challenge.targetNumerator * (denominator / challenge.targetDenominator);
+
+      await act(async () => {
+        result.current[1].handleSetDenominator(denominator);
+      });
+      await waitFor(() => expect(result.current[0].denominator).toBe(denominator));
 
       for (let i = 0; i < correctTotal; i++) {
         await act(async () => {
           result.current[1].handleToggleSlice1(i);
         });
       }
+      await waitFor(() => expect(result.current[0].totalSelected).toBe(correctTotal));
 
       await act(async () => {
         result.current[1].handleFeedMonster();
@@ -322,6 +337,7 @@ describe("Hook useMonsterViewModel", () => {
         await act(async () => {
           result.current[1].handleNextRound();
         });
+        await waitFor(() => expect(result.current[0].roundIndex).toBe(round + 1));
       }
     }
 
