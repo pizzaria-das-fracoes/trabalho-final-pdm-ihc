@@ -24,6 +24,8 @@ export type ProgressState = {
   tab: ProgressTab;
   confirmReset: boolean;
   level: number;
+  currentXp: number;
+  settingsOpen: boolean;
   totalStars: number;
   maxStars: number;
   totalCorrect: number;
@@ -35,6 +37,7 @@ export type ProgressState = {
 export type ProgressActions = {
   handleNavigate: (route: string) => void;
   handleToggleSound: () => void;
+  handleToggleSettings: () => void;
   handleSelectTab: (next: ProgressTab) => void;
   handleRequestReset: () => void;
   handleCancelReset: () => void;
@@ -75,8 +78,11 @@ export function useProgressViewModel(
     });
   }, [load, progUseCases]);
 
-  const { level } = getLevelFromXp(profile.xp);
-  const totalStars = Object.values(profile.worldStars).reduce((a, b) => a + b, 0);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const handleToggleSettings = useCallback(() => setSettingsOpen((open) => !open), []);
+
+  const { level, currentXp } = getLevelFromXp(profile.xp);
+  const totalStars = GAME_WORLDS.reduce((sum, world) => sum + (profile.worldStars[world.id] ?? 0), 0);
   const totalCorrect = attempts.filter((a) => a.correct).length;
   const activeTitle =
     TITLE_SHOP.find((t) => t.id === profile.equippedTitle)?.name ?? "Aprendiz do Forno";
@@ -136,6 +142,8 @@ export function useProgressViewModel(
       tab,
       confirmReset,
       level,
+      currentXp,
+      settingsOpen,
       totalStars,
       maxStars: GAME_WORLDS.length * 3,
       totalCorrect,
@@ -146,6 +154,7 @@ export function useProgressViewModel(
     {
       handleNavigate,
       handleToggleSound,
+      handleToggleSettings,
       handleSelectTab,
       handleRequestReset,
       handleCancelReset,

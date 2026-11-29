@@ -1,4 +1,4 @@
-import { type Href, usePathname, useRouter } from "expo-router";
+import { type Href, usePathname, useRouter, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { activityUseCases, progressUseCases } from "@/di/container";
 import type { PizzaOrderChallenge } from "@/model/entities/game";
@@ -38,6 +38,7 @@ export function usePizzaViewModel(
   actUseCases: IActivityUseCases = activityUseCases
 ): [PizzaState, PizzaActions] {
   const router = useRouter();
+  const { origin } = useLocalSearchParams<{ origin?: string }>();
   const pathname = usePathname();
   const [profile, setProfile] = useState<PlayerProfile>(DEFAULT_PROFILE);
   const [challenges, setChallenges] = useState<PizzaOrderChallenge[]>(() =>
@@ -85,8 +86,8 @@ export function usePizzaViewModel(
 
   const handleBackToMap = useCallback(() => {
     progUseCases.playSound("pop", profile.soundEnabled);
-    router.push("/home" as Href);
-  }, [profile.soundEnabled, progUseCases, router]);
+    router.push((origin === "adventure" ? "/adventure" : "/home") as Href);
+  }, [origin, profile.soundEnabled, progUseCases, router]);
 
   const handleToggleSound = useCallback(() => {
     const nextEnabled = !profile.soundEnabled;

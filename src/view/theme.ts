@@ -1,5 +1,5 @@
 import type { GameWorld } from "@/model/entities/game";
-import type { ItemRarity, ToppingId } from "@/model/entities/progress";
+import type { IngredientId, ItemRarity, ToppingId } from "@/model/entities/progress";
 
 // Paleta primitiva interna — NÃO exportar
 const palette = {
@@ -78,6 +78,76 @@ const palette = {
   scrimInk: "rgba(38,25,17,0.3)"
 } as const;
 
+const adventurePalette = {
+  // Paleta principal solicitada
+  chocolate900: "#392318", // Marrom chocolate
+  chocolate950: "#26160F",
+  chocolate800: "#4E3224",
+  chocolate600: "#755240",
+  chocolate400: "#A8846D",
+  tomatoOrange: "#E34B13", // Laranja tomate
+  tomatoOrangeDark: "#B93809",
+  tomatoOrangeSoft: "#FFE6D8",
+  tomatoOrangeBorder: "#F7A484",
+  cheeseGold: "#FFB51B", // Dourado queijo
+  cheeseGoldDark: "#D68E00",
+  cheeseGoldSoft: "#FFF2C7",
+  cheeseGoldBorder: "#FFD670",
+  doughCream: "#FFF0D8", // Creme massa
+  doughCreamMid: "#F7DFBE",
+  doughCreamDark: "#E8C69A",
+  doughCreamEdge: "#D9B282",
+  warmWhite: "#FFFDF7", // Branco quente
+  warmSurfaceLow: "#FFF7EA",
+  basilGreen: "#229447", // Verde manjericão
+  basilGreenDark: "#176E33",
+  basilGreenSoft: "#DCF7E4",
+  basilGreenBorder: "#8CD9A5",
+  basilGreenInk: "#114F24",
+  tomatoRed: "#D64535", // Vermelho tomate
+  tomatoRedDark: "#A32A1D",
+  tomatoRedSoft: "#FDE3DF",
+  tomatoRedBorder: "#F29C92",
+
+  // Madeira e forno da cozinha
+  woodLight: "#C98C52",
+  woodMid: "#A66A38",
+  woodDark: "#7C4A22",
+  woodEdge: "#593215",
+  ovenBrick: "#B8492A",
+  ovenGlow: "#FF9F1C",
+  roadSand: "#E4C394",
+  roadBorder: "#BE925A",
+
+  // Monstrinho & Roxo mágico para frações equivalentes / acentos secundários
+  monsterBlue: "#2693D6",
+  monsterBlueDark: "#176CA3",
+  monsterBelly: "#9BE0FA",
+  magicViolet: "#6842C2",
+  magicVioletDark: "#4B2B96",
+  magicVioletSoft: "#EFE9FF",
+  magicVioletBorder: "#C5B2F5",
+  magicVioletInk: "#351E6E",
+
+  // Suporte ingredientes
+  oliveDark: "#245C2E",
+  mushroomCap: "#EEDCC5",
+  mushroomStem: "#FFF8EC",
+  berryPink: "#E84B8A",
+  berryBlue: "#4E68D9",
+  berryMint: "#30B88A",
+  cheeseYellow: "#FFE055",
+  sauceWarm: "#E85D2A",
+
+  white: "#FFFFFF",
+  transparent: "transparent",
+  scrimLight: "rgba(57,35,24,0.22)",
+  scrimInk: "rgba(57,35,24,0.34)",
+  scrimOverlay: "rgba(38,22,15,0.62)",
+  skySoft: "#E6F4FF",
+  skyBorder: "#9FD1F5"
+} as const;
+
 export const theme = {
   color: {
     canvas: palette.warm100,
@@ -145,7 +215,21 @@ export const theme = {
     white: palette.white,
     transparent: palette.transparent,
     segmentedBorder: palette.scrimLight,
-    rulerMidline: palette.scrimInk
+    rulerMidline: palette.scrimInk,
+    woodLight: adventurePalette.woodLight,
+    woodMid: adventurePalette.woodMid,
+    woodDark: adventurePalette.woodDark,
+    woodEdge: adventurePalette.woodEdge,
+    ovenBrick: adventurePalette.ovenBrick,
+    ovenGlow: adventurePalette.ovenGlow,
+    roadSand: adventurePalette.roadSand,
+    roadBorder: adventurePalette.roadBorder,
+    monsterBody: adventurePalette.monsterBlue,
+    monsterEdge: adventurePalette.monsterBlueDark,
+    monsterBelly: adventurePalette.monsterBelly,
+    skySoft: adventurePalette.skySoft,
+    skyBorder: adventurePalette.skyBorder,
+    overlayScrim: adventurePalette.scrimOverlay
   },
   font: {
     display: "Fredoka_700Bold",
@@ -257,7 +341,10 @@ export const pizzaSvgColors = {
   mushroomStem: palette.warm75,
   mushroomCap: palette.amber100,
   mushroomHerb: palette.green400,
-  basilFill: palette.green500
+  basilFill: palette.green500,
+  tomatoFill: adventurePalette.tomatoRed,
+  tomatoSeed: adventurePalette.cheeseGoldSoft,
+  cheeseBubble: adventurePalette.cheeseGoldDark
 } as const;
 
 export const avatarSvgColors = {
@@ -270,7 +357,9 @@ export const avatarSvgColors = {
   crownGold: palette.amber500,
   capPrimary: palette.indigo600,
   capBrim: palette.indigo800,
-  ink: palette.brown925
+  ink: palette.brown925,
+  limb: adventurePalette.chocolate900,
+  shoe: adventurePalette.tomatoOrange
 } as const;
 
 export const heartSvgColors = {
@@ -278,4 +367,107 @@ export const heartSvgColors = {
   empty: palette.warm500,
   shine: palette.red300,
   stroke: palette.brown925
+} as const;
+
+export const unitThemeColors: Record<
+  GameWorld["accent"],
+  { headerBg: string; headerEdge: string; headerText: string; badgeBg: string; softBg: string; border: string; ink: string }
+> = {
+  action: {
+    headerBg: adventurePalette.tomatoOrange,
+    headerEdge: adventurePalette.tomatoOrangeDark,
+    headerText: adventurePalette.white,
+    badgeBg: adventurePalette.tomatoOrangeDark,
+    softBg: adventurePalette.tomatoOrangeSoft,
+    border: adventurePalette.tomatoOrangeBorder,
+    ink: adventurePalette.tomatoOrangeDark
+  },
+  success: {
+    headerBg: adventurePalette.basilGreen,
+    headerEdge: adventurePalette.basilGreenDark,
+    headerText: adventurePalette.white,
+    badgeBg: adventurePalette.basilGreenDark,
+    softBg: adventurePalette.basilGreenSoft,
+    border: adventurePalette.basilGreenBorder,
+    ink: adventurePalette.basilGreenInk
+  },
+  magic: {
+    headerBg: adventurePalette.magicViolet,
+    headerEdge: adventurePalette.magicVioletDark,
+    headerText: adventurePalette.white,
+    badgeBg: adventurePalette.magicVioletDark,
+    softBg: adventurePalette.magicVioletSoft,
+    border: adventurePalette.magicVioletBorder,
+    ink: adventurePalette.magicVioletInk
+  },
+  gold: {
+    headerBg: adventurePalette.cheeseGold,
+    headerEdge: adventurePalette.cheeseGoldDark,
+    headerText: adventurePalette.chocolate900,
+    badgeBg: adventurePalette.cheeseGoldDark,
+    softBg: adventurePalette.cheeseGoldSoft,
+    border: adventurePalette.cheeseGoldBorder,
+    ink: adventurePalette.chocolate900
+  }
+};
+
+export const ingredientVisualColors: Record<
+  IngredientId,
+  { chipBg: string; chipBorder: string; cheese: string; sauce: string; accent: string }
+> = {
+  cheese: {
+    chipBg: adventurePalette.cheeseGoldSoft,
+    chipBorder: adventurePalette.cheeseGold,
+    cheese: adventurePalette.cheeseGold,
+    sauce: adventurePalette.cheeseYellow,
+    accent: adventurePalette.cheeseGoldDark
+  },
+  tomato: {
+    chipBg: adventurePalette.tomatoRedSoft,
+    chipBorder: adventurePalette.tomatoRed,
+    cheese: adventurePalette.cheeseYellow,
+    sauce: adventurePalette.tomatoRed,
+    accent: adventurePalette.tomatoRedDark
+  },
+  pepperoni: {
+    chipBg: adventurePalette.tomatoOrangeSoft,
+    chipBorder: adventurePalette.tomatoOrange,
+    cheese: adventurePalette.cheeseYellow,
+    sauce: adventurePalette.sauceWarm,
+    accent: adventurePalette.tomatoRedDark
+  },
+  mushroom: {
+    chipBg: adventurePalette.warmSurfaceLow,
+    chipBorder: adventurePalette.woodMid,
+    cheese: adventurePalette.cheeseGoldSoft,
+    sauce: adventurePalette.woodLight,
+    accent: adventurePalette.chocolate800
+  },
+  olive: {
+    chipBg: adventurePalette.basilGreenSoft,
+    chipBorder: adventurePalette.basilGreen,
+    cheese: adventurePalette.cheeseYellow,
+    sauce: adventurePalette.basilGreen,
+    accent: adventurePalette.oliveDark
+  },
+  berry: {
+    chipBg: adventurePalette.magicVioletSoft,
+    chipBorder: adventurePalette.magicViolet,
+    cheese: adventurePalette.tomatoRedSoft,
+    sauce: adventurePalette.magicViolet,
+    accent: adventurePalette.berryPink
+  }
+};
+
+export const monsterSvgColors = {
+  body: adventurePalette.monsterBlue,
+  bodyShade: adventurePalette.monsterBlueDark,
+  belly: adventurePalette.monsterBelly,
+  eyeWhite: adventurePalette.warmWhite,
+  horn: adventurePalette.cheeseGold,
+  mouth: adventurePalette.chocolate900,
+  tongue: adventurePalette.tomatoRed,
+  bib: adventurePalette.warmWhite,
+  bibAccent: adventurePalette.tomatoOrange,
+  ink: adventurePalette.chocolate900
 } as const;

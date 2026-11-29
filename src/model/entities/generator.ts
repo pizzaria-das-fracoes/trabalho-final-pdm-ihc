@@ -8,13 +8,17 @@ import {
   subtractFractions,
   toFiniteDecimal
 } from "@/model/entities/fraction";
-import type {
-  CompareChallenge,
-  NumberLineChallenge,
-  PizzaOrderChallenge,
-  QuantityChallenge,
-  QuizChallenge
+import {
+  MONSTER_CHALLENGES,
+  type CompareChallenge,
+  type MemoryCardSpec,
+  type MonsterChallenge,
+  type NumberLineChallenge,
+  type PizzaOrderChallenge,
+  type QuantityChallenge,
+  type QuizChallenge
 } from "@/model/entities/game";
+import type { IngredientId, MemoryDifficulty } from "@/model/entities/progress";
 
 const shuffle = <T>(items: readonly T[]): T[] => {
   const copy = [...items];
@@ -29,6 +33,16 @@ const pickUnique = <T>(items: readonly T[], count: number): T[] =>
   shuffle(items).slice(0, Math.min(count, items.length));
 
 const CUSTOMERS = ["Leo", "Maya", "Lucas", "Bia", "Téo", "Sofia", "Gabi", "Rafa", "Nina", "Caio"];
+
+type SimplePizzaSpec = {
+  kind: "simple" | "equivalent";
+  n: number;
+  d: number;
+  initialD: number;
+  allowCut: boolean;
+  ingredient: IngredientId;
+  label: string;
+};
 
 const PIZZA_RECIPES: Array<{
   n: number;
@@ -62,6 +76,88 @@ export const generatePizzaSession = (count = 4): PizzaOrderChallenge[] => {
     hint: r.allowCut
       ? `Ajuste para ${r.d} fatias com + ou - e pinte ${r.n} fatias (ou uma fração equivalente!).`
       : `A pizza tem ${r.d} fatias iguais. Pinte ${r.n} delas!`
+  }));
+};
+
+type MemoryPairSeed = {
+  pairId: string;
+  a: { kind: "pizza" | "fraction" | "decimal"; n: number; d: number; label: string };
+  b: { kind: "pizza" | "fraction" | "decimal"; n: number; d: number; label: string };
+};
+
+const MEMORY_SIMPLE_PAIRS: MemoryPairSeed[] = [
+  { pairId: "half", a: { kind: "pizza", n: 1, d: 2, label: "1/2" }, b: { kind: "fraction", n: 1, d: 2, label: "1/2" } },
+  { pairId: "quarter", a: { kind: "pizza", n: 1, d: 4, label: "1/4" }, b: { kind: "fraction", n: 1, d: 4, label: "1/4" } },
+  { pairId: "three-quarter", a: { kind: "pizza", n: 3, d: 4, label: "3/4" }, b: { kind: "fraction", n: 3, d: 4, label: "3/4" } },
+  { pairId: "two-thirds", a: { kind: "pizza", n: 2, d: 3, label: "2/3" }, b: { kind: "fraction", n: 2, d: 3, label: "2/3" } }
+];
+
+const MEMORY_EQUIV_PAIRS: MemoryPairSeed[] = [
+  { pairId: "eq-half-2-4", a: { kind: "pizza", n: 1, d: 2, label: "1/2" }, b: { kind: "fraction", n: 2, d: 4, label: "2/4" } },
+  { pairId: "eq-half-3-6", a: { kind: "pizza", n: 3, d: 6, label: "3/6" }, b: { kind: "pizza", n: 4, d: 8, label: "4/8" } },
+  { pairId: "eq-third-2-6", a: { kind: "pizza", n: 1, d: 3, label: "1/3" }, b: { kind: "fraction", n: 2, d: 6, label: "2/6" } },
+  { pairId: "eq-twothirds-4-6", a: { kind: "pizza", n: 2, d: 3, label: "2/3" }, b: { kind: "fraction", n: 4, d: 6, label: "4/6" } },
+  { pairId: "eq-3-4-6-8", a: { kind: "pizza", n: 3, d: 4, label: "3/4" }, b: { kind: "fraction", n: 6, d: 8, label: "6/8" } },
+  { pairId: "eq-1-4-2-8", a: { kind: "pizza", n: 1, d: 4, label: "1/4" }, b: { kind: "fraction", n: 2, d: 8, label: "2/8" } },
+  { pairId: "eq-2-5-4-10", a: { kind: "pizza", n: 2, d: 5, label: "2/5" }, b: { kind: "fraction", n: 4, d: 10, label: "4/10" } },
+  { pairId: "eq-1-5-2-10", a: { kind: "pizza", n: 1, d: 5, label: "1/5" }, b: { kind: "fraction", n: 2, d: 10, label: "2/10" } }
+];
+
+const MEMORY_SPECIAL_PAIRS: MemoryPairSeed[] = [
+  { pairId: "sp-half", a: { kind: "pizza", n: 1, d: 2, label: "1/2" }, b: { kind: "decimal", n: 1, d: 2, label: "0,5" } },
+  { pairId: "sp-quarter", a: { kind: "fraction", n: 1, d: 4, label: "1/4" }, b: { kind: "decimal", n: 1, d: 4, label: "0,25" } },
+  { pairId: "sp-three-quarter", a: { kind: "pizza", n: 3, d: 4, label: "3/4" }, b: { kind: "decimal", n: 3, d: 4, label: "0,75" } },
+  { pairId: "sp-fifth", a: { kind: "fraction", n: 1, d: 5, label: "1/5" }, b: { kind: "decimal", n: 1, d: 5, label: "0,2" } },
+  { pairId: "sp-two-fifths", a: { kind: "pizza", n: 2, d: 5, label: "2/5" }, b: { kind: "decimal", n: 2, d: 5, label: "0,4" } },
+  { pairId: "sp-eq-half", a: { kind: "fraction", n: 3, d: 6, label: "3/6" }, b: { kind: "pizza", n: 4, d: 8, label: "4/8" } }
+];
+
+export const generateMemoryDeck = (difficulty: MemoryDifficulty): MemoryCardSpec[] => {
+  let pairs: MemoryPairSeed[];
+  if (difficulty === "facil") {
+    pairs = pickUnique(MEMORY_SIMPLE_PAIRS, 3);
+  } else if (difficulty === "medio") {
+    pairs = pickUnique(MEMORY_EQUIV_PAIRS, 6);
+  } else if (difficulty === "dificil") {
+    pairs = pickUnique(MEMORY_EQUIV_PAIRS, 8);
+  } else {
+    pairs = pickUnique(MEMORY_SPECIAL_PAIRS, 6);
+  }
+
+  const cards: MemoryCardSpec[] = pairs.flatMap((pair, idx) => [
+    {
+      id: `mem-${pair.pairId}-a-${idx}`,
+      pairId: pair.pairId,
+      kind: pair.a.kind,
+      numerator: pair.a.n,
+      denominator: pair.a.d,
+      label: pair.a.label,
+      equivalentLabel: pair.b.label
+    },
+    {
+      id: `mem-${pair.pairId}-b-${idx}`,
+      pairId: pair.pairId,
+      kind: pair.b.kind,
+      numerator: pair.b.n,
+      denominator: pair.b.d,
+      label: pair.b.label,
+      equivalentLabel: pair.a.label
+    }
+  ]);
+
+  return shuffle(cards);
+};
+
+export const generateMonsterSession = (count = 5): MonsterChallenge[] => {
+  if (count <= MONSTER_CHALLENGES.length) {
+    return MONSTER_CHALLENGES.slice(0, count).map((c, idx) => ({
+      ...c,
+      id: `${c.id}-${Date.now()}-${idx}`
+    }));
+  }
+  return MONSTER_CHALLENGES.map((c, idx) => ({
+    ...c,
+    id: `${c.id}-${Date.now()}-${idx}`
   }));
 };
 
@@ -340,11 +436,32 @@ export const generateArcadeSession = (count = 7): ArcadeQuestion[] => {
     [3, 8]
   ];
   const sliceQuestions: ArcadeQuestion[] = pickUnique(sliceChoices, 3).map(([n, d], idx) => {
+    const correctFrac = fraction(n, d);
     const correct = `${n}/${d}`;
-    const alt1 = `${Math.max(1, d - n)}/${d}`;
-    const alt2 = `${n}/${d === 8 ? 6 : d + 1}`;
-    const opts = Array.from(new Set([correct, alt1, alt2]));
-    while (opts.length < 3) opts.push("1/2");
+    const distractorCandidates: Array<[number, number]> = [
+      [Math.max(1, d - n), d],
+      [n, d === 8 ? 6 : d + 1],
+      [Math.min(d - 1, n + 1), d],
+      [1, d === 2 ? 3 : d],
+      [2, 3],
+      [3, 5],
+      [1, 4],
+      [5, 8]
+    ];
+    const opts = [correct];
+    for (const [cn, cd] of distractorCandidates) {
+      if (opts.length >= 3) break;
+      if (cn <= 0 || cn >= cd) continue;
+      const candidateStr = `${cn}/${cd}`;
+      const candidateFrac = fraction(cn, cd);
+      const alreadyEquivalent = opts.some((existing) => {
+        const match = /^(\d+)\/(\d+)$/.exec(existing);
+        return match ? equivalent(candidateFrac, fraction(Number(match[1]), Number(match[2]))) : existing === candidateStr;
+      });
+      if (!opts.includes(candidateStr) && !alreadyEquivalent) {
+        opts.push(candidateStr);
+      }
+    }
     return {
       id: `arc-slice-${n}-${d}-${idx}`,
       prompt: "Que fração esta pizza mostra?",

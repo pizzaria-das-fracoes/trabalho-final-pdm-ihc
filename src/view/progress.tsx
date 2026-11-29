@@ -1,4 +1,5 @@
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { ChefIdentity } from "@/view/components/chefIdentity";
 import { ActionButton } from "@/view/components/actionButton";
 import { PizzaAvatar } from "@/view/components/pizzaAvatar";
 import { Screen } from "@/view/components/screen";
@@ -13,57 +14,41 @@ const ProgressScreen = () => {
 
   return (
     <Screen
-      title="Sala de Troféus"
+      title="Perfil"
+      onOpenSettings={actions.handleToggleSettings}
       navigation
       scrollable
       coins={state.profile.coins}
-      soundEnabled={state.profile.soundEnabled}
       equippedTopping={state.profile.equippedTopping}
       activeRoute={state.activeRoute}
       onNavigate={actions.handleNavigate}
-      onToggleSound={actions.handleToggleSound}
     >
       <View style={styles.page}>
         {state.error && <Text style={styles.errorText}>{state.error}</Text>}
 
-        <View style={styles.banner}>
-          <PizzaAvatar size={60} hat={state.profile.equippedHat} mood="excited" animated />
-          <View style={styles.bannerTexts}>
-            <Text style={styles.bannerKicker}>
-              {state.activeTitle} · {state.profile.chefName}
-            </Text>
-            <Text style={styles.bannerTitle}>Sala de Troféus</Text>
+        {state.settingsOpen && (
+          <View style={styles.section}>
+            <Text style={styles.heading}>Configurações</Text>
+            <ActionButton label={state.profile.soundEnabled ? "Desligar sons do jogo" : "Ligar sons do jogo"} variant="outline" onPress={actions.handleToggleSound} />
+            <ActionButton label="Fechar configurações" variant="outline" onPress={actions.handleToggleSettings} />
           </View>
-          <Text style={styles.totalCorrect}>
-            {state.loading ? "..." : `${state.totalCorrect} acertos`}
-          </Text>
-        </View>
-
-        <View style={styles.metricsGrid}>
-          <View style={styles.metricCard}>
-            <Text style={styles.metricLabel}>Nível</Text>
-            <Text style={[styles.metricVal, { color: theme.color.magicInk }]}>{state.level}</Text>
+        )}
+        <ChefIdentity name={state.profile.chefName} title={state.activeTitle} detail={`Nível ${state.level} · ${state.totalStars}/${state.maxStars} estrelas`}>
+          <PizzaAvatar size={108} hat={state.profile.equippedHat} mood="excited" animated />
+        </ChefIdentity>
+        <View style={styles.section}>
+          <Text style={styles.heading}>Sua classificação</Text>
+          <Text style={styles.metricLabel}>{state.loading ? "..." : `${state.totalCorrect} acertos`}</Text>
+          <View style={styles.levels}>
+            <Text style={styles.metricLabel}>Nível {state.level}</Text>
+            <Text style={styles.metricLabel}>{state.currentXp}/100 XP</Text>
+            <Text style={styles.metricLabel}>Nível {state.level + 1}</Text>
           </View>
-          <View style={styles.metricCard}>
-            <Text style={styles.metricLabel}>Estrelas</Text>
-            <Text style={[styles.metricVal, { color: theme.color.goldInk }]}>
-              {state.totalStars}/{state.maxStars}
-            </Text>
-          </View>
-          <View style={styles.metricCard}>
-            <Text style={styles.metricLabel}>Combo</Text>
-            <Text style={[styles.metricVal, { color: theme.color.action }]}>
-              {state.profile.bestStreak}
-            </Text>
-          </View>
-          <View style={styles.metricCard}>
-            <Text style={styles.metricLabel}>Arcade</Text>
-            <Text style={[styles.metricVal, { color: theme.color.successInk }]}>
-              {state.profile.arcadeHighScore}
-            </Text>
+          <View style={styles.track} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: state.currentXp }}>
+            <View style={[styles.fill, { width: `${state.currentXp}%` }]} />
           </View>
         </View>
-
+        <Text style={styles.heading}>Suas conquistas</Text>
         <SegmentedTabs
           value={state.tab}
           onChange={actions.handleSelectTab}
@@ -91,7 +76,7 @@ const ProgressScreen = () => {
                     key={ach.id}
                     style={[
                       styles.achCard,
-                      isWide ? styles.cardHalf : styles.cardFull,
+                      styles.achievementTile,
                       unlocked ? styles.achUnlocked : styles.achLocked
                     ]}
                   >
@@ -101,10 +86,10 @@ const ProgressScreen = () => {
                       </Text>
                     </View>
                     <View style={styles.achTexts}>
-                      <Text style={styles.achTitle} numberOfLines={1}>
+                      <Text style={styles.achTitle}>
                         {ach.title}
                       </Text>
-                      <Text style={styles.achDesc} numberOfLines={1}>
+                      <Text style={styles.achDesc}>
                         {ach.description}
                       </Text>
                     </View>
@@ -133,11 +118,17 @@ const ProgressScreen = () => {
                   </Pressable>
                 );
               })}
-            </View>
+                </View>
           )}
         </View>
 
         <View style={styles.footerRow}>
+          <View style={styles.footerBtnWrap}>
+            <ActionButton label="Oficina" variant="outline" size="sm" onPress={() => actions.handleNavigate("/shop")} />
+          </View>
+          <View style={styles.footerBtnWrap}>
+            <ActionButton label="Bancada" variant="outline" size="sm" onPress={() => actions.handleNavigate("/sandbox")} />
+          </View>
           <View style={styles.footerBtnWrap}>
             <ActionButton
               label="Como jogar?"
@@ -157,22 +148,15 @@ const ProgressScreen = () => {
               />
             </View>
           ) : (
-            <View style={styles.confirmRow}>
-              <View style={styles.confirmBtnWrap}>
-                <ActionButton
-                  label="Confirmar"
-                  variant="danger"
-                  size="sm"
-                  onPress={actions.handleConfirmReset}
-                />
-              </View>
-              <View style={styles.confirmBtnWrap}>
-                <ActionButton
-                  label="Cancelar"
-                  variant="outline"
-                  size="sm"
-                  onPress={actions.handleCancelReset}
-                />
+            <View style={styles.section}>
+              <Text style={styles.metricLabel}>Isso apaga o progresso salvo, incluindo estrelas e conquistas.</Text>
+              <View style={styles.confirmRow}>
+                <View style={styles.confirmBtnWrap}>
+                  <ActionButton label="Confirmar" variant="danger" size="sm" onPress={actions.handleConfirmReset} />
+                </View>
+                <View style={styles.confirmBtnWrap}>
+                  <ActionButton label="Cancelar" variant="outline" size="sm" onPress={actions.handleCancelReset} />
+                </View>
               </View>
             </View>
           )}
@@ -191,59 +175,23 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: theme.color.error
   },
-  banner: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: theme.space.lg,
+  section: {
     padding: theme.space.lg,
-    borderRadius: 20,
-    backgroundColor: theme.color.hudBg,
-    borderWidth: 2,
-    borderBottomWidth: 4,
-    borderColor: theme.color.hudBorder
-  },
-  bannerTexts: {
-    flex: 1,
-    gap: theme.space.xxs
-  },
-  bannerKicker: {
-    fontFamily: theme.font.bodyBold,
-    fontSize: 12,
-    color: theme.color.hudGold
-  },
-  bannerTitle: {
-    fontFamily: theme.font.display,
-    fontSize: 21,
-    color: theme.color.hudText
-  },
-  totalCorrect: {
-    fontFamily: theme.font.bodyExtraBold,
-    fontSize: 12,
-    color: theme.color.hudMuted
-  },
-  metricsGrid: {
-    flexDirection: "row",
-    gap: theme.space.md
-  },
-  metricCard: {
-    flex: 1,
-    padding: theme.space.base,
-    borderRadius: 16,
+    gap: theme.space.md,
     backgroundColor: theme.color.surface,
-    borderWidth: 2,
-    borderBottomWidth: 4,
-    borderColor: theme.color.outlineVariant,
-    alignItems: "center",
-    gap: theme.space.xxs
+    borderRadius: theme.shape.lg,
+    borderWidth: 1,
+    borderColor: theme.color.outlineVariant
   },
+  heading: { fontFamily: theme.font.display, fontSize: 21, color: theme.color.onSurface },
+  levels: { flexDirection: "row", justifyContent: "space-between" },
+  track: { height: theme.space.base, borderRadius: theme.shape.full, backgroundColor: theme.color.surfaceHigh, overflow: "hidden" },
+  fill: { height: "100%", backgroundColor: theme.color.action },
+  achievementTile: { flexGrow: 1, flexBasis: "30%" },
   metricLabel: {
     fontFamily: theme.font.bodyBold,
     fontSize: 11,
     color: theme.color.onSurfaceMuted
-  },
-  metricVal: {
-    fontFamily: theme.font.display,
-    fontSize: 20
   },
   tabBody: {
     gap: theme.space.base
@@ -260,7 +208,6 @@ const styles = StyleSheet.create({
     width: "49%"
   },
   achCard: {
-    flexDirection: "row",
     alignItems: "center",
     gap: theme.space.base,
     padding: theme.space.mdPlus,
@@ -298,15 +245,17 @@ const styles = StyleSheet.create({
     color: theme.color.onSurface
   },
   achTexts: {
-    flex: 1,
+    alignItems: "center",
     gap: theme.space.hair
   },
   achTitle: {
+    textAlign: "center",
     fontFamily: theme.font.display,
     fontSize: 14,
     color: theme.color.onSurface
   },
   achDesc: {
+    textAlign: "center",
     fontFamily: theme.font.body,
     fontSize: 12,
     color: theme.color.onSurfaceMuted
@@ -337,15 +286,9 @@ const styles = StyleSheet.create({
     color: theme.color.goldInk
   },
   footerRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
     gap: theme.space.base
   },
-  footerBtnWrap: {
-    flex: 1,
-    maxWidth: 180
-  },
+  footerBtnWrap: { width: "100%" },
   confirmRow: {
     flexDirection: "row",
     alignItems: "center",

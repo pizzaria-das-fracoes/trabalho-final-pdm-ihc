@@ -1,12 +1,26 @@
-import type { HatId, ItemRarity, PlayerProfile, TitleId, ToppingId } from "@/model/entities/progress";
+import type {
+  DecorId,
+  HatId,
+  IngredientId,
+  ItemRarity,
+  MemoryDifficulty,
+  PlayerProfile,
+  TitleId,
+  ToppingId
+} from "@/model/entities/progress";
 
 export type WorldId =
+  | "boss"
+  | "sequence"
+  | "kitchen"
   | "pizza"
-  | "compare"
+  | "monster"
+  | "memory"
   | "equivalent"
+  | "compare"
+  | "quantity"
   | "number-line"
   | "decimal"
-  | "quantity"
   | "operations";
 
 export type GameWorld = {
@@ -56,12 +70,12 @@ export const GAME_WORLDS: GameWorld[] = [
     accent: "magic"
   },
   {
-    id: "number-line",
+    id: "memory",
     order: 4,
-    title: "Pista do Entregador",
-    subtitle: "Estacione a motoca no ponto exato da avenida.",
-    route: "/number-line",
-    category: "Corrida",
+    title: "Memória das Fatias",
+    subtitle: "Encontre pares de frações equivalentes.",
+    route: "/memory",
+    category: "Memória",
     numerator: 3,
     denominator: 4,
     accent: "gold"
@@ -89,64 +103,218 @@ export const GAME_WORLDS: GameWorld[] = [
     accent: "action"
   },
   {
-    id: "operations",
+    id: "monster",
     order: 7,
-    title: "Receita Secreta",
-    subtitle: "Junte e tire porções para fechar a massa.",
-    route: "/operations",
+    title: "Monstrinho Comilão",
+    subtitle: "Alimente o monstrinho com a fração pedida.",
+    route: "/monster",
     category: "Mestre Chef",
     numerator: 5,
     denominator: 6,
     accent: "success"
-  }
+  },
+  { id: "kitchen", order: 8, title: "Pizzaria Maluca", subtitle: "Monte pedidos com vários ingredientes.", route: "/kitchen", category: "Cozinha", numerator: 3, denominator: 4, accent: "action" },
+  { id: "boss", order: 9, title: "Chefão da Fornalha", subtitle: "Vença cinco desafios e proteja seus corações.", route: "/boss", category: "Arena", numerator: 3, denominator: 4, accent: "gold" },
+  { id: "sequence", order: 10, title: "Chef de Memória", subtitle: "Memorize a sequência de ingredientes.", route: "/sequence", category: "Memória", numerator: 2, denominator: 4, accent: "magic" }
 ];
+
+export type MinigameId = WorldId | "arcade";
+
+export const CASTLE_ARCADE_META: {
+  id: "arcade";
+  title: string;
+  subtitle: string;
+  route: string;
+  accent: "gold";
+} = {
+  id: "arcade",
+  title: "Desafio do Chef Supremo",
+  subtitle: "Vença a disputa acertando frações e números antes de perder 3 corações!",
+  route: "/arcade",
+  accent: "gold"
+};
+
+export type IngredientMeta = {
+  id: IngredientId;
+  name: string;
+  shortName: string;
+  shapeLabel: string;
+};
+
+export const INGREDIENT_CATALOG: IngredientMeta[] = [
+  { id: "cheese", name: "Queijo Dourado", shortName: "Queijo", shapeLabel: "Bolhas" },
+  { id: "tomato", name: "Tomate Fresco", shortName: "Tomate", shapeLabel: "Rodelas" },
+  { id: "pepperoni", name: "Pepperoni", shortName: "Pepperoni", shapeLabel: "Discos" },
+  { id: "mushroom", name: "Cogumelos", shortName: "Cogumelo", shapeLabel: "Chapéus" },
+  { id: "olive", name: "Azeitonas", shortName: "Azeitona", shapeLabel: "Anéis" },
+  { id: "berry", name: "Frutinhas Doces", shortName: "Frutinhas", shapeLabel: "Estrelas" }
+];
+
+export type PizzaIngredientTarget = {
+  ingredient: IngredientId;
+  numerator: number;
+  denominator: number;
+};
 
 export type PizzaOrderChallenge = {
   id: string;
   customer: string;
+  customerName?: string;
+  orderType?: "simple" | "equivalent" | "multi" | "pair";
   targetNumerator: number;
   targetDenominator: number;
   initialDenominator: number;
   allowCutChange: boolean;
+  ingredientTargets?: PizzaIngredientTarget[];
   hint: string;
 };
 
 export const PIZZA_CHALLENGES: PizzaOrderChallenge[] = [
   {
     id: "pizza-3-4",
-    customer: "Pedido do Leo: quero 3 quartos da pizza!",
+    customer: "Quero 3 quartos da pizza com queijo!",
+    customerName: "Leo",
+    orderType: "simple",
     targetNumerator: 3,
     targetDenominator: 4,
     initialDenominator: 4,
     allowCutChange: false,
-    hint: "A pizza já está cortada em 4 partes. Pinte 3 fatias!"
+    ingredientTargets: [{ ingredient: "cheese", numerator: 3, denominator: 4 }],
+    hint: "A pizza já está cortada em 4 partes. Pinte 3 fatias com queijo!"
   },
   {
-    id: "pizza-2-5",
-    customer: "Pedido da Maya: capriche em 2 quintos!",
-    targetNumerator: 2,
-    targetDenominator: 5,
-    initialDenominator: 5,
+    id: "pizza-multi-1-4-2-4",
+    customer: "Quero 1/4 com cogumelos e 2/4 com pepperoni!",
+    customerName: "Maya",
+    orderType: "multi",
+    targetNumerator: 3,
+    targetDenominator: 4,
+    initialDenominator: 4,
     allowCutChange: false,
-    hint: "São 5 fatias iguais no prato. Escolha 2 delas."
+    ingredientTargets: [
+      { ingredient: "mushroom", numerator: 1, denominator: 4 },
+      { ingredient: "pepperoni", numerator: 2, denominator: 4 }
+    ],
+    hint: "Escolha Cogumelo e pinte 1 fatia; depois escolha Pepperoni e pinte 2 fatias!"
   },
   {
     id: "pizza-5-8",
-    customer: "Pedido do Chef: corte em 8 e pinte 5 oitavos!",
+    customer: "Corte em 8 e capricha em 5/8 de tomate!",
+    customerName: "Chef Téo",
+    orderType: "simple",
     targetNumerator: 5,
     targetDenominator: 8,
     initialDenominator: 4,
     allowCutChange: true,
-    hint: "Use os botões + e - para cortar a pizza em 8 fatias e pinte 5."
+    ingredientTargets: [{ ingredient: "tomato", numerator: 5, denominator: 8 }],
+    hint: "Use os botões + e - para cortar a pizza em 8 fatias e pinte 5 com tomate."
   },
   {
-    id: "pizza-1-2-equiv",
-    customer: "Pedido Especial: faça exatamente metade da pizza!",
+    id: "pizza-pair-equiv",
+    customer: "Quero duas pizzas equivalentes mostrando metade!",
+    customerName: "Bia",
+    orderType: "pair",
     targetNumerator: 1,
     targetDenominator: 2,
-    initialDenominator: 6,
+    initialDenominator: 4,
     allowCutChange: true,
-    hint: "Metade de 6 fatias são 3 fatias, ou corte em 2 e pinte 1!"
+    hint: "Faça metade nas duas pizzas com cortes diferentes (ex: 2/4 e 3/6)!"
+  }
+];
+
+export type MemoryCardKind = "pizza" | "fraction" | "decimal";
+
+export type MemoryCardSpec = {
+  id: string;
+  pairId: string;
+  kind: MemoryCardKind;
+  numerator: number;
+  denominator: number;
+  label: string;
+  equivalentLabel: string;
+};
+
+export const MEMORY_DIFFICULTIES: Array<{
+  id: MemoryDifficulty;
+  title: string;
+  subtitle: string;
+  pairs: number;
+}> = [
+  { id: "facil", title: "Fácil", subtitle: "6 cartas · Frações visuais", pairs: 3 },
+  { id: "medio", title: "Médio", subtitle: "12 cartas · Equivalências", pairs: 6 },
+  { id: "dificil", title: "Difícil", subtitle: "16 cartas · Pares avançados", pairs: 8 },
+  { id: "especial", title: "Especial", subtitle: "12 cartas · Pizza, fração e decimal", pairs: 6 }
+];
+
+export type MonsterChallenge = {
+  id: string;
+  prompt: string;
+  targetNumerator: number;
+  targetDenominator: number;
+  initialDenominator: number;
+  requiredDenominator?: number;
+  allowCutChange: boolean;
+  maxPizzas: 1 | 2;
+  hint: string;
+  reactionSuccess: string;
+};
+
+export const MONSTER_CHALLENGES: MonsterChallenge[] = [
+  {
+    id: "mon-2-6",
+    prompt: "Nhac! Quero 2/6 da pizza!",
+    targetNumerator: 2,
+    targetDenominator: 6,
+    initialDenominator: 6,
+    allowCutChange: false,
+    maxPizzas: 1,
+    hint: "A pizza tem 6 fatias iguais. Alimente o monstrinho com 2 fatias!",
+    reactionSuccess: "Nhom nhom! Exatamente 2/6!"
+  },
+  {
+    id: "mon-half",
+    prompt: "Estou com fome de metade da pizza!",
+    targetNumerator: 1,
+    targetDenominator: 2,
+    initialDenominator: 4,
+    allowCutChange: true,
+    maxPizzas: 1,
+    hint: "Metade de 4 fatias são 2 fatias (ou corte em 2 e dê 1)!",
+    reactionSuccess: "Delícia! Metade certinha!"
+  },
+  {
+    id: "mon-3-4-eighths",
+    prompt: "Quero 3/4 usando fatias de 1/8!",
+    targetNumerator: 3,
+    targetDenominator: 4,
+    initialDenominator: 4,
+    requiredDenominator: 8,
+    allowCutChange: true,
+    maxPizzas: 1,
+    hint: "Ajuste os cortes para 8 fatias! 3/4 equivale a 6 fatias de 1/8.",
+    reactionSuccess: "Uau! 6/8 é igualzinho a 3/4!"
+  },
+  {
+    id: "mon-sum-1-4-2-4",
+    prompt: "Quero 1/4 + 2/4 de pizza quentinha!",
+    targetNumerator: 3,
+    targetDenominator: 4,
+    initialDenominator: 4,
+    allowCutChange: false,
+    maxPizzas: 1,
+    hint: "Junte 1 quarto com mais 2 quartos: são 3 quartos!",
+    reactionSuccess: "Somou certinho: 3/4!"
+  },
+  {
+    id: "mon-5-4-improper",
+    prompt: "Super fome! Quero 5/4 (mais que 1 pizza)!",
+    targetNumerator: 5,
+    targetDenominator: 4,
+    initialDenominator: 4,
+    allowCutChange: false,
+    maxPizzas: 2,
+    hint: "Complete 1 pizza inteira (4/4) e pegue mais 1/4 da segunda pizza!",
+    reactionSuccess: "Incrível! 5/4 são 1 pizza inteira e 1/4!"
   }
 ];
 
@@ -470,12 +638,75 @@ export type ShopItem<T extends string> = {
   rarity: ItemRarity;
 };
 
+export type DecorShopItem = ShopItem<DecorId> & {
+  slot: "oven" | "table" | "ambience";
+};
+
 export const RARITY_META: Record<ItemRarity, { label: string }> = {
   comum: { label: "Comum" },
   raro: { label: "Raro" },
   epico: { label: "Épico" },
   lendario: { label: "Lendário" }
 };
+
+export const DECOR_SHOP: DecorShopItem[] = [
+  {
+    id: "wood_oven",
+    slot: "oven",
+    name: "Forno a Lenha Clássico",
+    description: "Tijolinho quente da primeira pizzaria.",
+    price: 0,
+    rarity: "comum"
+  },
+  {
+    id: "gold_oven",
+    slot: "oven",
+    name: "Forno Real Dourado",
+    description: "Assa pizzas brilhantes em dobro de estilo!",
+    price: 90,
+    rarity: "lendario"
+  },
+  {
+    id: "rustic_table",
+    slot: "table",
+    name: "Balcão de Madeira",
+    description: "Bancada acolhedora polvilhada com farinha.",
+    price: 0,
+    rarity: "comum"
+  },
+  {
+    id: "marble_table",
+    slot: "table",
+    name: "Balcão de Mármore",
+    description: "Toque elegante de pizzaria premiada.",
+    price: 55,
+    rarity: "epico"
+  },
+  {
+    id: "basil_pot",
+    slot: "ambience",
+    name: "Vasos de Manjericão",
+    description: "Perfume fresquinho na janela da loja.",
+    price: 25,
+    rarity: "comum"
+  },
+  {
+    id: "striped_awning",
+    slot: "ambience",
+    name: "Toldo Listrado Festivo",
+    description: "Deixa a fachada irresistível na rua!",
+    price: 45,
+    rarity: "raro"
+  },
+  {
+    id: "neon_sign",
+    slot: "ambience",
+    name: "Placa Luminosa Pizza",
+    description: "Letreiro brilhante para a pizzaria da cidade.",
+    price: 75,
+    rarity: "epico"
+  }
+];
 
 export const HAT_SHOP: ShopItem<HatId>[] = [
   { id: "chef", name: "Chapéu de Chef", description: "Clássico da pizzaria.", price: 0, rarity: "comum" },
@@ -498,6 +729,156 @@ export const TITLE_SHOP: ShopItem<TitleId>[] = [
   { id: "cortador", name: "Cortador Preciso", description: "Domina metades, terços e oitavos.", price: 50, rarity: "raro" },
   { id: "mestre", name: "Mestre das Frações", description: "Respeitado em toda a pizzaria!", price: 80, rarity: "epico" },
   { id: "lenda", name: "Lenda do Queijo Dourado", description: "Título máximo da Pizzaria FatiaMática.", price: 130, rarity: "lendario" }
+];
+
+export type PizzeriaLevelInfo = {
+  level: number;
+  name: string;
+  tier: "small" | "city" | "empire";
+  nextGoalLabel: string;
+};
+
+export const getPizzeriaLevelInfo = (profile: PlayerProfile): PizzeriaLevelInfo => {
+  const totalStars = Object.values(profile.worldStars).reduce((a, b) => a + b, 0);
+  const decorCount = Math.max(0, profile.unlockedDecorations.length - 2);
+  const xpRank = Math.floor(profile.xp / 100);
+  const rawLevel = Math.min(10, Math.max(1, 1 + Math.floor((totalStars + decorCount * 2 + xpRank) / 3)));
+
+  if (rawLevel >= 9) {
+    return {
+      level: rawLevel,
+      name: "Império das Pizzas",
+      tier: "empire",
+      nextGoalLabel: rawLevel === 10 ? "Pizzaria no nível máximo!" : "Falta 1 degrau para o nível 10!"
+    };
+  }
+  if (rawLevel >= 5) {
+    return {
+      level: rawLevel,
+      name: "Pizzaria da Cidade",
+      tier: "city",
+      nextGoalLabel: `Ganhe estrelas e decorações para chegar ao Império (Nível 9)!`
+    };
+  }
+  return {
+    level: rawLevel,
+    name: "Pequena Pizzaria",
+    tier: "small",
+    nextGoalLabel: "Complete fases e decore a loja para evoluir até o Nível 5!"
+  };
+};
+
+export type SecretRecipe = {
+  id: string;
+  title: string;
+  regionLabel: string;
+  fractionLabel: string;
+  numerator: number;
+  denominator: number;
+  topping: ToppingId;
+  story: string;
+  unlockHint: string;
+};
+
+export const RECIPE_BOOK: SecretRecipe[] = [
+  {
+    id: "margherita-metade",
+    title: "Margherita da Metade",
+    regionLabel: "Receita Inicial",
+    fractionLabel: "1/2 = 2/4 = 4/8",
+    numerator: 1,
+    denominator: 2,
+    topping: "pepperoni",
+    story: "A receita favorita do Fatinho: divida ao meio ou dobre as fatias mantendo a mesma metade!",
+    unlockHint: "Já vem aberta no seu livro desde o primeiro dia."
+  },
+  {
+    id: "meio-a-meio-vila",
+    title: "Meio a Meio da Vila",
+    regionLabel: "Vila das Fatias",
+    fractionLabel: "1/4 + 2/4 = 3/4",
+    numerator: 3,
+    denominator: 4,
+    topping: "mushroom",
+    story: "Mistura cogumelos com pepperoni mostrando que frações diferentes formam um pedido inteiro.",
+    unlockHint: "Conclua uma partida da Pizzaria Maluca!"
+  },
+  {
+    id: "pizza-monstrinho",
+    title: "Fornada do Monstrinho",
+    regionLabel: "Vila das Fatias",
+    fractionLabel: "5/4 = 1 inteira + 1/4",
+    numerator: 5,
+    denominator: 4,
+    topping: "olive",
+    story: "Quando uma pizza inteira não basta, usamos frações impróprias maiores que 1!",
+    unlockHint: "Alimente o Monstrinho Faminto até completar uma rodada!"
+  },
+  {
+    id: "equivalencia-floresta",
+    title: "Segredo da Floresta",
+    regionLabel: "Floresta das Frações",
+    fractionLabel: "2/3 = 4/6",
+    numerator: 4,
+    denominator: 6,
+    topping: "mushroom",
+    story: "Cortar cada terço pela metade cria o dobro de fatias sem mudar o tamanho da comida.",
+    unlockHint: "Vença uma rodada na Memória das Fatias!"
+  },
+  {
+    id: "colheita-fazenda",
+    title: "Cesta da Fazenda",
+    regionLabel: "Fazenda dos Ingredientes",
+    fractionLabel: "3/4 de 20 = 15",
+    numerator: 3,
+    denominator: 4,
+    topping: "pepperoni",
+    story: "Dividir um grupo em partes iguais ajuda a calcular frações de qualquer quantidade.",
+    unlockHint: "Complete a atividade Colheita dos Ingredientes ou Duelo de Bandejas."
+  },
+  {
+    id: "criacao-chef",
+    title: "Pizza da Soma",
+    regionLabel: "Fábrica das Fatias",
+    fractionLabel: "1/2 + 1/3 + 1/6 = 1",
+    numerator: 6,
+    denominator: 6,
+    topping: "berry",
+    story: "Pedaços diferentes se completam perfeitamente para formar 1 pizza inteira!",
+    unlockHint: "Complete uma rodada de soma de frações na trilha!"
+  }
+];
+
+export type ChestReward = {
+  id: string;
+  title: string;
+  description: string;
+  coins: number;
+  requiredStars: number;
+};
+
+export const CHEST_REWARDS: ChestReward[] = [
+  {
+    id: "chest-vila",
+    title: "Baú da Vila das Fatias",
+    description: "Ganhe pelo menos 3 estrelas nas fases para abrir.",
+    coins: 25,
+    requiredStars: 3
+  },
+  {
+    id: "chest-floresta",
+    title: "Baú da Floresta",
+    description: "Alcance 6 estrelas no Mapa de Aventura.",
+    coins: 40,
+    requiredStars: 6
+  },
+  {
+    id: "chest-supremo",
+    title: "Baú do Chef Supremo",
+    description: "Reúna 12 estrelas para conquistar o tesouro real!",
+    coins: 75,
+    requiredStars: 12
+  }
 ];
 
 export type Achievement = {
@@ -535,8 +916,12 @@ export const ACHIEVEMENTS: Achievement[] = [
   {
     id: "fashion-chef",
     title: "Chef Estiloso",
-    description: "Desbloqueie um novo item na oficina.",
-    check: (p) => p.unlockedHats.length > 2 || p.unlockedToppings.length > 1 || p.unlockedTitles.length > 1
+    description: "Desbloqueie um novo item na pizzaria.",
+    check: (p) =>
+      p.unlockedHats.length > 2 ||
+      p.unlockedToppings.length > 1 ||
+      p.unlockedTitles.length > 1 ||
+      p.unlockedDecorations.length > 2
   },
   {
     id: "arcade-hero",
@@ -557,7 +942,12 @@ export type SandboxMission = {
   title: string;
   goal: string;
   hint: string;
-  check: (trayA: SandboxStripSpec[], trayB: SandboxStripSpec[], totalA: { numerator: number; denominator: number }, totalB: { numerator: number; denominator: number }) => boolean;
+  check: (
+    trayA: SandboxStripSpec[],
+    trayB: SandboxStripSpec[],
+    totalA: { numerator: number; denominator: number },
+    totalB: { numerator: number; denominator: number }
+  ) => boolean;
 };
 
 export const SANDBOX_MISSIONS: SandboxMission[] = [

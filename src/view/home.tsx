@@ -1,19 +1,24 @@
 import { useMemo } from "react";
-import { Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
+import { Image, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import type { GameWorld } from "@/model/entities/game";
-import { ActionButton } from "@/view/components/actionButton";
-import { ChipButton } from "@/view/components/chipButton";
-import { Pizza } from "@/view/components/pizza";
+import { MinigameArtwork } from "@/view/components/minigameArtwork";
 import { PizzaAvatar } from "@/view/components/pizzaAvatar";
 import { Screen } from "@/view/components/screen";
-import { accentColors, theme } from "@/view/theme";
+import { theme } from "@/view/theme";
 import { useHomeViewModel } from "@/viewmodel/useHomeViewModel";
+
+const stationImages = [
+  require("../../assets/stations/1.png"),
+  require("../../assets/stations/2.png"),
+  require("../../assets/stations/3.png"),
+  require("../../assets/stations/5.png"),
+  require("../../assets/stations/6.png")
+];
 
 const HomeScreen = () => {
   const { width } = useWindowDimensions();
   const isWide = width >= 720;
-  const compactModes = width < 480;
   const columns = width >= 920 ? 4 : width >= 560 ? 3 : 2;
   const [state, actions] = useHomeViewModel();
 
@@ -33,11 +38,9 @@ const HomeScreen = () => {
       navigation
       scrollable
       coins={state.profile.coins}
-      soundEnabled={state.profile.soundEnabled}
       equippedTopping={state.profile.equippedTopping}
       activeRoute={state.activeRoute}
       onNavigate={actions.handleNavigate}
-      onToggleSound={actions.handleToggleSound}
     >
       <View style={styles.page}>
         {state.error && <Text style={styles.errorText}>{state.error}</Text>}
@@ -50,36 +53,9 @@ const HomeScreen = () => {
                 {state.activeTitle} · Nível {state.level} · {state.totalStars}/{state.maxStars} ★
               </Text>
 
-              {!state.editingName ? (
-                <View style={styles.nameRow}>
-                  <Text style={styles.helloTitle} numberOfLines={1}>
-                    Olá, {state.profile.chefName}!
-                  </Text>
-                  <ChipButton
-                    label="Editar nome"
-                    variant="neutral"
-                    onPress={actions.handleStartEditName}
-                    style={styles.inlineChip}
-                  />
-                </View>
-              ) : (
-                <View style={styles.nameEditRow}>
-                  <TextInput
-                    maxLength={18}
-                    value={state.draftName}
-                    onChangeText={actions.handleDraftNameChange}
-                    onSubmitEditing={actions.handleSaveName}
-                    accessibilityLabel="Nome do Chef"
-                    style={styles.nameInput}
-                  />
-                  <ChipButton
-                    label="Salvar"
-                    variant="success"
-                    onPress={actions.handleSaveName}
-                    style={styles.inlineChip}
-                  />
-                </View>
-              )}
+              <Text style={styles.helloTitle} numberOfLines={1}>
+                Olá, {state.profile.chefName}!
+              </Text>
 
               <View style={styles.xpInlineRow}>
                 <View style={styles.xpTrack} accessibilityLabel="XP do nível">
@@ -89,71 +65,6 @@ const HomeScreen = () => {
               </View>
             </View>
           </View>
-
-          <View style={[styles.heroRight, isWide && styles.heroRightWide]}>
-            <ActionButton
-              label={`Jogar: ${state.nextWorld.title}`}
-              variant="primary"
-              size="sm"
-              onPress={() => actions.handleNavigate(state.nextWorld.route)}
-            />
-          </View>
-        </View>
-
-        <View style={[styles.modeGrid, compactModes && styles.modeGridStack]}>
-          <Pressable
-            onPress={() => actions.handleNavigate("/arcade")}
-            accessibilityRole="button"
-            accessibilityLabel="Abrir Duelo Relâmpago"
-            style={({ pressed }) => [
-              styles.modeCardDark,
-              compactModes && styles.modeCardCompactRow,
-              pressed && styles.cardPressed
-            ]}
-          >
-            <Text style={styles.modeDarkTitle} numberOfLines={1}>
-              Duelo Relâmpago
-            </Text>
-            <Text style={styles.modeDarkSub} numberOfLines={1}>
-              3 vidas · {state.profile.arcadeHighScore} pts
-            </Text>
-          </Pressable>
-
-          <Pressable
-            onPress={() => actions.handleNavigate("/sandbox")}
-            accessibilityRole="button"
-            accessibilityLabel="Abrir Bancada Mágica"
-            style={({ pressed }) => [
-              styles.modeCardMagic,
-              compactModes && styles.modeCardCompactRow,
-              pressed && styles.cardPressed
-            ]}
-          >
-            <Text style={styles.modeTitle} numberOfLines={1}>
-              Bancada Mágica
-            </Text>
-            <Text style={styles.modeSub} numberOfLines={1}>
-              Barras e 100 fatias
-            </Text>
-          </Pressable>
-
-          <Pressable
-            onPress={() => actions.handleNavigate("/shop")}
-            accessibilityRole="button"
-            accessibilityLabel="Abrir Oficina do Chef"
-            style={({ pressed }) => [
-              styles.modeCardGold,
-              compactModes && styles.modeCardCompactRow,
-              pressed && styles.cardPressed
-            ]}
-          >
-            <Text style={styles.modeTitle} numberOfLines={1}>
-              Oficina do Chef
-            </Text>
-            <Text style={styles.modeGoldSub} numberOfLines={1}>
-              {state.profile.coins} Queijos
-            </Text>
-          </Pressable>
         </View>
 
         <View style={styles.trailSection}>
@@ -172,7 +83,6 @@ const HomeScreen = () => {
 
                   const stars = state.profile.worldStars[world.id] ?? 0;
                   const isFrontier = world.id === state.nextWorld.id;
-                  const accent = accentColors[world.accent];
 
                   return (
                     <Pressable
@@ -182,66 +92,29 @@ const HomeScreen = () => {
                       accessibilityLabel={`Jogar ${world.title}`}
                       style={({ pressed }) => [
                         styles.worldCard,
-                        { borderColor: isFrontier ? theme.color.gold : accent.border },
+                        { borderColor: isFrontier ? theme.color.action : theme.color.outlineVariant },
                         pressed && styles.cardPressed
                       ]}
                     >
-                      <View style={styles.worldCardTop}>
-                        <View
-                          style={[
-                            styles.orderBadge,
-                            { backgroundColor: accent.bg, borderColor: accent.edge }
-                          ]}
-                        >
-                          <Text style={[styles.orderBadgeText, { color: accent.text }]} selectable={false}>
-                            {world.order}
-                          </Text>
-                        </View>
+                      {isFrontier && <Text style={styles.startBadge}>{stars === 0 ? "Comece aqui" : "Continue aqui"}</Text>}
+                      {world.id === "memory" || world.id === "monster" || world.id === "kitchen" || world.id === "boss" || world.id === "sequence" ? (
+                        <MinigameArtwork kind={world.id} size={100} />
+                      ) : (
+                        <Image source={stationImages[({ pizza: 0, compare: 1, equivalent: 2, decimal: 3, quantity: 4 } as Partial<Record<GameWorld["id"], number>>)[world.id] ?? 0]} style={styles.stationImage} resizeMode="contain" />
+                      )}
+                      <Text style={styles.stationTitle}>{world.title}</Text>
 
-                        <Pizza
-                          denominator={world.denominator}
-                          selected={Array.from({ length: world.numerator }, (_, i) => i)}
-                          label={world.title}
-                          size={36}
-                          showSummary={false}
-                          topping={state.profile.equippedTopping}
-                        />
-
-                        <View style={styles.starsRow} accessibilityLabel={`${stars} de 3 estrelas`}>
-                          {[1, 2, 3].map((n) => (
-                            <Svg key={n} width={13} height={13} viewBox="0 0 24 24">
-                              <Path
-                                fill={n <= stars ? theme.color.gold : theme.color.surfaceHigh}
-                                stroke={theme.color.onSurface}
-                                strokeWidth={1.3}
-                                d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5L2.6 9.3l6.5-.9z"
-                              />
-                            </Svg>
-                          ))}
-                        </View>
-                      </View>
-
-                      <View style={styles.worldCardBody}>
-                        <Text style={styles.worldTitle} numberOfLines={1}>
-                          {world.title}
-                        </Text>
-                        <Text style={styles.worldSubtitle} numberOfLines={2}>
-                          {world.subtitle}
-                        </Text>
-                      </View>
-
-                      <View
-                        style={[
-                          styles.playPill,
-                          isFrontier ? styles.playPillFrontier : styles.playPillDefault
-                        ]}
-                      >
-                        <Text
-                          selectable={false}
-                          style={[styles.playLink, isFrontier && styles.playLinkFrontier]}
-                        >
-                          {isFrontier ? "Próximo →" : stars === 3 ? "Repetir →" : "Jogar →"}
-                        </Text>
+                      <View style={styles.starsRow} accessibilityLabel={`${stars} de 3 estrelas`}>
+                        {[1, 2, 3].map((n) => (
+                          <Svg key={n} width={13} height={13} viewBox="0 0 24 24">
+                            <Path
+                              fill={n <= stars ? theme.color.gold : theme.color.surfaceHigh}
+                              stroke={theme.color.onSurface}
+                              strokeWidth={1.3}
+                              d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5L2.6 9.3l6.5-.9z"
+                            />
+                          </Svg>
+                        ))}
                       </View>
                     </Pressable>
                   );
@@ -256,6 +129,20 @@ const HomeScreen = () => {
 };
 
 const styles = StyleSheet.create({
+  startBadge: {
+    position: "absolute",
+    top: -theme.space.base,
+    alignSelf: "center",
+    color: theme.color.onAction,
+    backgroundColor: theme.color.actionEdge,
+    borderRadius: theme.shape.full,
+    paddingHorizontal: theme.space.base,
+    fontFamily: theme.font.display,
+    fontSize: 12
+  },
+  stationImage: { width: 100, height: 100, maxWidth: "100%" },
+  stationTitle: { fontFamily: theme.font.display, fontSize: 15, textAlign: "center", color: theme.color.onSurface },
+
   page: {
     gap: theme.space.lg
   },
@@ -294,37 +181,9 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: theme.color.magicInk
   },
-  nameRow: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    alignItems: "center",
-    gap: theme.space.md
-  },
   helloTitle: {
     fontFamily: theme.font.display,
     fontSize: 19,
-    color: theme.color.onSurface
-  },
-  inlineChip: {
-    minHeight: 30,
-    paddingHorizontal: theme.space.mdPlus,
-    paddingVertical: theme.space.tiny
-  },
-  nameEditRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: theme.space.md
-  },
-  nameInput: {
-    width: 136,
-    height: 32,
-    paddingHorizontal: theme.space.md,
-    borderRadius: 10,
-    backgroundColor: theme.color.surfaceLow,
-    borderWidth: 2,
-    borderColor: theme.color.magic,
-    fontFamily: theme.font.bodyBold,
-    fontSize: 13,
     color: theme.color.onSurface
   },
   xpInlineRow: {
@@ -352,86 +211,9 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: theme.color.onSurfaceMuted
   },
-  heroRight: {
-    width: "100%"
-  },
-  heroRightWide: {
-    width: 230
-  },
-  modeGrid: {
-    flexDirection: "row",
-    gap: theme.space.base
-  },
-  modeGridStack: {
-    flexDirection: "column",
-    gap: theme.space.md
-  },
-  modeCardDark: {
-    flex: 1,
-    padding: theme.space.base,
-    borderRadius: 16,
-    backgroundColor: theme.color.hudBg,
-    borderWidth: 2,
-    borderBottomWidth: 4,
-    borderColor: theme.color.hudBorder,
-    gap: theme.space.xxs
-  },
-  modeCardMagic: {
-    flex: 1,
-    padding: theme.space.base,
-    borderRadius: 16,
-    backgroundColor: theme.color.magicSurfaceTint,
-    borderWidth: 2,
-    borderBottomWidth: 4,
-    borderColor: theme.color.magicBorderSoft,
-    gap: theme.space.xxs
-  },
-  modeCardGold: {
-    flex: 1,
-    padding: theme.space.base,
-    borderRadius: 16,
-    backgroundColor: theme.color.goldSoft,
-    borderWidth: 2,
-    borderBottomWidth: 4,
-    borderColor: theme.color.gold,
-    gap: theme.space.xxs
-  },
-  modeCardCompactRow: {
-    flex: undefined,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingVertical: theme.space.base,
-    paddingHorizontal: theme.space.lg
-  },
   cardPressed: {
     borderBottomWidth: 2,
     transform: [{ translateY: 2 }]
-  },
-  modeDarkTitle: {
-    fontFamily: theme.font.display,
-    fontSize: 14,
-    color: theme.color.hudGold
-  },
-  modeDarkSub: {
-    fontFamily: theme.font.bodyBold,
-    fontSize: 11,
-    color: theme.color.hudMuted
-  },
-  modeTitle: {
-    fontFamily: theme.font.display,
-    fontSize: 14,
-    color: theme.color.onSurface
-  },
-  modeSub: {
-    fontFamily: theme.font.bodyBold,
-    fontSize: 11,
-    color: theme.color.onSurfaceMuted
-  },
-  modeGoldSub: {
-    fontFamily: theme.font.bodyExtraBold,
-    fontSize: 11,
-    color: theme.color.goldInk
   },
   trailSection: {
     gap: theme.space.base
@@ -463,8 +245,11 @@ const styles = StyleSheet.create({
     flex: 1
   },
   worldCard: {
+    overflow: "visible",
+    alignItems: "center",
+    marginTop: theme.space.sm,
     flex: 1,
-    padding: theme.space.base,
+    padding: theme.space.lg,
     borderRadius: 16,
     backgroundColor: theme.color.surface,
     borderWidth: 2,
@@ -472,66 +257,10 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     gap: theme.space.sm
   },
-  worldCardTop: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: theme.space.xs
-  },
-  orderBadge: {
-    width: 22,
-    height: 22,
-    borderRadius: 7,
-    borderWidth: 2,
-    borderBottomWidth: 3,
-    alignItems: "center",
-    justifyContent: "center"
-  },
-  orderBadgeText: {
-    fontFamily: theme.font.display,
-    fontSize: 11
-  },
   starsRow: {
     flexDirection: "row",
     gap: theme.space.hair
   },
-  worldCardBody: {
-    gap: theme.space.xxs
-  },
-  worldTitle: {
-    fontFamily: theme.font.display,
-    fontSize: 14,
-    color: theme.color.onSurface
-  },
-  worldSubtitle: {
-    fontFamily: theme.font.body,
-    fontSize: 11.5,
-    lineHeight: 15,
-    color: theme.color.onSurfaceMuted
-  },
-  playPill: {
-    alignSelf: "flex-start",
-    paddingHorizontal: theme.space.mdPlus,
-    paddingVertical: theme.space.tiny,
-    borderRadius: 8,
-    borderWidth: 1.5
-  },
-  playPillDefault: {
-    backgroundColor: theme.color.surfaceLow,
-    borderColor: theme.color.outlineVariant
-  },
-  playPillFrontier: {
-    backgroundColor: theme.color.accentSoft,
-    borderColor: theme.color.action
-  },
-  playLink: {
-    fontFamily: theme.font.bodyExtraBold,
-    fontSize: 11,
-    color: theme.color.onSurface
-  },
-  playLinkFrontier: {
-    color: theme.color.action
-  }
 });
 
 export default HomeScreen;

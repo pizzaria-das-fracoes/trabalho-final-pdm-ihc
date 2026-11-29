@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
-import Svg, { Circle } from "react-native-svg";
+import { PartyTray } from "@/view/components/partyTray";
 import { ActionButton } from "@/view/components/actionButton";
 import { Feedback } from "@/view/components/feedback";
 import { FractionDisplay } from "@/view/components/fractionDisplay";
@@ -29,19 +29,18 @@ const QuantityScreen = () => {
   return (
     <Screen
       title="Festa dos Pedidos"
-      navigation
+      headerless
+      navigation={false}
+      scrollable
       coins={state.profile.coins}
-      soundEnabled={state.profile.soundEnabled}
       equippedTopping={state.profile.equippedTopping}
       activeRoute={state.activeRoute}
       onNavigate={actions.handleNavigate}
-      onToggleSound={actions.handleToggleSound}
     >
       <StageHeader
         title="Festa dos Pedidos"
         roundIndex={state.roundIndex}
         totalRounds={state.totalRounds}
-        coins={state.profile.coins}
         streak={state.profile.streak}
         onBackToMap={actions.handleBackToMap}
       />
@@ -96,6 +95,7 @@ const QuantityScreen = () => {
                       onPress={() => actions.handleToggleGroup(groupIdx)}
                       accessibilityRole="button"
                       accessibilityLabel={`Bandeja ${groupIdx + 1}`}
+                      accessibilityHint={`${state.itemsPerGroup} ${state.challenge.itemName}`}
                       accessibilityState={{ selected: active }}
                       style={({ pressed }) => [
                         styles.trayCard,
@@ -110,37 +110,7 @@ const QuantityScreen = () => {
                       >
                         Bandeja {groupIdx + 1}
                       </Text>
-                      <View style={styles.itemsWrap}>
-                        {Array.from({ length: state.itemsPerGroup }, (_, itemIdx) => (
-                          <Svg
-                            key={itemIdx}
-                            width={circleSize}
-                            height={circleSize}
-                            viewBox="0 0 24 24"
-                          >
-                            <Circle
-                              cx={12}
-                              cy={12}
-                              r={10}
-                              fill={active ? theme.color.action : theme.color.surfaceMid}
-                              stroke={theme.color.onSurface}
-                              strokeWidth={1.8}
-                            />
-                            <Circle
-                              cx={9}
-                              cy={10}
-                              r={2}
-                              fill={active ? theme.color.goldSoft : theme.color.goldEdge}
-                            />
-                            <Circle
-                              cx={15}
-                              cy={14}
-                              r={2}
-                              fill={active ? theme.color.goldSoft : theme.color.goldEdge}
-                            />
-                          </Svg>
-                        ))}
-                      </View>
+                      <PartyTray count={state.itemsPerGroup} />
                       <Text
                         style={[styles.trayCount, isCompact && styles.trayCountCompact]}
                         selectable={false}
@@ -317,12 +287,6 @@ const styles = StyleSheet.create({
   },
   trayTitleCompact: {
     fontSize: 11.5
-  },
-  itemsWrap: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "center",
-    gap: theme.space.tiny
   },
   trayCount: {
     fontFamily: theme.font.display,

@@ -1,3 +1,8 @@
+export type OvenId = "wood_oven" | "gold_oven";
+export type AmbienceId = "basil_pot" | "striped_awning" | "neon_sign";
+export type IngredientId = "cheese" | "tomato" | "pepperoni" | "mushroom" | "olive" | "berry";
+export type MemoryDifficulty = "facil" | "medio" | "dificil" | "especial";
+export type DecorId = "wood_oven" | "gold_oven" | "rustic_table" | "marble_table" | "basil_pot" | "striped_awning" | "neon_sign";
 export type HatId = "none" | "chef" | "crown" | "stars" | "cap";
 export type ToppingId = "pepperoni" | "mushroom" | "olive" | "berry";
 export type TitleId = "aprendiz" | "velocista" | "cortador" | "mestre" | "lenda";
@@ -18,6 +23,8 @@ export type PlayerProfile = {
   streak: number;
   bestStreak: number;
   soundEnabled: boolean;
+  reducedMotion: boolean;
+  unlockedDecorations: DecorId[];
   equippedHat: HatId;
   equippedTopping: ToppingId;
   equippedTitle: TitleId;
@@ -36,6 +43,8 @@ export const DEFAULT_PROFILE: PlayerProfile = {
   streak: 0,
   bestStreak: 0,
   soundEnabled: true,
+  reducedMotion: false,
+  unlockedDecorations: [],
   equippedHat: "chef",
   equippedTopping: "pepperoni",
   equippedTitle: "aprendiz",

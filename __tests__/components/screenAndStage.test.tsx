@@ -65,8 +65,10 @@ describe("Componentes Screen, StageProgress, PizzaAvatar e ActivityShell", () =>
     await fireEvent.press(screen.getByRole("button", { name: "Desligar sons do jogo" }));
     expect(onToggleSound).toHaveBeenCalledTimes(1);
 
-    await fireEvent.press(screen.getByRole("tab", { name: "Oficina" }));
-    expect(onNavigate).toHaveBeenCalledWith("/shop");
+    expect(screen.getAllByRole("tab").map(tab => tab.props.accessibilityLabel)).toEqual(["Mapa", "Arcade", "Aventura", "Perfil"]);
+
+    await fireEvent.press(screen.getByRole("tab", { name: "Aventura" }));
+    expect(onNavigate).toHaveBeenCalledWith("/adventure");
 
     ReactNative.Dimensions.set({
       window: { width: 360, height: 540, scale: 2, fontScale: 1 },

@@ -1,4 +1,5 @@
 import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { ChefIdentity } from "@/view/components/chefIdentity";
 import { ActionButton } from "@/view/components/actionButton";
 import { Pizza } from "@/view/components/pizza";
 import { PizzaAvatar } from "@/view/components/pizzaAvatar";
@@ -18,41 +19,20 @@ const ShopScreen = () => {
       navigation
       scrollable
       coins={state.profile.coins}
-      soundEnabled={state.profile.soundEnabled}
       equippedTopping={state.profile.equippedTopping}
       activeRoute={state.activeRoute}
       onNavigate={actions.handleNavigate}
-      onToggleSound={actions.handleToggleSound}
     >
       <View style={styles.page}>
         {state.error && <Text style={styles.errorText}>{state.error}</Text>}
 
-        <View style={styles.previewBanner}>
-          <View style={styles.previewLeft}>
-            <PizzaAvatar size={isWide ? 70 : 54} hat={state.profile.equippedHat} mood="excited" animated />
-            <Pizza
-              denominator={6}
-              selected={[0, 1, 2, 3]}
-              label="Prévia da sua pizza personalizada"
-              size={isWide ? 68 : 52}
-              showSummary={false}
-              topping={state.profile.equippedTopping}
-            />
-            <View style={styles.previewTexts}>
-              <Text style={styles.previewTitle} numberOfLines={1}>
-                {state.activeTitle}
-              </Text>
-              <Text style={styles.previewName} numberOfLines={1}>
-                {state.profile.chefName}
-              </Text>
-            </View>
-          </View>
-
-          <View style={styles.vaultCol}>
-            <Text style={styles.vaultKicker}>Cofre</Text>
-            <Text style={styles.vaultCoins}>{state.profile.coins} Q</Text>
-          </View>
-        </View>
+        <ChefIdentity name={state.profile.chefName} title={state.activeTitle} detail="Oficina do Chef">
+          {state.tab === "toppings" ? (
+            <Pizza denominator={4} selected={[0, 1, 2, 3]} label="Prévia da pizza inteira em quatro fatias" size={108} showSummary={false} topping={state.profile.equippedTopping} />
+          ) : (
+            <PizzaAvatar size={108} hat={state.profile.equippedHat} mood="excited" animated />
+          )}
+        </ChefIdentity>
 
         <SegmentedTabs
           value={state.tab}
@@ -132,7 +112,7 @@ const ShopScreen = () => {
                 >
                   <Pizza
                     denominator={4}
-                    selected={[0, 1, 2]}
+                    selected={[0, 1, 2, 3]}
                     label={item.name}
                     size={50}
                     showSummary={false}
@@ -219,51 +199,6 @@ const styles = StyleSheet.create({
     fontFamily: theme.font.bodyBold,
     fontSize: 13,
     color: theme.color.error
-  },
-  previewBanner: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: theme.space.base,
-    padding: theme.space.lg,
-    borderRadius: 20,
-    backgroundColor: theme.color.hudBg,
-    borderWidth: 2,
-    borderBottomWidth: 4,
-    borderColor: theme.color.hudBorder
-  },
-  previewLeft: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: theme.space.base
-  },
-  previewTexts: {
-    flex: 1,
-    gap: theme.space.hair
-  },
-  previewTitle: {
-    fontFamily: theme.font.bodyBold,
-    fontSize: 12,
-    color: theme.color.hudGold
-  },
-  previewName: {
-    fontFamily: theme.font.display,
-    fontSize: 19,
-    color: theme.color.hudText
-  },
-  vaultCol: {
-    alignItems: "flex-end"
-  },
-  vaultKicker: {
-    fontFamily: theme.font.bodyBold,
-    fontSize: 11,
-    color: theme.color.hudMuted
-  },
-  vaultCoins: {
-    fontFamily: theme.font.display,
-    fontSize: 22,
-    color: theme.color.hudGold
   },
   grid: {
     flexDirection: "row",

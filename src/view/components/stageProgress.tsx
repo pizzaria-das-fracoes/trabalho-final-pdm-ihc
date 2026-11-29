@@ -8,10 +8,10 @@ import { PizzaAvatar } from "@/view/components/pizzaAvatar";
 import { theme } from "@/view/theme";
 
 type StageHeaderProps = {
+  coins?: number;
   title: string;
   roundIndex: number;
   totalRounds: number;
-  coins: number;
   streak: number;
   onBackToMap: () => void;
 };
@@ -20,7 +20,6 @@ export const StageHeader = ({
   title,
   roundIndex,
   totalRounds,
-  coins,
   streak,
   onBackToMap
 }: StageHeaderProps) => {
@@ -51,9 +50,7 @@ export const StageHeader = ({
           </View>
         </View>
 
-        <Text style={styles.streakText}>
-          {streak >= 2 ? `Combo ×${streak}` : `${coins} Q`}
-        </Text>
+        {streak >= 2 && <Text style={styles.streakText}>Combo ×{streak}</Text>}
       </View>
     </View>
   );

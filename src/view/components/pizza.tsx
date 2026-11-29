@@ -1,6 +1,6 @@
 import { type ComponentRef, useRef, useCallback } from "react";
 import { type GestureResponderEvent, Pressable, StyleSheet, Text, View } from "react-native";
-import Svg, { Circle, Ellipse, G, Line, Path, Rect } from "react-native-svg";
+import Svg, { Circle, G, Line, Path, Rect } from "react-native-svg";
 import type { ToppingId } from "@/model/entities/progress";
 import { pizzaSvgColors, pizzaToppingColors, theme } from "@/view/theme";
 
@@ -120,13 +120,7 @@ export const Pizza = ({
   const svgContent = (
     <View pointerEvents="none" style={{ width: size, height: size }}>
       <Svg width={size} height={size} viewBox="0 0 200 200">
-        <Circle cx={100} cy={103} r={96} fill={pizzaSvgColors.trayShadow} />
-        <Circle cx={100} cy={100} r={96} fill={pizzaSvgColors.crustOuter} stroke={pizzaSvgColors.strokeInk} strokeWidth={2.5} />
-        <Circle cx={100} cy={100} r={90} fill={pizzaSvgColors.crustInner} />
-        <Circle cx={42} cy={38} r={3} fill={pizzaSvgColors.crustSpeck} opacity={0.65} />
-        <Circle cx={158} cy={46} r={3.5} fill={pizzaSvgColors.crustSpeck} opacity={0.65} />
-        <Circle cx={166} cy={140} r={3} fill={pizzaSvgColors.crustSpeck} opacity={0.65} />
-        <Circle cx={36} cy={142} r={3.5} fill={pizzaSvgColors.crustSpeck} opacity={0.65} />
+        <Circle cx={100} cy={100} r={96} fill={pizzaSvgColors.crustInner} stroke={pizzaSvgColors.strokeInk} strokeWidth={4} />
 
         <Circle cx={100} cy={100} r={84} fill={pizzaSvgColors.dough} />
 
@@ -136,9 +130,8 @@ export const Pizza = ({
               cx={100}
               cy={100}
               r={84}
-              fill={selected.includes(0) ? palette.cheese : pizzaSvgColors.dough}
+              fill={selected.includes(0) ? palette.sauce : pizzaSvgColors.dough}
             />
-            {selected.includes(0) && <Circle cx={100} cy={100} r={76} fill={palette.sauce} />}
           </G>
         ) : (
           Array.from({ length: safeDenominator }, (_, index) => {
@@ -147,11 +140,8 @@ export const Pizza = ({
               <G key={`slice-${index}`}>
                 <Path
                   d={sectorPath(index, safeDenominator, 84)}
-                  fill={isSelected ? palette.cheese : pizzaSvgColors.dough}
+                  fill={isSelected ? (index % 2 ? palette.cheese : palette.sauce) : pizzaSvgColors.dough}
                 />
-                {isSelected && (
-                  <Path d={sectorPath(index, safeDenominator, 76)} fill={palette.sauce} />
-                )}
               </G>
             );
           })
@@ -324,23 +314,11 @@ export const Pizza = ({
                     strokeWidth={1.8 * scale}
                   />
                   <Circle cx={p2.x - 1.4 * scale} cy={p2.y - 1.4 * scale} r={1.3 * scale} fill={pizzaSvgColors.pepperoniHighlight} />
-                </G>,
-                <Ellipse
-                  key={`basil-${index}`}
-                  cx={p3.x}
-                  cy={p3.y}
-                  rx={4.5 * scale}
-                  ry={2.8 * scale}
-                  transform={`rotate(${(index * 45) % 180} ${p3.x} ${p3.y})`}
-                  fill={pizzaSvgColors.basilFill}
-                  stroke={pizzaSvgColors.oliveInk}
-                  strokeWidth={1.3 * scale}
-                />
+                </G>
               ];
             })}
 
         <Circle cx={100} cy={100} r={84} fill="none" stroke={pizzaSvgColors.strokeInk} strokeWidth={2.5} />
-        <Circle cx={100} cy={100} r={safeDenominator > 24 ? 3 : 4.5} fill={pizzaSvgColors.strokeInk} />
       </Svg>
     </View>
   );

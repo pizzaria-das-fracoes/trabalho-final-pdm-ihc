@@ -1,4 +1,4 @@
-import { type PropsWithChildren } from "react";
+import { type PropsWithChildren, type ReactNode } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Defs, Path, Pattern, Rect } from "react-native-svg";
@@ -19,53 +19,49 @@ const navItems: NavItem[] = [
     path: "M12 2L4 7v10l8 5 8-5V7l-8-5zm0 2.3L17.5 7.7 12 11 6.5 7.7 12 4.3z"
   },
   {
-    route: "/sandbox",
-    label: "Bancada",
-    path: "M4 5h16v4H4V5zm0 6h10v4H4v-4zm12 0h4v4h-4v-4zm-12 6h16v2H4v-2z"
-  },
-  {
     route: "/arcade",
     label: "Arcade",
     path: "M13 2L4 14h6l-1 8 9-12h-6l1-8z"
   },
-  {
-    route: "/shop",
-    label: "Oficina",
-    path: "M12 2l3 5h5l-3 5 2 8-7-4-7 4 2-8-3-5h5l3-5z"
-  },
+  { route: "/adventure", label: "Aventura", path: "M3 4Q12 0 21 4L12 22Z" },
   {
     route: "/progress",
-    label: "Troféus",
-    path: "M5 3h14v4a5 5 0 0 1-4 4.9V15h3v2H6v-2h3v-3.1A5 5 0 0 1 5 7V3z"
+    label: "Perfil",
+    path: "M12 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 2a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM12 14c-5 0-8 2.5-8 6v2h16v-2c0-3.5-3-6-8-6zm-6 6c0-2.3 2.4-4 6-4s6 1.7 6 4z"
   }
 ];
 
 type ScreenProps = PropsWithChildren<{
   navigation?: boolean;
+  customHeader?: ReactNode;
+  soundEnabled?: boolean;
+  onToggleSound?: () => void;
   title?: string;
+  onOpenSettings?: () => void;
+  headerless?: boolean;
+  hideBalance?: boolean;
   scrollable?: boolean;
   coins: number;
-  soundEnabled: boolean;
   equippedTopping: ToppingId;
   activeRoute: string;
   onNavigate: (route: string) => void;
-  onToggleSound: () => void;
 }>;
 
 export const Screen = ({
   children,
+  customHeader,
+  onOpenSettings,
+  headerless = false,
+  hideBalance = false,
   navigation = true,
   scrollable = false,
   coins,
-  soundEnabled,
   equippedTopping,
   activeRoute,
-  onNavigate,
-  onToggleSound
+  onNavigate
 }: ScreenProps) => {
   const insets = useSafeAreaInsets();
-  const { width, height } = useWindowDimensions();
-  const isWide = width >= 540;
+  const { height } = useWindowDimensions();
   const isShort = height < 740;
   const useScroll = scrollable || height < 580;
 
@@ -76,28 +72,40 @@ export const Screen = ({
         activeRoute === "/pizza" ||
         activeRoute === "/compare" ||
         activeRoute === "/equivalent" ||
-        activeRoute === "/number-line" ||
         activeRoute === "/decimal" ||
-        activeRoute === "/quantity" ||
-        activeRoute === "/operations"
+        activeRoute === "/quantity" || activeRoute === "/number-line" || activeRoute === "/operations"
       );
     }
     if (route === "/progress") {
-      return activeRoute === "/progress" || activeRoute === "/about";
+      return activeRoute === "/progress" || activeRoute === "/about" || activeRoute === "/shop";
     }
+    if (route === "/adventure") return activeRoute === route || activeRoute.startsWith("/lesson/");
     return activeRoute === route;
   };
 
   return (
     <View style={styles.root}>
-      <View
+      {customHeader ?? (!headerless && <View
         style={[
           styles.header,
           isShort && styles.headerCompact,
           { paddingTop: Math.max(insets.top, theme.space.xs) }
         ]}
       >
-        <View style={styles.headerInner}>
+        {onOpenSettings ? (
+          <View style={styles.headerInner}>
+            <Pressable style={styles.headerIcon} accessibilityRole="button" accessibilityLabel="Personalizar avatar" onPress={() => onNavigate("/shop")}>
+              <Svg width={22} height={22} viewBox="0 0 24 24">
+                <Path d="m5 19 4-.8L20 7l-3-3L6 15z M14 7l3 3" fill="none" stroke={theme.color.hudGold} strokeWidth={1.8} strokeLinejoin="round" />
+              </Svg>
+            </Pressable>
+            <Pressable style={styles.headerIcon} accessibilityRole="button" accessibilityLabel="Configurações" onPress={onOpenSettings}>
+              <Svg width={22} height={22} viewBox="0 0 24 24">
+                <Path d="M10 3h4l1 3 3-1 2 3-2 3v2l2 3-2 3-3-1-1 3h-4l-1-3-3 1-2-3 2-3v-2L4 8l2-3 3 1z M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" fill="none" stroke={theme.color.hudGold} strokeWidth={1.6} strokeLinejoin="round" />
+              </Svg>
+            </Pressable>
+          </View>
+        ) : <View style={styles.headerInner}>
           <Pressable
             onPress={() => onNavigate("/home")}
             accessibilityRole="button"
@@ -117,42 +125,16 @@ export const Screen = ({
             </Text>
           </Pressable>
 
-          <View style={styles.headerRight}>
+          {!hideBalance && (
             <View style={styles.coinBadge}>
-              <Text style={styles.coinText} selectable={false}>
-                {coins} {isWide ? "Queijos" : "Q"}
-              </Text>
+              <Text style={styles.coinText} selectable={false}>{coins} Q</Text>
             </View>
+          )}
+        </View>}
+      </View>)}
 
-            <Pressable
-              onPress={onToggleSound}
-              accessibilityRole="button"
-              accessibilityLabel={soundEnabled ? "Desligar sons do jogo" : "Ligar sons do jogo"}
-              style={({ pressed }) => [styles.soundBtn, pressed && styles.soundBtnPressed]}
-            >
-              <Svg width={14} height={14} viewBox="0 0 24 24">
-                {soundEnabled ? (
-                  <Path
-                    fill={theme.color.hudText}
-                    d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02z"
-                  />
-                ) : (
-                  <Path
-                    fill={theme.color.hudText}
-                    d="M16.5 12A4.5 4.5 0 0 0 14 7.97v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.796 8.796 0 0 0 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a8.99 8.99 0 0 0 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3z"
-                  />
-                )}
-              </Svg>
-              <Text style={styles.soundText} selectable={false}>
-                {soundEnabled ? "Som" : "Mudo"}
-              </Text>
-            </Pressable>
-          </View>
-        </View>
-      </View>
-
-      <View style={styles.canvasWrap}>
-        <Svg style={StyleSheet.absoluteFill} pointerEvents="none">
+      <View style={[styles.canvasWrap, headerless && { paddingTop: insets.top }]}>
+        <Svg width="100%" height="100%" style={StyleSheet.absoluteFill} pointerEvents="none">
           <Defs>
             <Pattern id="pizzeriaCheck" width={40} height={40} patternUnits="userSpaceOnUse">
               <Rect x={0} y={0} width={20} height={20} fill={theme.color.action} opacity={0.045} />
@@ -207,6 +189,7 @@ export const Screen = ({
                 key={item.route}
                 onPress={() => onNavigate(item.route)}
                 accessibilityRole="tab"
+                accessibilityLabel={item.label}
                 accessibilityState={{ selected: active }}
                 style={styles.navTab}
               >
@@ -231,6 +214,16 @@ export const Screen = ({
 };
 
 const styles = StyleSheet.create({
+  headerIcon: {
+    width: theme.touchTarget,
+    height: theme.touchTarget,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: theme.shape.md,
+    backgroundColor: theme.color.hudButton,
+    borderWidth: 1,
+    borderColor: theme.color.hudBorder
+  },
   root: {
     flex: 1,
     backgroundColor: theme.color.canvas
@@ -272,11 +265,6 @@ const styles = StyleSheet.create({
   brandGold: {
     color: theme.color.hudGold
   },
-  headerRight: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: theme.space.md
-  },
   coinBadge: {
     minHeight: 36,
     paddingHorizontal: theme.space.base,
@@ -291,28 +279,6 @@ const styles = StyleSheet.create({
     fontFamily: theme.font.display,
     fontSize: 13,
     color: theme.color.hudGold
-  },
-  soundBtn: {
-    minHeight: 36,
-    paddingHorizontal: theme.space.base,
-    paddingVertical: theme.space.xsPlus,
-    borderRadius: 11,
-    backgroundColor: theme.color.hudButton,
-    borderWidth: 2,
-    borderBottomWidth: 4,
-    borderColor: theme.color.hudBorder,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: theme.space.xsPlus
-  },
-  soundBtnPressed: {
-    borderBottomWidth: 2,
-    transform: [{ translateY: 1.5 }]
-  },
-  soundText: {
-    fontFamily: theme.font.bodyBold,
-    fontSize: 12,
-    color: theme.color.hudText
   },
   canvasWrap: {
     flex: 1,

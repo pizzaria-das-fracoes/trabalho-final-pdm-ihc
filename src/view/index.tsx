@@ -15,12 +15,11 @@ const WelcomeScreen = () => {
     <Screen
       title="FatiaMática"
       navigation={false}
+      hideBalance
       coins={state.profile.coins}
-      soundEnabled={state.profile.soundEnabled}
       equippedTopping={state.profile.equippedTopping}
       activeRoute={state.activeRoute}
       onNavigate={actions.handleNavigate}
-      onToggleSound={actions.handleToggleSound}
     >
       <View style={[styles.hero, isWide && styles.heroWide]}>
         <View style={[styles.copyCol, isWide && styles.copyColWide]}>
@@ -28,16 +27,11 @@ const WelcomeScreen = () => {
             Pizzaria <Text style={styles.titleAccent}>FatiaMática</Text>
           </Text>
           <Text style={[styles.subtitle, isWide && styles.titleLeft]}>
-            Monte pizzas deliciosas, duele na arena, brinque na bancada mágica e ganhe moedas de queijo para equipar o Chef Fatia!
+            Monte pizzas deliciosas, duele na arena e ganhe moedas de queijo para equipar o Chef Fatia!
           </Text>
           {state.error && <Text style={styles.errorText}>{state.error}</Text>}
           <View style={styles.ctaCol}>
             <ActionButton label="Entrar na Pizzaria" variant="primary" onPress={actions.handleStart} />
-            <ActionButton
-              label="Abrir Bancada Mágica"
-              variant="outline"
-              onPress={() => actions.handleNavigate("/sandbox")}
-            />
           </View>
           <Text style={[styles.note, isWide && styles.titleLeft]}>
             Sem cadastro e sem cronômetro obrigatório — jogue no seu ritmo!
