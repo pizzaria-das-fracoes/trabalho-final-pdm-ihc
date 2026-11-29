@@ -7,6 +7,12 @@ import { ActivityUseCases } from "@/usecase/activityUseCases";
 import { ProgressUseCases } from "@/usecase/progressUseCases";
 import { useMonsterViewModel } from "@/viewmodel/useMonsterViewModel";
 
+jest.mock("expo-router", () => ({
+  useRouter: jest.fn(() => ({ push: jest.fn(), replace: jest.fn(), back: jest.fn() })),
+  usePathname: jest.fn(() => "/monster"),
+  useLocalSearchParams: jest.fn(() => ({ origin: "adventure" })),
+}));
+
 const setup = () => {
   const ds = new MemoryProgressDataSource();
   const sound = new MemorySoundService();
@@ -20,13 +26,6 @@ describe("Hook useMonsterViewModel", () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    jest.mocked(useRouter).mockReturnValue({
-      push,
-      replace: jest.fn(),
-      back: jest.fn()
-    } as never);
-    jest.mocked(usePathname).mockReturnValue("/monster");
-    jest.mocked(useLocalSearchParams).mockReturnValue({ origin: "adventure" });
   });
 
   afterEach(() => {

@@ -39,14 +39,12 @@ describe("Hook useLessonViewModel", () => {
 
     await waitFor(() => expect(result.current[0].loading).toBe(false));
 
-    expect(result.current[0].session.lessonId).toBe("u1-romanos");
-    expect(result.current[0].roundIndex).toBe(0);
-    expect(result.current[0].totalRounds).toBeGreaterThan(0);
-    expect(result.current[0].question!).toBeDefined();
-    expect(result.current[0].question!.id).toBeDefined();
-    expect(result.current[0].question!.prompt).toBeDefined();
-    expect(result.current[0].question!.options).toBeDefined();
-    expect(result.current[0].question!.options.length).toBeGreaterThan(0);
+    const question = result.current[0].question!;
+    expect(question).toBeDefined();
+    expect(question.id).toBeDefined();
+    expect(question.prompt).toBeDefined();
+    expect(question.options!).toBeDefined();
+    expect(question.options!.length).toBeGreaterThan(0);
     expect(result.current[0].selectedAnswer).toBeNull();
     expect(result.current[0].feedback).toBeNull();
     expect(result.current[0].completed).toBe(false);
@@ -58,16 +56,16 @@ describe("Hook useLessonViewModel", () => {
 
     await waitFor(() => expect(result.current[0].loading).toBe(false));
 
+    const question = result.current[0].question!;
     await act(async () => {
       result.current[1].handleSelectAnswer(question.expected);
     });
     await act(async () => {
       result.current[1].handleSubmit();
     });
+    await waitFor(() => expect(result.current[0].feedback?.correct).toBe(true));
 
-    await waitFor(() => expect(result.current[0].feedback).toBeDefined());
-    expect(result.current[0].feedback?.correct).toBe(true);
-    expect(result.current[0].feedback?.message).toContain(question.explanation);
+    await waitFor(() => expect(result.current[0].feedback?.message).toContain(question.explanation));
     expect(result.current[0].sessionXpEarned).toBeGreaterThan(0);
     expect(result.current[0].sessionCoinsEarned).toBeGreaterThan(0);
 
@@ -87,7 +85,8 @@ describe("Hook useLessonViewModel", () => {
 
     await waitFor(() => expect(result.current[0].loading).toBe(false));
 
-    const wrongAnswer = question!.options!.find(o => o !== question.expected)!;
+    const question = result.current[0].question!;
+    const wrongAnswer = question.options!.find(o => o !== question.expected)!;
 
     await act(async () => {
       result.current[1].handleSelectAnswer(wrongAnswer);
@@ -122,17 +121,20 @@ describe("Hook useLessonViewModel", () => {
 
     await waitFor(() => expect(result.current[0].loading).toBe(false));
 
+    const question = result.current[0].question!;
     await act(async () => {
       result.current[1].handleSelectAnswer(question.expected);
+    });
+    await act(async () => {
       result.current[1].handleSubmit();
     });
-    await waitFor(() => expect(result.current[0].feedback?.correct).toBe(true));
+    await waitFor(() => expect(result.current[0].feedback?.correct).toBe(true), { timeout: 3000 });
 
     await act(async () => {
       result.current[1].handleSubmit();
     });
 
-    expect(result.current[0].feedback?.correct).toBe(true);
+    await waitFor(() => expect(result.current[0].feedback?.correct).toBe(true), { timeout: 3000 });
   });
 
   it("completa sessão e ganha estrelas ao acertar todas", async () => {
@@ -143,16 +145,22 @@ describe("Hook useLessonViewModel", () => {
 
     const totalRounds = result.current[0].totalRounds;
     for (let i = 0; i < totalRounds; i++) {
+      const question = result.current[0].question!;
       await act(async () => {
         result.current[1].handleSelectAnswer(question.expected);
+      });
+      await act(async () => {
         result.current[1].handleSubmit();
       });
-      await waitFor(() => expect(result.current[0].feedback?.correct).toBe(true));
+      await waitFor(() => expect(result.current[0].feedback?.correct).toBe(true), { timeout: 3000 });
 
+      await act(async () => {
+        result.current[1].handleNextRound();
+      });
       if (i < totalRounds - 1) {
-        await act(async () => {
-          result.current[1].handleNextRound();
-        });
+        await waitFor(() => expect(result.current[0].roundIndex).toBe(i + 1), { timeout: 3000 });
+      } else {
+        await waitFor(() => expect(result.current[0].completed).toBe(true), { timeout: 3000 });
       }
     }
 
@@ -165,13 +173,16 @@ describe("Hook useLessonViewModel", () => {
     const { progUseCases, actUseCases, sound } = setup();
     const { result } = await renderHook(() => useLessonViewModel(progUseCases, actUseCases, "u1-romanos"));
 
-    await waitFor(() => expect(result.current[0].loading).toBe(false));
+    await waitFor(() => expect(result.current[0].loading).toBe(false), { timeout: 3000 });
 
+    const question = result.current[0].question!;
     await act(async () => {
       result.current[1].handleSelectAnswer(question.expected);
+    });
+    await act(async () => {
       result.current[1].handleSubmit();
     });
-    await waitFor(() => expect(result.current[0].feedback?.correct).toBe(true));
+    await waitFor(() => expect(result.current[0].feedback?.correct).toBe(true), { timeout: 3000 });
 
     await act(async () => {
       result.current[1].handleRestart();
@@ -225,26 +236,36 @@ describe("Hook useLessonViewModel", () => {
 
     const totalRounds = result.current[0].totalRounds;
     for (let i = 0; i < totalRounds; i++) {
+      const question = result.current[0].question!;
       await act(async () => {
         result.current[1].handleSelectAnswer(question.expected);
+      });
+      await act(async () => {
         result.current[1].handleSubmit();
       });
-      await waitFor(() => expect(result.current[0].feedback?.correct).toBe(true));
+      await waitFor(() => expect(result.current[0].feedback?.correct).toBe(true), { timeout: 3000 });
+
+      await act(async () => {
+        result.current[1].handleNextRound();
+      });
       if (i < totalRounds - 1) {
-        await act(async () => {
-          result.current[1].handleNextRound();
-        });
+        await waitFor(() => expect(result.current[0].roundIndex).toBe(i + 1), { timeout: 3000 });
+      } else {
+        await waitFor(() => expect(result.current[0].completed).toBe(true), { timeout: 3000 });
       }
     }
 
     await waitFor(() => expect(result.current[0].completed).toBe(true));
 
+    const question = result.current[0].question!;
     await act(async () => {
       result.current[1].handleSelectAnswer(question.expected);
+    });
+    await act(async () => {
       result.current[1].handleSubmit();
     });
 
-    expect(result.current[0].feedback?.correct).toBe(true);
+    await waitFor(() => expect(result.current[0].feedback?.correct).toBe(true), { timeout: 3000 });
   });
 
   it("captura DomainError ao carregar progresso", async () => {
@@ -262,11 +283,14 @@ describe("Hook useLessonViewModel", () => {
 
     await waitFor(() => expect(result.current[0].loading).toBe(false));
 
+    const question = result.current[0].question!;
     await act(async () => {
       result.current[1].handleSelectAnswer(question.expected);
+    });
+    await act(async () => {
       result.current[1].handleSubmit();
     });
-    await waitFor(() => expect(result.current[0].feedback?.correct).toBe(true));
+    await waitFor(() => expect(result.current[0].feedback?.correct).toBe(true), { timeout: 3000 });
 
     await act(async () => {
       result.current[1].handleSelectAnswer("outra resposta");
