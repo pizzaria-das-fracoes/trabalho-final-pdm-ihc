@@ -290,3 +290,13 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 - **Verificações:** `npm run check` — **PASSOU** (`Arquitetura OK`; `ScrollView OK`; `tsc --noEmit` sem erros); `npm test -- --runInBand` — **PASSOU** (32 suítes, 181 testes); `git diff --check` — **PASSOU**.
 - **Evidência:** resultados reais dos comandos acima em 29/11/2026.
 - **Riscos e pendências:** validação física Android pendente (G1 aberto); cobertura global não iniciada nesta etapa; Modo Treino encerra apenas por perda das 3 vidas (sem botão de saída dedicado).
+
+### CHG-027 — Recuperação da cobertura global para ≥ 80%
+
+- **Data:** 29/11/2026
+- **Escopo:** elevar a cobertura global aos limiares de 80% (statements, branches, functions, lines) por meio de testes comportamentais reais, sem reduzir limiares, sem excluir arquivos e sem alterar a configuração do Jest. Cobertura de componentes de Aventura, representações visuais, componentes de minigames, `LessonStageVisual` (todos os tipos), variantes/estados condicionais, ramos de `activityUseCases`/`kitchenUseCases`, `getPizzeriaLevelInfo`, `resolveMapReturnRoute`, `ExpoSoundService`, `AsyncStorageProgressDataSource`, `useAdventureViewModel` (progressão completa) e `useArcadeViewModel` (níveis/tempo/Modo Treino).
+- **Rastreabilidade:** qualidade/testes → objetivo de cobertura → T: `npm run check`, `npm test -- --runInBand --coverage`, `git diff --check` → EV: resultados listados. Validação física Android: **NÃO EXECUTADO**.
+- **Arquivos:** `__tests__/components/adventure/*`; `__tests__/components/visuals/*`; `__tests__/components/minigames/*`; `__tests__/components/variants.test.tsx`; `__tests__/hooks/useAdventureViewModelBranches.test.ts`; `__tests__/hooks/useArcadeViewModelBranches.test.ts`; `__tests__/unit/*Branches.test.ts`; `__tests__/unit/gameHelpers.test.ts`; `__tests__/unit/adventureConfig.test.ts`; `__tests__/infra/*`.
+- **Verificações:** `npm run check` — **PASSOU**; `npm test -- --runInBand --coverage` — **PASSOU** (Cobertura: Statements 92.03%, Branches 80.09%, Functions 92.43%, Lines 93.86%); `git diff --check` — **PASSOU**.
+- **Evidência:** resultados reais em 29/11/2026.
+- **Riscos e pendências:** validação física Android pendente (G1 aberto); sem push.
