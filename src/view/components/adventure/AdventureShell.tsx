@@ -46,7 +46,7 @@ export const AdventureShell = ({
     : 0;
 
   return (
-    <Screen navigation={false} scrollable coins={coins} equippedTopping={equippedTopping} activeRoute="/adventure" onNavigate={onNavigate} customHeader={
+    <Screen navigation={false} coins={coins} equippedTopping={equippedTopping} activeRoute="/adventure" onNavigate={onNavigate} customHeader={
       <View
         style={[
           styles.header,

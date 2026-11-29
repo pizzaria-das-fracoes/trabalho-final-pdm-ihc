@@ -68,7 +68,6 @@ export const ActivityShell = ({
       title={screenTitle}
       headerless={visual !== "operations"}
       navigation={visual === "operations"}
-      scrollable={visual !== "operations"}
       coins={coins}
       equippedTopping={equippedTopping}
       activeRoute={activeRoute}

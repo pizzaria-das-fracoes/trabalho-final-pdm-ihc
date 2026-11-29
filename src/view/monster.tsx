@@ -22,7 +22,6 @@ const MonsterScreen = () => {
     <Screen
       title="Monstrinho Faminto"
       navigation={false}
-      scrollable
       coins={state.profile.coins}
       equippedTopping={state.profile.equippedTopping}
       soundEnabled={state.profile.soundEnabled}

@@ -1,5 +1,5 @@
 import { type PropsWithChildren, type ReactNode } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Defs, Path, Pattern, Rect } from "react-native-svg";
 import type { ToppingId } from "@/model/entities/progress";
@@ -40,7 +40,6 @@ type ScreenProps = PropsWithChildren<{
   onOpenSettings?: () => void;
   headerless?: boolean;
   hideBalance?: boolean;
-  scrollable?: boolean;
   coins: number;
   equippedTopping: ToppingId;
   activeRoute: string;
@@ -54,7 +53,6 @@ export const Screen = ({
   headerless = false,
   hideBalance = false,
   navigation = true,
-  scrollable = false,
   coins,
   equippedTopping,
   activeRoute,
@@ -63,7 +61,6 @@ export const Screen = ({
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const isShort = height < 740;
-  const useScroll = scrollable || height < 580;
 
   const isNavActive = (route: string): boolean => {
     if (route === "/home") {
@@ -144,40 +141,21 @@ export const Screen = ({
           <Rect x="0" y="0" width="100%" height="100%" fill="url(#pizzeriaCheck)" />
         </Svg>
 
-        {useScroll ? (
-          <ScrollView
-            style={styles.scrollView}
-            contentContainerStyle={[
-              styles.scrollContent,
-              isShort && styles.scrollContentCompact,
-              {
-                paddingBottom: navigation
-                  ? theme.space.lg
-                  : Math.max(insets.bottom + theme.space.lg, theme.space.xl)
-              }
-            ]}
-            showsVerticalScrollIndicator={false}
-            keyboardShouldPersistTaps="handled"
-          >
-            <View style={[styles.mainInnerScroll, isShort && styles.mainInnerCompact]}>{children}</View>
-          </ScrollView>
-        ) : (
-          <View
-            style={[
-              styles.contentArea,
-              isShort && styles.contentAreaCompact,
-              {
-                paddingBottom: navigation
-                  ? isShort
-                    ? theme.space.sm
-                    : theme.space.base
-                  : Math.max(insets.bottom + theme.space.base, theme.space.lgPlus)
-              }
-            ]}
-          >
-            <View style={[styles.mainInner, isShort && styles.mainInnerCompact]}>{children}</View>
-          </View>
-        )}
+        <View
+          style={[
+            styles.contentArea,
+            isShort && styles.contentAreaCompact,
+            {
+              paddingBottom: navigation
+                ? isShort
+                  ? theme.space.sm
+                  : theme.space.base
+                : Math.max(insets.bottom + theme.space.base, theme.space.lgPlus)
+            }
+          ]}
+        >
+          <View style={[styles.mainInner, isShort && styles.mainInnerCompact]}>{children}</View>
+        </View>
       </View>
 
       {navigation && (

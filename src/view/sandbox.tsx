@@ -120,7 +120,6 @@ const SandboxScreen = () => {
     <Screen
       title="Bancada Mágica"
       navigation
-      scrollable
       coins={state.profile.coins}
       soundEnabled={state.profile.soundEnabled}
       equippedTopping={state.profile.equippedTopping}

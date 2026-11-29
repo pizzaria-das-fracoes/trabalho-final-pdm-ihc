@@ -1,5 +1,4 @@
-import { useMemo } from "react";
-import { Image, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { FlatList, Image, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import type { GameWorld } from "@/model/entities/game";
 import { MinigameArtwork } from "@/view/components/minigameArtwork";
@@ -22,108 +21,98 @@ const HomeScreen = () => {
   const columns = width >= 920 ? 4 : width >= 560 ? 3 : 2;
   const [state, actions] = useHomeViewModel();
 
-  const worldRows = useMemo(() => {
-    const rows: Array<Array<GameWorld | null>> = [];
-    for (let i = 0; i < state.worlds.length; i += columns) {
-      const slice: Array<GameWorld | null> = state.worlds.slice(i, i + columns);
-      while (slice.length < columns) slice.push(null);
-      rows.push(slice);
-    }
-    return rows;
-  }, [columns, state.worlds]);
+  const renderWorld = ({ item: world }: { item: GameWorld }) => {
+    const stars = state.profile.worldStars[world.id] ?? 0;
+    const isFrontier = world.id === state.nextWorld.id;
+
+    return (
+      <Pressable
+        onPress={() => actions.handleNavigate(world.route)}
+        accessibilityRole="button"
+        accessibilityLabel={`Jogar ${world.title}`}
+        style={({ pressed }) => [
+          styles.worldCard,
+          { borderColor: isFrontier ? theme.color.action : theme.color.outlineVariant },
+          pressed && styles.cardPressed
+        ]}
+      >
+        {isFrontier && <Text style={styles.startBadge}>{stars === 0 ? "Comece aqui" : "Continue aqui"}</Text>}
+        {world.id === "memory" || world.id === "monster" || world.id === "kitchen" || world.id === "boss" || world.id === "sequence" ? (
+          <MinigameArtwork kind={world.id} size={100} />
+        ) : (
+          <Image source={stationImages[({ pizza: 0, compare: 1, equivalent: 2, decimal: 3, quantity: 4 } as Partial<Record<GameWorld["id"], number>>)[world.id] ?? 0]} style={styles.stationImage} resizeMode="contain" />
+        )}
+        <Text style={styles.stationTitle}>{world.title}</Text>
+
+        <View style={styles.starsRow} accessibilityLabel={`${stars} de 3 estrelas`}>
+          {[1, 2, 3].map((n) => (
+            <Svg key={n} width={13} height={13} viewBox="0 0 24 24">
+              <Path
+                fill={n <= stars ? theme.color.gold : theme.color.surfaceHigh}
+                stroke={theme.color.onSurface}
+                strokeWidth={1.3}
+                d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5L2.6 9.3l6.5-.9z"
+              />
+            </Svg>
+          ))}
+        </View>
+      </Pressable>
+    );
+  };
+
+  const header = (
+    <View style={styles.page}>
+      {state.error && <Text style={styles.errorText}>{state.error}</Text>}
+
+      <View style={[styles.heroCard, isWide && styles.heroCardWide]}>
+        <View style={styles.heroLeft}>
+          <PizzaAvatar size={isWide ? 66 : 52} hat={state.profile.equippedHat} mood="happy" animated />
+          <View style={styles.heroInfo}>
+            <Text style={styles.titleMeta} numberOfLines={1}>
+              {state.activeTitle} · Nível {state.level} · {state.totalStars}/{state.maxStars} ★
+            </Text>
+
+            <Text style={styles.helloTitle} numberOfLines={1}>
+              Olá, {state.profile.chefName}!
+            </Text>
+
+            <View style={styles.xpInlineRow}>
+              <View style={styles.xpTrack} accessibilityLabel="XP do nível">
+                <View style={[styles.xpFill, { width: `${Math.min(100, state.currentXp)}%` }]} />
+              </View>
+              <Text style={styles.xpLabel}>{state.currentXp}/100 XP</Text>
+            </View>
+          </View>
+        </View>
+      </View>
+
+      <View style={styles.trailHeader}>
+        <Text style={styles.trailTitle}>Estações da Pizzaria</Text>
+        {state.loading && <Text style={styles.loadingText}>Carregando...</Text>}
+      </View>
+    </View>
+  );
 
   return (
     <Screen
       title="Mapa da Aventura"
       navigation
-      scrollable
       coins={state.profile.coins}
       equippedTopping={state.profile.equippedTopping}
       activeRoute={state.activeRoute}
       onNavigate={actions.handleNavigate}
     >
-      <View style={styles.page}>
-        {state.error && <Text style={styles.errorText}>{state.error}</Text>}
-
-        <View style={[styles.heroCard, isWide && styles.heroCardWide]}>
-          <View style={styles.heroLeft}>
-            <PizzaAvatar size={isWide ? 66 : 52} hat={state.profile.equippedHat} mood="happy" animated />
-            <View style={styles.heroInfo}>
-              <Text style={styles.titleMeta} numberOfLines={1}>
-                {state.activeTitle} · Nível {state.level} · {state.totalStars}/{state.maxStars} ★
-              </Text>
-
-              <Text style={styles.helloTitle} numberOfLines={1}>
-                Olá, {state.profile.chefName}!
-              </Text>
-
-              <View style={styles.xpInlineRow}>
-                <View style={styles.xpTrack} accessibilityLabel="XP do nível">
-                  <View style={[styles.xpFill, { width: `${Math.min(100, state.currentXp)}%` }]} />
-                </View>
-                <Text style={styles.xpLabel}>{state.currentXp}/100 XP</Text>
-              </View>
-            </View>
-          </View>
-        </View>
-
-        <View style={styles.trailSection}>
-          <View style={styles.trailHeader}>
-            <Text style={styles.trailTitle}>Estações da Pizzaria</Text>
-            {state.loading && <Text style={styles.loadingText}>Carregando...</Text>}
-          </View>
-
-          <View style={styles.worldRows}>
-            {worldRows.map((row, rowIdx) => (
-              <View key={`row-${rowIdx}`} style={styles.worldRow}>
-                {row.map((world, colIdx) => {
-                  if (!world) {
-                    return <View key={`empty-${colIdx}`} style={styles.worldSpacer} />;
-                  }
-
-                  const stars = state.profile.worldStars[world.id] ?? 0;
-                  const isFrontier = world.id === state.nextWorld.id;
-
-                  return (
-                    <Pressable
-                      key={world.id}
-                      onPress={() => actions.handleNavigate(world.route)}
-                      accessibilityRole="button"
-                      accessibilityLabel={`Jogar ${world.title}`}
-                      style={({ pressed }) => [
-                        styles.worldCard,
-                        { borderColor: isFrontier ? theme.color.action : theme.color.outlineVariant },
-                        pressed && styles.cardPressed
-                      ]}
-                    >
-                      {isFrontier && <Text style={styles.startBadge}>{stars === 0 ? "Comece aqui" : "Continue aqui"}</Text>}
-                      {world.id === "memory" || world.id === "monster" || world.id === "kitchen" || world.id === "boss" || world.id === "sequence" ? (
-                        <MinigameArtwork kind={world.id} size={100} />
-                      ) : (
-                        <Image source={stationImages[({ pizza: 0, compare: 1, equivalent: 2, decimal: 3, quantity: 4 } as Partial<Record<GameWorld["id"], number>>)[world.id] ?? 0]} style={styles.stationImage} resizeMode="contain" />
-                      )}
-                      <Text style={styles.stationTitle}>{world.title}</Text>
-
-                      <View style={styles.starsRow} accessibilityLabel={`${stars} de 3 estrelas`}>
-                        {[1, 2, 3].map((n) => (
-                          <Svg key={n} width={13} height={13} viewBox="0 0 24 24">
-                            <Path
-                              fill={n <= stars ? theme.color.gold : theme.color.surfaceHigh}
-                              stroke={theme.color.onSurface}
-                              strokeWidth={1.3}
-                              d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5L2.6 9.3l6.5-.9z"
-                            />
-                          </Svg>
-                        ))}
-                      </View>
-                    </Pressable>
-                  );
-                })}
-              </View>
-            ))}
-          </View>
-        </View>
-      </View>
+      <FlatList
+        key={`home-${columns}`}
+        data={state.worlds}
+        renderItem={renderWorld}
+        keyExtractor={(item) => item.id}
+        numColumns={columns}
+        ListHeaderComponent={header}
+        columnWrapperStyle={styles.worldRow}
+        contentContainerStyle={styles.listContent}
+        showsVerticalScrollIndicator={false}
+      />
     </Screen>
   );
 };
@@ -215,9 +204,6 @@ const styles = StyleSheet.create({
     borderBottomWidth: 2,
     transform: [{ translateY: 2 }]
   },
-  trailSection: {
-    gap: theme.space.base
-  },
   trailHeader: {
     flexDirection: "row",
     alignItems: "center",
@@ -233,16 +219,13 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: theme.color.onSurfaceMuted
   },
-  worldRows: {
-    gap: theme.space.base
+  listContent: {
+    gap: theme.space.base,
+    paddingBottom: theme.space.lg
   },
   worldRow: {
-    flexDirection: "row",
-    gap: theme.space.base,
-    alignItems: "stretch"
-  },
-  worldSpacer: {
-    flex: 1
+    flex: 1,
+    gap: theme.space.base
   },
   worldCard: {
     overflow: "visible",
@@ -260,7 +243,7 @@ const styles = StyleSheet.create({
   starsRow: {
     flexDirection: "row",
     gap: theme.space.hair
-  },
+  }
 });
 
 export default HomeScreen;

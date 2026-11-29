@@ -12,7 +12,7 @@ const KitchenScreen = () => {
   const [state, actions] = useKitchenViewModel();
   const { width } = useWindowDimensions();
   const size = Math.min(260, width - 64);
-  return <Screen navigation={false} scrollable coins={state.profile.coins} equippedTopping={state.profile.equippedTopping} activeRoute="/kitchen" onNavigate={actions.handleBack}>
+  return <Screen navigation={false} coins={state.profile.coins} equippedTopping={state.profile.equippedTopping} activeRoute="/kitchen" onNavigate={actions.handleBack}>
     <StageHeader title="Pizzaria Maluca" roundIndex={state.session.index} totalRounds={state.total} streak={0} onBackToMap={actions.handleBack} />
     {state.session.finished ? <VictoryCard worldTitle="Pizzaria Maluca" stars={state.stars} chefName={state.profile.chefName} hat={state.profile.equippedHat} onReplay={actions.handleRestart} onMap={actions.handleBack} /> : <View style={styles.card}>
       <Text style={styles.title}>Pedido de {state.order.customer}</Text>

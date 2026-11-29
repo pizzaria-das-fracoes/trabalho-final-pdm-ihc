@@ -14,7 +14,6 @@ const AboutScreen = () => {
     <Screen
       title="Como Jogar"
       navigation
-      scrollable
       coins={state.profile.coins}
       equippedTopping={state.profile.equippedTopping}
       activeRoute={state.activeRoute}

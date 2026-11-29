@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { FlatList, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { AdventureHeroCard } from "@/view/components/adventure/AdventureHeroCard";
 import {
   AdventureTrailRoad,
@@ -12,116 +12,125 @@ import { useAdventureViewModel } from "@/viewmodel/useAdventureViewModel";
 
 const WINDING_PATTERN: readonly WindingAlign[] = ["left", "center", "right", "center"];
 
+type UnitProgress = ReturnType<typeof useAdventureViewModel>[0]["units"][number];
+
 const AdventureScreen = () => {
   const { width } = useWindowDimensions();
   const [state, actions] = useAdventureViewModel();
   const trackWidth = Math.max(1, Math.min(360, width - 2 * theme.space.lg));
   const clusterWidth = Math.min(trackWidth, width < 360 ? 116 : 128);
 
-  return (
-    <Screen scrollable equippedTopping={state.profile.equippedTopping} activeRoute={state.activeRoute} onNavigate={actions.handleNavigate}
-      title="FatiaMática · Aventura"
-      coins={state.profile.coins}
-      soundEnabled={state.profile.soundEnabled}
-      onToggleSound={actions.handleToggleSound}
-    >
-      <View style={styles.page}>
-        {state.error && <Text style={styles.errorText}>{state.error}</Text>}
+  const header = (
+    <View style={styles.page}>
+      {state.error && <Text style={styles.errorText}>{state.error}</Text>}
 
-        <AdventureHeroCard
-          chefName={state.profile.chefName}
-          hat={state.profile.equippedHat}
-          totalCoursePercent={state.totalCoursePercent}
-          totalStars={state.totalStars}
-          completedLessonsCount={state.completedLessonsCount}
-          totalLessonsCount={state.totalLessonsCount}
-          activeLessonTitle={state.activeLesson.title}
-          allCompleted={state.allCompleted}
-          reducedMotion={state.profile.reducedMotion}
-          onPlayActive={actions.handlePlayActiveLesson}
+      <AdventureHeroCard
+        chefName={state.profile.chefName}
+        hat={state.profile.equippedHat}
+        totalCoursePercent={state.totalCoursePercent}
+        totalStars={state.totalStars}
+        completedLessonsCount={state.completedLessonsCount}
+        totalLessonsCount={state.totalLessonsCount}
+        activeLessonTitle={state.activeLesson.title}
+        allCompleted={state.allCompleted}
+        reducedMotion={state.profile.reducedMotion}
+        onPlayActive={actions.handlePlayActiveLesson}
+      />
+
+      {state.lockedHint && (
+        <View style={styles.lockedBanner}>
+          <Text style={styles.lockedHintText}>{state.lockedHint}</Text>
+          <Pressable
+            onPress={actions.handleDismissLockedHint}
+            accessibilityRole="button"
+            accessibilityLabel="Fechar aviso de fase bloqueada"
+            style={({ pressed }) => [styles.dismissBtn, pressed && styles.dismissBtnPressed]}
+          >
+            <Text style={styles.dismissText}>OK</Text>
+          </Pressable>
+        </View>
+      )}
+    </View>
+  );
+
+  const renderUnit = ({ item: unitProgress }: { item: UnitProgress }) => {
+    const { unit, masteryPercent, completedCount, totalCount, lessons } = unitProgress;
+    return (
+      <View style={styles.unitSection}>
+        <AdventureUnitBanner
+          unitNumber={unit.number}
+          unitId={unit.id}
+          title={unit.title}
+          accent={unit.accent}
+          masteryPercent={masteryPercent}
+          completedCount={completedCount}
+          totalCount={totalCount}
         />
 
-        {state.lockedHint && (
-          <View style={styles.lockedBanner}>
-            <Text style={styles.lockedHintText}>{state.lockedHint}</Text>
-            <Pressable
-              onPress={actions.handleDismissLockedHint}
-              accessibilityRole="button"
-              accessibilityLabel="Fechar aviso de fase bloqueada"
-              style={({ pressed }) => [styles.dismissBtn, pressed && styles.dismissBtnPressed]}
-            >
-              <Text style={styles.dismissText}>OK</Text>
-            </Pressable>
-          </View>
-        )}
+        <View style={styles.nodesTrack}>
+          {lessons.map((item, idx) => {
+            const align = WINDING_PATTERN[idx % WINDING_PATTERN.length];
+            const nextAlign =
+              idx < lessons.length - 1
+                ? WINDING_PATTERN[(idx + 1) % WINDING_PATTERN.length]
+                : null;
 
-        <View style={styles.trailList}>
-          {state.units.map((unitProgress) => {
-            const { unit, masteryPercent, completedCount, totalCount, lessons } = unitProgress;
             return (
-              <View key={unit.id} style={styles.unitSection}>
-                <AdventureUnitBanner
-                  unitNumber={unit.number}
-                  unitId={unit.id}
-                  title={unit.title}
-                  accent={unit.accent}
-                  masteryPercent={masteryPercent}
-                  completedCount={completedCount}
-                  totalCount={totalCount}
-                />
-
-                <View style={styles.nodesTrack}>
-                  {lessons.map((item, idx) => {
-                    const align = WINDING_PATTERN[idx % WINDING_PATTERN.length];
-                    const nextAlign =
-                      idx < lessons.length - 1
-                        ? WINDING_PATTERN[(idx + 1) % WINDING_PATTERN.length]
-                        : null;
-
-                    return (
-                      <View
-                        key={item.lesson.id}
-                        style={[styles.nodeStepWrap, { width: trackWidth }]}
-                      >
-                        <View
-                          style={[
-                            styles.nodeAlignRow,
-                            { width: trackWidth },
-                            align === "left"
-                              ? styles.alignLeft
-                              : align === "right"
-                                ? styles.alignRight
-                                : styles.alignCenter
-                          ]}
-                        >
-                          <AdventurePizzaNode
-                            lesson={item.lesson}
-                            status={item.status}
-                            stars={item.stars}
-                            accent={unit.accent}
-                            clusterWidth={clusterWidth}
-                            onPress={() => actions.handleOpenLesson(item.lesson, item.status)}
-                          />
-                        </View>
-
-                        {nextAlign && (
-                          <AdventureTrailRoad
-                            from={align}
-                            to={nextAlign}
-                            trackWidth={trackWidth}
-                            clusterWidth={clusterWidth}
-                            completed={item.status === "completed"}
-                          />
-                        )}
-                      </View>
-                    );
-                  })}
+              <View
+                key={item.lesson.id}
+                style={[styles.nodeStepWrap, { width: trackWidth }]}
+              >
+                <View
+                  style={[
+                    styles.nodeAlignRow,
+                    { width: trackWidth },
+                    align === "left"
+                      ? styles.alignLeft
+                      : align === "right"
+                        ? styles.alignRight
+                        : styles.alignCenter
+                  ]}
+                >
+                  <AdventurePizzaNode
+                    lesson={item.lesson}
+                    status={item.status}
+                    stars={item.stars}
+                    accent={unit.accent}
+                    clusterWidth={clusterWidth}
+                    onPress={() => actions.handleOpenLesson(item.lesson, item.status)}
+                  />
                 </View>
+
+                {nextAlign && (
+                  <AdventureTrailRoad
+                    from={align}
+                    to={nextAlign}
+                    trackWidth={trackWidth}
+                    clusterWidth={clusterWidth}
+                    completed={item.status === "completed"}
+                  />
+                )}
               </View>
             );
           })}
         </View>
       </View>
+    );
+  };
+
+  return (
+    <Screen equippedTopping={state.profile.equippedTopping} activeRoute={state.activeRoute} onNavigate={actions.handleNavigate}
+      title="FatiaMática · Aventura"
+      coins={state.profile.coins}
+    >
+      <FlatList
+        data={state.units}
+        renderItem={renderUnit}
+        keyExtractor={(item) => item.unit.id}
+        ListHeaderComponent={header}
+        contentContainerStyle={styles.listContent}
+        showsVerticalScrollIndicator={false}
+      />
     </Screen>
   );
 };
@@ -172,8 +181,9 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: theme.color.onSurface
   },
-  trailList: {
-    gap: theme.space.xl
+  listContent: {
+    gap: theme.space.xl,
+    paddingBottom: theme.space.lg
   },
   unitSection: {
     gap: theme.space.md

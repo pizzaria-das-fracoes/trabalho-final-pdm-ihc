@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { FlatList, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { ActionButton } from "@/view/components/actionButton";
 import { ChipButton } from "@/view/components/chipButton";
 import { MemoryCardView } from "@/view/components/memoryCardView";
@@ -22,7 +22,6 @@ const MemoryScreen = () => {
     <Screen
       title="Memória das Fatias"
       navigation={false}
-      scrollable
       coins={state.profile.coins}
       equippedTopping={state.profile.equippedTopping}
       soundEnabled={state.profile.soundEnabled}
@@ -153,13 +152,19 @@ const MemoryScreen = () => {
             reducedMotion={state.profile.reducedMotion}
           />
 
-          <View style={styles.grid}>
-            {state.cards.map((card, idx) => {
+          <FlatList
+            key={`mem-${cols}-${state.cards.length}`}
+            data={state.cards}
+            keyExtractor={(card) => card.id}
+            numColumns={cols}
+            columnWrapperStyle={styles.gridRow}
+            contentContainerStyle={styles.grid}
+            scrollEnabled={false}
+            renderItem={({ item: card, index: idx }) => {
               const faceUp = state.flippedIndices.includes(idx);
               const matched = state.matchedPairIds.includes(card.pairId);
               return (
                 <View
-                  key={card.id}
                   style={[styles.cardSlot, { width: `${Math.floor(96 / cols)}%` }]}
                 >
                   <MemoryCardView
@@ -173,8 +178,8 @@ const MemoryScreen = () => {
                   />
                 </View>
               );
-            })}
-          </View>
+            }}
+          />
         </View>
       )}
     </Screen>
@@ -306,6 +311,11 @@ const styles = StyleSheet.create({
   grid: {
     flexDirection: "row",
     flexWrap: "wrap",
+    justifyContent: "space-between",
+    gap: theme.space.sm
+  },
+  gridRow: {
+    flex: 1,
     justifyContent: "space-between",
     gap: theme.space.sm
   },

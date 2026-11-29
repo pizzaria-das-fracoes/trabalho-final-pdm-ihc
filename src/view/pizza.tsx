@@ -20,7 +20,6 @@ const PizzaScreen = () => {
       title="Monte a Pizza"
       headerless
       navigation={false}
-      scrollable
       coins={state.profile.coins}
       equippedTopping={state.profile.equippedTopping}
       activeRoute={state.activeRoute}

@@ -21,7 +21,6 @@ const CompareScreen = () => {
       title="Duelo de Pizzas"
       headerless
       navigation={false}
-      scrollable
       coins={state.profile.coins}
       equippedTopping={state.profile.equippedTopping}
       activeRoute={state.activeRoute}
