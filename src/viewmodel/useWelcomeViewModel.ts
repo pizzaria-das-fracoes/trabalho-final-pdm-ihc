@@ -1,4 +1,4 @@
-import { type Href, usePathname, useRouter } from "expo-router";
+import { type Href, useLocalSearchParams, usePathname, useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { progressUseCases } from "@/di/container";
 import { DEFAULT_PROFILE, type PlayerProfile } from "@/model/entities/progress";
@@ -21,7 +21,8 @@ export type WelcomeActions = {
   handleBeginOnboarding: () => void;
   handleDraftNameChange: (value: string) => void;
   handleContinueName: () => void;
-  handleContinueTutorial: () => void;
+  handleNextTutorial: () => void;
+  handleBackStep: () => void;
   handleFinishOnboarding: () => void;
   handleSkipOnboarding: () => void;
 };
@@ -31,9 +32,11 @@ export function useWelcomeViewModel(
 ): [WelcomeState, WelcomeActions] {
   const router = useRouter();
   const pathname = usePathname();
+  const params = useLocalSearchParams<{ tutorial?: string }>();
+  const tutorialOnly = params.tutorial === "1";
   const [profile, setProfile] = useState<PlayerProfile>(DEFAULT_PROFILE);
   const [error, setError] = useState<string | null>(null);
-  const [onboardingStep, setOnboardingStep] = useState(0);
+  const [onboardingStep, setOnboardingStep] = useState(tutorialOnly ? 2 : 0);
   const [draftName, setDraftName] = useState(DEFAULT_PROFILE.chefName);
 
   const load = useCallback(async () => {
@@ -113,10 +116,14 @@ export function useWelcomeViewModel(
     })();
   }, [draftName, useCases]);
 
-  const handleContinueTutorial = useCallback(() => {
+  const handleNextTutorial = useCallback(() => {
     useCases.playSound("pop", profile.soundEnabled);
-    setOnboardingStep(3);
+    setOnboardingStep((step) => Math.min(6, step + 1));
   }, [profile.soundEnabled, useCases]);
+
+  const handleBackStep = useCallback(() => {
+    setOnboardingStep((step) => Math.max(0, step - 1));
+  }, []);
 
   const finish = useCallback(() => {
     void (async () => {
@@ -138,15 +145,19 @@ export function useWelcomeViewModel(
   }, [finish]);
 
   const handleSkipOnboarding = useCallback(() => {
+    if (tutorialOnly) {
+      router.back();
+      return;
+    }
     finish();
-  }, [finish]);
+  }, [finish, router, tutorialOnly]);
 
   return [
     {
       profile,
       activeRoute: pathname,
       error,
-      showOnboarding: !profile.onboardingCompleted,
+      showOnboarding: !profile.onboardingCompleted || tutorialOnly,
       onboardingStep,
       draftName
     },
@@ -157,7 +168,8 @@ export function useWelcomeViewModel(
       handleBeginOnboarding,
       handleDraftNameChange,
       handleContinueName,
-      handleContinueTutorial,
+      handleNextTutorial,
+      handleBackStep,
       handleFinishOnboarding,
       handleSkipOnboarding
     }

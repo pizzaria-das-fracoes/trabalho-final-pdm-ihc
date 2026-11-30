@@ -5,18 +5,30 @@ import { Screen } from "@/view/components/screen";
 import { theme } from "@/view/theme";
 import { useWelcomeViewModel } from "@/viewmodel/useWelcomeViewModel";
 
+const STEPS = [
+  { title: "Explore a pizzaria!", desc: "Escolha atividades e conquiste estrelas." },
+  { title: "Hora do desafio!", desc: "Jogue, acerte e supere seus recordes." },
+  { title: "Uma grande aventura!", desc: "Aprenda matemática e desbloqueie novas fases." },
+  { title: "Seu chef, seu estilo!", desc: "Personalize seu chef e acompanhe suas conquistas." }
+];
+
 const WelcomeScreen = () => {
   const [state, actions] = useWelcomeViewModel();
-  if (state.showOnboarding && state.onboardingStep === 0) {
+
+  if (!state.showOnboarding) {
     return (
       <Screen navigation={false} activeRoute={state.activeRoute} onNavigate={actions.handleNavigate} coins={state.profile.coins} equippedTopping={state.profile.equippedTopping}>
         <View style={styles.center}>
           <PizzaAvatar size={140} hat={state.profile.equippedHat} mood="excited" animated />
           <Text style={styles.title}>Bem-vindo à pizzaria!</Text>
-          <Text style={styles.subtitle}>Sua aventura começa aqui.</Text>
+          {state.error ? <Text style={styles.errorText}>{state.error}</Text> : null}
+          <Text style={styles.subtitle}>4/6 saindo do forno!</Text>
+          <View style={styles.legacyBadge}>
+            <Text style={styles.legacyText}>Chef</Text>
+          </View>
           <View style={styles.actions}>
             <View style={styles.actionWrap}>
-              <ActionButton label="Começar" onPress={actions.handleBeginOnboarding} />
+              <ActionButton label="Entrar na Pizzaria" onPress={actions.handleStart} />
             </View>
           </View>
         </View>
@@ -24,103 +36,103 @@ const WelcomeScreen = () => {
     );
   }
 
-  if (state.showOnboarding && state.onboardingStep === 1) {
-    return (
-      <Screen navigation={false} activeRoute={state.activeRoute} onNavigate={actions.handleNavigate} coins={state.profile.coins} equippedTopping={state.profile.equippedTopping}>
-        <View style={styles.center}>
-          <PizzaAvatar size={120} hat={state.profile.equippedHat} mood="happy" animated />
-          <Text style={styles.title}>Qual é seu nome?</Text>
-          <TextInput
-            value={state.draftName}
-            onChangeText={actions.handleDraftNameChange}
-            accessibilityLabel="Nome do Chef"
-            placeholder="Chef"
-            placeholderTextColor={theme.color.onSurfaceMuted}
-            style={styles.input}
-            maxLength={24}
-            autoCapitalize="words"
-          />
-          <View style={styles.actions}>
-            <View style={styles.actionWrap}>
-              <ActionButton label="Continuar" onPress={actions.handleContinueName} />
-            </View>
-            <View style={styles.actionWrap}>
-              <ActionButton label="Pular" variant="outline" onPress={actions.handleSkipOnboarding} />
-            </View>
-          </View>
-        </View>
-      </Screen>
-    );
-  }
-
-  if (state.showOnboarding && state.onboardingStep === 2) {
-    return (
-      <Screen navigation={false} activeRoute={state.activeRoute} onNavigate={actions.handleNavigate} coins={state.profile.coins} equippedTopping={state.profile.equippedTopping}>
-        <View style={styles.center}>
-          <Text style={styles.title}>Conheça as abas</Text>
-          <View style={styles.tabList}>
-            <View style={styles.tabRow}>
-              <Text style={styles.tabName}>Mapa</Text>
-              <Text style={styles.tabDesc}>Escolha atividades e conquiste estrelas.</Text>
-            </View>
-            <View style={styles.tabRow}>
-              <Text style={styles.tabName}>Arcade</Text>
-              <Text style={styles.tabDesc}>Duelo Relâmpago e supere seus recordes.</Text>
-            </View>
-            <View style={styles.tabRow}>
-              <Text style={styles.tabName}>Aventura</Text>
-              <Text style={styles.tabDesc}>Aprenda matemática avançando pelas fases.</Text>
-            </View>
-            <View style={styles.tabRow}>
-              <Text style={styles.tabName}>Perfil</Text>
-              <Text style={styles.tabDesc}>Acompanhe seu progresso e personalize seu chef.</Text>
-            </View>
-          </View>
-          <View style={styles.actions}>
-            <View style={styles.actionWrap}>
-              <ActionButton label="Continuar" onPress={actions.handleContinueTutorial} />
-            </View>
-            <View style={styles.actionWrap}>
-              <ActionButton label="Pular" variant="outline" onPress={actions.handleSkipOnboarding} />
-            </View>
-          </View>
-        </View>
-      </Screen>
-    );
-  }
-
-  if (state.showOnboarding) {
-    return (
-      <Screen navigation={false} activeRoute={state.activeRoute} onNavigate={actions.handleNavigate} coins={state.profile.coins} equippedTopping={state.profile.equippedTopping}>
-        <View style={styles.center}>
-          <PizzaAvatar size={120} hat={state.profile.equippedHat} mood="excited" animated />
-          <Text style={styles.title}>Tudo pronto!</Text>
-          <Text style={styles.subtitle}>Vamos preparar pizzas juntos.</Text>
-          <View style={styles.actions}>
-            <View style={styles.actionWrap}>
-              <ActionButton label="Vamos jogar!" onPress={actions.handleFinishOnboarding} />
-            </View>
-          </View>
-        </View>
-      </Screen>
-    );
-  }
+  const step = state.onboardingStep;
+  const isName = step === 1;
+  const isFinish = step === 6;
+  const tutorial = STEPS[step - 2];
 
   return (
     <Screen navigation={false} activeRoute={state.activeRoute} onNavigate={actions.handleNavigate} coins={state.profile.coins} equippedTopping={state.profile.equippedTopping}>
       <View style={styles.center}>
-        <PizzaAvatar size={140} hat={state.profile.equippedHat} mood="excited" animated />
-        <Text style={styles.title}>Bem-vindo à pizzaria!</Text>
-        {state.error ? <Text style={styles.errorText}>{state.error}</Text> : null}
-        <Text style={styles.subtitle}>4/6 saindo do forno!</Text>
-        <View style={styles.legacyBadge}>
-          <Text style={styles.legacyText}>Chef</Text>
+        <View style={styles.dots}>
+          {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+            <View key={i} style={[styles.dot, i === step && styles.dotActive]} />
+          ))}
         </View>
+
+        <PizzaAvatar
+          size={132}
+          hat={state.profile.equippedHat}
+          mood={isFinish ? "excited" : "happy"}
+          animated={!state.profile.reducedMotion}
+          reducedMotion={state.profile.reducedMotion}
+        />
+
+        {step === 0 ? (
+          <>
+            <Text style={styles.title}>Bem-vindo à pizzaria!</Text>
+            <Text style={styles.subtitle}>Sua aventura começa aqui!</Text>
+          </>
+        ) : null}
+
+        {isName ? (
+          <>
+            <Text style={styles.title}>Qual é o seu nome?</Text>
+            <TextInput
+              value={state.draftName}
+              onChangeText={actions.handleDraftNameChange}
+              accessibilityLabel="Nome do Chef"
+              placeholder="Digite seu nome"
+              placeholderTextColor={theme.color.onSurfaceMuted}
+              style={styles.input}
+              maxLength={24}
+              autoCapitalize="words"
+            />
+          </>
+        ) : null}
+
+        {tutorial ? (
+          <>
+            <Text style={styles.title}>{tutorial.title}</Text>
+            <Text style={styles.subtitle}>{tutorial.desc}</Text>
+          </>
+        ) : null}
+
+        {isFinish ? (
+          <>
+            <Text style={styles.title}>Tudo pronto, {state.profile.chefName}!</Text>
+            <Text style={styles.subtitle}>Vamos preparar pizzas?</Text>
+          </>
+        ) : null}
+
         <View style={styles.actions}>
-          <View style={styles.actionWrap}>
-            <ActionButton label="Entrar na Pizzaria" onPress={actions.handleStart} />
-          </View>
+          {step === 0 ? (
+            <View style={styles.actionWrap}>
+              <ActionButton label="Começar" onPress={actions.handleBeginOnboarding} />
+            </View>
+          ) : null}
+          {isName ? (
+            <>
+              <View style={styles.actionWrap}>
+                <ActionButton label="Continuar" onPress={actions.handleContinueName} />
+              </View>
+              <View style={styles.actionWrap}>
+                <ActionButton label="Pular" variant="outline" onPress={actions.handleSkipOnboarding} />
+              </View>
+            </>
+          ) : null}
+          {tutorial ? (
+            <>
+              <View style={styles.actionWrap}>
+                <ActionButton label="Próximo" onPress={actions.handleNextTutorial} />
+              </View>
+              <View style={styles.actionWrap}>
+                <ActionButton label="Pular" variant="outline" onPress={actions.handleSkipOnboarding} />
+              </View>
+            </>
+          ) : null}
+          {isFinish ? (
+            <View style={styles.actionWrap}>
+              <ActionButton label="Vamos jogar!" onPress={actions.handleFinishOnboarding} />
+            </View>
+          ) : null}
         </View>
+
+        {step > 0 && !isFinish ? (
+          <View style={styles.backWrap}>
+            <ActionButton label="Voltar" variant="outline" size="sm" onPress={actions.handleBackStep} />
+          </View>
+        ) : null}
       </View>
     </Screen>
   );
@@ -133,6 +145,19 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: theme.space.lg,
     padding: theme.space.lg
+  },
+  dots: {
+    flexDirection: "row",
+    gap: theme.space.sm
+  },
+  dot: {
+    width: 8,
+    height: 8,
+    borderRadius: theme.shape.full,
+    backgroundColor: theme.color.outlineVariant
+  },
+  dotActive: {
+    backgroundColor: theme.color.action
   },
   title: {
     ...theme.type.screenTitle,
@@ -166,6 +191,10 @@ const styles = StyleSheet.create({
     width: "100%",
     maxWidth: 320
   },
+  backWrap: {
+    width: "100%",
+    maxWidth: 320
+  },
   legacyBadge: {
     paddingHorizontal: theme.space.md,
     paddingVertical: theme.space.xs,
@@ -180,25 +209,6 @@ const styles = StyleSheet.create({
     ...theme.type.label,
     color: theme.color.error,
     textAlign: "center"
-  },
-  tabList: {
-    width: "100%",
-    maxWidth: 360,
-    gap: theme.space.sm
-  },
-  tabRow: {
-    padding: theme.space.md,
-    borderRadius: theme.shape.md,
-    backgroundColor: theme.color.surfaceLow,
-    gap: theme.space.hair
-  },
-  tabName: {
-    ...theme.type.subtitle,
-    color: theme.color.onSurface
-  },
-  tabDesc: {
-    ...theme.type.body,
-    color: theme.color.onSurfaceMuted
   }
 });
 
