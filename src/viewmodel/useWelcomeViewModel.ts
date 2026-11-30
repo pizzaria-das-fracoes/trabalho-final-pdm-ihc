@@ -38,8 +38,17 @@ export function useWelcomeViewModel(
   const load = useCallback(async () => {
     try {
       const snapshot = await useCases.loadProgress();
-      setProfile(snapshot.profile);
-      setDraftName(snapshot.profile.chefName);
+      const isLegacy =
+        !snapshot.profile.onboardingCompleted &&
+        (snapshot.profile.xp > 0 || Object.keys(snapshot.profile.worldStars).length > 0);
+      if (isLegacy) {
+        const updated = await useCases.completeOnboarding();
+        setProfile(updated);
+        setDraftName(updated.chefName);
+      } else {
+        setProfile(snapshot.profile);
+        setDraftName(snapshot.profile.chefName);
+      }
       setError(null);
     } catch (err: unknown) {
       if (err instanceof DomainError) {
