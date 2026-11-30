@@ -410,3 +410,13 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 - **Verificações:** `npm run check` — **PASSOU**; `npm test -- --runInBand --coverage` — **PASSOU** (S 91.06%, B 80.10%, F 91.07%, L 92.96%); `expo-doctor` — **PASSOU**; `git diff --check` — **PASSOU**.
 - **Evidência:** resultados reais em 30/11/2026.
 - **Riscos e pendências:** crash nativo da Oficina **NÃO CONFIRMADO** como resolvido; requer logcat; G1 aberto; sem push.
+
+### CHG-040 — Correções funcionais finais e limpeza
+
+- **Data:** 30/11/2026
+- **Escopo:** (1) Removido botão "Bancada" do Perfil (handlers/imports não necessários; "Como jogar?" e "Zerar progresso" preservados). (2) Desafio Final da Aventura: nó "Chef Supremo" agora usa `/lesson/chef-supremo` (não `/arcade`), com banco de questões próprio reutilizando a infraestrutura de lições (XP/estrelas/feedback/conclusão/retorno à trilha; sem recompensas duplicadas; Duelo Relâmpago independente). (3) Nome do app: `app.json` contém "FatiaMática"; configuração resolvida do Expo consistente; launcher Android depende do APK (pendência). (4) Crash da Oficina: removido também o atalho "Personalizar avatar" do cabeçalho (último caminho para `/shop`); causa raiz nativa **NÃO DETERMINADA** (sem logcat), pendência mantida. (5) Auditoria preventiva e checklist funcional; testes de regressão (Perfil sem Bancada/Oficina; desafio final; onboarding existente).
+- **Rastreabilidade:** funcional/estabilidade → CHG-040 → T: `npm run check`, `npm test -- --runInBand --coverage`, `npm ls`, `expo install --check`, `expo-doctor`, `expo export` Android/Web, `git diff --check` → EV: resultados. Validação física/logcat: **NÃO EXECUTADO**.
+- **Arquivos:** `src/view/progress.tsx`; `src/view/components/screen.tsx`; `src/model/entities/curriculum.ts`; `src/model/entities/lessonGenerator.ts`; `__tests__/components-mocked/shopAndProgressViewMocked.test.tsx`; `__tests__/integration/finalLesson.test.ts`; `__tests__/hooks/welcomeOnboarding.test.ts`; `__tests__/components/variants.test.tsx`; `__tests__/components/minigames/minigameArtwork.test.tsx`.
+- **Verificações:** `npm run check` — **PASSOU**; `npm test -- --runInBand --coverage` — **PASSOU** (S 91.18%, B 80.10%, F 91.43%, L 93.15%); `npm ls` — **PASSOU**; `expo install --check` — **PASSOU**; `expo-doctor` — **PASSOU**; export Android/Web — **PASSOU**; `git diff --check` — **PASSOU**.
+- **Evidência:** resultados reais em 30/11/2026.
+- **Riscos e pendências:** crash nativo da Oficina **NÃO CONFIRMADO** (logcat pendente); nome no launcher depende do APK; G1 aberto; sem push.
