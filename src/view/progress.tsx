@@ -89,7 +89,7 @@ const ProgressScreen = () => {
             <Svg width={18} height={18} viewBox="0 0 24 24">
               <Path fill={theme.color.gold} d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5L2.6 9.3l6.5-.9z" />
             </Svg>
-            <Text style={styles.statValue}>{state.totalStars}/{state.maxStars}</Text>
+            <Text style={styles.statValue}>{state.totalStars} de {state.maxStars}</Text>
             <Text style={styles.statLabel}>Estrelas</Text>
           </View>
           <View style={styles.statCol} accessibilityLabel={state.loading ? "Carregando acertos" : `${state.totalCorrect} acertos`}>
@@ -194,7 +194,7 @@ const ProgressScreen = () => {
         items={[
           {
             id: "achievements",
-            label: `Conquistas (${state.profile.achievements.length}/${state.achievements.length})`,
+            label: `Conquistas (${state.profile.achievements.length} de ${state.achievements.length})`,
             activeColor: theme.color.magic
           }
         ]}
@@ -361,17 +361,19 @@ const styles = StyleSheet.create({
   },
   heroTop: {
     flexDirection: "row",
+    flexWrap: "wrap",
     alignItems: "center",
     gap: theme.space.md
   },
   heroId: {
     flex: 1,
+    minWidth: 0,
     gap: theme.space.hair
   },
   heroStats: {
     flexDirection: "row",
     justifyContent: "space-between",
-    gap: theme.space.md
+    gap: theme.space.sm
   },
   statCol: {
     flex: 1,

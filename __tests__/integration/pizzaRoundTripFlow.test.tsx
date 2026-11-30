@@ -67,6 +67,6 @@ describe("Integração Real: Sessão Completa de Pedidos de Pizza até Estrelas 
 
     await render(<ProgressScreen />);
     await waitFor(() => expect(screen.getByLabelText("4 acertos")).toBeTruthy());
-    expect(screen.getByText(/2\/30/)).toBeTruthy();
+    expect(screen.getByText(/2 de 30/)).toBeTruthy();
   });
 });

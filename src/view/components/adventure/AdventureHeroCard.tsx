@@ -2,7 +2,6 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import type { HatId } from "@/model/entities/progress";
 import { PizzaAvatar } from "@/view/components/pizzaAvatar";
-import { FractionValue } from "@/view/components/adventure/FractionValue";
 import { theme } from "@/view/theme";
 
 type AdventureHeroCardProps = {
@@ -53,11 +52,9 @@ export const AdventureHeroCard = ({
           <View style={styles.statsRow}>
             <View style={styles.statCol}>
               <Text style={styles.statLabel}>Fases</Text>
-              <FractionValue
-                numerator={completedLessonsCount}
-                denominator={totalLessonsCount}
-                label={`${completedLessonsCount} de ${totalLessonsCount} fases concluídas`}
-              />
+              <Text style={styles.statText} accessibilityLabel={`${completedLessonsCount} de ${totalLessonsCount} fases concluídas`}>
+                {completedLessonsCount} de {totalLessonsCount}
+              </Text>
             </View>
             <View style={styles.statCol}>
               <Text style={styles.statLabel}>Estrelas</Text>
@@ -156,7 +153,8 @@ const styles = StyleSheet.create({
   statText: {
     fontFamily: theme.font.bodyExtraBold,
     fontSize: 12,
-    color: theme.color.onSurface
+    color: theme.color.onSurface,
+    textAlign: "center"
   },
   track: {
     height: 10,

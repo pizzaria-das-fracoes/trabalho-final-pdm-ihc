@@ -475,3 +475,8 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 
 - **Data:** 30/11/2026
 - **Escopo:** novo arquivo `__tests__/unit/coverageBranches.test.ts` cobrindo ramos de `generator` (memory especial, monster/pizza acima do pool) e `activityUseCases.getCurriculumProgress` (arcade por estrelas/highscore). Branches: total 2597, cobertos 2078 (80,02%), não cobertos 519; +13 para 80,5%. 379 testes / 83 suítes PASSOU; `npm run check` PASSOU; doctor/exports PASSOU. G1 NÃO EXECUTADO.
+
+### CHG-043 (responsividade) — Perfil/Arcade/Personalização/Aventura
+
+- **Data:** 30/11/2026
+- **Escopo:** Perfil com hero responsivo (flexWrap, minWidth 0) em 3 linhas; `SegmentedTabs` com padding menor e `minimumFontScale` 0,6 (Fácil/Médio/Difícil/Treino e Acessórios/Sabores/Títulos sem reticências); Aventura "2 de 43" e contadores "X de Y" (Perfil/estrelas/conquistas), preservando frações matemáticas. 379 testes / 83 suítes PASSOU; cobertura S 91,75/B 80,01/F 92,76/L 93,70; check/doctor/exports PASSOU. G1 NÃO EXECUTADO.

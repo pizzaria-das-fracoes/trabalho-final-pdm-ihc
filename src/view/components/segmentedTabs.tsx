@@ -42,7 +42,7 @@ export const SegmentedTabs = <T extends string>({
           <Text
             numberOfLines={1}
             adjustsFontSizeToFit
-            minimumFontScale={0.75}
+            minimumFontScale={0.6}
             selectable={false}
             style={[styles.label, active && styles.labelActive]}
           >
@@ -68,7 +68,7 @@ const styles = StyleSheet.create({
   tab: {
     flex: 1,
     minHeight: 42,
-    paddingHorizontal: theme.space.base,
+    paddingHorizontal: theme.space.sm,
     paddingVertical: theme.space.sm,
     borderRadius: 12,
     borderWidth: 2,
