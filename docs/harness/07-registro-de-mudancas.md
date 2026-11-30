@@ -490,3 +490,8 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 
 - **Data:** 30/11/2026
 - **Escopo:** responsável confirmou testes físicos satisfatórios no Expo Go (evidência humana). G1: **parcialmente atendido** (validação física/UX confirmada pelo responsável; pendente aprovação formal de wireframes/revisão da equipe — não marcado como concluído artificialmente). Verificações: `npm run check` PASSOU; 83 suítes/379 testes PASSOU; cobertura S 91,75/B 80,01/F 92,76/L 93,70; `npm ls`/install/doctor PASSOU; exports Android/Web PASSOU; `git diff --check` PASSOU; `origin/main...HEAD` = 0 atrás / 66 à frente; 189 arquivos. README atualizado. Sem push/PR.
+
+### CHG-043 (padronização pt-BR) — Reescrita de mensagens
+
+- **Data:** 30/11/2026
+- **Escopo:** 67 commits exclusivos reescritos com `git filter-branch --msg-filter` (somente mensagens; autores/datas/conteúdo/topologia preservados). Backup: `backup/v2-antes-padronizacao-portugues` (HEAD antigo `e03a4bd`). `git diff backup..HEAD` vazio (conteúdo idêntico). 379 testes / 83 suítes PASSOU; cobertura S 91,75/B 80,01/F 92,76/L 93,70; check/ci/ls/install/doctor/exports PASSOU. G1 NÃO EXECUTADO.
