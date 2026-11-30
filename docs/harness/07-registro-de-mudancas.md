@@ -340,3 +340,13 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 - **Verificações:** `npm run check` — **PASSOU**; `npm test -- --runInBand --coverage` — **PASSOU** (S 91.92%, B 80.22%, F 92.50%, L 93.90%); `git diff --check` — **PASSOU**.
 - **Evidência:** resultados reais em 30/11/2026.
 - **Riscos e pendências:** aprovação visual do usuário pendente; validação em dispositivo/Playwright pendente; G1 aberto; sem push.
+
+### CHG-033 — Centralização dos ícones de conquistas
+
+- **Data:** 30/11/2026
+- **Escopo:** corrigir o alinhamento interno dos ícones de conquistas em `src/view/progress.tsx`. O container interno passou a centralizar nos dois eixos (`alignItems:"center"`, `justifyContent:"center"`); o texto ganhou `textAlign/textAlignVertical:"center"`, `includeFontPadding:false` e `lineHeight` coerente. Como não é possível confirmar visualmente por este modelo, os caracteres tipográficos ★/? foram substituídos por ícones SVG (viewBox 24×24, 16×16) com centralização geométrica, nos estados desbloqueado (estrela) e bloqueado (interrogação). Grade, cartões, textos e dimensões inalterados. Teste adaptado para acessibilidade (rótulo do ícone) sem enfraquecer.
+- **Rastreabilidade:** IHC → CHG-033 → T: `npm run check`, `npm test -- --runInBand --coverage`, `git diff --check` → EV: resultados. Confirmação visual: **PENDENTE** (modelo sem suporte a imagem).
+- **Arquivos:** `src/view/progress.tsx`; `__tests__/components-mocked/shopAndProgressViewMocked.test.tsx`.
+- **Verificações:** `npm run check` — **PASSOU**; `npm test -- --runInBand --coverage` — **PASSOU** (S 91.92%, B 80.22%, F 92.50%, L 93.90%); `git diff --check` — **PASSOU**.
+- **Evidência:** resultados reais em 30/11/2026.
+- **Riscos e pendências:** confirmação visual pendente; G1 aberto; sem push.

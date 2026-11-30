@@ -1,4 +1,5 @@
 import { FlatList, Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
+import Svg, { Circle, Path } from "react-native-svg";
 import { ChefIdentity } from "@/view/components/chefIdentity";
 import { ActionButton } from "@/view/components/actionButton";
 import { Pizza } from "@/view/components/pizza";
@@ -237,10 +238,29 @@ const ProgressScreen = () => {
                     unlocked ? styles.achUnlocked : styles.achLocked
                   ]}
                 >
-                  <View style={[styles.achIcon, unlocked ? styles.achIconOn : styles.achIconOff]}>
-                    <Text style={[styles.achIconText, unlocked && styles.achIconTextOn]}>
-                      {unlocked ? "★" : "?"}
-                    </Text>
+                  <View
+                    accessibilityLabel={unlocked ? "Conquista desbloqueada" : "Conquista bloqueada"}
+                    style={[styles.achIcon, unlocked ? styles.achIconOn : styles.achIconOff]}
+                  >
+                    <Svg width={16} height={16} viewBox="0 0 24 24">
+                      {unlocked ? (
+                        <Path
+                          fill={theme.color.onSurface}
+                          d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5L2.6 9.3l6.5-.9z"
+                        />
+                      ) : (
+                        <>
+                          <Path
+                            fill="none"
+                            stroke={theme.color.onSurfaceMuted}
+                            strokeWidth={2.2}
+                            strokeLinecap="round"
+                            d="M8 8a4 4 0 1 1 6 3.5c-1.2.8-2 1.5-2 3"
+                          />
+                          <Circle cx={12} cy={18} r={1.3} fill={theme.color.onSurfaceMuted} />
+                        </>
+                      )}
+                    </Svg>
                   </View>
                   <View style={styles.achTexts}>
                     <Text style={styles.achTitle}>
@@ -340,7 +360,9 @@ const styles = StyleSheet.create({
   achIcon: {
     width: 30,
     height: 30,
-    borderRadius: 9
+    borderRadius: 9,
+    alignItems: "center",
+    justifyContent: "center"
   },
   achIconOn: {
     backgroundColor: theme.color.gold
@@ -351,6 +373,10 @@ const styles = StyleSheet.create({
   achIconText: {
     fontFamily: theme.font.display,
     fontSize: 14,
+    lineHeight: 16,
+    textAlign: "center",
+    textAlignVertical: "center",
+    includeFontPadding: false,
     color: theme.color.onSurfaceMuted
   },
   achIconTextOn: {

@@ -149,7 +149,7 @@ describe("Views Shop e Progress com ViewModel mockado", () => {
 
     const { rerender } = await render(<ProgressScreen />);
     expect(screen.getByText("...")).toBeTruthy();
-    expect(screen.getByText("★")).toBeTruthy();
+    expect(screen.getAllByLabelText("Conquista desbloqueada").length).toBeGreaterThanOrEqual(1);
 
     await fireEvent.press(screen.getByRole("button", { name: "Zerar progresso" }));
     expect(actions.handleRequestReset).toHaveBeenCalledTimes(1);
