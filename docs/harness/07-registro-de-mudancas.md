@@ -460,3 +460,8 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 
 - **Data:** 30/11/2026
 - **Escopo:** confirmado 81 suítes / 373 testes (o "32" foi typo; `jest --listTests` = 81). Cobertura final: S 91.66%, B 79.89%, F 92.63%, L 93.63%. **Branches 79.89% < 80% (FALHOU)**. Sem exclusões; testes reais. G1 NÃO EXECUTADO; desempenho NÃO MEDIDO.
+
+### CHG-043 (branches) — Números absolutos
+
+- **Data:** 30/11/2026
+- **Escopo:** total de branches 2597; cobertos ~2050 (78,93%); meta 80,5% exigiria 2091 (16 adicionais). Adicionados testes reais (activityUseCases zero, sandbox, variants). **Branches 78,93% < 80% (FALHOU)**. 366 testes / 81 suítes PASSOU; `npm run check` PASSOU. G1 NÃO EXECUTADO; desempenho NÃO MEDIDO.

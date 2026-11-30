@@ -65,4 +65,8 @@ describe("ActivityUseCases branches", () => {
   it("createArcadeSession gera partidas", () => {
     expect(act.createArcadeSession().length).toBeGreaterThan(0);
   });
+
+  it("createPizzaSession zero", () => {
+    expect(act.createPizzaSession(0)).toEqual([]);
+  });
 });
