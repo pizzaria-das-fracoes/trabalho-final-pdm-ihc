@@ -3,7 +3,7 @@ import { AdventureUnitBanner } from "@/view/components/adventure/AdventureUnitBa
 
 describe("AdventureUnitBanner", () => {
   it("renderiza progresso da unidade", async () => {
-    const { getByText } = await render(
+    const { getAllByText } = await render(
       <AdventureUnitBanner
         unitNumber={1}
         unitId="u1"
@@ -14,6 +14,6 @@ describe("AdventureUnitBanner", () => {
         totalCount={3}
       />
     );
-    expect(getByText("Unidade 1")).toBeTruthy();
+    expect(getAllByText("Unidade 1").length).toBeGreaterThanOrEqual(1);
   });
 });

@@ -77,7 +77,8 @@ export const AdventureVictoryCard = ({
       />
 
       <View style={styles.heading}>
-        <Text style={styles.kicker}>Turno Concluído · {chefName}</Text>
+        <Text style={styles.kicker}>Turno Concluído</Text>
+        <Text style={styles.chef}>{chefName}</Text>
         <Text style={styles.title}>Fornada Completa!</Text>
         <Text style={styles.sub}>
           Você completou todos os desafios de {worldTitle}!
@@ -168,6 +169,12 @@ const styles = StyleSheet.create({
     fontFamily: theme.font.display,
     fontSize: 13,
     color: theme.color.goldInk,
+    textAlign: "center"
+  },
+  chef: {
+    fontFamily: theme.font.display,
+    fontSize: 20,
+    color: theme.color.onSurface,
     textAlign: "center"
   },
   title: {

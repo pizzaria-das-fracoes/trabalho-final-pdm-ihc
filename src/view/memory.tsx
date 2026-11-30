@@ -92,9 +92,8 @@ const MemoryScreen = () => {
           <View style={styles.statsRow}>
             <View style={styles.statsInfo}>
               <Text style={styles.statsLevel}>{activeDiffMeta.title}</Text>
-              <Text style={styles.statsText}>
-                Pares: {state.matchedPairIds.length}/{totalPairs} · Jogadas: {state.moves}
-              </Text>
+              <Text style={styles.statsText}>Pares: {state.matchedPairIds.length}/{totalPairs}</Text>
+              <Text style={styles.statsText}>Jogadas: {state.moves}</Text>
             </View>
             <View style={styles.statsActions}>
               <ChipButton

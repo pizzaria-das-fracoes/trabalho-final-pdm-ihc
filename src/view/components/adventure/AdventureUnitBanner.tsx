@@ -36,7 +36,10 @@ export const AdventureUnitBanner = ({
     >
       <View style={styles.textsCol}>
         <Text style={[styles.kicker, { color: palette.headerText }]}>
-          {isFinal ? "Desafio Final" : `Unidade ${unitNumber}`} · {completedCount}/{totalCount} fases
+          {isFinal ? "Desafio Final" : `Unidade ${unitNumber}`}
+        </Text>
+        <Text style={[styles.kicker, { color: palette.headerText }]}>
+          {completedCount}/{totalCount} fases
         </Text>
         <Text style={[styles.title, { color: palette.headerText }]}>{title}</Text>
       </View>

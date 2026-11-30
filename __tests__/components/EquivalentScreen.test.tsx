@@ -247,7 +247,7 @@ describe("EquivalentScreen — renderização, jogabilidade e navegação", () =
 
     await waitFor(() => {
       expect(screen.getByText("Fornada Completa!")).toBeTruthy();
-      expect(screen.getByText(/Turno Concluído · Chef Teste/)).toBeTruthy();
+      expect(screen.getByText(/Turno Concluído/)).toBeTruthy();
     });
 
     expect(progressUseCases.awardWorldStars).toHaveBeenCalledWith("equivalent", 3);

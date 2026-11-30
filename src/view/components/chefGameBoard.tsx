@@ -9,7 +9,8 @@ export const ChefGameBoard = ({game, challenge, sequence, showing, busy, saved, 
   <ActionButton label="Voltar ao Mapa" variant="outline" disabled={busy} onPress={onBack}/>
   <View style={styles.center}><MinigameArtwork kind={game.mode} size={120}/></View>
   <Text style={styles.title}>{game.mode === 'boss' ? 'Chefão da Fornalha' : 'Chef de Memória'}</Text>
-  <Text style={styles.body}>Corações: {game.health}/3 · Fases: {game.round}/5</Text>
+  <Text style={styles.body}>Corações: {game.health}/3</Text>
+  <Text style={styles.body}>Fases: {game.round}/5</Text>
   {game.mode === 'boss' && <View style={styles.track}><View style={[styles.fill,{width: `${(5-game.round)*20}%`}]}/></View>}
   {game.finished ? <><Text style={styles.title}>{game.won ? 'Vitória!' : 'Fim da partida. Você pode tentar novamente!'}</Text>{game.won && !saved && <ActionButton label={busy ? 'Salvando...' : 'Receber estrelas'} disabled={busy} onPress={onSave}/>}<ActionButton label="Jogar novamente" disabled={busy} onPress={onRestart}/></> : game.mode === 'boss' ? <><Text style={styles.title}>{challenge.prompt}</Text>{challenge.options.map((option,index) => <ActionButton key={option} label={option} onPress={() => onPlay(index)}/>)}</> : showing ? <><Text style={styles.title}>Memorize a ordem</Text><Text style={styles.body}>{sequence.map(i => ingredients[i]).join(' → ')}</Text><ActionButton label="Estou pronto" onPress={onHide}/></> : <><Text style={styles.title}>Repita a sequência: {game.cursor}/{sequence.length}</Text>{ingredients.map((name,index) => <ActionButton key={name} label={name} variant="outline" onPress={() => onPlay(index)}/>)}</>}
   <Text accessibilityLiveRegion="polite" style={styles.body}>{message}</Text>

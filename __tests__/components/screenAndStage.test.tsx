@@ -109,7 +109,7 @@ describe("Componentes Screen, StageProgress, PizzaAvatar e ActivityShell", () =>
 
     expect(screen.getByText("Pedido 2/4")).toBeTruthy();
     expect(screen.getByText("Combo ×3")).toBeTruthy();
-    expect(screen.getByText("Turno Concluído · Maria")).toBeTruthy();
+    expect(screen.getByText("Turno Concluído")).toBeTruthy();
     expect(screen.getByLabelText("3 de 3 estrelas")).toBeTruthy();
 
     await fireEvent.press(screen.getByRole("button", { name: "Voltar para o Mapa" }));

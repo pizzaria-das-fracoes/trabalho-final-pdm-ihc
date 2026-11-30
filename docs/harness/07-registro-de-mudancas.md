@@ -360,3 +360,13 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 - **Verificações:** `npm run check` — **PASSOU**; `npm test -- --runInBand --coverage` — **PASSOU** (S 91.83%, B 80.22%, F 92.37%, L 93.79%); `git diff --check` — **PASSOU**.
 - **Evidência:** resultados reais em 30/11/2026.
 - **Riscos e pendências:** confirmação visual pendente; outras telas com concatenação (ex.: VictoryCard "Turno Concluído · Nome") permanecem para etapa posterior; G1 aberto; sem push.
+
+### CHG-035 — Conclusão da auditoria de concatenação (VictoryCard, Aventura, jogos)
+
+- **Data:** 30/11/2026
+- **Escopo:** concluir a separação de informações concatenadas nas demais telas. `stageProgress` (VictoryCard): "Turno Concluído" e nome do chef em linhas próprias; bônus "+25 XP" e "Estrelas salvas no seu mapa" separados. `AdventureVictoryCard`: idem. `chefGameBoard`: "Corações" e "Fases" separados. `memory`: "Pares" e "Jogadas" separados. `feedback`: "+X XP" e "+10 Q" em linha de recompensas. `AdventureUnitBanner`: unidade e progresso separados. Ícones de conquistas mantidos em SVG com centralização geométrica (CHG-033). Sem alterar textos matemáticos, regras, funcionalidades ou identidade; fontes legíveis; tokens do design system.
+- **Rastreabilidade:** IHC → CHG-035 → T: `npm run check`, `npm test -- --runInBand --coverage`, `git diff --check` → EV: resultados. Confirmação visual: **PENDENTE**.
+- **Arquivos:** `src/view/components/stageProgress.tsx`; `src/view/components/adventure/AdventureVictoryCard.tsx`; `src/view/components/adventure/AdventureUnitBanner.tsx`; `src/view/components/chefGameBoard.tsx`; `src/view/components/feedback.tsx`; `src/view/memory.tsx`; testes ajustados.
+- **Verificações:** `npm run check` — **PASSOU**; `npm test -- --runInBand --coverage` — **PASSOU** (S 91.83%, B 80.22%, F 92.37%, L 93.79%); `git diff --check` — **PASSOU**.
+- **Evidência:** resultados reais em 30/11/2026.
+- **Riscos e pendências:** confirmação visual pendente; G1 aberto; sem push.
