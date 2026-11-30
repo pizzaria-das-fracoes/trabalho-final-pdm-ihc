@@ -402,11 +402,7 @@ const styles = StyleSheet.create({
   },
   section: {
     padding: theme.space.lg,
-    gap: theme.space.md,
-    backgroundColor: theme.color.surface,
-    borderRadius: theme.shape.lg,
-    borderWidth: 1,
-    borderColor: theme.color.outlineVariant
+    gap: theme.space.md
   },
   heading: { ...theme.type.sectionTitle, color: theme.color.onSurface },
   levels: { flexDirection: "row", justifyContent: "space-between" },

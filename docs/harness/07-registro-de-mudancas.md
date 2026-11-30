@@ -495,3 +495,8 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 
 - **Data:** 30/11/2026
 - **Escopo:** 67 commits exclusivos reescritos com `git filter-branch --msg-filter` (somente mensagens; autores/datas/conteúdo/topologia preservados). Backup: `backup/v2-antes-padronizacao-portugues` (HEAD antigo `e03a4bd`). `git diff backup..HEAD` vazio (conteúdo idêntico). 379 testes / 83 suítes PASSOU; cobertura S 91,75/B 80,01/F 92,76/L 93,70; check/ci/ls/install/doctor/exports PASSOU. G1 NÃO EXECUTADO.
+
+### CHG-044 (Etapa A) — Simplificação visual: Perfil, Mapa, Aventura
+
+- **Data:** 30/11/2026
+- **Escopo:** Perfil com `section` transparente (sem fundo/borda) para reduzir caixas; Mapa com bordas internas 2/4→2 (hero/world) mantendo cards interativos; Aventura preservada (trilha/indicadores). Sem remover funcionalidades; FlatList/MVVM/economia/progressão intactos. 379 testes / 83 suítes PASSOU; cobertura S 91,75/B 80,01/F 92,76/L 93,70; check PASSOU. G1 NÃO EXECUTADO. Etapa B pendente de autorização.

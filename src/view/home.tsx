@@ -157,7 +157,7 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     backgroundColor: theme.color.surface,
     borderWidth: 2,
-    borderBottomWidth: 4,
+    borderBottomWidth: 2,
     borderColor: theme.color.outlineVariant,
     gap: theme.space.md
   },
@@ -266,7 +266,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     backgroundColor: theme.color.surface,
     borderWidth: 2,
-    borderBottomWidth: 4,
+    borderBottomWidth: 2,
     justifyContent: "space-between",
     gap: theme.space.sm
   },
