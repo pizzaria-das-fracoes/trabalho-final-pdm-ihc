@@ -112,7 +112,7 @@ describe("Views Shop e Progress com ViewModel mockado", () => {
     const { rerender } = await render(<ShopScreen />);
 
     expect(screen.getByText("Saldo insuficiente!")).toBeTruthy();
-    expect(screen.getByText("40 Q")).toBeTruthy();
+    expect(screen.getAllByText("40 Q").length).toBeGreaterThanOrEqual(1);
     expect(screen.getByRole("button", { name: "Equipado" }).props.accessibilityState).toEqual({
       disabled: true
     });

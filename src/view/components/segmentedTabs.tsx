@@ -40,7 +40,7 @@ export const SegmentedTabs = <T extends string>({
           ]}
         >
           <Text
-            numberOfLines={1}
+            numberOfLines={2}
             selectable={false}
             style={[styles.label, active && styles.labelActive]}
           >
@@ -80,7 +80,8 @@ const styles = StyleSheet.create({
   label: {
     fontFamily: theme.font.bodyExtraBold,
     fontSize: 13,
-    color: theme.color.onSurfaceMuted
+    color: theme.color.onSurfaceMuted,
+    textAlign: "center"
   },
   labelActive: {
     color: theme.color.white

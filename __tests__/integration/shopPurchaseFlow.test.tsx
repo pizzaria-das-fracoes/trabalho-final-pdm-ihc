@@ -10,7 +10,7 @@ describe("Integração Real: Loja e Economia entre View -> ViewModel -> ShopUseC
   it("impede compra sem saldo na aba Acessórios e conclui compra/equipamento na aba Títulos com persistência", async () => {
     const view = await render(<ShopScreen />);
 
-    await waitFor(() => expect(screen.getByText("30 Q")).toBeTruthy());
+    await waitFor(() => expect(screen.getAllByText("30 Q").length).toBeGreaterThanOrEqual(1));
 
     const capButton = screen.getByRole("button", { name: "35 Q" });
     expect(capButton.props.accessibilityState).toEqual({ disabled: true });
@@ -21,7 +21,7 @@ describe("Integração Real: Loja e Economia entre View -> ViewModel -> ShopUseC
 
     await fireEvent.press(titleButton);
 
-    await waitFor(() => expect(screen.getByText("5 Q")).toBeTruthy());
+    await waitFor(() => expect(screen.getAllByText("5 Q").length).toBeGreaterThanOrEqual(1));
     expect(screen.getByRole("button", { name: "Ativo" })).toBeTruthy();
 
     await view.unmount();

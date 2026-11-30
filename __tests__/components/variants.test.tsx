@@ -51,4 +51,11 @@ describe("Variantes de componentes", () => {
     );
     expect(b.toJSON()).toBeTruthy();
   });
+
+  it("PizzeriaArt com props padrao", async () => {
+    const a = await render(<PizzeriaFacade tier="small" />);
+    expect(a.toJSON()).toBeTruthy();
+    const b = await render(<CustomerPortrait customerName="Ana" />);
+    expect(b.toJSON()).toBeTruthy();
+  });
 });

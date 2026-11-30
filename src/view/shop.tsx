@@ -1,5 +1,4 @@
 import { FlatList, StyleSheet, Text, View, useWindowDimensions } from "react-native";
-import { ChefIdentity } from "@/view/components/chefIdentity";
 import { ActionButton } from "@/view/components/actionButton";
 import { Pizza } from "@/view/components/pizza";
 import { PizzaAvatar } from "@/view/components/pizzaAvatar";
@@ -18,13 +17,32 @@ const ShopScreen = () => {
     <View style={styles.page}>
       {state.error && <Text style={styles.errorText}>{state.error}</Text>}
 
-      <ChefIdentity name={state.profile.chefName} title={state.activeTitle} detail="Oficina do Chef">
-        {state.tab === "toppings" ? (
-          <Pizza denominator={4} selected={[0, 1, 2, 3]} label="Prévia da pizza inteira em quatro fatias" size={108} showSummary={false} topping={state.profile.equippedTopping} />
-        ) : (
-          <PizzaAvatar size={108} hat={state.profile.equippedHat} mood="excited" animated />
-        )}
-      </ChefIdentity>
+      <View style={styles.previewBanner}>
+        <View style={styles.previewLeft}>
+          <PizzaAvatar size={isWide ? 70 : 54} hat={state.profile.equippedHat} mood="excited" animated />
+          <Pizza
+            denominator={6}
+            selected={[0, 1, 2, 3]}
+            label="Prévia da sua pizza personalizada"
+            size={isWide ? 68 : 52}
+            showSummary={false}
+            topping={state.profile.equippedTopping}
+          />
+          <View style={styles.previewTexts}>
+            <Text style={styles.previewTitle} numberOfLines={1}>
+              {state.activeTitle}
+            </Text>
+            <Text style={styles.previewName} numberOfLines={1}>
+              {state.profile.chefName}
+            </Text>
+          </View>
+        </View>
+
+        <View style={styles.vaultCol}>
+          <Text style={styles.vaultKicker}>Cofre</Text>
+          <Text style={styles.vaultCoins}>{state.profile.coins} Q</Text>
+        </View>
+      </View>
 
       <SegmentedTabs
         value={state.tab}
@@ -195,6 +213,52 @@ const ShopScreen = () => {
 const styles = StyleSheet.create({
   page: {
     gap: theme.space.lg
+  },
+  previewBanner: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: theme.space.base,
+    padding: theme.space.lg,
+    borderRadius: theme.shape.lg,
+    backgroundColor: theme.color.surface,
+    borderWidth: 2,
+    borderBottomWidth: 4,
+    borderColor: theme.color.outlineVariant
+  },
+  previewLeft: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.space.base,
+    flex: 1
+  },
+  previewTexts: {
+    flex: 1,
+    gap: theme.space.hair
+  },
+  previewTitle: {
+    fontFamily: theme.font.bodyExtraBold,
+    fontSize: 11,
+    color: theme.color.magicInk
+  },
+  previewName: {
+    fontFamily: theme.font.display,
+    fontSize: 17,
+    color: theme.color.onSurface
+  },
+  vaultCol: {
+    alignItems: "flex-end",
+    gap: theme.space.hair
+  },
+  vaultKicker: {
+    fontFamily: theme.font.bodyExtraBold,
+    fontSize: 11,
+    color: theme.color.onSurfaceMuted
+  },
+  vaultCoins: {
+    fontFamily: theme.font.display,
+    fontSize: 16,
+    color: theme.color.goldInk
   },
   errorText: {
     fontFamily: theme.font.bodyBold,
