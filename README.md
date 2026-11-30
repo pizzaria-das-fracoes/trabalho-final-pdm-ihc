@@ -1,8 +1,8 @@
 # FatiaMática
 
-Pizzaria das Frações é um aplicativo educativo desenvolvido em React Native, Expo e TypeScript para apoiar estudantes do 6º ano no aprendizado de frações.
+FatiaMática é um aplicativo educativo em React Native, Expo e TypeScript para apoiar estudantes do 6º ano no aprendizado de frações. O jogador monta pizzas, compara frações, reconhece equivalências, posiciona valores na reta, relaciona frações com decimais, calcula frações de quantidade e realiza operações com denominadores comuns.
 
-O projeto transforma conceitos matemáticos em atividades visuais: montar pizzas, comparar frações, reconhecer equivalências, posicionar valores na reta, relacionar frações com decimais, calcular frações de quantidade e realizar operações com denominadores comuns.
+Além das atividades, o app reúne dez mundos no Mapa, Duelo Relâmpago (com Modo Treino), Aventura com lições e progressão, Sala de Troféus, Loja/Personalização integrada ao Perfil e onboarding de boas-vindas. Os minigames incluem Memória das Fatias, Monstrinho Comilão, Pizzaria Maluca, Chefão da Fornalha e Chef de Memória.
 
 ## Equipe
 

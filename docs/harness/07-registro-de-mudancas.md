@@ -485,3 +485,8 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 
 - **Data:** 30/11/2026
 - **Escopo:** `AdventureHeroCard` com 3 colunas `flex:1`, `alignItems:center`, títulos/valores `textAlign:center`, ícone de estrela + valor centralizados, `minHeight` iguais para títulos/valores e remoção de assimetrias; "2 de 43" preservado. 379 testes / 83 suítes PASSOU; cobertura inalterada (B 80,01%); check PASSOU. G1 NÃO EXECUTADO.
+
+### CHG-043 (encerramento) — Prontidão para PR
+
+- **Data:** 30/11/2026
+- **Escopo:** responsável confirmou testes físicos satisfatórios no Expo Go (evidência humana). G1: **parcialmente atendido** (validação física/UX confirmada pelo responsável; pendente aprovação formal de wireframes/revisão da equipe — não marcado como concluído artificialmente). Verificações: `npm run check` PASSOU; 83 suítes/379 testes PASSOU; cobertura S 91,75/B 80,01/F 92,76/L 93,70; `npm ls`/install/doctor PASSOU; exports Android/Web PASSOU; `git diff --check` PASSOU; `origin/main...HEAD` = 0 atrás / 66 à frente; 189 arquivos. README atualizado. Sem push/PR.
