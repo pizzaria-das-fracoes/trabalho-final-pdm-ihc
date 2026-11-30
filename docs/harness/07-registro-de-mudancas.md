@@ -430,3 +430,13 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 - **Verificações:** `npm run check` — **PASSOU**; `npm test -- --runInBand --coverage` — **PASSOU** (S 91.22%, B 80.23%, F 91.68%, L 93.16%); `npm ls` — **PASSOU**; `expo install --check` — **PASSOU**; `expo-doctor` — **PASSOU**; exports — **PASSOU**; `git diff --check` — **PASSOU**.
 - **Evidência:** resultados reais em 30/11/2026.
 - **Riscos e pendências:** crash "Estrelas por Mundo" **NÃO CONFIRMADO** (logcat pendente); nome no launcher depende do APK; G1 aberto; sem push.
+
+### CHG-042 — Crash da FlatList e onboarding definitivo
+
+- **Data:** 30/11/2026
+- **Escopo:** (1) Crash "Estrelas por Mundo": causa real `Invariant Violation: columnWrapperStyle not supported for single column lists` — `columnWrapperStyle` era aplicado com `numColumns=1`. Corrigido condicionando `columnWrapperStyle` a `numColumns > 1` em progress, shop, home, memory e quantity; `key` já inclui colunas (remontagem). (2) Onboarding reformulado em 7 etapas (boas-vindas, nome, mapa, arcade, aventura, perfil, tudo pronto) com layout compartilhado, indicador de progresso, botões inferiores, voltar, pular e Safe Area; "Como jogar?" abre o tutorial (`/?tutorial=1`) sem pedir nome; jogadores existentes não repetem. (3) Auditoria de FlatLists: sem `columnWrapperStyle` em coluna única; sem `numColumns` com `horizontal`; sem listas aninhadas na mesma direção. Crash da Oficina: sem evidência de causa compartilhada.
+- **Rastreabilidade:** crash/IHC → CHG-042 → T: `npm run check`, `npm test -- --runInBand --coverage`, `npm ls`, `expo install --check`, `expo-doctor`, exports Android/Web, `git diff --check` → EV: resultados. Validação física/visual: **NÃO EXECUTADO**.
+- **Arquivos:** `src/view/progress.tsx`; `src/view/shop.tsx`; `src/view/home.tsx`; `src/view/memory.tsx`; `src/view/quantity.tsx`; `src/view/index.tsx`; `src/viewmodel/useWelcomeViewModel.ts`; testes associados.
+- **Verificações:** `npm run check` — **PASSOU**; `npm test -- --runInBand --coverage` — **PASSOU** (S 91.06%, B 80.16%, F 91.34%, L 93.05%); `npm ls` — **PASSOU**; `expo install --check` — **PASSOU**; `expo-doctor` — **PASSOU**; exports — **PASSOU**; `git diff --check` — **PASSOU**.
+- **Evidência:** resultados reais em 30/11/2026.
+- **Riscos e pendências:** validação visual/Playwright **NÃO EXECUTADO**; crash da Oficina **NÃO CONFIRMADO**; G1 aberto; sem push.
