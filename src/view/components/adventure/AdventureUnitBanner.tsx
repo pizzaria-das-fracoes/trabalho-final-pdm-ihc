@@ -29,23 +29,23 @@ export const AdventureUnitBanner = ({
       style={[
         styles.banner,
         {
-          backgroundColor: palette.headerBg,
+          backgroundColor: theme.color.surface,
           borderColor: palette.headerEdge
         }
       ]}
     >
       <View style={styles.textsCol}>
-        <Text style={[styles.kicker, { color: palette.headerText }]}>
+        <Text style={[styles.kicker, { color: theme.color.onSurface }]}>
           {isFinal ? "Desafio Final" : `Unidade ${unitNumber}`}
         </Text>
-        <Text style={[styles.kicker, { color: palette.headerText }]}>
+        <Text style={[styles.kicker, { color: theme.color.onSurface }]}>
           {completedCount}/{totalCount} fases
         </Text>
-        <Text style={[styles.title, { color: palette.headerText }]}>{title}</Text>
+        <Text style={[styles.title, { color: theme.color.onSurface }]}>{title}</Text>
       </View>
 
       <View style={[styles.pill, { backgroundColor: palette.badgeBg }]}>
-        <Text style={[styles.pillText, { color: palette.headerText }]}>{masteryPercent}%</Text>
+        <Text style={[styles.pillText, { color: theme.color.onSurface }]}>{masteryPercent}%</Text>
       </View>
     </View>
   );

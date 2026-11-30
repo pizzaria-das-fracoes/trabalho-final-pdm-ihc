@@ -505,3 +505,8 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 
 - **Data:** 30/11/2026
 - **Escopo:** Perfil/Mapa/Aventura com herói/cartão **transparentes** (sem fundo/borda) — elimina caixas aninhadas; marrom-escuro restrito à barra inferior; indicadores e "2 de 43" preservados; evidências Playwright 6 resoluções (18 capturas, rotas/elementos confirmados) em ZIP não versionado. 379 testes / 83 suítes PASSOU; cobertura S 91,75/B 80,01/F 92,76/L 93,70; check PASSOU. G1 NÃO EXECUTADO. Etapa B não iniciada.
+
+### CHG-044 (Etapa A v2) — Cabeçalho claro e simplificação
+
+- **Data:** 30/11/2026
+- **Escopo:** `screen.tsx` cabeçalho **claro** (canvas) com textos/ícones escuros; marrom-escuro só na navegação inferior (verificado topDark=0). Mapa sem classificação/nível/estrelas/XP globais (só saudação+queijos+estações). Aventura com banner de unidade claro. Perfil mantém 3 linhas; **pendência**: 3 elementos interativos fora da viewport em ≤412 (corte horizontal). Evidências v2 (18 capturas) em ZIP não versionado. 379 testes PASSOU; cobertura S 91,75/B 80,01/F 92,76/L 93,70. G1 NÃO EXECUTADO.

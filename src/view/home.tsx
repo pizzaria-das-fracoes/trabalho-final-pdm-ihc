@@ -68,32 +68,9 @@ const HomeScreen = () => {
         <View style={styles.heroLeft}>
           <PizzaAvatar size={isWide ? 66 : 52} hat={state.profile.equippedHat} mood="happy" animated />
           <View style={styles.heroInfo}>
-            <Text style={styles.titleMeta} numberOfLines={1}>
-              {state.activeTitle}
-            </Text>
-
-            <View style={styles.metaChips}>
-              <View style={styles.metaChip}>
-                <Text style={styles.metaChipText}>Nível {state.level}</Text>
-              </View>
-              <View style={styles.metaChip}>
-                <Svg width={12} height={12} viewBox="0 0 24 24">
-                  <Path fill={theme.color.gold} d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5L2.6 9.3l6.5-.9z" />
-                </Svg>
-                <Text style={styles.metaChipText}>{state.totalStars}/{state.maxStars}</Text>
-              </View>
-            </View>
-
             <Text style={styles.helloTitle} numberOfLines={1}>
               Olá, {state.profile.chefName}!
             </Text>
-
-            <View style={styles.xpInlineRow}>
-              <View style={styles.xpTrack} accessibilityLabel="XP do nível">
-                <View style={[styles.xpFill, { width: `${Math.min(100, state.currentXp)}%` }]} />
-              </View>
-              <Text style={styles.xpLabel}>{state.currentXp}/100 XP</Text>
-            </View>
           </View>
         </View>
       </View>
