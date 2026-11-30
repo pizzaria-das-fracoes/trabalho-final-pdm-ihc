@@ -53,29 +53,45 @@ const ProgressScreen = () => {
         </View>
       )}
       <View style={styles.hero}>
-        <PizzaAvatar size={96} hat={state.profile.equippedHat} mood="excited" animated />
-        <View style={styles.heroInfo}>
-          <Text style={styles.heroName} selectable={false}>{state.profile.chefName}</Text>
-          <Text style={styles.heroTitle} selectable={false}>{state.activeTitle}</Text>
-          <View style={styles.heroChips}>
-            <View style={styles.heroChip}>
-              <Text style={styles.heroChipText}>Nível {state.level}</Text>
-            </View>
-            <View style={styles.heroChip}>
-              <Svg width={12} height={12} viewBox="0 0 24 24">
-                <Path fill={theme.color.gold} d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5L2.6 9.3l6.5-.9z" />
-              </Svg>
-              <Text style={styles.heroChipText}>{state.totalStars}/{state.maxStars}</Text>
-            </View>
-            <View style={styles.heroChip}>
-              <Text style={styles.heroChipText}>{state.loading ? "..." : `${state.totalCorrect} acertos`}</Text>
-            </View>
+        <View style={styles.heroTop}>
+          <PizzaAvatar size={72} hat={state.profile.equippedHat} mood="excited" animated />
+          <View style={styles.heroId}>
+            <Text style={styles.heroName} selectable={false}>{state.profile.chefName}</Text>
+            <Text style={styles.heroTitle} selectable={false}>{state.activeTitle}</Text>
           </View>
-          <View style={styles.heroXpRow}>
-            <View style={styles.track} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: state.currentXp }}>
-              <View style={[styles.fill, { width: `${state.currentXp}%` }]} />
-            </View>
-            <Text style={styles.metricLabel}>{state.currentXp}/100 XP</Text>
+        </View>
+
+        <View style={styles.heroStats}>
+          <View style={styles.statCol}>
+            <Svg width={18} height={18} viewBox="0 0 24 24">
+              <Circle cx={12} cy={12} r={9} fill="none" stroke={theme.color.magicInk} strokeWidth={2} />
+            </Svg>
+            <Text style={styles.statValue}>{state.level}</Text>
+            <Text style={styles.statLabel}>Nível</Text>
+          </View>
+          <View style={styles.statCol}>
+            <Svg width={18} height={18} viewBox="0 0 24 24">
+              <Path fill={theme.color.gold} d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5L2.6 9.3l6.5-.9z" />
+            </Svg>
+            <Text style={styles.statValue}>{state.totalStars}/{state.maxStars}</Text>
+            <Text style={styles.statLabel}>Estrelas</Text>
+          </View>
+          <View style={styles.statCol} accessibilityLabel={state.loading ? "Carregando acertos" : `${state.totalCorrect} acertos`}>
+            <Svg width={18} height={18} viewBox="0 0 24 24">
+              <Path fill="none" stroke={theme.color.successInk} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" d="M4 12l5 5L20 6" />
+            </Svg>
+            <Text style={styles.statValue}>{state.loading ? "..." : state.totalCorrect}</Text>
+            <Text style={styles.statLabel}>Acertos</Text>
+          </View>
+        </View>
+
+        <View style={styles.heroXp}>
+          <View style={styles.xpLabels}>
+            <Text style={styles.statLabel}>Experiência</Text>
+            <Text style={styles.statLabel}>{state.currentXp}/100 XP</Text>
+          </View>
+          <View style={styles.track} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: state.currentXp }}>
+            <View style={[styles.fill, { width: `${state.currentXp}%` }]} />
           </View>
         </View>
       </View>
@@ -359,6 +375,40 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: theme.space.md
+  },
+  heroTop: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.space.md
+  },
+  heroId: {
+    flex: 1,
+    gap: theme.space.hair
+  },
+  heroStats: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    gap: theme.space.md
+  },
+  statCol: {
+    flex: 1,
+    alignItems: "center",
+    gap: theme.space.hair
+  },
+  statValue: {
+    ...theme.type.indicator,
+    color: theme.color.onSurface
+  },
+  statLabel: {
+    ...theme.type.label,
+    color: theme.color.onSurfaceMuted
+  },
+  heroXp: {
+    gap: theme.space.sm
+  },
+  xpLabels: {
+    flexDirection: "row",
+    justifyContent: "space-between"
   },
   errorText: {
     fontFamily: theme.font.bodyBold,

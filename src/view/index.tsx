@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { useState } from "react";
+import { StyleSheet, Text, TextInput, View } from "react-native";
 import { ActionButton } from "@/view/components/actionButton";
 import { Pizza } from "@/view/components/pizza";
 import { PizzaAvatar } from "@/view/components/pizzaAvatar";
@@ -7,49 +8,105 @@ import { theme } from "@/view/theme";
 import { useWelcomeViewModel } from "@/viewmodel/useWelcomeViewModel";
 
 const WelcomeScreen = () => {
-  const { width } = useWindowDimensions();
   const [state, actions] = useWelcomeViewModel();
-  const isWide = width >= 720;
+  const [selected, setSelected] = useState<number[]>([]);
+
+  const toggleSlice = (index: number) => {
+    setSelected((prev) =>
+      prev.includes(index) ? prev.filter((i) => i !== index) : [...prev, index]
+    );
+  };
+
+  if (state.showOnboarding && state.onboardingStep === 0) {
+    return (
+      <Screen navigation={false} activeRoute={state.activeRoute} onNavigate={actions.handleNavigate} coins={state.profile.coins} equippedTopping={state.profile.equippedTopping}>
+        <View style={styles.center}>
+          <PizzaAvatar size={140} hat={state.profile.equippedHat} mood="excited" animated />
+          <Text style={styles.title}>Bem-vindo à pizzaria!</Text>
+          <Text style={styles.subtitle}>Sua aventura começa aqui.</Text>
+          <View style={styles.actions}>
+            <View style={styles.actionWrap}>
+              <ActionButton label="Começar" onPress={actions.handleBeginOnboarding} />
+            </View>
+          </View>
+        </View>
+      </Screen>
+    );
+  }
+
+  if (state.showOnboarding && state.onboardingStep === 1) {
+    return (
+      <Screen navigation={false} activeRoute={state.activeRoute} onNavigate={actions.handleNavigate} coins={state.profile.coins} equippedTopping={state.profile.equippedTopping}>
+        <View style={styles.center}>
+          <PizzaAvatar size={120} hat={state.profile.equippedHat} mood="happy" animated />
+          <Text style={styles.title}>Qual é seu nome?</Text>
+          <TextInput
+            value={state.draftName}
+            onChangeText={actions.handleDraftNameChange}
+            accessibilityLabel="Nome do Chef"
+            placeholder="Chef"
+            placeholderTextColor={theme.color.onSurfaceMuted}
+            style={styles.input}
+            maxLength={24}
+            autoCapitalize="words"
+          />
+          <View style={styles.actions}>
+            <View style={styles.actionWrap}>
+              <ActionButton label="Continuar" onPress={actions.handleContinueName} />
+            </View>
+            <View style={styles.actionWrap}>
+              <ActionButton label="Pular" variant="outline" onPress={actions.handleSkipOnboarding} />
+            </View>
+          </View>
+        </View>
+      </Screen>
+    );
+  }
+
+  if (state.showOnboarding) {
+    const correct = selected.length === 2;
+    return (
+      <Screen navigation={false} activeRoute={state.activeRoute} onNavigate={actions.handleNavigate} coins={state.profile.coins} equippedTopping={state.profile.equippedTopping}>
+        <View style={styles.center}>
+          <Text style={styles.title}>Sua primeira pizza</Text>
+          <Pizza
+            denominator={4}
+            selected={selected}
+            label="Pizza tutorial de quatro fatias"
+            size={200}
+            showSummary={false}
+            topping={state.profile.equippedTopping}
+            onToggleSlice={toggleSlice}
+          />
+          <Text style={styles.subtitle}>
+            {correct ? "Muito bem! Duas fatias selecionadas." : "Toque para selecionar 2 de 4 fatias."}
+          </Text>
+          <View style={styles.actions}>
+            <View style={styles.actionWrap}>
+              <ActionButton label="Jogar!" disabled={!correct} onPress={actions.handleFinishOnboarding} />
+            </View>
+            <View style={styles.actionWrap}>
+              <ActionButton label="Pular" variant="outline" onPress={actions.handleSkipOnboarding} />
+            </View>
+          </View>
+        </View>
+      </Screen>
+    );
+  }
 
   return (
-    <Screen
-      title="FatiaMática"
-      navigation={false}
-      hideBalance
-      coins={state.profile.coins}
-      equippedTopping={state.profile.equippedTopping}
-      activeRoute={state.activeRoute}
-      onNavigate={actions.handleNavigate}
-    >
-      <View style={[styles.hero, isWide && styles.heroWide]}>
-        <View style={[styles.copyCol, isWide && styles.copyColWide]}>
-          <Text style={[styles.title, isWide && styles.titleLeft]}>
-            Pizzaria <Text style={styles.titleAccent}>FatiaMática</Text>
-          </Text>
-          <Text style={[styles.subtitle, isWide && styles.titleLeft]}>
-            Monte pizzas deliciosas, duele na arena e ganhe moedas de queijo para equipar o Chef Fatia!
-          </Text>
-          {state.error && <Text style={styles.errorText}>{state.error}</Text>}
-          <View style={styles.ctaCol}>
-            <ActionButton label="Entrar na Pizzaria" variant="primary" onPress={actions.handleStart} />
-          </View>
-          <Text style={[styles.note, isWide && styles.titleLeft]}>
-            Sem cadastro e sem cronômetro obrigatório — jogue no seu ritmo!
-          </Text>
+    <Screen navigation={false} activeRoute={state.activeRoute} onNavigate={actions.handleNavigate} coins={state.profile.coins} equippedTopping={state.profile.equippedTopping}>
+      <View style={styles.center}>
+        <PizzaAvatar size={140} hat={state.profile.equippedHat} mood="excited" animated />
+        <Text style={styles.title}>Bem-vindo à pizzaria!</Text>
+        {state.error ? <Text style={styles.errorText}>{state.error}</Text> : null}
+        <Text style={styles.subtitle}>4/6 saindo do forno!</Text>
+        <View style={styles.legacyBadge}>
+          <Text style={styles.legacyText}>Chef</Text>
         </View>
-
-        <View style={styles.showcaseCard}>
-          <PizzaAvatar size={isWide ? 132 : 104} hat={state.profile.equippedHat} mood="excited" animated />
-          <View style={styles.pizzaShowcase}>
-            <Pizza
-              denominator={6}
-              selected={[0, 1, 2, 4]}
-              label="Pizza especial da casa"
-              size={isWide ? 136 : 112}
-              showSummary={false}
-              topping={state.profile.equippedTopping}
-            />
-            <Text style={styles.pizzaCaption}>4/6 saindo do forno!</Text>
+        <View style={styles.actions}>
+          <View style={styles.actionWrap}>
+            <ActionButton label="Entrar na Pizzaria" onPress={actions.handleStart} />
           </View>
         </View>
       </View>
@@ -58,83 +115,59 @@ const WelcomeScreen = () => {
 };
 
 const styles = StyleSheet.create({
-  hero: {
+  center: {
     flex: 1,
-    flexDirection: "column",
     alignItems: "center",
     justifyContent: "center",
-    gap: theme.space.xxl
-  },
-  heroWide: {
-    flexDirection: "row",
-    gap: theme.space.xxxxl
-  },
-  copyCol: {
-    width: "100%",
-    maxWidth: 480,
-    alignItems: "center",
-    gap: theme.space.lg
-  },
-  copyColWide: {
-    flex: 1,
-    alignItems: "flex-start"
+    gap: theme.space.lg,
+    padding: theme.space.lg
   },
   title: {
-    fontFamily: theme.font.display,
-    fontSize: 32,
-    lineHeight: 38,
+    ...theme.type.screenTitle,
     color: theme.color.onSurface,
     textAlign: "center"
   },
-  titleLeft: {
-    textAlign: "left"
-  },
-  titleAccent: {
-    color: theme.color.action
-  },
   subtitle: {
-    fontFamily: theme.font.body,
-    fontSize: 16,
-    lineHeight: 22,
+    ...theme.type.subtitle,
     color: theme.color.onSurfaceMuted,
     textAlign: "center"
   },
-  errorText: {
-    fontFamily: theme.font.bodyBold,
-    fontSize: 13,
-    color: theme.color.error
-  },
-  ctaCol: {
+  input: {
     width: "100%",
     maxWidth: 320,
-    gap: theme.space.md
+    minHeight: theme.touchTarget,
+    paddingHorizontal: theme.space.md,
+    borderRadius: theme.shape.md,
+    backgroundColor: theme.color.surfaceLow,
+    borderWidth: 1.5,
+    borderColor: theme.color.outlineVariant,
+    fontFamily: theme.font.body,
+    fontSize: 16,
+    color: theme.color.onSurface
   },
-  note: {
-    fontFamily: theme.font.bodyBold,
-    fontSize: 13,
-    color: theme.color.onSurfaceMuted,
-    textAlign: "center"
-  },
-  showcaseCard: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: theme.space.xl,
-    padding: theme.space.xxl,
-    borderRadius: 24,
-    backgroundColor: theme.color.surface,
-    borderWidth: 2,
-    borderBottomWidth: 5,
-    borderColor: theme.color.outlineVariant
-  },
-  pizzaShowcase: {
+  actions: {
+    width: "100%",
     alignItems: "center",
     gap: theme.space.md
   },
-  pizzaCaption: {
-    fontFamily: theme.font.bodyExtraBold,
-    fontSize: 13,
+  actionWrap: {
+    width: "100%",
+    maxWidth: 320
+  },
+  legacyBadge: {
+    paddingHorizontal: theme.space.md,
+    paddingVertical: theme.space.xs,
+    borderRadius: theme.shape.full,
+    backgroundColor: theme.color.surfaceLow
+  },
+  legacyText: {
+    ...theme.type.label,
     color: theme.color.onSurfaceMuted
+  },
+  errorText: {
+    ...theme.type.label,
+    color: theme.color.error,
+    textAlign: "center"
   }
 });
 

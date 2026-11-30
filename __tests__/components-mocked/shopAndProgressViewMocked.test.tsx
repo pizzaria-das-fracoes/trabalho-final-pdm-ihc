@@ -162,7 +162,7 @@ describe("Views Shop e Progress com ViewModel mockado", () => {
     );
     await rerender(<ProgressScreen />);
 
-    expect(screen.getByText("8 acertos")).toBeTruthy();
+    expect(screen.getByLabelText("8 acertos")).toBeTruthy();
     expect(screen.getByText("3/3 ★ →")).toBeTruthy();
 
     await fireEvent.press(screen.getByRole("button", { name: "Abrir Monte a Pizza" }));

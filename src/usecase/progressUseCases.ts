@@ -125,6 +125,13 @@ export class ProgressUseCases implements IProgressUseCases {
     return updated;
   }
 
+  async completeOnboarding(): Promise<PlayerProfile> {
+    const profile = await this.progressDataSource.getProfile();
+    const updated = { ...profile, onboardingCompleted: true };
+    await this.progressDataSource.saveProfile(updated);
+    return updated;
+  }
+
   async resetProgress(): Promise<PlayerProfile> {
     await this.progressDataSource.resetAll();
     return this.progressDataSource.getProfile();

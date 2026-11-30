@@ -390,3 +390,13 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 - **Verificações:** `npm run check` — **PASSOU**; `npm test -- --runInBand --coverage` — **PASSOU** (S 91.83%, B 80.25%, F 92.37%, L 93.79%); `expo-doctor` — **PASSOU**; `git diff --check` — **PASSOU**.
 - **Evidência:** resultados reais em 30/11/2026.
 - **Riscos e pendências:** confirmação visual pendente (modelo sem imagem); G1 aberto; sem push.
+
+### CHG-038 — Responsividade do Perfil e onboarding
+
+- **Data:** 30/11/2026
+- **Escopo:** corrigir regressão de layout do Perfil (indicador "acertos" ultrapassando o cartão). Estrutura: linha 1 avatar+nome+título; linha 2 três indicadores (nível/estrelas/acertos) com ícone+valor+rótulo, distribuídos por `flex:1` sem cápsulas; linha 3 barra de XP de largura total com rótulo e contador. Onboarding em 3 etapas (boas-vindas, nome com padrão Chef, tutorial de pizza 2/4) com persistência via `PlayerProfile.onboardingCompleted` e `completeOnboarding`; usuários existentes mantêm dados e não repetem; opção de pular; sem cadastro; efeitos sonoros existentes. Testes de onboarding adicionados; 340 testes.
+- **Rastreabilidade:** IHC/onboarding → CHG-038 → T: `npm run check`, `npm test -- --runInBand --coverage`, `expo-doctor`, `git diff --check` → EV: resultados. Confirmação visual: **PENDENTE**.
+- **Arquivos:** `src/view/progress.tsx`; `src/view/index.tsx`; `src/viewmodel/useWelcomeViewModel.ts`; `src/model/entities/progress.ts`; `src/usecase/iProgressUseCases.ts`; `src/usecase/progressUseCases.ts`; `__tests__/components/onboarding.test.tsx`; `__tests__/components-mocked/homeAndWelcomeViewMocked.test.tsx`; `__tests__/components-mocked/shopAndProgressViewMocked.test.tsx`; `__tests__/integration/*`.
+- **Verificações:** `npm run check` — **PASSOU**; `npm test -- --runInBand --coverage` — **PASSOU** (S 91.11%, B 80.10%, F 90.95%, L 93.02%); `expo-doctor` — **PASSOU**; `git diff --check` — **PASSOU**.
+- **Evidência:** resultados reais em 30/11/2026.
+- **Riscos e pendências:** confirmação visual pendente; G1 aberto; sem push.

@@ -50,13 +50,13 @@ describe("Integração Real: Perfil do Chef, Som e Reset entre View -> ViewModel
     await progressUseCases.awardWorldStars("pizza", 3);
 
     await render(<ProgressScreen />);
-    await waitFor(() => expect(screen.getByText("1 acertos")).toBeTruthy());
+    await waitFor(() => expect(screen.getByLabelText("1 acertos")).toBeTruthy());
     expect(screen.getByText(/3\/30/)).toBeTruthy();
 
     await fireEvent.press(screen.getByRole("button", { name: "Zerar progresso" }));
     await fireEvent.press(screen.getByRole("button", { name: "Confirmar" }));
 
-    await waitFor(() => expect(screen.getByText("0 acertos")).toBeTruthy());
+    await waitFor(() => expect(screen.getByLabelText("0 acertos")).toBeTruthy());
     expect(screen.getByText(/0\/30/)).toBeTruthy();
 
     const snapshot = await progressUseCases.loadProgress();

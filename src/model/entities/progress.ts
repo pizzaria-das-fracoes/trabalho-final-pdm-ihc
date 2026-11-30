@@ -34,6 +34,7 @@ export type PlayerProfile = {
   worldStars: Record<string, number>;
   achievements: string[];
   arcadeHighScore: number;
+  onboardingCompleted: boolean;
 };
 
 export const DEFAULT_PROFILE: PlayerProfile = {
@@ -53,5 +54,6 @@ export const DEFAULT_PROFILE: PlayerProfile = {
   unlockedTitles: ["aprendiz"],
   worldStars: {},
   achievements: [],
-  arcadeHighScore: 0
+  arcadeHighScore: 0,
+  onboardingCompleted: false
 };

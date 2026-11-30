@@ -9,12 +9,20 @@ export type WelcomeState = {
   profile: PlayerProfile;
   activeRoute: string;
   error: string | null;
+  showOnboarding: boolean;
+  onboardingStep: number;
+  draftName: string;
 };
 
 export type WelcomeActions = {
   handleStart: () => void;
   handleNavigate: (route: string) => void;
   handleToggleSound: () => void;
+  handleBeginOnboarding: () => void;
+  handleDraftNameChange: (value: string) => void;
+  handleContinueName: () => void;
+  handleFinishOnboarding: () => void;
+  handleSkipOnboarding: () => void;
 };
 
 export function useWelcomeViewModel(
@@ -24,11 +32,14 @@ export function useWelcomeViewModel(
   const pathname = usePathname();
   const [profile, setProfile] = useState<PlayerProfile>(DEFAULT_PROFILE);
   const [error, setError] = useState<string | null>(null);
+  const [onboardingStep, setOnboardingStep] = useState(0);
+  const [draftName, setDraftName] = useState(DEFAULT_PROFILE.chefName);
 
   const load = useCallback(async () => {
     try {
       const snapshot = await useCases.loadProgress();
       setProfile(snapshot.profile);
+      setDraftName(snapshot.profile.chefName);
       setError(null);
     } catch (err: unknown) {
       if (err instanceof DomainError) {
@@ -44,10 +55,14 @@ export function useWelcomeViewModel(
     });
   }, [load, useCases]);
 
+  const goHome = useCallback(() => {
+    router.push("/home" as Href);
+  }, [router]);
+
   const handleStart = useCallback(() => {
     useCases.playSound("success", profile.soundEnabled);
-    router.push("/home" as Href);
-  }, [profile.soundEnabled, router, useCases]);
+    goHome();
+  }, [goHome, profile.soundEnabled, useCases]);
 
   const handleNavigate = useCallback(
     (route: string) => {
@@ -65,8 +80,70 @@ export function useWelcomeViewModel(
     void useCases.toggleSound();
   }, [profile.soundEnabled, useCases]);
 
+  const handleBeginOnboarding = useCallback(() => {
+    useCases.playSound("pop", profile.soundEnabled);
+    setOnboardingStep(1);
+  }, [profile.soundEnabled, useCases]);
+
+  const handleDraftNameChange = useCallback((value: string) => {
+    setDraftName(value);
+  }, []);
+
+  const handleContinueName = useCallback(() => {
+    void (async () => {
+      try {
+        const updated = await useCases.updateChefName(draftName);
+        setProfile(updated);
+        setOnboardingStep(2);
+      } catch (err: unknown) {
+        if (err instanceof DomainError) {
+          setError(err.message);
+        }
+      }
+    })();
+  }, [draftName, useCases]);
+
+  const finish = useCallback(() => {
+    void (async () => {
+      try {
+        const updated = await useCases.completeOnboarding();
+        setProfile(updated);
+        useCases.playSound("success", updated.soundEnabled);
+        goHome();
+      } catch (err: unknown) {
+        if (err instanceof DomainError) {
+          setError(err.message);
+        }
+      }
+    })();
+  }, [goHome, useCases]);
+
+  const handleFinishOnboarding = useCallback(() => {
+    finish();
+  }, [finish]);
+
+  const handleSkipOnboarding = useCallback(() => {
+    finish();
+  }, [finish]);
+
   return [
-    { profile, activeRoute: pathname, error },
-    { handleStart, handleNavigate, handleToggleSound }
+    {
+      profile,
+      activeRoute: pathname,
+      error,
+      showOnboarding: !profile.onboardingCompleted,
+      onboardingStep,
+      draftName
+    },
+    {
+      handleStart,
+      handleNavigate,
+      handleToggleSound,
+      handleBeginOnboarding,
+      handleDraftNameChange,
+      handleContinueName,
+      handleFinishOnboarding,
+      handleSkipOnboarding
+    }
   ];
 }

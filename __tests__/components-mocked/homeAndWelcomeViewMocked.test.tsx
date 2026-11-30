@@ -66,12 +66,20 @@ describe("Views Welcome e Home com ViewModel mockado", () => {
     const actions: WelcomeActions = {
       handleStart: jest.fn(),
       handleNavigate: jest.fn(),
-      handleToggleSound: jest.fn()
+      handleToggleSound: jest.fn(),
+      handleBeginOnboarding: jest.fn(),
+      handleDraftNameChange: jest.fn(),
+      handleContinueName: jest.fn(),
+      handleFinishOnboarding: jest.fn(),
+      handleSkipOnboarding: jest.fn()
     };
     const state: WelcomeState = {
-      profile: { ...DEFAULT_PROFILE, equippedHat: "crown", equippedTopping: "berry" },
+      profile: { ...DEFAULT_PROFILE, equippedHat: "crown", equippedTopping: "berry", onboardingCompleted: true },
       activeRoute: "/",
-      error: "Falha ao carregar perfil local"
+      error: "Falha ao carregar perfil local",
+      showOnboarding: false,
+      onboardingStep: 0,
+      draftName: "Chef"
     };
     mockedWelcomeVm.mockReturnValue([state, actions]);
 
