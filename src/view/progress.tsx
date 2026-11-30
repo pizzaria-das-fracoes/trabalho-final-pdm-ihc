@@ -1,16 +1,19 @@
 import { FlatList, Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
 import { ChefIdentity } from "@/view/components/chefIdentity";
 import { ActionButton } from "@/view/components/actionButton";
+import { Pizza } from "@/view/components/pizza";
 import { PizzaAvatar } from "@/view/components/pizzaAvatar";
 import { Screen } from "@/view/components/screen";
 import { SegmentedTabs } from "@/view/components/segmentedTabs";
-import { theme } from "@/view/theme";
+import { rarityColors, theme } from "@/view/theme";
 import { useProgressViewModel } from "@/viewmodel/useProgressViewModel";
+import { useShopViewModel } from "@/viewmodel/useShopViewModel";
 
 const ProgressScreen = () => {
   const { width } = useWindowDimensions();
   const isWide = width >= 620;
   const [state, actions] = useProgressViewModel();
+  const [shopState, shopActions] = useShopViewModel();
   const columns = state.tab === "achievements" ? (isWide ? 3 : 2) : isWide ? 2 : 1;
 
   const header = (
@@ -52,6 +55,82 @@ const ProgressScreen = () => {
       <ChefIdentity name={state.profile.chefName} title={state.activeTitle} detail={`Nível ${state.level} · ${state.totalStars}/${state.maxStars} estrelas`}>
         <PizzaAvatar size={108} hat={state.profile.equippedHat} mood="excited" animated />
       </ChefIdentity>
+
+      <View style={styles.section}>
+        <Text style={styles.heading}>Personalização</Text>
+        <SegmentedTabs
+          value={shopState.tab}
+          onChange={shopActions.handleSelectTab}
+          items={[
+            { id: "hats", label: "Acessórios", activeColor: theme.color.action },
+            { id: "toppings", label: "Sabores", activeColor: theme.color.success },
+            { id: "titles", label: "Títulos", activeColor: theme.color.magic }
+          ]}
+        />
+        <FlatList
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          data={
+            (shopState.tab === "hats"
+              ? shopState.hats
+              : shopState.tab === "toppings"
+                ? shopState.toppings
+                : shopState.titles) as readonly unknown[]
+          }
+          keyExtractor={(item) => (item as { id: string }).id}
+          contentContainerStyle={styles.personalRow}
+          renderItem={({ item }) => {
+            const raw = item as unknown as {
+              id: string;
+              name: string;
+              price: number;
+              rarity: keyof typeof rarityColors;
+            };
+            const rarityPalette = rarityColors[raw.rarity];
+            const unlocked =
+              shopState.tab === "hats"
+                ? shopState.profile.unlockedHats.includes(raw.id as never)
+                : shopState.tab === "toppings"
+                  ? shopState.profile.unlockedToppings.includes(raw.id as never)
+                  : shopState.profile.unlockedTitles.includes(raw.id as never);
+            const equipped =
+              shopState.tab === "hats"
+                ? shopState.profile.equippedHat === (raw.id as never)
+                : shopState.tab === "toppings"
+                  ? shopState.profile.equippedTopping === (raw.id as never)
+                  : shopState.profile.equippedTitle === (raw.id as never);
+            const canAfford = shopState.profile.coins >= raw.price;
+            const onPress = () => {
+              if (shopState.tab === "hats") shopActions.handleSelectHat(raw.id as never);
+              else if (shopState.tab === "toppings") shopActions.handleSelectTopping(raw.id as never);
+              else shopActions.handleSelectTitle(raw.id as never);
+            };
+            return (
+              <Pressable
+                onPress={onPress}
+                accessibilityRole="button"
+                accessibilityLabel={raw.name}
+                style={({ pressed }) => [
+                  styles.personalCard,
+                  { borderColor: equipped ? rarityPalette.border : theme.color.outlineVariant },
+                  pressed && styles.personalCardPressed
+                ]}
+              >
+                {shopState.tab === "toppings" ? (
+                  <Pizza denominator={4} selected={[0, 1, 2, 3]} label={raw.name} size={54} showSummary={false} topping={raw.id as never} />
+                ) : (
+                  <PizzaAvatar size={54} hat={shopState.tab === "hats" ? (raw.id as never) : shopState.profile.equippedHat} mood="happy" />
+                )}
+                <Text style={styles.personalName} numberOfLines={1}>{raw.name}</Text>
+                <Text style={[styles.personalPrice, { color: rarityPalette.ink }]}>
+                  {equipped ? "Em uso" : unlocked ? "Equipar" : `${raw.price} Q`}
+                </Text>
+                {!unlocked && !canAfford ? <Text style={styles.personalLock}>Sem saldo</Text> : null}
+              </Pressable>
+            );
+          }}
+        />
+      </View>
       <View style={styles.section}>
         <Text style={styles.heading}>Sua classificação</Text>
         <Text style={styles.metricLabel}>{state.loading ? "..." : `${state.totalCorrect} acertos`}</Text>
@@ -345,6 +424,39 @@ const styles = StyleSheet.create({
     fontFamily: theme.font.body,
     fontSize: 15,
     color: theme.color.onSurface
+  },
+  personalRow: {
+    gap: theme.space.base,
+    paddingVertical: theme.space.xs
+  },
+  personalCard: {
+    width: 132,
+    alignItems: "center",
+    gap: theme.space.sm,
+    padding: theme.space.md,
+    borderRadius: theme.shape.lg,
+    backgroundColor: theme.color.surfaceLow,
+    borderWidth: 2,
+    borderBottomWidth: 4
+  },
+  personalCardPressed: {
+    borderBottomWidth: 2,
+    transform: [{ translateY: 2 }]
+  },
+  personalName: {
+    fontFamily: theme.font.bodyBold,
+    fontSize: 12.5,
+    color: theme.color.onSurface,
+    textAlign: "center"
+  },
+  personalPrice: {
+    fontFamily: theme.font.bodyExtraBold,
+    fontSize: 12
+  },
+  personalLock: {
+    fontFamily: theme.font.body,
+    fontSize: 10.5,
+    color: theme.color.error
   }
 });
 

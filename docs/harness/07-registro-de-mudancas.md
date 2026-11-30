@@ -330,3 +330,13 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 - **Verificações:** `npm run check` — **PASSOU**; `npm test -- --runInBand --coverage` — **PASSOU** (S 91.88%, B 80.00%, F 92.47%, L 93.87%); `git diff --check` — **PASSOU**.
 - **Evidência:** resultados reais em 30/11/2026.
 - **Riscos e pendências:** crash da Oficina depende de logcat; validação visual/Playwright e Expo Go pendentes (modelo sem suporte a imagem); G1 aberto; sem push.
+
+### CHG-032 — Reconstrução do Perfil com personalização integrada
+
+- **Data:** 30/11/2026
+- **Escopo:** reconstruir a tela Perfil integrando personalização (acessórios, sabores, títulos) ao próprio Perfil, reutilizando `useShopViewModel` e os Use Cases existentes (sem nova lógica de negócio). Mantidos `FlatList` (vertical para conquistas/mundos; horizontal para itens de personalização, eixos diferentes), MVVM, SOLID, Harness, persistência, economia e regras. Exibidos avatar ilustrado, prévia, nível/XP, saldo, conquistas, edição de nome e configurações. Sem emojis; ilustrações SVG existentes. Nenhum outro jogo alterado; sem novas funcionalidades fora do Perfil.
+- **Rastreabilidade:** IHC/entrega → CHG-032 → T: `npm run check`, `npm test -- --runInBand --coverage`, `git diff --check` → EV: resultados. Validação física/visual: **NÃO EXECUTADO**.
+- **Arquivos:** `src/view/progress.tsx`; `__tests__/components-mocked/shopAndProgressViewMocked.test.tsx`.
+- **Verificações:** `npm run check` — **PASSOU**; `npm test -- --runInBand --coverage` — **PASSOU** (S 91.92%, B 80.22%, F 92.50%, L 93.90%); `git diff --check` — **PASSOU**.
+- **Evidência:** resultados reais em 30/11/2026.
+- **Riscos e pendências:** aprovação visual do usuário pendente; validação em dispositivo/Playwright pendente; G1 aberto; sem push.

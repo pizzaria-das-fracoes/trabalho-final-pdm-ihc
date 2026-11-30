@@ -190,4 +190,29 @@ describe("Views Shop e Progress com ViewModel mockado", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Fechar configurações" }));
     expect(actions.handleToggleSettings).toHaveBeenCalledTimes(2);
   });
+
+  it("ProgressScreen personaliza itens no proprio Perfil", async () => {
+    const [, progressActions] = makeProgressMock();
+    mockedProgressVm.mockReturnValue(makeProgressMock({}, progressActions));
+    const [, shopActions] = makeShopMock();
+    mockedShopVm.mockReturnValue(makeShopMock({}, shopActions));
+
+    const { rerender } = await render(<ProgressScreen />);
+
+    expect(screen.getByText("Personalização")).toBeTruthy();
+    await fireEvent.press(screen.getByRole("button", { name: "Chapéu de Chef" }));
+    expect(shopActions.handleSelectHat).toHaveBeenCalledWith("chef");
+
+    await fireEvent.press(screen.getByRole("tab", { name: "Sabores" }));
+    expect(shopActions.handleSelectTab).toHaveBeenCalledWith("toppings");
+    mockedShopVm.mockReturnValue(makeShopMock({ tab: "toppings" }, shopActions));
+    await rerender(<ProgressScreen />);
+    await fireEvent.press(screen.getByRole("button", { name: "Pepperoni Clássico" }));
+    expect(shopActions.handleSelectTopping).toHaveBeenCalledWith("pepperoni");
+
+    mockedShopVm.mockReturnValue(makeShopMock({ tab: "titles" }, shopActions));
+    await rerender(<ProgressScreen />);
+    await fireEvent.press(screen.getByRole("button", { name: "Aprendiz do Forno" }));
+    expect(shopActions.handleSelectTitle).toHaveBeenCalledWith("aprendiz");
+  });
 });
