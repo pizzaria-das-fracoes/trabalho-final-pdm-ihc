@@ -134,21 +134,28 @@ const styles = StyleSheet.create({
   },
   statsRow: {
     flexDirection: "row",
+    alignItems: "flex-start",
     gap: theme.space.md
   },
   statCol: {
     flex: 1,
+    alignItems: "center",
+    justifyContent: "flex-start",
     gap: theme.space.hair
   },
   statLabel: {
     fontFamily: theme.font.body,
     fontSize: 10.5,
-    color: theme.color.onSurfaceMuted
+    color: theme.color.onSurfaceMuted,
+    textAlign: "center",
+    minHeight: 14
   },
   statValueRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: theme.space.xs
+    justifyContent: "center",
+    gap: theme.space.xs,
+    minHeight: 16
   },
   statText: {
     fontFamily: theme.font.bodyExtraBold,

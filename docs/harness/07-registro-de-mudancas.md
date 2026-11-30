@@ -480,3 +480,8 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 
 - **Data:** 30/11/2026
 - **Escopo:** Perfil com hero responsivo (flexWrap, minWidth 0) em 3 linhas; `SegmentedTabs` com padding menor e `minimumFontScale` 0,6 (Fácil/Médio/Difícil/Treino e Acessórios/Sabores/Títulos sem reticências); Aventura "2 de 43" e contadores "X de Y" (Perfil/estrelas/conquistas), preservando frações matemáticas. 379 testes / 83 suítes PASSOU; cobertura S 91,75/B 80,01/F 92,76/L 93,70; check/doctor/exports PASSOU. G1 NÃO EXECUTADO.
+
+### CHG-043 (alinhamento) — Indicadores da Aventura
+
+- **Data:** 30/11/2026
+- **Escopo:** `AdventureHeroCard` com 3 colunas `flex:1`, `alignItems:center`, títulos/valores `textAlign:center`, ícone de estrela + valor centralizados, `minHeight` iguais para títulos/valores e remoção de assimetrias; "2 de 43" preservado. 379 testes / 83 suítes PASSOU; cobertura inalterada (B 80,01%); check PASSOU. G1 NÃO EXECUTADO.
