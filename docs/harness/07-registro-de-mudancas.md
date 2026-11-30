@@ -370,3 +370,13 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 - **Verificações:** `npm run check` — **PASSOU**; `npm test -- --runInBand --coverage` — **PASSOU** (S 91.83%, B 80.22%, F 92.37%, L 93.79%); `git diff --check` — **PASSOU**.
 - **Evidência:** resultados reais em 30/11/2026.
 - **Riscos e pendências:** confirmação visual pendente; G1 aberto; sem push.
+
+### CHG-036 — Refinamento visual do cartão da Aventura
+
+- **Data:** 30/11/2026
+- **Escopo:** corrigir a inconsistência do cartão principal da Aventura (`AdventureHeroCard`): fundo passou de `hudBg` (marrom escuro) para tokens claros (`surface`/`outlineVariant`), alinhado ao Perfil/Mapa; "Trilha da Pizzaria" e "6º Ano" em linhas independentes; indicadores de Fases, Estrelas (SVG + contador) e Progresso com rótulos próprios; barra de progresso e botão laranja mantidos; cabeçalho/nav escuros preservados. Sem alterar mecânicas, trilha, unidades ou progressão.
+- **Rastreabilidade:** IHC → CHG-036 → T: `npm run check`, `npm test -- --runInBand --coverage`, `git diff --check` → EV: resultados. Confirmação visual: **PENDENTE**.
+- **Arquivos:** `src/view/components/adventure/AdventureHeroCard.tsx`.
+- **Verificações:** `npm run check` — **PASSOU**; `npm test -- --runInBand --coverage` — **PASSOU** (S 91.83%, B 80.22%, F 92.37%, L 93.79%); `git diff --check` — **PASSOU**.
+- **Evidência:** resultados reais em 30/11/2026.
+- **Riscos e pendências:** confirmação visual pendente; G1 aberto; sem push.

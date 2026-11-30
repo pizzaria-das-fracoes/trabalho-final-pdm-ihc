@@ -1,4 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import Svg, { Path } from "react-native-svg";
 import type { HatId } from "@/model/entities/progress";
 import { PizzaAvatar } from "@/view/components/pizzaAvatar";
 import { theme } from "@/view/theme";
@@ -46,17 +47,30 @@ export const AdventureHeroCard = ({
 
         <View style={styles.titlesCol}>
           <Text style={styles.kicker}>Olá, {chefName}!</Text>
-          <Text style={styles.title}>Trilha da Pizzaria · 6º Ano</Text>
+          <Text style={styles.title}>Trilha da Pizzaria</Text>
+          <Text style={styles.subtitle}>6º Ano</Text>
+
           <View style={styles.statsRow}>
             <View style={styles.statChip}>
+              <Text style={styles.statLabel}>Fases</Text>
               <Text style={styles.statText}>
-                {completedLessonsCount}/{totalLessonsCount} fases
+                {completedLessonsCount}/{totalLessonsCount}
               </Text>
             </View>
             <View style={styles.statChip}>
-              <Text style={styles.statText}>★ {totalStars}</Text>
+              <Text style={styles.statLabel}>Estrelas</Text>
+              <View style={styles.statValueRow}>
+                <Svg width={12} height={12} viewBox="0 0 24 24">
+                  <Path
+                    fill={theme.color.gold}
+                    d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5L2.6 9.3l6.5-.9z"
+                  />
+                </Svg>
+                <Text style={styles.statText}>{totalStars}</Text>
+              </View>
             </View>
             <View style={styles.statChip}>
+              <Text style={styles.statLabel}>Progresso</Text>
               <Text style={styles.statText}>{totalCoursePercent}%</Text>
             </View>
           </View>
@@ -90,10 +104,10 @@ const styles = StyleSheet.create({
   card: {
     padding: theme.space.lg,
     borderRadius: theme.shape.xl,
-    backgroundColor: theme.color.hudBg,
+    backgroundColor: theme.color.surface,
     borderWidth: 2,
-    borderBottomWidth: 5,
-    borderColor: theme.color.hudBorder,
+    borderBottomWidth: 4,
+    borderColor: theme.color.outlineVariant,
     gap: theme.space.md
   },
   topRow: {
@@ -108,13 +122,18 @@ const styles = StyleSheet.create({
   kicker: {
     fontFamily: theme.font.bodyExtraBold,
     fontSize: 12.5,
-    color: theme.color.hudGold
+    color: theme.color.magicInk
   },
   title: {
     fontFamily: theme.font.display,
     fontSize: 19,
     lineHeight: 23,
-    color: theme.color.hudText
+    color: theme.color.onSurface
+  },
+  subtitle: {
+    fontFamily: theme.font.bodyBold,
+    fontSize: 13,
+    color: theme.color.onSurfaceMuted
   },
   statsRow: {
     flexDirection: "row",
@@ -125,19 +144,30 @@ const styles = StyleSheet.create({
     paddingHorizontal: theme.space.sm,
     paddingVertical: theme.space.xxs,
     borderRadius: theme.shape.full,
-    backgroundColor: theme.color.hudButton,
+    backgroundColor: theme.color.surfaceLow,
     borderWidth: 1,
-    borderColor: theme.color.hudBorder
+    borderColor: theme.color.outlineVariant,
+    gap: theme.space.hair
+  },
+  statLabel: {
+    fontFamily: theme.font.body,
+    fontSize: 10.5,
+    color: theme.color.onSurfaceMuted
+  },
+  statValueRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.space.xs
   },
   statText: {
     fontFamily: theme.font.bodyExtraBold,
-    fontSize: 11.5,
-    color: theme.color.hudGold
+    fontSize: 12,
+    color: theme.color.onSurface
   },
   track: {
     height: 10,
     borderRadius: theme.shape.full,
-    backgroundColor: theme.color.hudButton,
+    backgroundColor: theme.color.surfaceMid,
     overflow: "hidden"
   },
   fill: {
