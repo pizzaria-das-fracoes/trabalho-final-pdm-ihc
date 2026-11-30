@@ -470,3 +470,8 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 
 - **Data:** 30/11/2026
 - **Escopo:** SandboxScreen restaurada (9 testes); adicionados lesson retry, progress reset. Total branches 2597, cobertos 2076 (79,94%), não cobertos 521; necessário +2 para 80%, +15 para 80,5%. **Branches 79,94% < 80% (FALHOU)**. 377 testes / 82 suítes PASSOU; `npm run check` PASSOU; doctor/exports PASSOU. G1 NÃO EXECUTADO.
+
+### CHG-043 (meta) — Branches ≥ 80%
+
+- **Data:** 30/11/2026
+- **Escopo:** novo arquivo `__tests__/unit/coverageBranches.test.ts` cobrindo ramos de `generator` (memory especial, monster/pizza acima do pool) e `activityUseCases.getCurriculumProgress` (arcade por estrelas/highscore). Branches: total 2597, cobertos 2078 (80,02%), não cobertos 519; +13 para 80,5%. 379 testes / 83 suítes PASSOU; `npm run check` PASSOU; doctor/exports PASSOU. G1 NÃO EXECUTADO.
