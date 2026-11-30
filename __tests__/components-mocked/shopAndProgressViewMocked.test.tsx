@@ -144,9 +144,9 @@ describe("Views Shop e Progress com ViewModel mockado", () => {
     expect(actions.handleSelectTitle).toHaveBeenCalledWith("velocista");
   });
 
-  it("ProgressScreen exibe métricas, alterna para Estrelas por Mundo e controla confirmação de reset", async () => {
+  it("ProgressScreen exibe métricas e controla confirmação de reset nas configurações", async () => {
     const [, actions] = makeProgressMock();
-    mockedProgressVm.mockReturnValue(makeProgressMock({ loading: true }, actions));
+    mockedProgressVm.mockReturnValue(makeProgressMock({ loading: true, settingsOpen: true }, actions));
 
     const { rerender } = await render(<ProgressScreen />);
     expect(screen.getByText("...")).toBeTruthy();
@@ -155,19 +155,13 @@ describe("Views Shop e Progress com ViewModel mockado", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Zerar progresso" }));
     expect(actions.handleRequestReset).toHaveBeenCalledTimes(1);
 
-    await fireEvent.press(screen.getByRole("tab", { name: "Estrelas por Mundo" }));
-    expect(actions.handleSelectTab).toHaveBeenCalledWith("worlds");
-
     mockedProgressVm.mockReturnValue(
-      makeProgressMock({ loading: false, tab: "worlds", confirmReset: true, error: "Erro" }, actions)
+      makeProgressMock({ loading: false, settingsOpen: true, confirmReset: true, error: "Erro" }, actions)
     );
     await rerender(<ProgressScreen />);
 
     expect(screen.getByLabelText("8 acertos")).toBeTruthy();
-    expect(screen.getByText("3/3 ★ →")).toBeTruthy();
-
-    await fireEvent.press(screen.getByRole("button", { name: "Abrir Monte a Pizza" }));
-    expect(actions.handleNavigate).toHaveBeenCalledWith("/pizza");
+    expect(screen.getByText("Conquistas (1/6)")).toBeTruthy();
 
     await fireEvent.press(screen.getByRole("button", { name: "Confirmar" }));
     expect(actions.handleConfirmReset).toHaveBeenCalledTimes(1);
@@ -229,14 +223,13 @@ describe("Views Shop e Progress com ViewModel mockado", () => {
     expect(screen.queryByRole("button", { name: "Bancada" })).toBeNull();
     expect(screen.getByText("Personalização")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Como jogar?" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Zerar progresso" })).toBeTruthy();
   });
 
-  it("ProgressScreen Estrelas por Mundo tolera dados legados", async () => {
+  it("ProgressScreen tolera dados legados de worldStars", async () => {
     const [, progressActions] = makeProgressMock();
     mockedProgressVm.mockReturnValue(
       makeProgressMock(
-        { tab: "worlds", profile: { ...DEFAULT_PROFILE, worldStars: [] as never } },
+        { profile: { ...DEFAULT_PROFILE, worldStars: [] as never } },
         progressActions
       )
     );
@@ -245,7 +238,7 @@ describe("Views Shop e Progress com ViewModel mockado", () => {
 
     await render(<ProgressScreen />);
 
-    expect(screen.getByText("Estrelas por Mundo")).toBeTruthy();
+    expect(screen.getByText("Conquistas (0/6)")).toBeTruthy();
     expect(screen.queryByText("3/3 ★ →")).toBeNull();
   });
 

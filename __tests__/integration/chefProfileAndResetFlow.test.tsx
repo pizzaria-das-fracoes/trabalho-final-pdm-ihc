@@ -53,6 +53,7 @@ describe("Integração Real: Perfil do Chef, Som e Reset entre View -> ViewModel
     await waitFor(() => expect(screen.getByLabelText("1 acertos")).toBeTruthy());
     expect(screen.getByText(/3\/30/)).toBeTruthy();
 
+    await fireEvent.press(screen.getByRole("button", { name: "Configurações" }));
     await fireEvent.press(screen.getByRole("button", { name: "Zerar progresso" }));
     await fireEvent.press(screen.getByRole("button", { name: "Confirmar" }));
 

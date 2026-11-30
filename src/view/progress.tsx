@@ -50,6 +50,22 @@ const ProgressScreen = () => {
             <ActionButton label="Editar nome" variant="outline" onPress={actions.handleStartEditName} />
           )}
           <ActionButton label="Fechar configurações" variant="outline" onPress={actions.handleToggleSettings} />
+
+          {!state.confirmReset ? (
+            <ActionButton label="Zerar progresso" variant="outline" onPress={actions.handleRequestReset} />
+          ) : (
+            <View style={styles.section}>
+              <Text style={styles.metricLabel}>Isso apaga o progresso salvo, incluindo estrelas e conquistas.</Text>
+              <View style={styles.confirmRow}>
+                <View style={styles.confirmBtnWrap}>
+                  <ActionButton label="Confirmar" variant="danger" size="sm" onPress={actions.handleConfirmReset} />
+                </View>
+                <View style={styles.confirmBtnWrap}>
+                  <ActionButton label="Cancelar" variant="outline" size="sm" onPress={actions.handleCancelReset} />
+                </View>
+              </View>
+            </View>
+          )}
         </View>
       )}
       <View style={styles.hero}>
@@ -173,18 +189,13 @@ const ProgressScreen = () => {
       </View>
       <Text style={styles.heading}>Suas conquistas</Text>
       <SegmentedTabs
-        value={state.tab}
+        value="achievements"
         onChange={actions.handleSelectTab}
         items={[
           {
             id: "achievements",
             label: `Conquistas (${state.profile.achievements.length}/${state.achievements.length})`,
             activeColor: theme.color.magic
-          },
-          {
-            id: "worlds",
-            label: "Estrelas por Mundo",
-            activeColor: theme.color.action
           }
         ]}
       />
@@ -201,29 +212,6 @@ const ProgressScreen = () => {
           onPress={() => actions.handleNavigate("/?tutorial=1")}
         />
       </View>
-
-      {!state.confirmReset ? (
-        <View style={styles.footerBtnWrap}>
-          <ActionButton
-            label="Zerar progresso"
-            variant="outline"
-            size="sm"
-            onPress={actions.handleRequestReset}
-          />
-        </View>
-      ) : (
-        <View style={styles.section}>
-          <Text style={styles.metricLabel}>Isso apaga o progresso salvo, incluindo estrelas e conquistas.</Text>
-          <View style={styles.confirmRow}>
-            <View style={styles.confirmBtnWrap}>
-              <ActionButton label="Confirmar" variant="danger" size="sm" onPress={actions.handleConfirmReset} />
-            </View>
-            <View style={styles.confirmBtnWrap}>
-              <ActionButton label="Cancelar" variant="outline" size="sm" onPress={actions.handleCancelReset} />
-            </View>
-          </View>
-        </View>
-      )}
     </View>
   );
 
