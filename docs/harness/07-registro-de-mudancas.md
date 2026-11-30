@@ -420,3 +420,13 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 - **Verificações:** `npm run check` — **PASSOU**; `npm test -- --runInBand --coverage` — **PASSOU** (S 91.18%, B 80.10%, F 91.43%, L 93.15%); `npm ls` — **PASSOU**; `expo install --check` — **PASSOU**; `expo-doctor` — **PASSOU**; export Android/Web — **PASSOU**; `git diff --check` — **PASSOU**.
 - **Evidência:** resultados reais em 30/11/2026.
 - **Riscos e pendências:** crash nativo da Oficina **NÃO CONFIRMADO** (logcat pendente); nome no launcher depende do APK; G1 aberto; sem push.
+
+### CHG-041 — Correções da validação física Android
+
+- **Data:** 30/11/2026
+- **Escopo:** (1) "Estrelas por Mundo": endurecido o acesso a `worldStars` (dados legados/nulos não quebram); teste de regressão com dados legados. Crash nativo **NÃO CONFIRMADO** sem logcat (pendência). (2) Lições da Aventura: conteúdo em `FlatList` multi-item (prompt/visual/alternativas/feedback) com rodapé de ação acessível por rolagem; sem ScrollView; Safe Area via Screen. (3) Onboarding em 4 etapas (boas-vindas, nome, tutorial das 4 abas, "Vamos jogar!"), persistência `onboardingCompleted`, jogadores existentes não repetem; "Como jogar?" mantido. (4) Fração vertical (`FractionValue`) no indicador de fases com rótulo acessível "X de Y fases concluídas". Auditoria preventiva: sem novas exceções comprovadas.
+- **Rastreabilidade:** IHC/estabilidade → CHG-041 → T: `npm run check`, `npm test -- --runInBand --coverage`, `npm ls`, `expo install --check`, `expo-doctor`, exports Android/Web, `git diff --check` → EV: resultados. Validação física/logcat: **NÃO EXECUTADO**.
+- **Arquivos:** `src/view/lesson/[id].tsx`; `src/view/components/adventure/FractionValue.tsx`; `src/view/components/adventure/AdventureHeroCard.tsx`; `src/view/progress.tsx`; `src/view/index.tsx`; `src/viewmodel/useWelcomeViewModel.ts`; testes associados.
+- **Verificações:** `npm run check` — **PASSOU**; `npm test -- --runInBand --coverage` — **PASSOU** (S 91.22%, B 80.23%, F 91.68%, L 93.16%); `npm ls` — **PASSOU**; `expo install --check` — **PASSOU**; `expo-doctor` — **PASSOU**; exports — **PASSOU**; `git diff --check` — **PASSOU**.
+- **Evidência:** resultados reais em 30/11/2026.
+- **Riscos e pendências:** crash "Estrelas por Mundo" **NÃO CONFIRMADO** (logcat pendente); nome no launcher depende do APK; G1 aberto; sem push.
