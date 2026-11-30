@@ -440,3 +440,13 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 - **Verificações:** `npm run check` — **PASSOU**; `npm test -- --runInBand --coverage` — **PASSOU** (S 91.06%, B 80.16%, F 91.34%, L 93.05%); `npm ls` — **PASSOU**; `expo install --check` — **PASSOU**; `expo-doctor` — **PASSOU**; exports — **PASSOU**; `git diff --check` — **PASSOU**.
 - **Evidência:** resultados reais em 30/11/2026.
 - **Riscos e pendências:** validação visual/Playwright **NÃO EXECUTADO**; crash da Oficina **NÃO CONFIRMADO**; G1 aberto; sem push.
+
+### CHG-043 — Estabilidade, acessibilidade e consistência
+
+- **Data:** 30/11/2026
+- **Escopo:** (1) Onboarding: removida a tela antiga (jogador existente vai direto ao Mapa via `router.replace`), estado explícito de `loading`, "Pular" nome usa Chef e avança (não conclui), tutorial `/?tutorial=1` começa no Mapa e retorna ao Perfil, 7 etapas com visuais (MinigameArtwork/PizzaAvatar), indicador de progresso, voltar/pular. (2) Perfil: removida a listagem "Estrelas por Mundo" (dados `worldStars` preservados; estrelas no Mapa); "Zerar progresso" movido para Configurações com confirmação; XP separado. (3) Memória: colunas por quantidade (6→3, 12/16→4), tamanho de carta calculado por largura, rolagem habilitada. (4) Navegação: `handleNavigate` ignora rota já ativa. (5) Auditoria de dois cliques e acessibilidade documentadas. Desempenho: **NÃO MEDIDO** (sem dispositivo).
+- **Rastreabilidade:** estabilidade/IHC → CHG-043 → T: `npm run check`, `npm test -- --runInBand --coverage`, `npm ls`, `expo install --check`, `expo-doctor`, exports, `git diff --check` → EV: resultados. Validação física/visual: **NÃO EXECUTADO**.
+- **Arquivos:** `src/view/index.tsx`; `src/viewmodel/useWelcomeViewModel.ts`; `src/view/progress.tsx`; `src/view/memory.tsx`; testes associados.
+- **Verificações:** `npm run check` — **PASSOU**; `npm test -- --runInBand --coverage` — **PASSOU** (S 90.75%, B 79.66%, F 90.82%, L 92.73%); `npm ls` — **PASSOU**; `expo install --check` — **PASSOU**; `expo-doctor` — **PASSOU**; exports — **PASSOU**; `git diff --check` — **PASSOU**.
+- **Evidência:** resultados reais em 30/11/2026.
+- **Riscos e pendências:** **Branches 79.66% < 80% (FALHOU)**; desempenho não medido; validação visual/Playwright **NÃO EXECUTADO**; G1 aberto; sem push.

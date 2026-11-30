@@ -48,4 +48,14 @@ describe("AsyncStorageProgressDataSource", () => {
     await ds.saveProfile(DEFAULT_PROFILE);
     expect(listener).toHaveBeenCalledTimes(1);
   });
+
+  it("usa fallback quando AsyncStorage rejeita", async () => {
+    const ds = new AsyncStorageProgressDataSource();
+    jest.spyOn(AsyncStorage, "getItem").mockRejectedValue(new Error("x"));
+    jest.spyOn(AsyncStorage, "setItem").mockRejectedValue(new Error("x"));
+    jest.spyOn(AsyncStorage, "removeItem").mockRejectedValue(new Error("x"));
+    expect(await ds.listAttempts()).toEqual([]);
+    await expect(ds.saveProfile(DEFAULT_PROFILE)).resolves.toBeUndefined();
+    await expect(ds.resetAll()).resolves.toBeUndefined();
+  });
 });
