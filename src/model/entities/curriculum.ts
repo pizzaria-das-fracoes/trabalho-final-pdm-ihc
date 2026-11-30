@@ -521,12 +521,12 @@ const RAW_NODES: RawTrailNode[] = [
 
   // Desafio Final
   {
-    id: "arcade",
+    id: "chef-supremo",
     unitId: "final",
     title: "Chef Supremo",
-    iconKind: "arcade",
-    route: "/arcade",
-    progressKey: "arcade"
+    iconKind: "monster",
+    route: "/lesson/chef-supremo",
+    progressKey: "chef-supremo"
   }
 ];
 

@@ -2,6 +2,48 @@ import { CURRICULUM_UNITS, getTrailLessonById } from "@/model/entities/curriculu
 import type { LessonQuestion, LessonSessionSpec } from "@/model/entities/lesson";
 
 const LESSON_BANKS: Record<string, LessonQuestion[]> = {
+  "chef-supremo": [
+    {
+      id: "chef-supremo-1",
+      prompt: "O Chef Supremo precisa somar 1/2 + 1/4. Qual é o resultado?",
+      hint: "1/2 equivale a 2/4. Some 2/4 + 1/4.",
+      explanation: "1/2 + 1/4 = 2/4 + 1/4 = 3/4.",
+      visual: { kind: "decimal-grid", totalCells: 100, filledCells: 75 },
+      interaction: "choice",
+      options: ["2/4", "3/4", "1/4"],
+      expected: "3/4"
+    },
+    {
+      id: "chef-supremo-2",
+      prompt: "Qual representação decimal equivale a 1/2?",
+      hint: "Divida 1 por 2.",
+      explanation: "1 ÷ 2 = 0,5.",
+      visual: { kind: "decimal-line", min: 0, max: 1, step: 0.1, targetValue: 0.5, interactiveLine: true },
+      interaction: "choice",
+      options: ["0,5", "0,2", "0,8"],
+      expected: "0,5"
+    },
+    {
+      id: "chef-supremo-3",
+      prompt: "De 4 fatias, o cliente pediu 3/4. Quantas fatias são?",
+      hint: "3/4 de 4 = 3 fatias.",
+      explanation: "3/4 de 4 fatias = 3 fatias.",
+      visual: { kind: "divisibility-pizza", totalSlices: 4, highlightGroup: 3, badgeText: "3/4" },
+      interaction: "choice",
+      options: ["2", "3", "4"],
+      expected: "3"
+    },
+    {
+      id: "chef-supremo-4",
+      prompt: "Simplifique 2/4.",
+      hint: "Divida numerador e denominador por 2.",
+      explanation: "2/4 = 1/2.",
+      visual: { kind: "area-model", rows: 2, cols: 2, leftLabel: "1/2", topLabel: "1/2", splitTop: ["1/4", "1/4"] },
+      interaction: "choice",
+      options: ["1/2", "1/4", "3/4"],
+      expected: "1/2"
+    }
+  ],
   "u1-romanos": [
     {
       id: "u1-rom-1",
