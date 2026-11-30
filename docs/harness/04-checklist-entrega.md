@@ -26,3 +26,14 @@
 - [x] Evidência de tela real anexada, se houver implementação (inspeção HTTP 200 e bundle Metro 200 em Web executados; captura em aparelho Android físico **NÃO EXECUTADA**)
 
 **Relatório (`CHG-023`, `CHG-024`, `CHG-025`):** DEFEITO 1 e DEFEITO 2 corrigidos e bundling Android/Web validado. `CHG-022`: API pública `createAudioPlayer` aplicada. `CHG-023`: continuidade do áudio corrigida via `playNativePlayer` + `seekTo(0)`. `CHG-024`: expectativas de teste atualizadas para a nova UI e fluxo de integração `pizzaRoundTripFlow` restaurado. `CHG-025`: ScrollView substituído por FlatList em coleções e View/Flexbox em conteúdo fixo, com verificação automatizada. 177 testes aprovados em 32 suítes; `npm run check` (Arquitetura + ScrollView + `tsc --noEmit`) aprovado. Cobertura global **abaixo de 80%** (S: 61.81%, B: 51.95%, F: 62.31%, L: 64.14%) por módulos novos não cobertos de `b47aea9`. Edição de nome e "Zerar fatias" removidos da UI (não transferidos); ações de ViewModel cobertas por testes de hook. Validação física Android: PENDENTE para G1.
+## Checklist de validação funcional (CHG-039)
+
+- [ ] Rotas e parâmetros de todas as telas (Mapa, Arcade, Aventura, Perfil, lição, jogos).
+- [ ] Botões sem ação, navegação de volta/sair e configurações.
+- [ ] Personalização integrada no Perfil (aquisição, equipamento, nomes completos).
+- [ ] Onboarding (primeiro acesso, nome, tutorial, pular, persistência).
+- [ ] Bancada, conquistas, loja e troféus.
+- [ ] Minigames: início, vitória, derrota, reinício, temporizadores, limpeza.
+- [ ] Persistência/recuperação do progresso e ausência de recompensas duplicadas.
+- [ ] Ausência de exceções/nulos; promessas tratadas; sem setState pós-desmontagem.
+- [ ] Validação em dispositivo físico (G1) e logcat de falhas nativas.

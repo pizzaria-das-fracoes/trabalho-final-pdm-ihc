@@ -400,3 +400,13 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 - **Verificações:** `npm run check` — **PASSOU**; `npm test -- --runInBand --coverage` — **PASSOU** (S 91.11%, B 80.10%, F 90.95%, L 93.02%); `expo-doctor` — **PASSOU**; `git diff --check` — **PASSOU**.
 - **Evidência:** resultados reais em 30/11/2026.
 - **Riscos e pendências:** confirmação visual pendente; G1 aberto; sem push.
+
+### CHG-039 — Remoção do botão Oficina e checklist funcional
+
+- **Data:** 30/11/2026
+- **Escopo:** crash da Oficina (abre `/shop`) bloqueia a entrega; causa raiz **NÃO DETERMINADA** por código (sem logcat). Como a personalização já está integrada ao Perfil, removido o botão redundante "Oficina" do rodapé do Perfil (dependências verificadas; aquisição/equipamento preservados na personalização). Não é correção paliativa: a rota `/shop` permanece e o crash nativo não foi comprovado como resolvido. Adicionado checklist de validação funcional no harness e teste de regressão (Perfil sem botão Oficina). Auditoria preventiva: sem novas exceções comprovadas; guards de montagem já aplicados em cozinha/chef games.
+- **Rastreabilidade:** estabilidade/crash → CHG-039 → T: `npm run check`, `npm test -- --runInBand --coverage`, `expo-doctor`, `git diff --check` → EV: resultados. Validação física/logcat: **NÃO EXECUTADO**.
+- **Arquivos:** `src/view/progress.tsx`; `__tests__/components-mocked/shopAndProgressViewMocked.test.tsx`; `docs/harness/04-checklist-entrega.md`; `docs/harness/07-registro-de-mudancas.md`.
+- **Verificações:** `npm run check` — **PASSOU**; `npm test -- --runInBand --coverage` — **PASSOU** (S 91.06%, B 80.10%, F 91.07%, L 92.96%); `expo-doctor` — **PASSOU**; `git diff --check` — **PASSOU**.
+- **Evidência:** resultados reais em 30/11/2026.
+- **Riscos e pendências:** crash nativo da Oficina **NÃO CONFIRMADO** como resolvido; requer logcat; G1 aberto; sem push.

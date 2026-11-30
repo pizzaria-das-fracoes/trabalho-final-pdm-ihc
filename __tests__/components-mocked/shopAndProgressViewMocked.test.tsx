@@ -215,4 +215,16 @@ describe("Views Shop e Progress com ViewModel mockado", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Aprendiz do Forno" }));
     expect(shopActions.handleSelectTitle).toHaveBeenCalledWith("aprendiz");
   });
+
+  it("ProgressScreen nao exibe botao redundante Oficina", async () => {
+    const [, progressActions] = makeProgressMock();
+    mockedProgressVm.mockReturnValue(makeProgressMock({}, progressActions));
+    const [, shopActions] = makeShopMock();
+    mockedShopVm.mockReturnValue(makeShopMock({}, shopActions));
+
+    await render(<ProgressScreen />);
+
+    expect(screen.queryByRole("button", { name: "Oficina" })).toBeNull();
+    expect(screen.getByText("Personalização")).toBeTruthy();
+  });
 });
