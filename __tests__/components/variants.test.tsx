@@ -4,6 +4,7 @@ import { MonsterSprite } from "@/view/components/monsterSprite";
 import { CustomerPortrait, PizzeriaFacade } from "@/view/components/pizzeriaArt";
 import { ChipButton } from "@/view/components/chipButton";
 import { SegmentedTabs } from "@/view/components/segmentedTabs";
+import { PizzaAvatar } from "@/view/components/pizzaAvatar";
 
 const card = { id: "c1", pairId: "p1", kind: "fraction" as const, numerator: 1, denominator: 2, label: "1/2", equivalentLabel: "2/4" };
 
@@ -57,5 +58,30 @@ describe("Variantes de componentes", () => {
     expect(a.toJSON()).toBeTruthy();
     const b = await render(<CustomerPortrait customerName="Ana" />);
     expect(b.toJSON()).toBeTruthy();
+  });
+
+  it("ramos visuais adicionais", async () => {
+    const a = await render(<PizzaAvatar reducedMotion animated={false} />);
+    expect(a.toJSON()).toBeTruthy();
+    const b = await render(
+      <SegmentedTabs value="y" onChange={jest.fn()} items={[{ id: "x", label: "X" }, { id: "y", label: "Y" }]} />
+    );
+    expect(b.toJSON()).toBeTruthy();
+    const c = await render(<MemoryCardView card={card} faceUp matched={false} topping="olive" onPress={jest.fn()} />);
+    expect(c.toJSON()).toBeTruthy();
+  });
+
+  it("ramos visuais finais", async () => {
+    const a = await render(<MonsterSprite reducedMotion />);
+    expect(a.toJSON()).toBeTruthy();
+    const b = await render(<PizzeriaFacade tier="city" unlockedDecorations={[]} />);
+    expect(b.toJSON()).toBeTruthy();
+    const c = await render(<MemoryCardView card={card} faceUp matched topping="olive" onPress={jest.fn()} disabled />);
+    expect(c.toJSON()).toBeTruthy();
+  });
+
+  it("fachada imperio", async () => {
+    const a = await render(<PizzeriaFacade tier="empire" />);
+    expect(a.toJSON()).toBeTruthy();
   });
 });
