@@ -1,6 +1,5 @@
 import { FlatList, Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
 import Svg, { Circle, Path } from "react-native-svg";
-import { ChefIdentity } from "@/view/components/chefIdentity";
 import { ActionButton } from "@/view/components/actionButton";
 import { Pizza } from "@/view/components/pizza";
 import { PizzaAvatar } from "@/view/components/pizzaAvatar";
@@ -53,9 +52,30 @@ const ProgressScreen = () => {
           <ActionButton label="Fechar configurações" variant="outline" onPress={actions.handleToggleSettings} />
         </View>
       )}
-      <ChefIdentity name={state.profile.chefName} title={state.activeTitle} detail={`Nível ${state.level} · ${state.totalStars}/${state.maxStars} estrelas`}>
-        <PizzaAvatar size={108} hat={state.profile.equippedHat} mood="excited" animated />
-      </ChefIdentity>
+      <View style={styles.hero}>
+        <PizzaAvatar size={96} hat={state.profile.equippedHat} mood="excited" animated />
+        <View style={styles.heroInfo}>
+          <Text style={styles.heroName} selectable={false}>{state.profile.chefName}</Text>
+          <Text style={styles.heroTitle} selectable={false}>{state.activeTitle}</Text>
+          <View style={styles.heroChips}>
+            <View style={styles.heroChip}>
+              <Text style={styles.heroChipText}>Nível {state.level}</Text>
+            </View>
+            <View style={styles.heroChip}>
+              <Svg width={12} height={12} viewBox="0 0 24 24">
+                <Path fill={theme.color.gold} d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5L2.6 9.3l6.5-.9z" />
+              </Svg>
+              <Text style={styles.heroChipText}>{state.totalStars}/{state.maxStars}</Text>
+            </View>
+          </View>
+          <View style={styles.heroXpRow}>
+            <View style={styles.track} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: state.currentXp }}>
+              <View style={[styles.fill, { width: `${state.currentXp}%` }]} />
+            </View>
+            <Text style={styles.metricLabel}>{state.currentXp}/100 XP</Text>
+          </View>
+        </View>
+      </View>
 
       <View style={styles.section}>
         <Text style={styles.heading}>Personalização</Text>
@@ -122,7 +142,7 @@ const ProgressScreen = () => {
                 ) : (
                   <PizzaAvatar size={54} hat={shopState.tab === "hats" ? (raw.id as never) : shopState.profile.equippedHat} mood="happy" />
                 )}
-                <Text style={styles.personalName} numberOfLines={1}>{raw.name}</Text>
+                <Text style={styles.personalName}>{raw.name}</Text>
                 <Text style={[styles.personalPrice, { color: rarityPalette.ink }]}>
                   {equipped ? "Em uso" : unlocked ? "Equipar" : `${raw.price} Q`}
                 </Text>
@@ -303,6 +323,54 @@ const ProgressScreen = () => {
 const styles = StyleSheet.create({
   page: {
     gap: theme.space.lg
+  },
+  hero: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.space.lg,
+    padding: theme.space.lg,
+    borderRadius: theme.shape.lg,
+    backgroundColor: theme.color.surface,
+    borderWidth: 2,
+    borderBottomWidth: 4,
+    borderColor: theme.color.outlineVariant
+  },
+  heroInfo: {
+    flex: 1,
+    gap: theme.space.sm
+  },
+  heroName: {
+    fontFamily: theme.font.display,
+    fontSize: 22,
+    color: theme.color.onSurface
+  },
+  heroTitle: {
+    fontFamily: theme.font.bodyBold,
+    fontSize: 13,
+    color: theme.color.magicInk
+  },
+  heroChips: {
+    flexDirection: "row",
+    gap: theme.space.sm
+  },
+  heroChip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.space.xs,
+    paddingHorizontal: theme.space.md,
+    paddingVertical: theme.space.xs,
+    borderRadius: theme.shape.full,
+    backgroundColor: theme.color.surfaceLow
+  },
+  heroChipText: {
+    fontFamily: theme.font.bodyExtraBold,
+    fontSize: 12,
+    color: theme.color.onSurfaceMuted
+  },
+  heroXpRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.space.md
   },
   errorText: {
     fontFamily: theme.font.bodyBold,

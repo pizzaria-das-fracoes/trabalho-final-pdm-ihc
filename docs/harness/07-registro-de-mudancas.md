@@ -350,3 +350,13 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 - **Verificações:** `npm run check` — **PASSOU**; `npm test -- --runInBand --coverage` — **PASSOU** (S 91.92%, B 80.22%, F 92.50%, L 93.90%); `git diff --check` — **PASSOU**.
 - **Evidência:** resultados reais em 30/11/2026.
 - **Riscos e pendências:** confirmação visual pendente; G1 aberto; sem push.
+
+### CHG-034 — Hierarquia textual e IHC (Perfil/Home/abas)
+
+- **Data:** 30/11/2026
+- **Escopo:** eliminar concatenação de indicadores distintos. Perfil: herói com nome em destaque, título em linha própria, chip "Nível X", chip de estrelas com ícone SVG + contador, e XP em barra; removida a string "Chef · Nível 4 · 1/30 estrelas". Home: `titleMeta` passou a exibir apenas o título, com chips separados de nível e estrelas (SVG + contador). Abas: `adjustsFontSizeToFit`/`minimumFontScale` e 1 linha para corrigir quebra de "Acessórios" e truncamento de "Estrelas por Mundo". Personalização: nomes completos dos itens (sem truncar). Diretrizes IHC registradas em `docs/harness/04-views-e-design-system.md`. Sem alterar regras/negócio/economia/navegação.
+- **Rastreabilidade:** IHC → CHG-034 → T: `npm run check`, `npm test -- --runInBand --coverage`, `git diff --check` → EV: resultados. Confirmação visual: **PENDENTE**.
+- **Arquivos:** `src/view/progress.tsx`; `src/view/home.tsx`; `src/view/components/segmentedTabs.tsx`; `__tests__/integration/pizzaRoundTripFlow.test.tsx`; `__tests__/integration/chefProfileAndResetFlow.test.tsx`; `docs/harness/04-views-e-design-system.md`.
+- **Verificações:** `npm run check` — **PASSOU**; `npm test -- --runInBand --coverage` — **PASSOU** (S 91.83%, B 80.22%, F 92.37%, L 93.79%); `git diff --check` — **PASSOU**.
+- **Evidência:** resultados reais em 30/11/2026.
+- **Riscos e pendências:** confirmação visual pendente; outras telas com concatenação (ex.: VictoryCard "Turno Concluído · Nome") permanecem para etapa posterior; G1 aberto; sem push.

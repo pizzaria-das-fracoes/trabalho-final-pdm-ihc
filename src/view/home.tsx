@@ -69,8 +69,20 @@ const HomeScreen = () => {
           <PizzaAvatar size={isWide ? 66 : 52} hat={state.profile.equippedHat} mood="happy" animated />
           <View style={styles.heroInfo}>
             <Text style={styles.titleMeta} numberOfLines={1}>
-              {state.activeTitle} · Nível {state.level} · {state.totalStars}/{state.maxStars} ★
+              {state.activeTitle}
             </Text>
+
+            <View style={styles.metaChips}>
+              <View style={styles.metaChip}>
+                <Text style={styles.metaChipText}>Nível {state.level}</Text>
+              </View>
+              <View style={styles.metaChip}>
+                <Svg width={12} height={12} viewBox="0 0 24 24">
+                  <Path fill={theme.color.gold} d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5L2.6 9.3l6.5-.9z" />
+                </Svg>
+                <Text style={styles.metaChipText}>{state.totalStars}/{state.maxStars}</Text>
+              </View>
+            </View>
 
             <Text style={styles.helloTitle} numberOfLines={1}>
               Olá, {state.profile.chefName}!
@@ -169,6 +181,24 @@ const styles = StyleSheet.create({
     fontFamily: theme.font.bodyBold,
     fontSize: 11,
     color: theme.color.magicInk
+  },
+  metaChips: {
+    flexDirection: "row",
+    gap: theme.space.sm
+  },
+  metaChip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.space.xs,
+    paddingHorizontal: theme.space.md,
+    paddingVertical: theme.space.xs,
+    borderRadius: theme.shape.full,
+    backgroundColor: theme.color.surfaceLow
+  },
+  metaChipText: {
+    fontFamily: theme.font.bodyExtraBold,
+    fontSize: 11.5,
+    color: theme.color.onSurfaceMuted
   },
   helloTitle: {
     fontFamily: theme.font.display,

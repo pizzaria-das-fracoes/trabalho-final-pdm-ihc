@@ -40,7 +40,9 @@ export const SegmentedTabs = <T extends string>({
           ]}
         >
           <Text
-            numberOfLines={2}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.75}
             selectable={false}
             style={[styles.label, active && styles.labelActive]}
           >
