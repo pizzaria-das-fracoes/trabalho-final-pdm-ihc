@@ -320,3 +320,13 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 - **Verificações:** `npm run check` — **PASSOU**; `npm test -- --runInBand --coverage` — **PASSOU** (S 91.88%, B 80.03%, F 92.47%, L 93.87%); `git diff --check` — **PASSOU**; `git status` — limpo.
 - **Evidência:** resultados reais em 29/11/2026.
 - **Riscos e pendências:** exportação JS não equivale a APK/validação física; G1 aberto; sem push.
+
+### CHG-031 — Recuperação visual do Perfil/Oficina e IHC
+
+- **Data:** 30/11/2026
+- **Escopo:** comparar seletivamente com a referência `trabalho-final-pdm-ih - sem node_modules` (somente leitura) e recuperar a experiência visual da Oficina sem copiar arquivos antigos integralmente: banner de prévia (PizzaAvatar + Pizza SVG + nome/título + Cofre) mantendo `FlatList`; corrigir truncamento de "Estrelas por Mundo" (`SegmentedTabs` com 2 linhas e centralização); ajustar grade de conquistas (remover `flexBasis` conflitante com `numColumns`). Excluir a pasta de referência do `tsconfig` e do Git para não versioná-la. Crash da Oficina: sem logcat, não confirmado; não desabilitada. Sem alterar economia, arquitetura, identidade ou limiares.
+- **Rastreabilidade:** IHC/estabilidade → CHG-031 → T: `npm run check`, `npm test -- --runInBand --coverage`, `git diff --check` → EV: resultados. Validação física Android: **NÃO EXECUTADO**.
+- **Arquivos:** `src/view/shop.tsx`; `src/view/components/segmentedTabs.tsx`; `tsconfig.json`; `.gitignore`; `__tests__/components-mocked/shopAndProgressViewMocked.test.tsx`; `__tests__/integration/shopPurchaseFlow.test.tsx`; `__tests__/components/variants.test.tsx`.
+- **Verificações:** `npm run check` — **PASSOU**; `npm test -- --runInBand --coverage` — **PASSOU** (S 91.88%, B 80.00%, F 92.47%, L 93.87%); `git diff --check` — **PASSOU**.
+- **Evidência:** resultados reais em 30/11/2026.
+- **Riscos e pendências:** crash da Oficina depende de logcat; validação visual/Playwright e Expo Go pendentes (modelo sem suporte a imagem); G1 aberto; sem push.
