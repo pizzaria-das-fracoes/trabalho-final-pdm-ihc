@@ -154,11 +154,6 @@ const styles = StyleSheet.create({
   },
   heroCard: {
     padding: theme.space.base,
-    borderRadius: 18,
-    backgroundColor: theme.color.surface,
-    borderWidth: 2,
-    borderBottomWidth: 2,
-    borderColor: theme.color.outlineVariant,
     gap: theme.space.md
   },
   heroCardWide: {

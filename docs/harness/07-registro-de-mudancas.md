@@ -500,3 +500,8 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 
 - **Data:** 30/11/2026
 - **Escopo:** Perfil com `section` transparente (sem fundo/borda) para reduzir caixas; Mapa com bordas internas 2/4→2 (hero/world) mantendo cards interativos; Aventura preservada (trilha/indicadores). Sem remover funcionalidades; FlatList/MVVM/economia/progressão intactos. 379 testes / 83 suítes PASSOU; cobertura S 91,75/B 80,01/F 92,76/L 93,70; check PASSOU. G1 NÃO EXECUTADO. Etapa B pendente de autorização.
+
+### CHG-044 (Etapa A complemento) — Remoção de superfícies
+
+- **Data:** 30/11/2026
+- **Escopo:** Perfil/Mapa/Aventura com herói/cartão **transparentes** (sem fundo/borda) — elimina caixas aninhadas; marrom-escuro restrito à barra inferior; indicadores e "2 de 43" preservados; evidências Playwright 6 resoluções (18 capturas, rotas/elementos confirmados) em ZIP não versionado. 379 testes / 83 suítes PASSOU; cobertura S 91,75/B 80,01/F 92,76/L 93,70; check PASSOU. G1 NÃO EXECUTADO. Etapa B não iniciada.

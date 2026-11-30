@@ -318,12 +318,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: theme.space.lg,
-    padding: theme.space.base,
-    borderRadius: theme.shape.lg,
-    backgroundColor: theme.color.surface,
-    borderWidth: 2,
-    borderBottomWidth: 4,
-    borderColor: theme.color.outlineVariant
+    padding: theme.space.base
   },
   heroInfo: {
     flex: 1,

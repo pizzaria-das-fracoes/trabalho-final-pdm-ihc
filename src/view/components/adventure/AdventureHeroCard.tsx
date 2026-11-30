@@ -105,11 +105,6 @@ export const AdventureHeroCard = ({
 const styles = StyleSheet.create({
   card: {
     padding: theme.space.lg,
-    borderRadius: theme.shape.xl,
-    backgroundColor: theme.color.surface,
-    borderWidth: 2,
-    borderBottomWidth: 4,
-    borderColor: theme.color.outlineVariant,
     gap: theme.space.md
   },
   topRow: {
