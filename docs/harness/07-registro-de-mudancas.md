@@ -465,3 +465,8 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 
 - **Data:** 30/11/2026
 - **Escopo:** total de branches 2597; cobertos ~2050 (78,93%); meta 80,5% exigiria 2091 (16 adicionais). Adicionados testes reais (activityUseCases zero, sandbox, variants). **Branches 78,93% < 80% (FALHOU)**. 366 testes / 81 suítes PASSOU; `npm run check` PASSOU. G1 NÃO EXECUTADO; desempenho NÃO MEDIDO.
+
+### CHG-043 (recuperação) — Resultado
+
+- **Data:** 30/11/2026
+- **Escopo:** SandboxScreen restaurada (9 testes); adicionados lesson retry, progress reset. Total branches 2597, cobertos 2076 (79,94%), não cobertos 521; necessário +2 para 80%, +15 para 80,5%. **Branches 79,94% < 80% (FALHOU)**. 377 testes / 82 suítes PASSOU; `npm run check` PASSOU; doctor/exports PASSOU. G1 NÃO EXECUTADO.
