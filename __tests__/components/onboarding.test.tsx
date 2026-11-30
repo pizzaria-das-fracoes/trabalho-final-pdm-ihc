@@ -20,6 +20,7 @@ const makeActions = (overrides: Partial<WelcomeActions> = {}): WelcomeActions =>
   handleBeginOnboarding: jest.fn(),
   handleDraftNameChange: jest.fn(),
   handleContinueName: jest.fn(),
+  handleContinueTutorial: jest.fn(),
   handleFinishOnboarding: jest.fn(),
   handleSkipOnboarding: jest.fn(),
   ...overrides
@@ -66,12 +67,23 @@ describe("Onboarding", () => {
     expect(actions.handleSkipOnboarding).toHaveBeenCalled();
   });
 
-  it("etapa 3: tutorial de pizza e Jogar", async () => {
+  it("etapa 3: tutorial das abas", async () => {
     const actions = makeActions();
     mocked.mockReturnValue([makeState({ onboardingStep: 2 }), actions]);
     await render(<WelcomeScreen />);
-    expect(screen.getByText("Sua primeira pizza")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Jogar!" })).toBeTruthy();
+    expect(screen.getByText("Conheça as abas")).toBeTruthy();
+    expect(screen.getByText("Mapa")).toBeTruthy();
+    await fireEvent.press(screen.getByRole("button", { name: "Continuar" }));
+    expect(actions.handleContinueTutorial).toHaveBeenCalled();
+  });
+
+  it("etapa 4: comecar a jogar", async () => {
+    const actions = makeActions();
+    mocked.mockReturnValue([makeState({ onboardingStep: 3 }), actions]);
+    await render(<WelcomeScreen />);
+    expect(screen.getByText("Tudo pronto!")).toBeTruthy();
+    await fireEvent.press(screen.getByRole("button", { name: "Vamos jogar!" }));
+    expect(actions.handleFinishOnboarding).toHaveBeenCalled();
   });
 
   it("usuario existente nao ve onboarding", async () => {

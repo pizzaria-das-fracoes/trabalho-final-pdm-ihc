@@ -21,6 +21,7 @@ export type WelcomeActions = {
   handleBeginOnboarding: () => void;
   handleDraftNameChange: (value: string) => void;
   handleContinueName: () => void;
+  handleContinueTutorial: () => void;
   handleFinishOnboarding: () => void;
   handleSkipOnboarding: () => void;
 };
@@ -112,6 +113,11 @@ export function useWelcomeViewModel(
     })();
   }, [draftName, useCases]);
 
+  const handleContinueTutorial = useCallback(() => {
+    useCases.playSound("pop", profile.soundEnabled);
+    setOnboardingStep(3);
+  }, [profile.soundEnabled, useCases]);
+
   const finish = useCallback(() => {
     void (async () => {
       try {
@@ -151,6 +157,7 @@ export function useWelcomeViewModel(
       handleBeginOnboarding,
       handleDraftNameChange,
       handleContinueName,
+      handleContinueTutorial,
       handleFinishOnboarding,
       handleSkipOnboarding
     }

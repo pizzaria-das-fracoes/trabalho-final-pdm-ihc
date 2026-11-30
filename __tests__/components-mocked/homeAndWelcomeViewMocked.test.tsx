@@ -70,6 +70,7 @@ describe("Views Welcome e Home com ViewModel mockado", () => {
       handleBeginOnboarding: jest.fn(),
       handleDraftNameChange: jest.fn(),
       handleContinueName: jest.fn(),
+      handleContinueTutorial: jest.fn(),
       handleFinishOnboarding: jest.fn(),
       handleSkipOnboarding: jest.fn()
     };

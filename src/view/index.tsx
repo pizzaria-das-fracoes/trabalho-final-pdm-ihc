@@ -1,7 +1,5 @@
-import { useState } from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
 import { ActionButton } from "@/view/components/actionButton";
-import { Pizza } from "@/view/components/pizza";
 import { PizzaAvatar } from "@/view/components/pizzaAvatar";
 import { Screen } from "@/view/components/screen";
 import { theme } from "@/view/theme";
@@ -9,14 +7,6 @@ import { useWelcomeViewModel } from "@/viewmodel/useWelcomeViewModel";
 
 const WelcomeScreen = () => {
   const [state, actions] = useWelcomeViewModel();
-  const [selected, setSelected] = useState<number[]>([]);
-
-  const toggleSlice = (index: number) => {
-    setSelected((prev) =>
-      prev.includes(index) ? prev.filter((i) => i !== index) : [...prev, index]
-    );
-  };
-
   if (state.showOnboarding && state.onboardingStep === 0) {
     return (
       <Screen navigation={false} activeRoute={state.activeRoute} onNavigate={actions.handleNavigate} coins={state.profile.coins} equippedTopping={state.profile.equippedTopping}>
@@ -63,30 +53,52 @@ const WelcomeScreen = () => {
     );
   }
 
-  if (state.showOnboarding) {
-    const correct = selected.length === 2;
+  if (state.showOnboarding && state.onboardingStep === 2) {
     return (
       <Screen navigation={false} activeRoute={state.activeRoute} onNavigate={actions.handleNavigate} coins={state.profile.coins} equippedTopping={state.profile.equippedTopping}>
         <View style={styles.center}>
-          <Text style={styles.title}>Sua primeira pizza</Text>
-          <Pizza
-            denominator={4}
-            selected={selected}
-            label="Pizza tutorial de quatro fatias"
-            size={200}
-            showSummary={false}
-            topping={state.profile.equippedTopping}
-            onToggleSlice={toggleSlice}
-          />
-          <Text style={styles.subtitle}>
-            {correct ? "Muito bem! Duas fatias selecionadas." : "Toque para selecionar 2 de 4 fatias."}
-          </Text>
+          <Text style={styles.title}>Conheça as abas</Text>
+          <View style={styles.tabList}>
+            <View style={styles.tabRow}>
+              <Text style={styles.tabName}>Mapa</Text>
+              <Text style={styles.tabDesc}>Escolha atividades e conquiste estrelas.</Text>
+            </View>
+            <View style={styles.tabRow}>
+              <Text style={styles.tabName}>Arcade</Text>
+              <Text style={styles.tabDesc}>Duelo Relâmpago e supere seus recordes.</Text>
+            </View>
+            <View style={styles.tabRow}>
+              <Text style={styles.tabName}>Aventura</Text>
+              <Text style={styles.tabDesc}>Aprenda matemática avançando pelas fases.</Text>
+            </View>
+            <View style={styles.tabRow}>
+              <Text style={styles.tabName}>Perfil</Text>
+              <Text style={styles.tabDesc}>Acompanhe seu progresso e personalize seu chef.</Text>
+            </View>
+          </View>
           <View style={styles.actions}>
             <View style={styles.actionWrap}>
-              <ActionButton label="Jogar!" disabled={!correct} onPress={actions.handleFinishOnboarding} />
+              <ActionButton label="Continuar" onPress={actions.handleContinueTutorial} />
             </View>
             <View style={styles.actionWrap}>
               <ActionButton label="Pular" variant="outline" onPress={actions.handleSkipOnboarding} />
+            </View>
+          </View>
+        </View>
+      </Screen>
+    );
+  }
+
+  if (state.showOnboarding) {
+    return (
+      <Screen navigation={false} activeRoute={state.activeRoute} onNavigate={actions.handleNavigate} coins={state.profile.coins} equippedTopping={state.profile.equippedTopping}>
+        <View style={styles.center}>
+          <PizzaAvatar size={120} hat={state.profile.equippedHat} mood="excited" animated />
+          <Text style={styles.title}>Tudo pronto!</Text>
+          <Text style={styles.subtitle}>Vamos preparar pizzas juntos.</Text>
+          <View style={styles.actions}>
+            <View style={styles.actionWrap}>
+              <ActionButton label="Vamos jogar!" onPress={actions.handleFinishOnboarding} />
             </View>
           </View>
         </View>
@@ -168,6 +180,25 @@ const styles = StyleSheet.create({
     ...theme.type.label,
     color: theme.color.error,
     textAlign: "center"
+  },
+  tabList: {
+    width: "100%",
+    maxWidth: 360,
+    gap: theme.space.sm
+  },
+  tabRow: {
+    padding: theme.space.md,
+    borderRadius: theme.shape.md,
+    backgroundColor: theme.color.surfaceLow,
+    gap: theme.space.hair
+  },
+  tabName: {
+    ...theme.type.subtitle,
+    color: theme.color.onSurface
+  },
+  tabDesc: {
+    ...theme.type.body,
+    color: theme.color.onSurfaceMuted
   }
 });
 
