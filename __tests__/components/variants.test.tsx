@@ -89,4 +89,11 @@ describe("Variantes de componentes", () => {
     const a = await render(<PizzeriaFacade tier="small" equippedOven={null as never} equippedAmbience={null as never} unlockedDecorations={[]} />);
     expect(a.toJSON()).toBeTruthy();
   });
+
+  it("aba ativa sem cor usa fallback", async () => {
+    const a = await render(
+      <SegmentedTabs value="y" onChange={jest.fn()} items={[{ id: "x", label: "X", activeColor: "action" }, { id: "y", label: "Y" }]} />
+    );
+    expect(a.toJSON()).toBeTruthy();
+  });
 });

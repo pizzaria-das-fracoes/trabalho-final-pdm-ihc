@@ -455,3 +455,8 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 
 - **Data:** 30/11/2026
 - **Escopo:** Memória com tamanho calculado por largura E altura (linhas por quantidade), `scrollEnabled=false`; testes de tela, onboarding (fluxo, tutorial, skip, nome) e variantes. Cobertura final: S 91.66%, B 79.93%, F 92.63%, L 93.63%. **Branches 79.93% < 80% (FALHOU)**. Demais verificações PASSOU; desempenho/visual NÃO EXECUTADO.
+
+### CHG-043 (encerramento) — Divergência e cobertura
+
+- **Data:** 30/11/2026
+- **Escopo:** confirmado 81 suítes / 373 testes (o "32" foi typo; `jest --listTests` = 81). Cobertura final: S 91.66%, B 79.89%, F 92.63%, L 93.63%. **Branches 79.89% < 80% (FALHOU)**. Sem exclusões; testes reais. G1 NÃO EXECUTADO; desempenho NÃO MEDIDO.

@@ -27,4 +27,5 @@ describe("AdventureShell", () => {
     fireEvent.press(getByRole("button", { name: "Voltar para a Trilha" }));
     expect(onBack).toHaveBeenCalled();
   });
+
 });
