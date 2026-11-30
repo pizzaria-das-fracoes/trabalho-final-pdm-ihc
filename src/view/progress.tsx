@@ -194,9 +194,6 @@ const ProgressScreen = () => {
   const footer = (
     <View style={styles.footerRow}>
       <View style={styles.footerBtnWrap}>
-        <ActionButton label="Bancada" variant="outline" size="sm" onPress={() => actions.handleNavigate("/sandbox")} />
-      </View>
-      <View style={styles.footerBtnWrap}>
         <ActionButton
           label="Como jogar?"
           variant="outline"

@@ -216,7 +216,7 @@ describe("Views Shop e Progress com ViewModel mockado", () => {
     expect(shopActions.handleSelectTitle).toHaveBeenCalledWith("aprendiz");
   });
 
-  it("ProgressScreen nao exibe botao redundante Oficina", async () => {
+  it("ProgressScreen nao exibe botoes redundantes Oficina e Bancada", async () => {
     const [, progressActions] = makeProgressMock();
     mockedProgressVm.mockReturnValue(makeProgressMock({}, progressActions));
     const [, shopActions] = makeShopMock();
@@ -225,6 +225,9 @@ describe("Views Shop e Progress com ViewModel mockado", () => {
     await render(<ProgressScreen />);
 
     expect(screen.queryByRole("button", { name: "Oficina" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Bancada" })).toBeNull();
     expect(screen.getByText("Personalização")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Como jogar?" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Zerar progresso" })).toBeTruthy();
   });
 });

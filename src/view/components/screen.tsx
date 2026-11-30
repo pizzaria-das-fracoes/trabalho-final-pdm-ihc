@@ -89,11 +89,6 @@ export const Screen = ({
       >
         {onOpenSettings ? (
           <View style={styles.headerInner}>
-            <Pressable style={styles.headerIcon} accessibilityRole="button" accessibilityLabel="Personalizar avatar" onPress={() => onNavigate("/shop")}>
-              <Svg width={22} height={22} viewBox="0 0 24 24">
-                <Path d="m5 19 4-.8L20 7l-3-3L6 15z M14 7l3 3" fill="none" stroke={theme.color.hudGold} strokeWidth={1.8} strokeLinejoin="round" />
-              </Svg>
-            </Pressable>
             <Pressable style={styles.headerIcon} accessibilityRole="button" accessibilityLabel="Configurações" onPress={onOpenSettings}>
               <Svg width={22} height={22} viewBox="0 0 24 24">
                 <Path d="M10 3h4l1 3 3-1 2 3-2 3v2l2 3-2 3-3-1-1 3h-4l-1-3-3 1-2-3 2-3v-2L4 8l2-3 3 1z M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" fill="none" stroke={theme.color.hudGold} strokeWidth={1.6} strokeLinejoin="round" />
