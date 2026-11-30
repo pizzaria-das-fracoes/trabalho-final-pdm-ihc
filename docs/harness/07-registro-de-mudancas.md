@@ -450,3 +450,8 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 - **Verificações:** `npm run check` — **PASSOU**; `npm test -- --runInBand --coverage` — **PASSOU** (S 90.75%, B 79.66%, F 90.82%, L 92.73%); `npm ls` — **PASSOU**; `expo install --check` — **PASSOU**; `expo-doctor` — **PASSOU**; exports — **PASSOU**; `git diff --check` — **PASSOU**.
 - **Evidência:** resultados reais em 30/11/2026.
 - **Riscos e pendências:** **Branches 79.66% < 80% (FALHOU)**; desempenho não medido; validação visual/Playwright **NÃO EXECUTADO**; G1 aberto; sem push.
+
+### CHG-043 (complemento) — Cobertura e Memória
+
+- **Data:** 30/11/2026
+- **Escopo:** Memória com tamanho calculado por largura E altura (linhas por quantidade), `scrollEnabled=false`; testes de tela, onboarding (fluxo, tutorial, skip, nome) e variantes. Cobertura final: S 91.66%, B 79.93%, F 92.63%, L 93.63%. **Branches 79.93% < 80% (FALHOU)**. Demais verificações PASSOU; desempenho/visual NÃO EXECUTADO.

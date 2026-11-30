@@ -84,4 +84,9 @@ describe("Variantes de componentes", () => {
     const a = await render(<PizzeriaFacade tier="empire" />);
     expect(a.toJSON()).toBeTruthy();
   });
+
+  it("fachada com opcionais nulos", async () => {
+    const a = await render(<PizzeriaFacade tier="small" equippedOven={null as never} equippedAmbience={null as never} unlockedDecorations={[]} />);
+    expect(a.toJSON()).toBeTruthy();
+  });
 });
