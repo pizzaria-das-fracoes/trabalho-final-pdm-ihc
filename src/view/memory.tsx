@@ -14,7 +14,10 @@ const MemoryScreen = () => {
   const isWide = width >= 620;
   const [state, actions] = useMemoryViewModel();
   const totalPairs = Math.floor(state.cards.length / 2);
-  const cols = state.cards.length <= 6 ? 3 : isWide ? 4 : 3;
+  const totalCards = state.cards.length || 1;
+  const cols = totalCards <= 6 ? 3 : 4;
+  const availableWidth = Math.min(width - theme.space.lg * 2, 420);
+  const cardSize = Math.max(64, Math.min(120, Math.floor(availableWidth / cols) - theme.space.sm));
   const activeDiffMeta =
     state.difficulties.find((d) => d.id === state.difficulty) ?? state.difficulties[0];
 
@@ -156,7 +159,7 @@ const MemoryScreen = () => {
             numColumns={cols}
             columnWrapperStyle={cols > 1 ? styles.gridRow : undefined}
             contentContainerStyle={styles.grid}
-            scrollEnabled={false}
+            scrollEnabled
             renderItem={({ item: card, index: idx }) => {
               const faceUp = state.flippedIndices.includes(idx);
               const matched = state.matchedPairIds.includes(card.pairId);
@@ -169,7 +172,7 @@ const MemoryScreen = () => {
                     faceUp={faceUp}
                     matched={matched}
                     topping={state.profile.equippedTopping}
-                    size={cols === 3 ? 112 : 104}
+                    size={cardSize}
                     disabled={state.locked}
                     onPress={() => actions.handleFlipCard(idx)}
                   />
