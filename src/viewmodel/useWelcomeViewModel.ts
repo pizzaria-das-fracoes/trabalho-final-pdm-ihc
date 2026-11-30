@@ -9,9 +9,11 @@ export type WelcomeState = {
   profile: PlayerProfile;
   activeRoute: string;
   error: string | null;
+  loading: boolean;
   showOnboarding: boolean;
   onboardingStep: number;
   draftName: string;
+  tutorialMode: boolean;
 };
 
 export type WelcomeActions = {
@@ -21,10 +23,11 @@ export type WelcomeActions = {
   handleBeginOnboarding: () => void;
   handleDraftNameChange: (value: string) => void;
   handleContinueName: () => void;
+  handleSkipName: () => void;
   handleNextTutorial: () => void;
   handleBackStep: () => void;
   handleFinishOnboarding: () => void;
-  handleSkipOnboarding: () => void;
+  handleSkipTutorial: () => void;
 };
 
 export function useWelcomeViewModel(
@@ -33,10 +36,11 @@ export function useWelcomeViewModel(
   const router = useRouter();
   const pathname = usePathname();
   const params = useLocalSearchParams<{ tutorial?: string }>();
-  const tutorialOnly = params.tutorial === "1";
+  const tutorialMode = params.tutorial === "1";
   const [profile, setProfile] = useState<PlayerProfile>(DEFAULT_PROFILE);
   const [error, setError] = useState<string | null>(null);
-  const [onboardingStep, setOnboardingStep] = useState(tutorialOnly ? 2 : 0);
+  const [loading, setLoading] = useState(true);
+  const [onboardingStep, setOnboardingStep] = useState(tutorialMode ? 2 : 0);
   const [draftName, setDraftName] = useState(DEFAULT_PROFILE.chefName);
 
   const load = useCallback(async () => {
@@ -54,12 +58,17 @@ export function useWelcomeViewModel(
         setDraftName(snapshot.profile.chefName);
       }
       setError(null);
+      if (snapshot.profile.onboardingCompleted && !tutorialMode) {
+        router.replace("/home" as Href);
+      }
     } catch (err: unknown) {
       if (err instanceof DomainError) {
         setError(err.message);
       }
+    } finally {
+      setLoading(false);
     }
-  }, [useCases]);
+  }, [router, tutorialMode, useCases]);
 
   useEffect(() => {
     void load();
@@ -68,21 +77,18 @@ export function useWelcomeViewModel(
     });
   }, [load, useCases]);
 
-  const goHome = useCallback(() => {
-    router.push("/home" as Href);
-  }, [router]);
-
   const handleStart = useCallback(() => {
     useCases.playSound("success", profile.soundEnabled);
-    goHome();
-  }, [goHome, profile.soundEnabled, useCases]);
+    router.replace("/home" as Href);
+  }, [profile.soundEnabled, router, useCases]);
 
   const handleNavigate = useCallback(
     (route: string) => {
+      if (route === pathname) return;
       useCases.playSound("pop", profile.soundEnabled);
       router.push(route as Href);
     },
-    [profile.soundEnabled, router, useCases]
+    [pathname, profile.soundEnabled, router, useCases]
   );
 
   const handleToggleSound = useCallback(() => {
@@ -116,14 +122,19 @@ export function useWelcomeViewModel(
     })();
   }, [draftName, useCases]);
 
+  const handleSkipName = useCallback(() => {
+    setDraftName(DEFAULT_PROFILE.chefName);
+    setOnboardingStep(2);
+  }, []);
+
   const handleNextTutorial = useCallback(() => {
     useCases.playSound("pop", profile.soundEnabled);
     setOnboardingStep((step) => Math.min(6, step + 1));
   }, [profile.soundEnabled, useCases]);
 
   const handleBackStep = useCallback(() => {
-    setOnboardingStep((step) => Math.max(0, step - 1));
-  }, []);
+    setOnboardingStep((step) => Math.max(tutorialMode ? 2 : 0, step - 1));
+  }, [tutorialMode]);
 
   const finish = useCallback(() => {
     void (async () => {
@@ -131,35 +142,41 @@ export function useWelcomeViewModel(
         const updated = await useCases.completeOnboarding();
         setProfile(updated);
         useCases.playSound("success", updated.soundEnabled);
-        goHome();
+        if (tutorialMode) {
+          router.back();
+        } else {
+          router.replace("/home" as Href);
+        }
       } catch (err: unknown) {
         if (err instanceof DomainError) {
           setError(err.message);
         }
       }
     })();
-  }, [goHome, useCases]);
+  }, [router, tutorialMode, useCases]);
 
   const handleFinishOnboarding = useCallback(() => {
     finish();
   }, [finish]);
 
-  const handleSkipOnboarding = useCallback(() => {
-    if (tutorialOnly) {
+  const handleSkipTutorial = useCallback(() => {
+    if (tutorialMode) {
       router.back();
       return;
     }
     finish();
-  }, [finish, router, tutorialOnly]);
+  }, [finish, router, tutorialMode]);
 
   return [
     {
       profile,
       activeRoute: pathname,
       error,
-      showOnboarding: !profile.onboardingCompleted || tutorialOnly,
+      loading,
+      showOnboarding: !profile.onboardingCompleted || tutorialMode,
       onboardingStep,
-      draftName
+      draftName,
+      tutorialMode
     },
     {
       handleStart,
@@ -168,10 +185,11 @@ export function useWelcomeViewModel(
       handleBeginOnboarding,
       handleDraftNameChange,
       handleContinueName,
+      handleSkipName,
       handleNextTutorial,
       handleBackStep,
       handleFinishOnboarding,
-      handleSkipOnboarding
+      handleSkipTutorial
     }
   ];
 }

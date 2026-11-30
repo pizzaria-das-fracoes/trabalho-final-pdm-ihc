@@ -20,10 +20,11 @@ const makeActions = (overrides: Partial<WelcomeActions> = {}): WelcomeActions =>
   handleBeginOnboarding: jest.fn(),
   handleDraftNameChange: jest.fn(),
   handleContinueName: jest.fn(),
+  handleSkipName: jest.fn(),
   handleNextTutorial: jest.fn(),
   handleBackStep: jest.fn(),
+  handleSkipTutorial: jest.fn(),
   handleFinishOnboarding: jest.fn(),
-  handleSkipOnboarding: jest.fn(),
   ...overrides
 });
 
@@ -34,6 +35,8 @@ const makeState = (overrides: Partial<WelcomeState> = {}): WelcomeState => ({
   showOnboarding: true,
   onboardingStep: 0,
   draftName: "Chef",
+  loading: false,
+  tutorialMode: false,
   ...overrides
 });
 
@@ -60,12 +63,21 @@ describe("Onboarding", () => {
     expect(actions.handleContinueName).toHaveBeenCalled();
   });
 
-  it("etapa 2: permite pular", async () => {
+  it("etapa 2: pular nome usa padrao e avanca", async () => {
     const actions = makeActions();
     mocked.mockReturnValue([makeState({ onboardingStep: 1 }), actions]);
     await render(<WelcomeScreen />);
     await fireEvent.press(screen.getByRole("button", { name: "Pular" }));
-    expect(actions.handleSkipOnboarding).toHaveBeenCalled();
+    expect(actions.handleSkipName).toHaveBeenCalled();
+  });
+
+  it("tutorial: pular retorna sem concluir", async () => {
+    const actions = makeActions();
+    mocked.mockReturnValue([makeState({ onboardingStep: 2, tutorialMode: true }), actions]);
+    await render(<WelcomeScreen />);
+    await fireEvent.press(screen.getByRole("button", { name: "Pular" }));
+    expect(actions.handleSkipTutorial).toHaveBeenCalled();
+    expect(actions.handleFinishOnboarding).not.toHaveBeenCalled();
   });
 
   it("etapa 3: tutorial do mapa", async () => {
@@ -94,6 +106,22 @@ describe("Onboarding", () => {
       actions
     ]);
     await render(<WelcomeScreen />);
-    expect(screen.getByText("Entrar na Pizzaria")).toBeTruthy();
+    expect(screen.getByText("Carregando...")).toBeTruthy();
+  });
+
+  it("etapa 2: voltar", async () => {
+    const actions = makeActions();
+    mocked.mockReturnValue([makeState({ onboardingStep: 1 }), actions]);
+    await render(<WelcomeScreen />);
+    await fireEvent.press(screen.getByRole("button", { name: "Voltar" }));
+    expect(actions.handleBackStep).toHaveBeenCalled();
+  });
+
+  it("tutorial: proximo", async () => {
+    const actions = makeActions();
+    mocked.mockReturnValue([makeState({ onboardingStep: 2, tutorialMode: true }), actions]);
+    await render(<WelcomeScreen />);
+    await fireEvent.press(screen.getByRole("button", { name: "Próximo" }));
+    expect(actions.handleNextTutorial).toHaveBeenCalled();
   });
 });

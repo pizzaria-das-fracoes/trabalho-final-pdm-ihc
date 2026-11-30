@@ -5,11 +5,14 @@ import { DEFAULT_PROFILE } from "@/model/entities/progress";
 import { ProgressUseCases } from "@/usecase/progressUseCases";
 import { useWelcomeViewModel } from "@/viewmodel/useWelcomeViewModel";
 
-jest.mock("expo-router", () => ({
-  useRouter: jest.fn(() => ({ push: jest.fn(), replace: jest.fn(), back: jest.fn() })),
-  usePathname: jest.fn(() => "/"),
-  useLocalSearchParams: jest.fn(() => ({})),
-}));
+jest.mock("expo-router", () => {
+  const router = { push: jest.fn(), replace: jest.fn(), back: jest.fn() };
+  return {
+    useRouter: jest.fn(() => router),
+    usePathname: jest.fn(() => "/"),
+    useLocalSearchParams: jest.fn(() => ({})),
+  };
+});
 
 const setup = () => {
   const ds = new MemoryProgressDataSource();

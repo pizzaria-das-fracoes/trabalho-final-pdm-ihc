@@ -1,36 +1,27 @@
 import { StyleSheet, Text, TextInput, View } from "react-native";
 import { ActionButton } from "@/view/components/actionButton";
+import { MinigameArtwork } from "@/view/components/minigameArtwork";
 import { PizzaAvatar } from "@/view/components/pizzaAvatar";
 import { Screen } from "@/view/components/screen";
 import { theme } from "@/view/theme";
 import { useWelcomeViewModel } from "@/viewmodel/useWelcomeViewModel";
 
 const STEPS = [
-  { title: "Explore a pizzaria!", desc: "Escolha atividades e conquiste estrelas." },
-  { title: "Hora do desafio!", desc: "Jogue, acerte e supere seus recordes." },
-  { title: "Uma grande aventura!", desc: "Aprenda matemática e desbloqueie novas fases." },
-  { title: "Seu chef, seu estilo!", desc: "Personalize seu chef e acompanhe suas conquistas." }
+  { title: "Explore a pizzaria!", desc: "Escolha atividades e conquiste estrelas.", art: "pizza" as const },
+  { title: "Hora do desafio!", desc: "Jogue, acerte e supere seus recordes.", art: "arcade" as const },
+  { title: "Uma grande aventura!", desc: "Aprenda matemática e desbloqueie novas fases.", art: "monster" as const },
+  { title: "Seu chef, seu estilo!", desc: "Personalize seu chef e acompanhe suas conquistas.", art: "pizza" as const }
 ];
 
 const WelcomeScreen = () => {
   const [state, actions] = useWelcomeViewModel();
 
-  if (!state.showOnboarding) {
+  if (state.loading || !state.showOnboarding) {
     return (
       <Screen navigation={false} activeRoute={state.activeRoute} onNavigate={actions.handleNavigate} coins={state.profile.coins} equippedTopping={state.profile.equippedTopping}>
         <View style={styles.center}>
-          <PizzaAvatar size={140} hat={state.profile.equippedHat} mood="excited" animated />
-          <Text style={styles.title}>Bem-vindo à pizzaria!</Text>
-          {state.error ? <Text style={styles.errorText}>{state.error}</Text> : null}
-          <Text style={styles.subtitle}>4/6 saindo do forno!</Text>
-          <View style={styles.legacyBadge}>
-            <Text style={styles.legacyText}>Chef</Text>
-          </View>
-          <View style={styles.actions}>
-            <View style={styles.actionWrap}>
-              <ActionButton label="Entrar na Pizzaria" onPress={actions.handleStart} />
-            </View>
-          </View>
+          <PizzaAvatar size={120} hat={state.profile.equippedHat} mood="happy" animated={!state.profile.reducedMotion} reducedMotion={state.profile.reducedMotion} />
+          <Text style={styles.subtitle}>Carregando...</Text>
         </View>
       </Screen>
     );
@@ -50,13 +41,17 @@ const WelcomeScreen = () => {
           ))}
         </View>
 
-        <PizzaAvatar
-          size={132}
-          hat={state.profile.equippedHat}
-          mood={isFinish ? "excited" : "happy"}
-          animated={!state.profile.reducedMotion}
-          reducedMotion={state.profile.reducedMotion}
-        />
+        {tutorial ? (
+          <MinigameArtwork kind={tutorial.art} size={132} />
+        ) : (
+          <PizzaAvatar
+            size={132}
+            hat={state.profile.equippedHat}
+            mood={isFinish ? "excited" : "happy"}
+            animated={!state.profile.reducedMotion}
+            reducedMotion={state.profile.reducedMotion}
+          />
+        )}
 
         {step === 0 ? (
           <>
@@ -95,6 +90,8 @@ const WelcomeScreen = () => {
           </>
         ) : null}
 
+        {state.error ? <Text style={styles.errorText}>{state.error}</Text> : null}
+
         <View style={styles.actions}>
           {step === 0 ? (
             <View style={styles.actionWrap}>
@@ -107,7 +104,7 @@ const WelcomeScreen = () => {
                 <ActionButton label="Continuar" onPress={actions.handleContinueName} />
               </View>
               <View style={styles.actionWrap}>
-                <ActionButton label="Pular" variant="outline" onPress={actions.handleSkipOnboarding} />
+                <ActionButton label="Pular" variant="outline" onPress={actions.handleSkipName} />
               </View>
             </>
           ) : null}
@@ -117,7 +114,7 @@ const WelcomeScreen = () => {
                 <ActionButton label="Próximo" onPress={actions.handleNextTutorial} />
               </View>
               <View style={styles.actionWrap}>
-                <ActionButton label="Pular" variant="outline" onPress={actions.handleSkipOnboarding} />
+                <ActionButton label="Pular" variant="outline" onPress={actions.handleSkipTutorial} />
               </View>
             </>
           ) : null}
@@ -128,7 +125,7 @@ const WelcomeScreen = () => {
           ) : null}
         </View>
 
-        {step > 0 && !isFinish ? (
+        {step > (state.tutorialMode ? 2 : 0) && !isFinish ? (
           <View style={styles.backWrap}>
             <ActionButton label="Voltar" variant="outline" size="sm" onPress={actions.handleBackStep} />
           </View>
@@ -194,16 +191,6 @@ const styles = StyleSheet.create({
   backWrap: {
     width: "100%",
     maxWidth: 320
-  },
-  legacyBadge: {
-    paddingHorizontal: theme.space.md,
-    paddingVertical: theme.space.xs,
-    borderRadius: theme.shape.full,
-    backgroundColor: theme.color.surfaceLow
-  },
-  legacyText: {
-    ...theme.type.label,
-    color: theme.color.onSurfaceMuted
   },
   errorText: {
     ...theme.type.label,

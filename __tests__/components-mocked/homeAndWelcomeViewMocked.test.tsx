@@ -70,10 +70,11 @@ describe("Views Welcome e Home com ViewModel mockado", () => {
       handleBeginOnboarding: jest.fn(),
       handleDraftNameChange: jest.fn(),
       handleContinueName: jest.fn(),
+      handleSkipName: jest.fn(),
       handleNextTutorial: jest.fn(),
       handleBackStep: jest.fn(),
+      handleSkipTutorial: jest.fn(),
       handleFinishOnboarding: jest.fn(),
-      handleSkipOnboarding: jest.fn()
     };
     const state: WelcomeState = {
       profile: { ...DEFAULT_PROFILE, equippedHat: "crown", equippedTopping: "berry", onboardingCompleted: true },
@@ -81,17 +82,16 @@ describe("Views Welcome e Home com ViewModel mockado", () => {
       error: "Falha ao carregar perfil local",
       showOnboarding: false,
       onboardingStep: 0,
-      draftName: "Chef"
+      draftName: "Chef",
+      loading: false,
+      tutorialMode: false
     };
     mockedWelcomeVm.mockReturnValue([state, actions]);
 
     await render(<WelcomeScreen />);
 
-    expect(screen.getByText("Falha ao carregar perfil local")).toBeTruthy();
-    expect(screen.getByText("4/6 saindo do forno!")).toBeTruthy();
-
-    await fireEvent.press(screen.getByRole("button", { name: "Entrar na Pizzaria" }));
-    expect(actions.handleStart).toHaveBeenCalledTimes(1);
+    expect(screen.getByText("Carregando...")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Entrar na Pizzaria" })).toBeNull();
   });
 
   it("HomeScreen renderiza modo leitura, modo edição de nome e navegação das estações", async () => {

@@ -73,7 +73,7 @@ describe("Hooks ViewModel principais (Welcome, Home, Shop, Progress, About, Redi
     await act(async () => {
       result.current[1].handleStart();
     });
-    expect(push).toHaveBeenCalledWith("/home");
+    expect(replace).toHaveBeenCalledWith("/home");
     expect(sound.played).toContain("success");
 
     await act(async () => {
@@ -98,7 +98,7 @@ describe("Hooks ViewModel principais (Welcome, Home, Shop, Progress, About, Redi
       aboutHook.result.current[1].handleNavigate("/home");
       aboutHook.result.current[1].handleToggleSound();
     });
-    expect(push).toHaveBeenCalledWith("/home");
+    expect(replace).toHaveBeenCalledWith("/home");
 
     jest.spyOn(progUseCases, "loadProgress").mockRejectedValueOnce(new Error("Falha inesperada"));
     const unexpectedHook = await renderHook(() => useWelcomeViewModel(progUseCases));
