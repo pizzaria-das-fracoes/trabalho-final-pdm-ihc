@@ -297,7 +297,8 @@ const ProgressScreen = () => {
           ) : (
             (() => {
               const world = item as unknown as (typeof state.worlds)[number];
-              const stars = state.profile.worldStars[world.id] ?? 0;
+              const rawStars = state.profile.worldStars?.[world.id];
+              const stars = typeof rawStars === "number" && rawStars >= 0 ? rawStars : 0;
               return (
                 <Pressable
                   onPress={() => actions.handleNavigate(world.route)}

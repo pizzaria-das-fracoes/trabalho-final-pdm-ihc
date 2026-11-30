@@ -230,4 +230,21 @@ describe("Views Shop e Progress com ViewModel mockado", () => {
     expect(screen.getByRole("button", { name: "Como jogar?" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Zerar progresso" })).toBeTruthy();
   });
+
+  it("ProgressScreen Estrelas por Mundo tolera dados legados", async () => {
+    const [, progressActions] = makeProgressMock();
+    mockedProgressVm.mockReturnValue(
+      makeProgressMock(
+        { tab: "worlds", profile: { ...DEFAULT_PROFILE, worldStars: [] as never } },
+        progressActions
+      )
+    );
+    const [, shopActions] = makeShopMock();
+    mockedShopVm.mockReturnValue(makeShopMock({}, shopActions));
+
+    await render(<ProgressScreen />);
+
+    expect(screen.getByText("Estrelas por Mundo")).toBeTruthy();
+    expect(screen.queryByText("3/3 ★ →")).toBeNull();
+  });
 });
