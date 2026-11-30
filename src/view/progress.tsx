@@ -67,6 +67,9 @@ const ProgressScreen = () => {
               </Svg>
               <Text style={styles.heroChipText}>{state.totalStars}/{state.maxStars}</Text>
             </View>
+            <View style={styles.heroChip}>
+              <Text style={styles.heroChipText}>{state.loading ? "..." : `${state.totalCorrect} acertos`}</Text>
+            </View>
           </View>
           <View style={styles.heroXpRow}>
             <View style={styles.track} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: state.currentXp }}>
@@ -151,18 +154,6 @@ const ProgressScreen = () => {
             );
           }}
         />
-      </View>
-      <View style={styles.section}>
-        <Text style={styles.heading}>Sua classificação</Text>
-        <Text style={styles.metricLabel}>{state.loading ? "..." : `${state.totalCorrect} acertos`}</Text>
-        <View style={styles.levels}>
-          <Text style={styles.metricLabel}>Nível {state.level}</Text>
-          <Text style={styles.metricLabel}>{state.currentXp}/100 XP</Text>
-          <Text style={styles.metricLabel}>Nível {state.level + 1}</Text>
-        </View>
-        <View style={styles.track} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: state.currentXp }}>
-          <View style={[styles.fill, { width: `${state.currentXp}%` }]} />
-        </View>
       </View>
       <Text style={styles.heading}>Suas conquistas</Text>
       <SegmentedTabs
@@ -328,7 +319,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: theme.space.lg,
-    padding: theme.space.lg,
+    padding: theme.space.base,
     borderRadius: theme.shape.lg,
     backgroundColor: theme.color.surface,
     borderWidth: 2,
@@ -340,13 +331,11 @@ const styles = StyleSheet.create({
     gap: theme.space.sm
   },
   heroName: {
-    fontFamily: theme.font.display,
-    fontSize: 22,
+    ...theme.type.playerName,
     color: theme.color.onSurface
   },
   heroTitle: {
-    fontFamily: theme.font.bodyBold,
-    fontSize: 13,
+    ...theme.type.subtitle,
     color: theme.color.magicInk
   },
   heroChips: {
@@ -363,8 +352,7 @@ const styles = StyleSheet.create({
     backgroundColor: theme.color.surfaceLow
   },
   heroChipText: {
-    fontFamily: theme.font.bodyExtraBold,
-    fontSize: 12,
+    ...theme.type.label,
     color: theme.color.onSurfaceMuted
   },
   heroXpRow: {
@@ -385,7 +373,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: theme.color.outlineVariant
   },
-  heading: { fontFamily: theme.font.display, fontSize: 21, color: theme.color.onSurface },
+  heading: { ...theme.type.sectionTitle, color: theme.color.onSurface },
   levels: { flexDirection: "row", justifyContent: "space-between" },
   track: { height: theme.space.base, borderRadius: theme.shape.full, backgroundColor: theme.color.surfaceHigh, overflow: "hidden" },
   fill: { height: "100%", backgroundColor: theme.color.action },

@@ -48,16 +48,15 @@ export const AdventureHeroCard = ({
         <View style={styles.titlesCol}>
           <Text style={styles.kicker}>Olá, {chefName}!</Text>
           <Text style={styles.title}>Trilha da Pizzaria</Text>
-          <Text style={styles.subtitle}>6º Ano</Text>
 
           <View style={styles.statsRow}>
-            <View style={styles.statChip}>
+            <View style={styles.statCol}>
               <Text style={styles.statLabel}>Fases</Text>
               <Text style={styles.statText}>
                 {completedLessonsCount}/{totalLessonsCount}
               </Text>
             </View>
-            <View style={styles.statChip}>
+            <View style={styles.statCol}>
               <Text style={styles.statLabel}>Estrelas</Text>
               <View style={styles.statValueRow}>
                 <Svg width={12} height={12} viewBox="0 0 24 24">
@@ -69,7 +68,7 @@ export const AdventureHeroCard = ({
                 <Text style={styles.statText}>{totalStars}</Text>
               </View>
             </View>
-            <View style={styles.statChip}>
+            <View style={styles.statCol}>
               <Text style={styles.statLabel}>Progresso</Text>
               <Text style={styles.statText}>{totalCoursePercent}%</Text>
             </View>
@@ -92,8 +91,11 @@ export const AdventureHeroCard = ({
         accessibilityLabel={ctaLabel}
         style={({ pressed }) => [styles.ctaBtn, pressed && styles.ctaBtnPressed]}
       >
+        <Text style={styles.ctaKicker} selectable={false}>
+          {allCompleted ? "Jornada Completa" : "Continuar"}
+        </Text>
         <Text style={styles.ctaText} selectable={false}>
-          {ctaLabel}
+          {allCompleted ? `Rever ${activeLessonTitle}` : activeLessonTitle}
         </Text>
       </Pressable>
     </View>
@@ -130,23 +132,12 @@ const styles = StyleSheet.create({
     lineHeight: 23,
     color: theme.color.onSurface
   },
-  subtitle: {
-    fontFamily: theme.font.bodyBold,
-    fontSize: 13,
-    color: theme.color.onSurfaceMuted
-  },
   statsRow: {
     flexDirection: "row",
-    flexWrap: "wrap",
-    gap: theme.space.xs
+    gap: theme.space.md
   },
-  statChip: {
-    paddingHorizontal: theme.space.sm,
-    paddingVertical: theme.space.xxs,
-    borderRadius: theme.shape.full,
-    backgroundColor: theme.color.surfaceLow,
-    borderWidth: 1,
-    borderColor: theme.color.outlineVariant,
+  statCol: {
+    flex: 1,
     gap: theme.space.hair
   },
   statLabel: {
@@ -190,6 +181,12 @@ const styles = StyleSheet.create({
   ctaBtnPressed: {
     borderBottomWidth: 2,
     transform: [{ translateY: 2 }]
+  },
+  ctaKicker: {
+    fontFamily: theme.font.bodyBold,
+    fontSize: 12,
+    lineHeight: 16,
+    color: theme.color.onAction
   },
   ctaText: {
     fontFamily: theme.font.display,

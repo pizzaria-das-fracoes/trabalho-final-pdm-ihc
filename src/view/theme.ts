@@ -238,6 +238,16 @@ export const theme = {
     bodyBold: "Nunito_700Bold",
     bodyExtraBold: "Nunito_800ExtraBold"
   },
+  type: {
+    screenTitle: { fontFamily: "Fredoka_600SemiBold", fontSize: 24, lineHeight: 30 },
+    sectionTitle: { fontFamily: "Fredoka_600SemiBold", fontSize: 20, lineHeight: 26 },
+    playerName: { fontFamily: "Fredoka_600SemiBold", fontSize: 22, lineHeight: 28 },
+    subtitle: { fontFamily: "Nunito_700Bold", fontSize: 16, lineHeight: 22 },
+    body: { fontFamily: "Nunito_400Regular", fontSize: 16, lineHeight: 22 },
+    indicator: { fontFamily: "Fredoka_600SemiBold", fontSize: 20, lineHeight: 24 },
+    label: { fontFamily: "Nunito_700Bold", fontSize: 13, lineHeight: 18 },
+    button: { fontFamily: "Fredoka_600SemiBold", fontSize: 18, lineHeight: 24 }
+  },
   space: {
     none: 0,
     hair: 1,

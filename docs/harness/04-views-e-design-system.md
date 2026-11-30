@@ -43,3 +43,12 @@ O Design System oficial do **FatiaMática** está em `docs/design-system/`. O ar
 - **Quebras:** evitar reticências e quebra de palavras; usar `adjustsFontSizeToFit`/`minimumFontScale` em rótulos de abas; exibir nomes completos de itens.
 - **Densidade:** evitar excesso de cartões/bordas; preservar enunciados matemáticos e explicações pedagógicas completos.
 - **Tokens:** espaçamento/tipografia/cores somente de `@/view/theme`; componentes reutilizáveis.
+
+## Escala tipográfica e linguagem lúdica (CHG-036)
+
+- **Tokens tipográficos** em `@/view/theme` (`theme.type`): `screenTitle` 24, `sectionTitle` 20, `playerName` 22, `subtitle` 16, `body` 16, `indicator` 20, `label` 13, `button` 18 (Fredoka Semibold para títulos/indicadores/botões; Nunito para texto).
+- **Hierarquia, não negrito:** usar no máximo um título grande por cartão; evitar `fontExtraBold` indiscriminado; rótulos secundários em Nunito Medium; valores em Fredoka Medium.
+- **Indicadores:** 3 colunas alinhadas (rótulo + valor), sem cápsulas/bordas individuais; uma informação por função visual.
+- **Repetição:** não repetir nível/XP; consolidar classificação no cartão principal; uma barra de progresso.
+- **Linguagem:** tom lúdico de pizzaria; "6º Ano" apenas onde houver finalidade pedagógica; não expor ano escolar em cartões/cabeçalhos recorrentes.
+- **Densidade:** menos bordas, mais espaço em branco; reduzir altura sem comprometer legibilidade; preservar áreas de toque e acessibilidade.

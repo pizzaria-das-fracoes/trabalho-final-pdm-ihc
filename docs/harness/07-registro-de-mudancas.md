@@ -380,3 +380,13 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 - **Verificações:** `npm run check` — **PASSOU**; `npm test -- --runInBand --coverage` — **PASSOU** (S 91.83%, B 80.22%, F 92.37%, L 93.79%); `git diff --check` — **PASSOU**.
 - **Evidência:** resultados reais em 30/11/2026.
 - **Riscos e pendências:** confirmação visual pendente; G1 aberto; sem push.
+
+### CHG-037 — Refinamento tipográfico, composição e linguagem lúdica
+
+- **Data:** 30/11/2026
+- **Escopo:** padronizar hierarquia tipográfica com tokens `theme.type` (screenTitle 24, sectionTitle 20, playerName 22, subtitle 16, body 16, indicator 20, label 13, button 18). Perfil: consolidar classificação no cartão principal (nome/título/nível/estrelas/acertos/XP em barra única), removendo a seção repetida de nível/XP; reduzir altura. Aventura: indicadores em 3 colunas alinhadas (rótulo+valor) sem cápsulas; CTA separa "Continuar" do nome da fase; removido "6º Ano" do cartão. Diretrizes registradas em `04-views-e-design-system.md`. Sem alterar regras/mecânicas/currículo/BNCC/enunciados; 335 testes e cobertura preservados.
+- **Rastreabilidade:** IHC → CHG-037 → T: `npm run check`, `npm test -- --runInBand --coverage`, `npx expo-doctor`, `git diff --check` → EV: resultados. Confirmação visual: **PENDENTE**.
+- **Arquivos:** `src/view/theme.ts`; `src/view/progress.tsx`; `src/view/components/adventure/AdventureHeroCard.tsx`; `docs/harness/04-views-e-design-system.md`.
+- **Verificações:** `npm run check` — **PASSOU**; `npm test -- --runInBand --coverage` — **PASSOU** (S 91.83%, B 80.25%, F 92.37%, L 93.79%); `expo-doctor` — **PASSOU**; `git diff --check` — **PASSOU**.
+- **Evidência:** resultados reais em 30/11/2026.
+- **Riscos e pendências:** confirmação visual pendente (modelo sem imagem); G1 aberto; sem push.
