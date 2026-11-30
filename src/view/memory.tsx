@@ -154,7 +154,7 @@ const MemoryScreen = () => {
             data={state.cards}
             keyExtractor={(card) => card.id}
             numColumns={cols}
-            columnWrapperStyle={styles.gridRow}
+            columnWrapperStyle={cols > 1 ? styles.gridRow : undefined}
             contentContainerStyle={styles.grid}
             scrollEnabled={false}
             renderItem={({ item: card, index: idx }) => {

@@ -5,6 +5,7 @@
  *   por saldo insuficiente e troca de abas) e da Sala de Troféus (carregando, conquistas bloqueadas/desbloqueadas,
  *   aba de mundos e fluxo de confirmação/cancelamento de reset) sem gravar em storage real.
  */
+import { FlatList } from "react-native";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { ACHIEVEMENTS, GAME_WORLDS, HAT_SHOP, RARITY_META, TITLE_SHOP, TOPPING_SHOP } from "@/model/entities/game";
 import { DEFAULT_PROFILE } from "@/model/entities/progress";
@@ -247,4 +248,5 @@ describe("Views Shop e Progress com ViewModel mockado", () => {
     expect(screen.getByText("Estrelas por Mundo")).toBeTruthy();
     expect(screen.queryByText("3/3 ★ →")).toBeNull();
   });
+
 });

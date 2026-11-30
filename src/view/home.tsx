@@ -121,7 +121,7 @@ const HomeScreen = () => {
         keyExtractor={(item) => item.id}
         numColumns={columns}
         ListHeaderComponent={header}
-        columnWrapperStyle={styles.worldRow}
+        columnWrapperStyle={columns > 1 ? styles.worldRow : undefined}
         contentContainerStyle={styles.listContent}
         showsVerticalScrollIndicator={false}
       />

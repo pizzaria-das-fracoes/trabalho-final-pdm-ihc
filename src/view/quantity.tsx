@@ -74,7 +74,7 @@ const QuantityScreen = () => {
             data={trayIndices}
             keyExtractor={(groupIdx) => `tray-${groupIdx}`}
             numColumns={columns}
-            columnWrapperStyle={styles.trayRow}
+            columnWrapperStyle={columns > 1 ? styles.trayRow : undefined}
             contentContainerStyle={styles.trayRowsWrap}
             scrollEnabled={false}
             renderItem={({ item: groupIdx }) => {

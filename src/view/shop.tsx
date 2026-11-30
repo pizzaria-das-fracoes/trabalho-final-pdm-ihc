@@ -71,7 +71,7 @@ const ShopScreen = () => {
         keyExtractor={(item) => (item as { id: string }).id}
         numColumns={columns}
         ListHeaderComponent={header}
-        columnWrapperStyle={styles.gridRow}
+        columnWrapperStyle={columns > 1 ? styles.gridRow : undefined}
         contentContainerStyle={styles.grid}
         showsVerticalScrollIndicator={false}
         renderItem={({ item }) => {

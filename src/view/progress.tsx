@@ -198,7 +198,7 @@ const ProgressScreen = () => {
           label="Como jogar?"
           variant="outline"
           size="sm"
-          onPress={() => actions.handleNavigate("/about")}
+          onPress={() => actions.handleNavigate("/?tutorial=1")}
         />
       </View>
 
@@ -244,7 +244,7 @@ const ProgressScreen = () => {
         numColumns={columns}
         ListHeaderComponent={header}
         ListFooterComponent={footer}
-        columnWrapperStyle={styles.gridRow}
+        columnWrapperStyle={columns > 1 ? styles.gridRow : undefined}
         contentContainerStyle={styles.grid}
         showsVerticalScrollIndicator={false}
         renderItem={({ item }) =>
