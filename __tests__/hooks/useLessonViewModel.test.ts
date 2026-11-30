@@ -298,4 +298,28 @@ describe("Hook useLessonViewModel", () => {
 
     expect(result.current[0].selectedAnswer).toBe(question.expected);
   });
+
+  it("permite tentar novamente apos resposta incorreta", async () => {
+    const { progUseCases, actUseCases, sound } = setup();
+    const { result } = await renderHook(() => useLessonViewModel(progUseCases, actUseCases, "u1-romanos"));
+    await waitFor(() => expect(result.current[0].loading).toBe(false));
+
+    const question = result.current[0].question!;
+    const wrong = question.options!.find((o) => o !== question.expected)!;
+    await act(async () => {
+      result.current[1].handleSelectAnswer(wrong);
+    });
+    await act(async () => {
+      result.current[1].handleSubmit();
+    });
+    await waitFor(() => expect(result.current[0].feedback?.correct).toBe(false));
+
+    await act(async () => {
+      result.current[1].handleSelectAnswer(question.expected);
+    });
+    await act(async () => {
+      result.current[1].handleSubmit();
+    });
+    await waitFor(() => expect(result.current[0].feedback?.correct).toBe(true));
+  });
 });

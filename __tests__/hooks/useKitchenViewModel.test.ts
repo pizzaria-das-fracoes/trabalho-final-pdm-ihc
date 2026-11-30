@@ -288,4 +288,5 @@ describe("Hook useKitchenViewModel", () => {
 
     expect(replace).toHaveBeenCalledWith("/home");
   });
+
 });

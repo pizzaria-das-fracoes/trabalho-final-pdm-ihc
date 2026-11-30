@@ -96,4 +96,5 @@ describe("Variantes de componentes", () => {
     );
     expect(a.toJSON()).toBeTruthy();
   });
+
 });
