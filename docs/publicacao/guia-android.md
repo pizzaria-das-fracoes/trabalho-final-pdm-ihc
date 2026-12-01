@@ -1,11 +1,146 @@
-# Publicação Android — roteiro futuro, não executado
+# Publicação Android — FatiaMática
 
-1. **Antes de publicar:** revisar a versão candidata com a equipe; testar em Android real, acessibilidade e fluxos críticos; preparar política de privacidade adequada a app educacional e eventual público infantil; verificar exigências atuais da Play Store.
-2. **Identidade:** definir `android.package` único, nome, ícone, splash, versão, permissões mínimas e capturas de tela. Não usar credenciais no repositório.
-3. **Conta:** criar conta Google Play Console (há taxas e requisitos de verificação; confirmar condições vigentes na data da publicação). Avaliar regras específicas para contas pessoais novas e testes fechados.
-4. **Build:** instalar e configurar EAS CLI conforme documentação oficial, autenticar com conta Expo, configurar `eas.json` e gerar **AAB** de produção via `eas build --platform android --profile production` após configurar credenciais.
-5. **Testes:** distribuir build de teste interno/fechado, corrigir crashes, verificar política de dados e classificação indicativa.
-6. **Loja:** preencher ficha, screenshots, política de privacidade, seção de segurança de dados e público-alvo; enviar AAB e solicitar revisão.
-7. **Pós-publicação:** monitorar falhas e versionar correções; não prometer publicação automática.
+Atualizado em 01/12/2026 — CHG-053.
 
-Alternativa inicial: distribuir build de teste Android para avaliação acadêmica, sem Play Store. Links: https://docs.expo.dev/build/introduction/ e https://support.google.com/googleplay/android-developer/ .
+## 1. Identificação do aplicativo
+
+| Propriedade | Valor |
+| --- | --- |
+| Nome | FatiaMática |
+| Versão | 1.0.0 |
+| Identificador Android | br.edu.ifpi.fatiamatica |
+| Tecnologia | React Native e Expo SDK 58 |
+| Arquitetura | MVVM Sofisticado |
+| Projeto EAS | @niiilson/fatiamatica |
+| Versionamento | Remoto, com incremento automático |
+| Formato de produção | Android App Bundle (AAB) |
+| Distribuição pretendida | Google Play Store |
+
+## 2. Preparação técnica
+
+- [x] Conta Google Play Console criada.
+- [x] EAS CLI instalado e autenticado.
+- [x] Projeto Expo vinculado ao EAS.
+- [x] Credenciais de assinatura Android configuradas.
+- [x] Versionamento remoto inicializado.
+- [x] Perfil production configurado para AAB.
+- [x] Ícones e banner preparados.
+- [x] Permissões desnecessárias bloqueadas na configuração Expo.
+- [x] Compatibilidade das dependências verificada.
+- [x] Vulnerabilidade crítica eliminada.
+- [x] Arquitetura, TypeScript e testes automatizados aprovados.
+- [ ] Revisão de código e integração das alterações.
+- [ ] Compilação do AAB de produção.
+
+## 3. Identidade visual
+
+| Material | Arquivo | Dimensões |
+| --- | --- | --- |
+| Ícone principal | `assets/branding/icon.png` | 1024 × 1024 |
+| Ícone adaptativo | `assets/branding/adaptive-icon.png` | 1024 × 1024 |
+| Ícone da loja | `docs/publicacao/play-store/play-store-icon.png` | 512 × 512 |
+| Banner da loja | `docs/publicacao/play-store/feature-graphic.png` | 1024 × 500 |
+
+As dimensões e os canais alfa foram verificados. O enquadramento do ícone adaptativo deverá ser confirmado no aplicativo instalado.
+
+As capturas da ficha da loja devem representar a versão candidata real do aplicativo.
+
+## 4. Segurança e privacidade
+
+O projeto foi concebido para funcionamento offline, sem login, publicidade, telemetria ou coleta de dados de menores.
+
+Antes de preencher as declarações da Play Store, revisar o comportamento efetivo do aplicativo e das dependências incluídas no build.
+
+Permissões bloqueadas na configuração Expo:
+
+- android.permission.READ_EXTERNAL_STORAGE
+- android.permission.WRITE_EXTERNAL_STORAGE
+- android.permission.SYSTEM_ALERT_WINDOW
+- android.permission.RECORD_AUDIO
+
+INTERNET e VIBRATE permanecem na configuração inspecionada.
+
+A confirmação definitiva das permissões depende da inspeção do manifesto do AAB.
+
+O npm audit ainda identifica 20 vulnerabilidades moderadas. A vulnerabilidade crítica foi eliminada. Monitorar atualizações compatíveis e não utilizar correções forçadas sem revisão.
+
+Não versionar chaves privadas, keystores, senhas ou credenciais.
+
+## 5. Verificações antes do build
+
+Executar na versão candidata:
+
+    npx expo install --check
+    npx expo-doctor
+    npm run check
+    npx jest --runInBand --coverage
+    python3 scripts/check_harness.py
+    git diff --check
+
+Os resultados devem ser registrados no harness.
+
+## 6. Gerar o AAB
+
+Após revisão e integração das alterações na branch main:
+
+    git switch main
+    git pull --ff-only origin main
+    git status --short
+    eas whoami
+    eas project:info
+    eas build --platform android --profile production
+
+O perfil production utiliza appVersionSource remoto e autoIncrement.
+
+Preservar as credenciais de assinatura existentes.
+
+O AAB não é um APK instalável diretamente. A distribuição para dispositivos será realizada pela Play Store ou por APKs gerados a partir do bundle.
+
+Acompanhar os builds em:
+https://expo.dev/accounts/niiilson/projects/fatiamatica/builds
+
+## 7. Configuração da Google Play Console
+
+- [ ] Criar o cadastro do aplicativo.
+- [ ] Definir nome, idioma, categoria e distribuição.
+- [ ] Preparar descrição curta e descrição completa.
+- [ ] Inserir ícone, banner e capturas reais.
+- [ ] Disponibilizar política de privacidade pública.
+- [ ] Preencher segurança de dados.
+- [ ] Preencher classificação indicativa.
+- [ ] Declarar público-alvo e revisar políticas para crianças.
+- [ ] Confirmar autorização para uso de identidade institucional e materiais.
+- [ ] Verificar requisitos vigentes de API Android e publicação.
+- [ ] Configurar assinatura pelo Google Play.
+- [ ] Enviar o AAB.
+
+## 8. Testes e publicação
+
+- [ ] Distribuir a versão candidata em teste interno.
+- [ ] Validar instalação, inicialização e funcionamento offline.
+- [ ] Validar onboarding, Mapa, Arcade, Aventura e Perfil.
+- [ ] Validar atividades, áudio, toque e persistência.
+- [ ] Validar acessibilidade, TalkBack e diferentes tamanhos de tela.
+- [ ] Corrigir falhas identificadas.
+- [ ] Realizar teste fechado conforme requisitos aplicáveis à conta.
+- [ ] Solicitar acesso à produção, quando exigido.
+- [ ] Solicitar revisão para publicação.
+- [ ] Aguardar aprovação da Google Play.
+
+## 9. Pós-publicação
+
+Monitorar falhas, avaliações e compatibilidade. Manter o identificador Android e a continuidade da assinatura nas próximas versões.
+
+Atualizar a versão pública e incrementar o versionCode conforme necessário.
+
+## 10. Referências oficiais
+
+- Expo EAS Build: https://docs.expo.dev/build/introduction/
+- Google Play Console: https://play.google.com/console/
+- Central de ajuda: https://support.google.com/googleplay/android-developer/
+
+## 11. Estado da publicação
+
+Preparação técnica em andamento.
+
+AAB de produção, envio à Play Store, testes da versão candidata e publicação oficial ainda não executados.

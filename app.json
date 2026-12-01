@@ -4,14 +4,22 @@
     "slug": "fatiamatica",
     "version": "1.0.0",
     "orientation": "portrait",
+    "icon": "./assets/branding/icon.png",
     "scheme": "fatiamatica",
     "userInterfaceStyle": "light",
     "android": {
-      "package": "br.edu.ifpi.fatiamatica",
-      "adaptiveIcon": {
-        "backgroundColor": "#FBEAD2"
-      }
-    },
+  "package": "br.edu.ifpi.fatiamatica",
+  "adaptiveIcon": {
+    "foregroundImage": "./assets/branding/adaptive-icon.png",
+    "backgroundColor": "#FBEAD2"
+  },
+  "blockedPermissions": [
+    "android.permission.READ_EXTERNAL_STORAGE",
+    "android.permission.WRITE_EXTERNAL_STORAGE",
+    "android.permission.SYSTEM_ALERT_WINDOW",
+    "android.permission.RECORD_AUDIO"
+  ]
+},
     "plugins": [
       "expo-router",
       "expo-font",
