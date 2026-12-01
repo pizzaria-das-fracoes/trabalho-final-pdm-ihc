@@ -38,6 +38,15 @@
 - `git diff --check` — **PASSOU**.
 - Validação visual, Android físico e TalkBack — **NÃO EXECUTADOS**; esta atualização não alterou o aplicativo.
 
+## Verificações da continuidade visual do CHG-044 (Perfil e Monte a Pizza)
+
+- `npm run check` — **PASSOU** (arquitetura, verificação de `ScrollView` e TypeScript).
+- `python3 scripts/check_harness.py` — **PASSOU** (verificação documental/estrutural; não valida a interface em execução).
+- `npm test -- --coverage --no-cache --silent` — **PASSOU** (88 suítes, 387 testes; statements 91,80%, branches 80,40%, functions 92,86%, lines 93,73%).
+- `git diff --check` — **PASSOU**.
+- Captura Playwright web do Perfil em 390×844, configurações fechadas e abertas — **PASSOU**. A inspeção visual confirma o botão claro e também mostra métricas do perfil comprimidas/cortadas; a correção de responsividade permanece pendente.
+- Expo Doctor, validação Android físico e TalkBack — **NÃO EXECUTADOS**.
+
 ## Checklist de validação funcional (CHG-039)
 
 - [ ] Rotas e parâmetros de todas as telas (Mapa, Arcade, Aventura, Perfil, lição, jogos).

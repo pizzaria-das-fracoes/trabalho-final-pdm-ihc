@@ -7,6 +7,7 @@ type PizzaCutControlProps = {
   max?: number;
   onChange: (value: number) => void;
   compact?: boolean;
+  disabled?: boolean;
 };
 
 export const PizzaCutControl = ({
@@ -14,16 +15,25 @@ export const PizzaCutControl = ({
   min = 2,
   max = 20,
   onChange,
-  compact = false
+  compact = false,
+  disabled = false
 }: PizzaCutControlProps) => {
   const clamp = (value: number) => Math.min(max, Math.max(min, value));
+  const cannotDecrease = disabled || denominator <= min;
+  const cannotIncrease = disabled || denominator >= max;
   return (
     <View style={[styles.row, compact && styles.rowCompact]}>
       <Pressable
         onPress={() => onChange(clamp(denominator - 1))}
+        disabled={cannotDecrease}
         accessibilityRole="button"
         accessibilityLabel="Diminuir cortes"
-        style={({ pressed }) => [styles.btn, pressed && styles.btnPressed]}
+        accessibilityState={{ disabled: cannotDecrease }}
+        style={({ pressed }) => [
+          styles.btn,
+          cannotDecrease && styles.btnDisabled,
+          pressed && styles.btnPressed
+        ]}
       >
         <Text style={styles.btnText}>−</Text>
       </Pressable>
@@ -32,9 +42,15 @@ export const PizzaCutControl = ({
       </Text>
       <Pressable
         onPress={() => onChange(clamp(denominator + 1))}
+        disabled={cannotIncrease}
         accessibilityRole="button"
         accessibilityLabel="Aumentar cortes"
-        style={({ pressed }) => [styles.btn, pressed && styles.btnPressed]}
+        accessibilityState={{ disabled: cannotIncrease }}
+        style={({ pressed }) => [
+          styles.btn,
+          cannotIncrease && styles.btnDisabled,
+          pressed && styles.btnPressed
+        ]}
       >
         <Text style={styles.btnText}>+</Text>
       </Pressable>
@@ -50,7 +66,7 @@ const styles = StyleSheet.create({
     gap: theme.space.md
   },
   rowCompact: {
-    gap: theme.space.sm
+    gap: theme.space.md
   },
   btn: {
     minWidth: theme.touchTarget,
@@ -64,6 +80,10 @@ const styles = StyleSheet.create({
   },
   btnPressed: {
     opacity: 0.85
+  },
+  btnDisabled: {
+    backgroundColor: theme.color.disabledBg,
+    borderColor: theme.color.outlineVariant
   },
   btnText: {
     fontFamily: theme.font.display,

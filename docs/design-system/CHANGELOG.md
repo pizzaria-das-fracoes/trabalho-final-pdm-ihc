@@ -4,6 +4,15 @@ Versões no formato `MAIOR.MENOR.CORREÇÃO`. Mudança grande = versão nova (ex
 
 > As entradas abaixo preservam o histórico documental. Referências a processos antigos não descrevem o fluxo operacional vigente.
 
+## 1.2.0 · 01/12/2026
+
+- Aplicada a primeira fatia visual do CHG-044 em Mapa e Monte a Pizza, para avaliação antes de expandir o padrão aos demais jogos.
+- Reutilizados fachada, mascote, retratos, ilustrações e estações que já pertenciam ao projeto; nenhum arquivo externo foi incorporado.
+- Mapeados em `02-tokens.md` os aliases de runtime efetivamente usados; saldo e configurações do cabeçalho/Perfil receberam superfícies claras, ícones escuros e alvos de 48 dp. O par `goldInk`/`goldSoft` tem contraste calculado de 8,15:1.
+- Monte a Pizza ganhou bancada aberta, comanda compacta, controles acessíveis por fatia e apresentação dos controles de corte condicionada ao `allowCutChange` existente.
+- Capturas web em seis dimensões foram geradas para as duas telas. Android físico e TalkBack não foram executados.
+- **Status:** implementação inicial submetida à avaliação visual do responsável; não representa validação humana ou aprovação coletiva.
+
 ## 1.1.0 · 17/11/2026
 
 - Atualizada a documentação do Fatia Design System para usar `docs/oi.html` como referência visual mobile, mantendo o próprio Design System como documentação de conhecimento independente do Harness.

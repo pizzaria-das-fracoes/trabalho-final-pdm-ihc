@@ -2,12 +2,14 @@ import { fireEvent, render } from "@testing-library/react-native";
 import { PizzaCutControl } from "@/view/components/pizzaCutControl";
 
 describe("PizzaCutControl limite", () => {
-  it("nao ultrapassa maximo", async () => {
+  it("desabilita o aumento no limite maximo", async () => {
     const onChange = jest.fn();
     const { getByRole } = await render(
       <PizzaCutControl denominator={6} min={2} max={6} onChange={onChange} />
     );
-    fireEvent.press(getByRole("button", { name: "Aumentar cortes" }));
-    expect(onChange).toHaveBeenCalledWith(6);
+    const increaseButton = getByRole("button", { name: "Aumentar cortes" });
+    expect(increaseButton.props.accessibilityState.disabled).toBe(true);
+    fireEvent.press(increaseButton);
+    expect(onChange).not.toHaveBeenCalled();
   });
 });

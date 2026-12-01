@@ -66,3 +66,12 @@ Base: Google Material Design 3, adaptada pela linguagem visual móvel do protót
 - Cards de atividade combinam mini pizza, título, descrição curta, chip de habilidade, estado e progresso disponível. O card inteiro é uma única ação.
 - Em atividades, apresente enunciado, representação matemática e opções em hierarquia vertical; mantenha a ação principal após os controles.
 - Use tokens locais de componentes descritos em `02-tokens.md`; não espalhe medidas CSS isoladas em telas.
+
+### Adaptação lúdica da V2 · CHG-044
+
+- **Mapa:** use a fachada da pizzaria e o mascote para integrar a marca ao ambiente; apresente os dez jogos como estações ilustradas e acionáveis. Preserve as quatro abas, os destinos e a informação de estrelas já conquistadas. Não repita indicadores vazios de progresso em cada estação.
+- **Monte a Pizza:** apresente cliente/comanda em linha compacta e a pizza grande sobre uma bancada temática, sem moldura/card externo. Mantenha pedido e fração em leitura vertical, a pizza centralizada e a ação de entrega depois da seleção.
+- **Cortes:** respeite `allowCutChange` do desafio existente. Se for falso, mantenha o corte inicial e não mostre os botões `+`/`−`; se for verdadeiro, mostre-os como controles de 48 dp.
+- **Seleção:** o toque na pizza é um atalho visual; disponibilize uma caixa de seleção textual de 48 dp por fatia em uma lista horizontal quando a geometria das cunhas não comportar alvos independentes. Evite anunciar o mesmo toque gráfico e as caixas como duas ações distintas ao leitor de tela.
+- **Responsividade:** use composição em coluna em telefones e lado a lado quando houver largura; preserve rolagem da coleção de estações com `FlatList`, sem introduzir `ScrollView`.
+- **Paleta:** superfícies de creme e tons suaves agrupam o jogo; marrom escuro fica reservado à navegação inferior. Os valores de runtime aplicados nesta etapa estão mapeados em `02-tokens.md`.

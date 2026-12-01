@@ -89,9 +89,14 @@ export const Screen = ({
       >
         {onOpenSettings ? (
           <View style={styles.headerInner}>
-            <Pressable style={styles.headerIcon} accessibilityRole="button" accessibilityLabel="Configurações" onPress={onOpenSettings}>
+            <Pressable
+              style={({ pressed }) => [styles.headerIcon, pressed && styles.headerIconPressed]}
+              accessibilityRole="button"
+              accessibilityLabel="Configurações"
+              onPress={onOpenSettings}
+            >
               <Svg width={22} height={22} viewBox="0 0 24 24">
-                <Path d="M10 3h4l1 3 3-1 2 3-2 3v2l2 3-2 3-3-1-1 3h-4l-1-3-3 1-2-3 2-3v-2L4 8l2-3 3 1z M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" fill="none" stroke={theme.color.magicInk} strokeWidth={1.6} strokeLinejoin="round" />
+                <Path d="M10 3h4l1 3 3-1 2 3-2 3v2l2 3-2 3-3-1-1 3h-4l-1-3-3 1-2-3 2-3v-2L4 8l2-3 3 1z M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" fill="none" stroke={theme.color.goldInk} strokeWidth={1.8} strokeLinejoin="round" />
               </Svg>
             </Pressable>
           </View>
@@ -191,9 +196,12 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderRadius: theme.shape.md,
-    backgroundColor: theme.color.hudButton,
+    backgroundColor: theme.color.goldSoft,
     borderWidth: 1,
-    borderColor: theme.color.hudBorder
+    borderColor: theme.color.goldEdge
+  },
+  headerIconPressed: {
+    backgroundColor: theme.color.surfaceMid
   },
   root: {
     flex: 1,
@@ -237,19 +245,19 @@ const styles = StyleSheet.create({
     color: theme.color.goldInk
   },
   coinBadge: {
-    minHeight: 36,
+    minHeight: theme.touchTarget,
     paddingHorizontal: theme.space.base,
     paddingVertical: theme.space.xsPlus,
-    borderRadius: 11,
-    backgroundColor: theme.color.hudButton,
+    borderRadius: theme.shape.md,
+    backgroundColor: theme.color.goldSoft,
     borderWidth: 2,
-    borderColor: theme.color.hudBorder,
+    borderColor: theme.color.goldEdge,
     justifyContent: "center"
   },
   coinText: {
     fontFamily: theme.font.display,
     fontSize: 13,
-    color: theme.color.onSurface
+    color: theme.color.goldInk
   },
   canvasWrap: {
     flex: 1,

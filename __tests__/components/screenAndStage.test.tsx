@@ -5,6 +5,7 @@ import type { QuizChallenge } from "@/model/entities/game";
 import { ActivityShell } from "@/view/components/activityShell";
 import { PizzaAvatar } from "@/view/components/pizzaAvatar";
 import { Screen } from "@/view/components/screen";
+import { theme } from "@/view/theme";
 import { StageHeader, VictoryCard } from "@/view/components/stageProgress";
 
 const baseChallenge: QuizChallenge = {
@@ -51,6 +52,7 @@ describe("Componentes Screen, StageProgress, PizzaAvatar e ActivityShell", () =>
     );
 
     expect(screen.getByText(/45\s*Q/)).toBeTruthy();
+    expect(screen.getByText("45 Q").props.style.color).toBe(theme.color.goldInk);
     expect(screen.getByRole("tab", { name: "Mapa" }).props.accessibilityState).toEqual({
       selected: true
     });
@@ -81,6 +83,24 @@ describe("Componentes Screen, StageProgress, PizzaAvatar e ActivityShell", () =>
     );
 
     expect(screen.getByText("45 Q")).toBeTruthy();
+  });
+
+  it("Screen oferece o botão claro de configurações com rótulo acessível", async () => {
+    const onOpenSettings = jest.fn();
+    await render(
+      <Screen
+        coins={45}
+        equippedTopping="pepperoni"
+        activeRoute="/progress"
+        onNavigate={jest.fn()}
+        onOpenSettings={onOpenSettings}
+      >
+        <Text>Perfil</Text>
+      </Screen>
+    );
+
+    await fireEvent.press(screen.getByRole("button", { name: "Configurações" }));
+    expect(onOpenSettings).toHaveBeenCalledTimes(1);
   });
 
   it("StageHeader e VictoryCard exibem progresso, combo, estrelas e ações de saída", async () => {

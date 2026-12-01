@@ -3,6 +3,7 @@ import Svg, { Path } from "react-native-svg";
 import type { GameWorld } from "@/model/entities/game";
 import { MinigameArtwork } from "@/view/components/minigameArtwork";
 import { PizzaAvatar } from "@/view/components/pizzaAvatar";
+import { PizzeriaFacade } from "@/view/components/pizzeriaArt";
 import { Screen } from "@/view/components/screen";
 import { theme } from "@/view/theme";
 import { useHomeViewModel } from "@/viewmodel/useHomeViewModel";
@@ -15,6 +16,22 @@ const stationImages = [
   require("../../assets/stations/6.png")
 ];
 
+const tileSurfaces = [
+  theme.color.surface,
+  theme.color.goldSoft,
+  theme.color.magicSoft,
+  theme.color.successSoft,
+  theme.color.accentWarmBg
+];
+
+const tileEdges = [
+  theme.color.actionEdge,
+  theme.color.goldEdge,
+  theme.color.magicEdge,
+  theme.color.successEdge,
+  theme.color.woodDark
+];
+
 const HomeScreen = () => {
   const { width } = useWindowDimensions();
   const isWide = width >= 720;
@@ -24,37 +41,57 @@ const HomeScreen = () => {
   const renderWorld = ({ item: world }: { item: GameWorld }) => {
     const stars = state.profile.worldStars[world.id] ?? 0;
     const isFrontier = world.id === state.nextWorld.id;
+    const artSize = columns >= 4 ? 104 : columns === 3 ? 88 : width < 360 ? 72 : 84;
 
     return (
       <Pressable
         onPress={() => actions.handleNavigate(world.route)}
         accessibilityRole="button"
-        accessibilityLabel={`Jogar ${world.title}`}
+        accessibilityLabel={`Jogar ${world.title}, ${stars} de 3 estrelas`}
+        accessibilityHint="Abre esta atividade"
         style={({ pressed }) => [
           styles.worldCard,
-          { borderColor: isFrontier ? theme.color.action : theme.color.outlineVariant },
+          {
+            backgroundColor: tileSurfaces[world.order % tileSurfaces.length],
+            borderBottomColor: tileEdges[world.order % tileEdges.length]
+          },
+          isFrontier && styles.frontierCard,
           pressed && styles.cardPressed
         ]}
       >
-        {isFrontier && <Text style={styles.startBadge}>{stars === 0 ? "Comece aqui" : "Continue aqui"}</Text>}
-        {world.id === "memory" || world.id === "monster" || world.id === "kitchen" || world.id === "boss" || world.id === "sequence" ? (
-          <MinigameArtwork kind={world.id} size={100} />
-        ) : (
-          <Image source={stationImages[({ pizza: 0, compare: 1, equivalent: 2, decimal: 3, quantity: 4 } as Partial<Record<GameWorld["id"], number>>)[world.id] ?? 0]} style={styles.stationImage} resizeMode="contain" />
-        )}
+        <View style={styles.worldArt}>
+          {world.id === "memory" || world.id === "monster" || world.id === "kitchen" || world.id === "boss" || world.id === "sequence" ? (
+            <MinigameArtwork kind={world.id} size={artSize} />
+          ) : (
+            <Image
+              source={stationImages[({ pizza: 0, compare: 1, equivalent: 2, decimal: 3, quantity: 4 } as Partial<Record<GameWorld["id"], number>>)[world.id] ?? 0]}
+              style={{ width: artSize, height: artSize }}
+              resizeMode="contain"
+              accessible={false}
+            />
+          )}
+        </View>
         <Text style={styles.stationTitle}>{world.title}</Text>
 
-        <View style={styles.starsRow} accessibilityLabel={`${stars} de 3 estrelas`}>
-          {[1, 2, 3].map((n) => (
-            <Svg key={n} width={13} height={13} viewBox="0 0 24 24">
-              <Path
-                fill={n <= stars ? theme.color.gold : theme.color.surfaceHigh}
-                stroke={theme.color.onSurface}
-                strokeWidth={1.3}
-                d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5L2.6 9.3l6.5-.9z"
-              />
-            </Svg>
-          ))}
+        <View style={styles.worldFooter}>
+          {stars > 0 && (
+            <View style={styles.starCount} accessibilityLabel={`${stars} de 3 estrelas conquistadas`}>
+              <Svg width={16} height={16} viewBox="0 0 24 24" accessible={false}>
+                <Path
+                  fill={theme.color.gold}
+                  stroke={theme.color.goldInk}
+                  strokeWidth={1.3}
+                  d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5L2.6 9.3l6.5-.9z"
+                />
+              </Svg>
+              <Text style={styles.starCountText}>{stars}/3</Text>
+            </View>
+          )}
+          {isFrontier && (
+            <Text style={styles.startBadge}>
+              {stars === 0 ? "COMECE AQUI" : "CONTINUE"}
+            </Text>
+          )}
         </View>
       </Pressable>
     );
@@ -64,19 +101,31 @@ const HomeScreen = () => {
     <View style={styles.page}>
       {state.error && <Text style={styles.errorText}>{state.error}</Text>}
 
-      <View style={[styles.heroCard, isWide && styles.heroCardWide]}>
-        <View style={styles.heroLeft}>
-          <PizzaAvatar size={isWide ? 66 : 52} hat={state.profile.equippedHat} mood="happy" animated />
-          <View style={styles.heroInfo}>
-            <Text style={styles.helloTitle} numberOfLines={1}>
-              Olá, {state.profile.chefName}!
-            </Text>
+      <View style={[styles.welcomeScene, isWide && styles.welcomeSceneWide]}>
+        <View style={styles.sceneArt}>
+          <PizzeriaFacade
+            tier="small"
+            size={isWide ? 148 : 116}
+          />
+          <View style={styles.sceneMascot}>
+            <PizzaAvatar
+              size={isWide ? 52 : 42}
+              hat={state.profile.equippedHat}
+              mood="happy"
+              animated={!state.profile.reducedMotion}
+              reducedMotion={state.profile.reducedMotion}
+            />
           </View>
+        </View>
+        <View style={styles.welcomeCopy}>
+          <Text style={styles.helloTitle}>Olá, {state.profile.chefName}!</Text>
+          <Text style={styles.welcomeSubtitle}>A cozinha está aberta.</Text>
+          <Text style={styles.welcomeHint}>Escolha uma estação e prepare a próxima fornada.</Text>
         </View>
       </View>
 
       <View style={styles.trailHeader}>
-        <Text style={styles.trailTitle}>Estações da Pizzaria</Text>
+        <Text style={styles.trailTitle}>Escolha sua aventura</Text>
         {state.loading && <Text style={styles.loadingText}>Carregando...</Text>}
       </View>
     </View>
@@ -107,103 +156,104 @@ const HomeScreen = () => {
 };
 
 const styles = StyleSheet.create({
-  startBadge: {
-    position: "absolute",
-    top: -theme.space.base,
-    alignSelf: "center",
-    color: theme.color.onAction,
-    backgroundColor: theme.color.actionEdge,
-    borderRadius: theme.shape.full,
-    paddingHorizontal: theme.space.base,
-    fontFamily: theme.font.display,
-    fontSize: 12
-  },
-  stationImage: { width: 100, height: 100, maxWidth: "100%" },
-  stationTitle: { fontFamily: theme.font.display, fontSize: 15, textAlign: "center", color: theme.color.onSurface },
-
   page: {
-    gap: theme.space.lg
+    gap: theme.space.xl
   },
   errorText: {
     fontFamily: theme.font.bodyBold,
     fontSize: 13,
     color: theme.color.error
   },
-  heroCard: {
-    padding: theme.space.base,
-    gap: theme.space.md
-  },
-  heroCardWide: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    padding: theme.space.lg
-  },
-  heroLeft: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: theme.space.base,
-    flex: 1
-  },
-  heroInfo: {
-    flex: 1,
-    gap: theme.space.tiny
-  },
-  titleMeta: {
-    fontFamily: theme.font.bodyBold,
-    fontSize: 11,
-    color: theme.color.magicInk
-  },
-  metaChips: {
-    flexDirection: "row",
-    gap: theme.space.sm
-  },
-  metaChip: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: theme.space.xs,
-    paddingHorizontal: theme.space.md,
-    paddingVertical: theme.space.xs,
-    borderRadius: theme.shape.full,
-    backgroundColor: theme.color.surfaceLow
-  },
-  metaChipText: {
-    fontFamily: theme.font.bodyExtraBold,
-    fontSize: 11.5,
-    color: theme.color.onSurfaceMuted
-  },
-  helloTitle: {
-    fontFamily: theme.font.display,
-    fontSize: 19,
-    color: theme.color.onSurface
-  },
-  xpInlineRow: {
+  welcomeScene: {
+    minHeight: 140,
     flexDirection: "row",
     alignItems: "center",
     gap: theme.space.md,
-    marginTop: 1
-  },
-  xpTrack: {
-    flex: 1,
-    maxWidth: 220,
-    height: 9,
-    borderRadius: theme.shape.full,
-    backgroundColor: theme.color.surfaceMid,
-    borderWidth: 1.5,
-    borderColor: theme.color.outlineVariant,
+    paddingHorizontal: theme.space.md,
+    paddingVertical: theme.space.xs,
+    borderRadius: theme.shape.lg,
+    backgroundColor: theme.color.surfaceLow,
+    borderBottomWidth: 5,
+    borderBottomColor: theme.color.woodDark,
     overflow: "hidden"
   },
-  xpFill: {
-    height: "100%",
-    backgroundColor: theme.color.success
+  welcomeSceneWide: {
+    minHeight: 168,
+    justifyContent: "center",
+    gap: theme.space.xl,
+    paddingHorizontal: theme.space.xl
   },
-  xpLabel: {
-    fontFamily: theme.font.bodyExtraBold,
-    fontSize: 11,
+  sceneArt: {
+    width: 124,
+    height: 128,
+    alignItems: "center",
+    justifyContent: "center",
+    position: "relative"
+  },
+  sceneMascot: {
+    position: "absolute",
+    bottom: theme.space.xs,
+    right: theme.space.xs
+  },
+  welcomeCopy: {
+    flex: 1,
+    gap: theme.space.xs
+  },
+  helloTitle: {
+    ...theme.type.sectionTitle,
+    color: theme.color.onSurface
+  },
+  welcomeSubtitle: {
+    fontFamily: theme.font.displaySemi,
+    fontSize: 15,
+    color: theme.color.actionEdge
+  },
+  welcomeHint: {
+    fontFamily: theme.font.body,
+    fontSize: 13,
+    lineHeight: 18,
     color: theme.color.onSurfaceMuted
   },
+  startBadge: {
+    color: theme.color.onAction,
+    backgroundColor: theme.color.actionEdge,
+    borderRadius: theme.shape.full,
+    paddingHorizontal: theme.space.md,
+    paddingVertical: theme.space.xs,
+    fontFamily: theme.font.displaySemi,
+    fontSize: 10
+  },
+  stationTitle: {
+    fontFamily: theme.font.displaySemi,
+    fontSize: 15,
+    lineHeight: 20,
+    textAlign: "center",
+    color: theme.color.onSurface
+  },
+  worldArt: {
+    minHeight: 84,
+    alignItems: "center",
+    justifyContent: "center"
+  },
+  worldFooter: {
+    minHeight: 24,
+    width: "100%",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: theme.space.xs
+  },
+  starCount: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.space.xs
+  },
+  starCountText: {
+    fontFamily: theme.font.displaySemi,
+    fontSize: 12,
+    color: theme.color.goldInk
+  },
   cardPressed: {
-    borderBottomWidth: 2,
     transform: [{ translateY: 2 }]
   },
   trailHeader: {
@@ -212,8 +262,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between"
   },
   trailTitle: {
-    fontFamily: theme.font.display,
-    fontSize: 17,
+    ...theme.type.sectionTitle,
     color: theme.color.onSurface
   },
   loadingText: {
@@ -223,28 +272,27 @@ const styles = StyleSheet.create({
   },
   listContent: {
     gap: theme.space.base,
-    paddingBottom: theme.space.lg
+    paddingBottom: theme.space.xl
   },
   worldRow: {
     flex: 1,
     gap: theme.space.base
   },
   worldCard: {
-    overflow: "visible",
     alignItems: "center",
-    marginTop: theme.space.sm,
     flex: 1,
-    padding: theme.space.lg,
-    borderRadius: 16,
-    backgroundColor: theme.color.surface,
-    borderWidth: 2,
-    borderBottomWidth: 2,
+    minHeight: 146,
+    paddingHorizontal: theme.space.md,
+    paddingTop: theme.space.md,
+    paddingBottom: theme.space.xs,
+    borderRadius: theme.shape.lg,
+    borderBottomWidth: 4,
     justifyContent: "space-between",
-    gap: theme.space.sm
+    gap: theme.space.xs
   },
-  starsRow: {
-    flexDirection: "row",
-    gap: theme.space.hair
+  frontierCard: {
+    borderTopWidth: 3,
+    borderTopColor: theme.color.action
   }
 });
 

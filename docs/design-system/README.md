@@ -1,6 +1,6 @@
 # Fatia Design System · Sistema de design do app FatiaMática
 
-> Versão: 1.0.0 · Grupo: Nilson Rodrigo, Ana Rosa e Wesley Tiago · Disciplinas: IHC e PDM · IFPI Piripiri
+> Versão: 1.2.0 · Grupo: Nilson Rodrigo, Ana Rosa e Wesley Tiago · Disciplinas: IHC e PDM · IFPI Piripiri
 
 ## 1. Visão geral
 
@@ -28,8 +28,8 @@ O FatiaMática é um aplicativo educacional para estudantes do 6º ano que ensin
 | Tela | Componentes necessários |
 | --- | --- |
 | Entrada | Mascote Pizza, título e ação principal; coleta de perfil do protótipo marcada como proposta para o app |
-| Início | Saudação com mascote, fala curta, catálogo de `CardAtividade`, estado/progresso por atividade e navegação |
-| Monte sua pizza | Alvo de fração, PizzaFracao, coberturas, caixas de seleção equivalentes, leitura do numerador/denominador, dica, conferência e feedback |
+| Mapa | Fachada ilustrada da pizzaria, saudação com Fatinho e dez estações de jogo com artes próprias; navegação existente preservada |
+| Monte sua pizza | Comanda ilustrada, PizzaFracao em bancada, seleção direta com caixas de seleção acessíveis, corte condicionado ao desafio, conferência e feedback |
 | Compare as pizzas | Duas pizzas do mesmo tamanho, frações A/B, Radio Buttons para maior/menor/igual, conferência e feedback |
 | Frações equivalentes | Pizza de referência, opções com mini pizzas, Radio Buttons, dica e feedback |
 | Reta, decimal, quantidade e operações | Representação específica da ideia matemática, opções e feedback; detalhamento em `ActivityVisual` |
@@ -37,6 +37,24 @@ O FatiaMática é um aplicativo educacional para estudantes do 6º ano que ensin
 | Meu progresso | Resumo por habilidade, barra de progresso, histórico e revisão de respostas |
 | Sobre | Objetivo do app, habilidades e privacidade local |
 | Acessibilidade e IHC | Painel de tema, escala de texto, movimento, tons de cinza, guias de alvo e medições; painel demonstrado em HTML, ainda não implementado no app |
+
+### CHG-044 · Direção visual inicial (Mapa e Monte a Pizza)
+
+- O Mapa usa a fachada SVG e o mascote já existentes, mantém os dez destinos e apresenta os jogos como estações ilustradas, com menos molduras e indicadores repetidos.
+- Monte a Pizza usa cliente ilustrado, uma bancada de madeira sem cartão externo, pizza central maior, fração vertical e seleção textual acessível. Os controles de corte aparecem somente quando `allowCutChange` está definido no desafio.
+- O saldo de Queijos e o botão de Configurações do Perfil usam superfícies claras com conteúdo escuro e alvos de 48 dp; o marrom escuro fica concentrado na navegação inferior.
+- Tokens de cor/forma usados são aliases existentes em `src/view/theme.ts`; o mapeamento de runtime específico desta etapa está em [02-tokens.md](02-tokens.md). Não foram criados tokens de cor nem adicionados assets.
+
+| Referência consultada | Uso nesta etapa | Licença / decisão de incorporação |
+| --- | --- | --- |
+| [Free Kids Math Game UI Kit — Numbers & Counting](https://craftpix.net/freebies/free-kids-math-game-ui-kit-numbers-counting/) | Referência visual para hierarquia lúdica, ícones grandes e estações de jogo | Apenas referência; nenhum arquivo baixado ou incorporado. A página informa uso livre do pacote com restrições contra redistribuição isolada dos arquivos. |
+| [Cafeteria Game Assets](https://craftpix.net/product/cafeteria-game-assets/) | Referência conceitual de ambiente de cozinha e apresentação de pedidos | Produto Premium; não comprado nem incorporado. |
+| [Pizza Ingredients](https://kaiec.itch.io/pizza-ingredients) | Referência para apresentação de ingredientes | CC BY 4.0; nenhum arquivo incorporado, portanto não há atribuição de asset novo no app. |
+| [Kenney UI Pack](https://kenney.nl/assets/ui-pack) | Catálogo complementar consultado | CC0; nenhum arquivo incorporado. |
+| [Craftpix Freebies](https://craftpix.net/freebies/) | Catálogo complementar consultado | Nenhum arquivo incorporado. |
+| [itch.io — assets 2D de pizza](https://itch.io/game-assets/free/tag-2d/tag-pizza) | Catálogo complementar | Indisponível nesta consulta: resposta HTTP 403. |
+
+Artes reutilizadas do próprio projeto: `assets/stations/*.png`, `MinigameArtwork`, `PizzaAvatar`, `PizzeriaFacade`, `CustomerPortrait` e `Pizza`. Não foram copiados, modificados ou importados arquivos gráficos de terceiros.
 
 ## 4. Mapa dos arquivos
 
@@ -53,7 +71,7 @@ O FatiaMática é um aplicativo educacional para estudantes do 6º ano que ensin
 
 ### Proposta visual pendente
 
-A paleta Ateliê Matemático proposta diverge dos valores atualmente consolidados em `02-tokens.md`. A proposta e seus cálculos estão isolados em [08-proposta-paleta-atelie.md](08-proposta-paleta-atelie.md); **a versão 1.0.0 permanece a fonte oficial até uma decisão de design registrada pela equipe**. Wireframes e fluxos propostos estão em [docs/design-proposta/](../design-proposta/README.md).
+A paleta Ateliê Matemático e seus cálculos continuam isolados em [08-proposta-paleta-atelie.md](08-proposta-paleta-atelie.md); não foram adotados nesta etapa. O mapa de runtime em [02-tokens.md](02-tokens.md) registra somente os aliases V2 já usados nas telas implementadas por CHG-044; não declara uma migração global do restante do tema nem substitui revisão humana do Design System. Wireframes e fluxos propostos estão em [docs/design-proposta/](../design-proposta/README.md).
 
 ## 5. Etiquetas de origem
 

@@ -11,6 +11,7 @@ type PizzaProps = {
   size?: number;
   showSummary?: boolean;
   topping?: ToppingId;
+  hasAccessibleSliceControls?: boolean;
   onToggleSlice?: (index: number) => void;
 };
 
@@ -49,6 +50,7 @@ export const Pizza = ({
   size = theme.pizza.size,
   showSummary = true,
   topping = "pepperoni",
+  hasAccessibleSliceControls = false,
   onToggleSlice
 }: PizzaProps) => {
   const safeDenominator = Math.min(100, Math.max(1, Math.round(denominator)));
@@ -328,9 +330,10 @@ export const Pizza = ({
       {onToggleSlice ? (
         <Pressable
           onPress={handlePizzaPressIn}
-          accessibilityRole="button"
-          accessibilityLabel={label}
-          accessibilityHint="Toque em uma fatia da pizza para pintar ou limpar"
+          accessible={!hasAccessibleSliceControls}
+          accessibilityRole={hasAccessibleSliceControls ? undefined : "button"}
+          accessibilityLabel={hasAccessibleSliceControls ? undefined : label}
+          accessibilityHint={hasAccessibleSliceControls ? undefined : "Toque em uma fatia da pizza para pintar ou limpar"}
           style={({ pressed }) => [
             styles.interactiveBox,
             { width: size, height: size, borderRadius: size / 2 },

@@ -65,10 +65,25 @@
 
 ## Catálogo de atividades
 
-- Use `CardAtividade` para mostrar título, habilidade, representação matemática em miniatura, estado e progresso somente quando esse dado existir.
-- Mantenha uma ação principal por card e um rótulo acessível que identifique a atividade e o estado. Não apresente conteúdo indisponível como se estivesse pronto para abrir.
-- Em telas estreitas ou com texto ampliado, permita que o card cresça e role verticalmente; não reduza a fonte para encaixar título, fração e status.
+- Use `CardAtividade` nos fluxos em que esse componente estiver especificado. O Mapa V2 usa estações ilustradas conforme CHG-044; não converta cada estação novamente em um cartão genérico.
+- Mantenha uma ação principal por estação e um rótulo acessível que identifique o jogo e as estrelas já conquistadas. Não apresente conteúdo indisponível como se estivesse pronto para abrir.
+- Em telas estreitas, use a grade responsiva já existente e mantenha a coleção alcançável por `FlatList`; não reduza a fonte para encaixar título ou progresso.
 - O protótipo mostra estados e indicadores visuais. O app só pode exibir progresso calculado e persistido conforme requisitos funcionais aprovados; indicador visual não cria uma regra de domínio.
+
+## Padrão 3: Escolher estação e montar pedido
+
+- **Objetivo do usuário:** abrir um jogo existente no Mapa e preparar a pizza correspondente ao pedido.
+- **Componentes usados:** fachada e estações ilustradas do Mapa, `PizzaFracao`, `FractionDisplay`, controle `SliceCheckbox`, `PizzaCutControl` quando permitido, `Botao` e `FeedbackAprendizagem`.
+- **Passos:**
+  1. Apresente a fachada e o mascote como contexto visual; mostre os dez jogos existentes com nomes legíveis e uma ação acessível por estação.
+  2. Preserve destinos e progresso; mostre apenas as estrelas conquistadas, sem exibir três estrelas vazias em cada estação.
+  3. Ao abrir Monte a Pizza, apresente cliente, comanda e fração pedida antes da interação.
+  4. Desenhe a pizza proporcionalmente ao espaço disponível e mantenha suas partes matematicamente iguais. O toque direto é um atalho; as caixas por fatia são a alternativa anunciável de 48 dp.
+  5. Exiba o controle de corte somente quando `allowCutChange` for verdadeiro. Caso contrário, mantenha `initialDenominator`.
+  6. Preserve a seleção até a ação principal “Entregar pizza!”; apresente o feedback da tentativa sem trocar a regra matemática, XP, estrelas ou saldo.
+- **Estados:** carregamento e erro de dados seguem o ViewModel. Pedido correto desabilita alterações de seleção e permite avançar; pedido incorreto preserva a tentativa para revisão.
+- **Composição responsiva:** coluna em telefone; bancada e controles lado a lado quando houver largura. A coleção de estações e a faixa de fatias usam `FlatList`, não `ScrollView`.
+- **Limite:** esse padrão documenta as duas telas da primeira entrega do CHG-044; não especifica nem autoriza expansão visual para os demais jogos.
 
 ## Painel de acessibilidade demonstrado no protótipo
 

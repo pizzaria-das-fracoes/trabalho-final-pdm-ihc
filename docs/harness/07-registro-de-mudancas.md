@@ -523,6 +523,13 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 - **Data:** 30/11/2026
 - **Escopo:** Playwright 6 resoluções (320×568 … 1440×900) para `/pizza` e `/monster`, 12 capturas, rotas e elementos confirmados (todos PASSOU), sem erros de pageerror. ZIP não versionado `FatiaMatica-CHG044-C1-Evidencias.zip`. `expo-doctor` 20/20; export Android/Web PASSOU; `git diff --check` PASSOU. 384 testes / 88 suítes preservados; cobertura S 91,77/B 80,31/F 92,82/L 93,71. G1 NÃO EXECUTADO. C2 não iniciada.
 
+### CHG-044 (continuidade) — Configurações claras no Perfil e fluxo acessível de pizza
+
+- **Data:** 01/12/2026
+- **Escopo:** botão de Configurações no cabeçalho do Perfil trocou superfície e contorno escuros por tokens dourados claros; ícone usa `goldInk`, alvo preservado em 48 dp, rótulo acessível e estado pressionado. Teste de regressão confirma acionamento. Atualizados testes antigos para refletir o comportamento atual: desafios que não permitem mudar cortes não exibem o controle; o fluxo integrado seleciona as fatias pelos checkboxes acessíveis. Capturas web da tela Perfil com configurações fechadas/abertas em 390×844, salvas no diretório de evidências da sessão. A captura confirma pendência visual distinta: métricas do hero do Perfil continuam comprimidas/cortadas em viewport estreita.
+- **Verificações:** `npm run check` — **PASSOU** (arquitetura, ausência de `ScrollView` e TypeScript); `python3 scripts/check_harness.py` — **PASSOU** (verificação documental/estrutural); `npm test -- --coverage --no-cache --silent` — **PASSOU** (88 suítes, 387 testes; statements 91,80%, branches 80,40%, functions 92,86%, lines 93,73%); `git diff --check` — **PASSOU**; captura Playwright web em 390×844 — **PASSOU**. Expo Doctor, Android físico e TalkBack — **NÃO EXECUTADOS**.
+- **Limites:** nenhuma configuração ou regra pedagógica/econômica foi alterada. Sugestões de game feel para outras telas não foram implementadas nem validadas nesta continuidade.
+
 ### CHG-045 — Finalização da simplificação do Harness
 
 - **Data:** 01/12/2026

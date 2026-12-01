@@ -1,11 +1,12 @@
-import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { FlatList, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { ActionButton } from "@/view/components/actionButton";
+import { CustomerPortrait } from "@/view/components/pizzeriaArt";
 import { Feedback } from "@/view/components/feedback";
 import { FractionDisplay } from "@/view/components/fractionDisplay";
 import { Pizza } from "@/view/components/pizza";
-import { PizzaAvatar } from "@/view/components/pizzaAvatar";
 import { Screen } from "@/view/components/screen";
 import { PizzaCutControl } from "@/view/components/pizzaCutControl";
+import { SliceCheckbox } from "@/view/components/sliceCheckbox";
 import { StageHeader, VictoryCard } from "@/view/components/stageProgress";
 import { theme } from "@/view/theme";
 import { usePizzaViewModel } from "@/viewmodel/usePizzaViewModel";
@@ -13,7 +14,11 @@ import { usePizzaViewModel } from "@/viewmodel/usePizzaViewModel";
 const PizzaScreen = () => {
   const { width, height } = useWindowDimensions();
   const isWide = width >= 660;
-  const isCompact = !isWide || height < 740;
+  const isShort = height < 740;
+  const pizzaSize = Math.max(
+    176,
+    Math.min(isWide ? width * 0.36 : width - (isShort ? 112 : 72), isWide ? 380 : isShort ? 208 : 304)
+  );
   const [state, actions] = usePizzaViewModel();
   return (
     <Screen
@@ -45,67 +50,99 @@ const PizzaScreen = () => {
           onMap={actions.handleBackToMap}
         />
       ) : (
-        <View style={[styles.card, isCompact && styles.cardCompact]}>
-          <View style={[styles.comandaBanner, isCompact && styles.comandaBannerCompact]}>
-            <View style={styles.comandaLeft}>
-              <PizzaAvatar
-                size={isWide ? 48 : 32}
-                hat={state.profile.equippedHat}
-                mood={state.feedback?.correct ? "excited" : state.feedback ? "thinking" : "happy"}
-              />
-              <View style={styles.comandaTexts}>
-                <Text style={styles.comandaKicker}>
-                  Comanda #{state.roundIndex + 1} · Balcão
-                </Text>
-                <Text
-                  style={[styles.comandaCustomer, isCompact && styles.comandaCustomerCompact]}
-                  numberOfLines={2}
-                >
-                  {state.challenge.customer}
-                </Text>
-              </View>
+        <View style={[styles.gameLayout, isShort && styles.gameLayoutShort]}>
+          <View style={styles.orderRow}>
+            <CustomerPortrait
+              customerName={state.challenge.customerName ?? "Cliente"}
+              size={isShort ? 48 : 58}
+              happy={state.feedback?.correct ?? false}
+            />
+            <View style={styles.orderCopy}>
+              <Text style={styles.comandaKicker}>Comanda #{state.roundIndex + 1} · Balcão</Text>
+              <Text style={styles.comandaCustomer}>{state.challenge.customer}</Text>
             </View>
-            <View style={[styles.targetFractionBox, isCompact && styles.targetFractionBoxCompact]}>
+            <View style={styles.targetOrder}>
+              <Text style={styles.targetLabel}>Pedido</Text>
               <FractionDisplay
                 numerator={state.challenge.targetNumerator}
                 denominator={state.challenge.targetDenominator}
-                compact={isCompact}
-                tone="accent"
+                compact={isShort}
+                tone="default"
               />
             </View>
           </View>
 
           <View style={[styles.workspace, isWide && styles.workspaceWide]}>
-            <View style={[styles.pizzaTray, !isWide && styles.pizzaTrayCompact, isWide && styles.halfCol]}>
+            <View style={[styles.bench, isWide && styles.benchWide]}>
+              <View style={styles.benchGrain} />
               <View style={styles.pizzaSummaryRow}>
                 <Pizza
                   denominator={state.denominator}
                   selected={state.selected}
                   label={`Pizza cortada em ${state.denominator} fatias, com ${state.selected.length} pintadas`}
-                  size={Math.min(isWide ? width / 2 - 104 : width - 120, 244)}
+                  size={pizzaSize}
                   showSummary={false}
                   topping={state.profile.equippedTopping}
-                  onToggleSlice={actions.handleToggleSlice}
+                  hasAccessibleSliceControls
+                  onToggleSlice={state.feedback?.correct ? undefined : actions.handleToggleSlice}
                 />
-                <FractionDisplay numerator={state.selected.length} denominator={state.denominator} compact={isCompact} />
-              </View>
-              <Text style={styles.tapHint}>Toque nas fatias para pintar!</Text>
-              <Text style={styles.statusSub}>{state.selected.length} de {state.denominator} fatias pintadas</Text>
-              <View style={styles.clearBtnWrap}>
-                <ActionButton
-                  label="Reiniciar"
-                  variant="outline"
-                  size="sm"
-                  disabled={state.selected.length === 0}
-                  onPress={() => actions.handleSetSelectedCount(0)}
+                <FractionDisplay
+                  numerator={state.selected.length}
+                  denominator={state.denominator}
+                  compact={isShort}
                 />
               </View>
+              <View style={styles.benchLip} />
             </View>
 
-            <View style={[styles.controlsCol, isCompact && styles.controlsColCompact, isWide && styles.halfCol]}>
-              <PizzaCutControl
-                denominator={state.denominator}
-                onChange={actions.handleSetDenominator}
+            <View style={[styles.controlsCol, isWide && styles.controlsColWide]}>
+              <View style={styles.selectionHeader}>
+                <View>
+                  <Text style={styles.tapHint}>Toque nas fatias para montar o pedido</Text>
+                  <Text style={styles.statusSub}>
+                    {state.selected.length} de {state.denominator} fatias selecionadas
+                  </Text>
+                </View>
+                {state.selected.length > 0 && !state.feedback?.correct && (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Limpar fatias selecionadas"
+                    onPress={() => actions.handleSetSelectedCount(0)}
+                    style={({ pressed }) => [styles.clearButton, pressed && styles.clearButtonPressed]}
+                  >
+                    <Text style={styles.clearButtonText}>Limpar</Text>
+                  </Pressable>
+                )}
+              </View>
+
+              {state.challenge.allowCutChange && (
+                <View style={styles.cutControls}>
+                  <Text style={styles.cutLabel}>Cortes</Text>
+                  <PizzaCutControl
+                    denominator={state.denominator}
+                    onChange={actions.handleSetDenominator}
+                    compact={isShort}
+                    disabled={state.feedback?.correct ?? false}
+                  />
+                </View>
+              )}
+
+              <FlatList
+                horizontal
+                data={Array.from({ length: state.denominator }, (_, index) => index)}
+                extraData={state.selected}
+                keyExtractor={(item) => `slice-${item}`}
+                renderItem={({ item }) => (
+                  <SliceCheckbox
+                    index={item}
+                    denominator={state.denominator}
+                    checked={state.selected.includes(item)}
+                    disabled={state.feedback?.correct ?? false}
+                    onPress={() => actions.handleToggleSlice(item)}
+                  />
+                )}
+                contentContainerStyle={styles.sliceControls}
+                showsHorizontalScrollIndicator={false}
               />
             </View>
           </View>
@@ -123,14 +160,14 @@ const PizzaScreen = () => {
             <ActionButton
               label={state.roundIndex + 1 < state.totalRounds ? "Próximo pedido" : "Pegar estrelas!"}
               variant="success"
-              size={isCompact ? "sm" : "md"}
+              size="md"
               onPress={actions.handleNextRound}
             />
           ) : (
             <ActionButton
               label="Entregar pizza!"
               variant="primary"
-              size={isCompact ? "sm" : "md"}
+              size="md"
               onPress={actions.handleCheck}
             />
           )}
@@ -146,127 +183,148 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: theme.color.error
   },
-  card: {
+  gameLayout: {
     flex: 1,
-    padding: theme.space.lg,
-    borderRadius: 22,
-    backgroundColor: theme.color.surface,
-    borderWidth: 2,
-    borderBottomWidth: 5,
-    borderColor: theme.color.outlineVariant,
     justifyContent: "space-between",
     gap: theme.space.md
   },
-  cardCompact: {
-    padding: theme.space.md,
-    borderRadius: 18,
-    gap: theme.space.xsPlus
+  gameLayoutShort: {
+    gap: theme.space.xs
   },
-  comandaBanner: {
+  orderRow: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
-    gap: theme.space.md,
-    padding: theme.space.md,
-    borderRadius: 16,
-    backgroundColor: theme.color.hudBg,
-    borderWidth: 2,
-    borderColor: theme.color.hudBorder
+    gap: theme.space.md
   },
-  comandaBannerCompact: {
-    padding: theme.space.sm,
-    borderRadius: 13
-  },
-  comandaLeft: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: theme.space.md,
-    flex: 1
-  },
-  comandaTexts: {
+  orderCopy: {
     flex: 1,
-    gap: theme.space.hair
+    gap: theme.space.xs
   },
   comandaKicker: {
-    fontFamily: theme.font.bodyBold,
-    fontSize: 10.5,
-    color: theme.color.hudGold
+    fontFamily: theme.font.displaySemi,
+    fontSize: 13,
+    color: theme.color.actionEdge
   },
   comandaCustomer: {
-    fontFamily: theme.font.display,
-    fontSize: 15,
+    fontFamily: theme.font.bodyBold,
+    fontSize: 14,
     lineHeight: 19,
-    color: theme.color.hudText
+    color: theme.color.onSurface
   },
-  comandaCustomerCompact: {
-    fontSize: 13,
-    lineHeight: 16.5
-  },
-  targetFractionBox: {
-    paddingHorizontal: theme.space.mdPlus,
-    paddingVertical: theme.space.xs,
-    borderRadius: 12,
-    backgroundColor: theme.color.surface,
-    borderWidth: 2,
-    borderColor: theme.color.hudBorder
-  },
-  targetFractionBoxCompact: {
-    paddingHorizontal: theme.space.smPlus,
-    paddingVertical: theme.space.xxs,
-    borderRadius: 10
+  targetOrder: {
+    minWidth: 54,
+    alignItems: "center",
+    gap: theme.space.xxs
   },
   workspace: {
-    gap: theme.space.sm
+    flex: 1,
+    justifyContent: "center",
+    gap: theme.space.md
   },
   workspaceWide: {
-    flex: 1,
     flexDirection: "row",
-    alignItems: "center",
-    gap: theme.space.lg
+    alignItems: "stretch",
+    gap: theme.space.xl
   },
-  halfCol: {
-    flex: 1
-  },
-  pizzaTray: {
+  bench: {
+    minHeight: 216,
     alignItems: "center",
     justifyContent: "center",
-    gap: theme.space.base,
-    padding: theme.space.lg,
-    borderRadius: 18,
-    backgroundColor: theme.color.surfaceLow,
-    borderWidth: 1.5,
-    borderColor: theme.color.outlineVariant
+    paddingVertical: theme.space.md,
+    paddingHorizontal: theme.space.md,
+    borderRadius: theme.shape.lg,
+    backgroundColor: theme.color.woodLight,
+    borderBottomWidth: 6,
+    borderBottomColor: theme.color.woodDark,
+    overflow: "hidden"
   },
-  pizzaTrayCompact: {
-    justifyContent: "space-around",
-    padding: theme.space.sm,
-    borderRadius: 14,
-    gap: theme.space.md
+  benchWide: {
+    flex: 1,
+    minHeight: 320
+  },
+  benchGrain: {
+    position: "absolute",
+    top: "22%",
+    left: 0,
+    right: 0,
+    height: 2,
+    backgroundColor: theme.color.woodMid,
+    opacity: 0.35
+  },
+  benchLip: {
+    position: "absolute",
+    top: "67%",
+    left: 0,
+    right: 0,
+    height: 2,
+    backgroundColor: theme.color.woodMid,
+    opacity: 0.3
   },
   pizzaSummaryRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: theme.space.base
+    justifyContent: "center",
+    gap: theme.space.md
   },
   controlsCol: {
-    gap: theme.space.md,
+    gap: theme.space.xs,
     justifyContent: "center"
   },
-  controlsColCompact: {
-    gap: theme.space.xsPlus
+  controlsColWide: {
+    flex: 1,
+    maxWidth: 440,
+    justifyContent: "center"
+  },
+  selectionHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: theme.space.md
+  },
+  targetLabel: {
+    ...theme.type.label,
+    color: theme.color.onSurfaceMuted
   },
   statusSub: {
     fontFamily: theme.font.body,
-    fontSize: 13,
+    fontSize: 12,
     color: theme.color.onSurfaceMuted
   },
   tapHint: {
-    fontFamily: theme.font.bodyExtraBold,
-    fontSize: 10.5,
-    color: theme.color.action
+    fontFamily: theme.font.displaySemi,
+    fontSize: 13,
+    color: theme.color.onSurface
   },
-  clearBtnWrap: {
-    width: 132
+  cutControls: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: theme.space.md,
+    minHeight: theme.touchTarget
+  },
+  cutLabel: {
+    ...theme.type.label,
+    color: theme.color.onSurfaceMuted
+  },
+  sliceControls: {
+    alignItems: "center",
+    gap: theme.space.xs,
+    paddingVertical: theme.space.xxs
+  },
+  clearButton: {
+    minWidth: theme.touchTarget,
+    minHeight: theme.touchTarget,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: theme.space.md,
+    borderRadius: theme.shape.md
+  },
+  clearButtonPressed: {
+    backgroundColor: theme.color.surfaceMid
+  },
+  clearButtonText: {
+    ...theme.type.label,
+    color: theme.color.actionEdge
   }
 });
 

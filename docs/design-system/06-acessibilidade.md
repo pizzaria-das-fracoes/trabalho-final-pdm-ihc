@@ -90,3 +90,19 @@ O painel do protótipo visual citado historicamente como `docs/oi.html` demonstr
 - **Tons de cinza:** use como inspeção de dependência cromática; não como prova de contraste ou de leitura por tecnologia assistiva.
 - **Alvos e contraste:** guias e números calculados são auxiliares. Meça controles e pares efetivamente renderizados no app e registre os resultados de dispositivo.
 - **Áudio:** efeitos devem iniciar desligados e nunca substituir informação textual ou visual. Áudio no HTML não está implementado no app.
+
+## Pares de runtime adicionados no CHG-044
+
+Razões recalculadas em sRGB pela fórmula WCAG documentada em `02-tokens.md`; são verificações estáticas dos aliases atuais de `theme.ts`, não uma avaliação física ou de TalkBack.
+
+| Par (texto/fundo ou estado) | Cores | Razão | Resultado |
+| --- | --- | ---: | --- |
+| `onSurface` sobre `surface` | `#261911` / `#FFFDF8` | 16,80:1 | Acima de 4,5:1 |
+| `onSurface` sobre `surfaceLow` | `#261911` / `#FFF5E8` | 15,84:1 | Acima de 4,5:1 |
+| `onSurface` sobre `goldSoft` | `#261911` / `#FEF3C7` | 15,34:1 | Acima de 4,5:1 |
+| `goldInk` sobre `goldSoft` (ícone de configurações e saldo) | `#78350F` / `#FEF3C7` | 8,15:1 | Acima de 4,5:1 |
+| `onSurface` sobre `woodLight` (bancada) | `#261911` / `#C98C52` | 5,98:1 | Acima de 4,5:1 |
+| `actionEdge` sobre `surfaceLow` | `#A63308` / `#FFF5E8` | 6,29:1 | Acima de 4,5:1 |
+| `onAction` sobre `actionEdge` (etiqueta) | `#FFFFFF` / `#A63308` | 6,78:1 | Acima de 4,5:1 |
+
+Esses pares não validam textos de outras Views, estados de interação não incluídos, contraste não textual, foco, ampliação de texto ou operação no Android. Testes físicos e TalkBack não foram realizados nesta etapa.
