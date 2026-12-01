@@ -1,7 +1,7 @@
 # Tokens
 
 
-Base: **Google Material Design 3**, adaptada pela identidade e pelos valores locais demonstrados em [`docs/oi.html`](../oi.html). Referência técnica: tokens M3 v0.192 do repositório oficial Material Web. Este recorte usa duração/easing do M3, anterior ao movimento por física do M3 Expressive; não mistura as duas versões. Valores extraídos do protótipo descrevem a referência visual; não comprovam sua validação no app Android.
+Base: **Google Material Design 3**, adaptada pela identidade e pelos valores locais demonstrados no protótipo visual citado historicamente como `docs/oi.html` (arquivo-fonte ausente nesta cópia). Referência técnica: tokens M3 v0.192 do repositório oficial Material Web. Este recorte usa duração/easing do M3, anterior ao movimento por física do M3 Expressive; não mistura as duas versões. Valores extraídos do protótipo descrevem a referência visual; não comprovam sua validação no app Android.
 
 Referências oficiais: [tipografia][type], [formas][shape], [elevação][elevation], [movimento][motion], [estados][state], [cores][colors] e [botão preenchido][button]. As etiquetas classificam a decisão, não a simples existência de um nome local. A paleta é uma adaptação para o FatiaMática, escolhida e medida nesta etapa; não é uma paleta oficial nem um resultado atribuído ao Material Theme Builder.
 
@@ -220,7 +220,7 @@ Contrastes calculados pela [fórmula WCAG][contrast]: canais sRGB normalizados s
 
 #### Pares novos — tokens adicionados na v1.1.0
 
-Valores medidos com a mesma fórmula WCAG sRGB. O painel de IHC do protótipo G1 calcula e exibe esses contrastes em tempo real.
+Valores medidos com a mesma fórmula WCAG sRGB. O painel de IHC do protótipo visual calcula e exibe esses contrastes em tempo real.
 
 | Par (texto / fundo) | Modo | Cores resolvidas | Razão | Resultado |
 | --- | --- | --- | --- | --- |
@@ -362,7 +362,7 @@ Tipografia, espaçamento, raios, profundidade e movimento permanecem iguais. A r
 
 ## 5. Valores da referência mobile — versão 1.1.0
 
-Os aliases abaixo registram medidas e estados usados em `docs/oi.html`. Use nomes semânticos no código; a tabela não autoriza repetir valores literais em telas.
+Os aliases abaixo registram medidas e estados usados no protótipo visual citado historicamente como `docs/oi.html`. Use nomes semânticos no código; a tabela não autoriza repetir valores literais em telas.
 
 ### Tipografia complementar
 
@@ -406,7 +406,39 @@ Esses tamanhos são valores CSS do protótipo e devem respeitar escala de fonte.
 
 Sombras CSS são apenas a expressão web. No Android, use elevação nativa equivalente e confira desempenho/contraste; não converta a string de sombra em offset arbitrário.
 
-## 6. (Bônus) Versão legível por máquina
+## 6. Mapeamento de runtime CHG-044 — Mapa e Monte a Pizza
+
+`src/view/theme.ts` já continha uma paleta V2 diferente dos valores semânticos registrados para a referência v1.1. Para esta etapa, o código reutiliza os aliases abaixo sem introduzir cores, raios ou espaçamentos literais nas Views. Este mapeamento descreve os valores efetivamente usados nas duas telas e no saldo do cabeçalho; não declara a migração integral dos demais componentes.
+
+| Token de runtime | Valor em `theme.ts` | Uso nesta etapa |
+| --- | --- | --- |
+| `theme.color.canvas` | `#FBEAD2` | Fundo geral claro |
+| `theme.color.surface` | `#FFFDF8` | Estações claras |
+| `theme.color.surfaceLow` | `#FFF5E8` | Cenário de boas-vindas |
+| `theme.color.surfaceMid` | `#F5E1C8` | Estado pressionado |
+| `theme.color.onSurface` | `#261911` | Texto principal |
+| `theme.color.onSurfaceMuted` | `#6A4F3E` | Texto de apoio |
+| `theme.color.action` | `#E04F16` | Ação principal e detalhes de marca |
+| `theme.color.actionEdge` | `#A63308` | Destaques e etiqueta da estação atual |
+| `theme.color.onAction` | `#FFFFFF` | Texto sobre ação |
+| `theme.color.gold` | `#F59E0B` | Estrela de progresso |
+| `theme.color.goldSoft` | `#FEF3C7` | Estação dourada e saldo de Queijos |
+| `theme.color.goldEdge` | `#D97706` | Contorno do saldo |
+| `theme.color.goldInk` | `#78350F` | Texto do saldo e da estrela |
+| `theme.color.magicSoft` | `#E0E7FF` | Estações alternativas |
+| `theme.color.magicEdge` | `#3730A3` | Base das estações alternativas |
+| `theme.color.successSoft` | `#DCFCE7` | Estações alternativas |
+| `theme.color.successEdge` | `#15803D` | Base das estações alternativas |
+| `theme.color.woodLight` | `#C98C52` | Superfície ilustrada da bancada |
+| `theme.color.woodMid` | `#A66A38` | Veios da bancada |
+| `theme.color.woodDark` | `#7C4A22` | Borda da bancada e cenário |
+| `theme.space.xs` / `md` / `xl` / `xxxl` / `xxxxl` | 4 / 8 / 16 / 24 / 32 | Espaçamento de grade e subdivisões |
+| `theme.touchTarget` | 48 dp | Controles de seleção de fatias |
+| `theme.shape.md` / `lg` | 14 / 20 | Controles e superfícies |
+
+Os valores de contraste calculados para os pares de texto usados nesta etapa estão em [06-acessibilidade.md](06-acessibilidade.md). Esse mapeamento é específico do runtime atual; os demais aliases e a correspondência integral com o conjunto v1.1 permanecem fora deste recorte e devem ser reconciliados antes de ampliar a sincronização para outras telas.
+
+## 7. (Bônus) Versão legível por máquina
 
 
 Não incluída nesta versão: seção opcional. As tabelas são a fonte documental; não há estrutura paralela ou código do aplicativo.

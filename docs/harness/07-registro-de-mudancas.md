@@ -11,9 +11,11 @@ Cada registro recebe um ID sequencial `CHG-NNN` e inclui:
 - **Arquivos:** caminhos alterados por camada/documentação.
 - **Verificações:** comando literal, resultado (`PASSOU`, `FALHOU`, `NÃO EXECUTADO`, `NÃO APLICÁVEL`) e observação sobre limites.
 - **Evidência:** caminho de relatório, log ou captura; se não houver, declarar `NÃO EXECUTADA`.
-- **Riscos e pendências:** itens abertos e gate afetado.
+- **Riscos e pendências:** itens abertos e validações ainda não executadas.
 
 Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base apenas em inspeção de código ou em um verificador textual.
+
+> Registros anteriores são fotografias do estado e das decisões em suas respectivas datas. Referências a processos antigos são históricas e não constituem instruções operacionais atuais.
 
 ## Registros
 
@@ -261,28 +263,344 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
   - `python3 scripts/check_harness.py` → PASSOU (implementation-partial) ✓
 - **Rastreabilidade:** infra/audio -> DEFEITO 1 (áudio Android) -> CHG-022 -> T: usar API pública createAudioPlayer -> EV: bundling Android/Web válidos, todos os testes passam. Validação em dispositivo físico: **PENDENTE** para G1.
 
-### CHG-023 - Correção da continuidade do áudio nativo
+### CHG-024 — Atualização de expectativas de teste para mudanças de UI
 
-- **Data:** 25/11/2026
-- **Escopo:** correção do defeito onde efeitos sonoros deixam de funcionar após os primeiros segundos de utilização no Android pelo Expo Go. Causas identificadas e resolvidas: (1) `player.play()` sem reposicionar `seekTo(0)` após o áudio terminar, fazendo o player ficar no final do arquivo e não re-iniciar; (2) Chamadas de `initAudioMode` não assíncronas (`void this.initAudioMode()`) que podiam não completar antes do primeiro play; (3) `catch` vazio que escondia falhas de inicialização/reprodução sem diagnóstico. Substituição por helper `playNativePlayer()` assíncrono que chama `seekTo(0)` antes de cada reprodução, garantindo reinício correto do áudio. API `setAudioModeAsync` agora aguardada corretamente. Logs de erro removidos do silêncio para permitir diagnóstico futuro.
-- **Causa raiz:** Após o primeiro play, o `AudioPlayer` nativo mantém a posição de playback no final do WAV. Chamadas subsequentes a `play()` sem `seekTo(0)` reproduzem a partir do final (silêncio). Além disso, a inicialização do modo de áudio via `setAudioModeAsync` não era aguardada (`void this.initAudioMode()`), podendo causar estados inconsistentes.
-- **Mudanças:**
-  - `src/infra/services/expoSoundService.ts`: reescrita do fluxo de reprodução nativo.
-    - Novo helper `playNativePlayer(effect)` assíncrono que: chama `seekTo(0)`, verifica `isLoaded`, e invoca `player.play()`.
-    - Método `play(effect, enabled)` agora invoca `void this.playNativePlayer(effect)` em vez de `void this.initAudioMode()` + `player.play()` direto.
-    - Tipo `NativeAudioPlayer` estendido com `seekTo?: (seconds: number) => Promise<void>`.
-    - `initAudioMode()` agora tem captura de erro (`try/catch` com `audioModeInitialized = true` em falha para não quebrar o gameplay).
-    - `catch` vazio removido do método `playNativePlayer`; erros são retornados via `boolean` (sucesso/falha) para permitir diagnóstico futuro sem interromper o jogo.
-  - `docs/harness/07-registro-de-mudancas.md`: CHG-023 registrada.
-- **Preservados:** fallback Web Audio API, OOM fix (guard `ctx.state !== "running"`), controle de volume via `setNativeVolume()`, liberação via `dispose()`, preferências de áudio, vibração háptica, compatibilidade Android/iOS/Web, efeitos sonoros apenas (sem vozes).
-- **Logs temporários adicionados:** `console.warn` no `catch` de `playNativePlayer` (falha ao preparar player nativo) e no `catch` de `initAudioMode` (falha ao setar audio mode). Esses logs permitem diagnóstico no Android físico sem silenciar erros.
-- **Verificações:**
-  - `npx tsc --noEmit` → limpo ✓
-  - `npm run check` → Arquitetura OK ✓
-  - `npx jest --runInBand` → 31 suítes / 184 testes aprovados ✓
-  - `npx jest --runInBand --coverage` → 93.59% S / 82.45% B / 92.98% F / 95.09% L ✓
-  - `npx expo-doctor` → 20/20 checks passed ✓
-  - `npx expo export --platform android` → BUNDLING OK, 5 WAV assets ✓
-  - `npx expo export --platform web` → BUNDLING OK, 5 WAV assets ✓
-  - `python3 scripts/check_harness.py` → PASSOU (implementation-partial) ✓
-- **Rastreabilidade:** infra/audio -> DEFEITO 1 (áudio Android continuidade) -> CHG-023 -> T: helper playNativePlayer com seekTo(0) + logs temporários -> EV: áudio continuo em sessões prolongadas. Validação em dispositivo físico: **PENDENTE** para G1.
+- **Data:** 29/11/2026
+- **Escopo:** atualizar expectativas de arquivos de teste (`*.test.tsx`/`*.test.ts`) para refletir mudanças de UI do FatiaMática: display de moedas "X Queijos" → "X Q", world count 7 → 10, maxStars 21 → 30, remoção de componentes de edição de nome e toggle de som no cabeçalho (som transferido para as configurações da Sala de Troféus), novos níveis/tempo do Duelo Relâmpago e nova seleção de fatias por toque. Restaurar a cobertura comportamental completa de `pizzaRoundTripFlow.test.tsx` adaptada à seleção de fatias por coordenadas. Sem alterar regras de negócio, identidade visual ou validação BNCC.
+- **Rastreabilidade:** qualidade/testes → Objective 3 do plano (cobertura e manutenção de testes) → T: atualização de expectativas e restauração do fluxo de integração → EV: comandos listados. Validação em dispositivo Android físico: **NÃO EXECUTADO**.
+- **Arquivos:** `__tests__/components/CompareScreen.test.tsx`; `__tests__/components/AboutScreen.test.tsx`; `__tests__/components/ArcadeScreen.test.tsx`; `__tests__/components/DecimalScreen.test.tsx`; `__tests__/components/EquivalentScreen.test.tsx`; `__tests__/components/NumberLineScreen.test.tsx`; `__tests__/components/OperationsScreen.test.tsx`; `__tests__/components/QuantityScreen.test.tsx`; `__tests__/components/SandboxScreen.test.tsx`; `__tests__/components/screenAndStage.test.tsx`; `__tests__/components-mocked/homeAndWelcomeViewMocked.test.tsx`; `__tests__/components-mocked/pizzaViewMocked.test.tsx`; `__tests__/components-mocked/shopAndProgressViewMocked.test.tsx`; `__tests__/unit/gameAndGenerator.test.ts`; `__tests__/unit/activityUseCases.test.ts`; `__tests__/hooks/arcadeAndSandboxViewModels.test.ts`; `__tests__/integration/pizzaRoundTripFlow.test.tsx`; `__tests__/integration/chefProfileAndResetFlow.test.tsx`.
+- **Verificações:** `npm run check` — **PASSOU** (`Arquitetura OK`, `tsc --noEmit` sem erros); `npx jest --runInBand` — **PASSOU** (32 suítes, 177 testes); `npx jest --coverage --runInBand` — **FALHOU** no limiar global (All files: Statements 61.81%, Branches 51.95%, Functions 62.31%, Lines 64.14%, abaixo de 80%). A queda decorre de novos módulos sem testes (`src/view/components/adventure/*`, `src/view/components/visuals/*`, `useAdventureViewModel`, `useMemoryViewModel`, `useMonsterViewModel`, `useLessonViewModel`, `useKitchenViewModel`, `useChefGamesViewModel`) introduzidos em `b47aea9`, não pelas expectativas de teste.
+- **Evidência:** resultados reais dos comandos acima em 29/11/2026.
+- **Riscos e pendências:** cobertura global abaixo de 80% por código novo não coberto (pendência de testes para os módulos da aventura/minigames visuais); edição de nome do Chef e "Zerar fatias" foram removidos da UI em `b47aea9` e não transferidos (ações de ViewModel permanecem cobertas por testes de hook); validação em aparelho Android físico segue pendente; gate G1 mantido aberto.
+
+### CHG-025 — Adequação FlatList: substituição de ScrollView e virtualização de coleções
+
+- **Data:** 29/11/2026
+- **Escopo:** atender à exigência do professor de usar FlatList em vez de ScrollView. `src/view/components/screen.tsx` deixou de usar `ScrollView` (conteúdo em `View`/Flexbox; coleções passam a renderizar `FlatList` na própria tela). Telas com coleções migradas para `FlatList` com virtualização (`numColumns`, `keyExtractor`, `ListHeaderComponent`/`ListFooterComponent`): `home` (mundos), `progress` (conquistas/mundos), `shop` (itens), `memory` (cartas), `quantity` (bandejas) e `adventure` (unidades, preservando a trilha sinuosa com `AdventureTrailRoad`/`AdventurePizzaNode`). Telas de conteúdo fixo passaram a `View` sem rolagem (`about`, `pizza`, `compare`, `arcade`, `monster`, `boss`, `kitchen`, `sequence`, `sandbox`, `activityShell`, `AdventureShell`). Preservadas identidade visual do Wesley, quatro abas (Mapa, Arcade, Aventura, Perfil) e funcionalidades. Adicionada verificação automatizada `scripts/check-scrollview.mjs` (falha se houver `ScrollView` ou prop `scrollable` em `src/`), integrada ao `npm run check`.
+- **Rastreabilidade:** qualidade/UI → exigência do professor (FlatList) → T: `npm run check`, `npm test -- --runInBand`, `git diff --check` → EV: comandos listados. Validação em dispositivo Android físico: **NÃO EXECUTADO**.
+- **Arquivos:** `src/view/components/screen.tsx`; `src/view/home.tsx`; `src/view/progress.tsx`; `src/view/shop.tsx`; `src/view/memory.tsx`; `src/view/quantity.tsx`; `src/view/adventure.tsx`; `src/view/about.tsx`; `src/view/pizza.tsx`; `src/view/compare.tsx`; `src/view/monster.tsx`; `src/view/boss.tsx`; `src/view/kitchen.tsx`; `src/view/sequence.tsx`; `src/view/sandbox.tsx`; `src/view/components/activityShell.tsx`; `src/view/components/adventure/AdventureShell.tsx`; `scripts/check-scrollview.mjs`; `package.json`; `docs/harness/04-checklist-entrega.md`; `docs/harness/07-registro-de-mudancas.md`.
+- **Verificações:** `npm run check` — **PASSOU** (`Arquitetura OK`; `ScrollView OK`; `tsc --noEmit` sem erros); `npm test -- --runInBand` — **PASSOU** (32 suítes, 177 testes); `git diff --check` — **PASSOU**.
+- **Evidência:** resultados reais dos comandos acima em 29/11/2026.
+- **Riscos e pendências:** conteúdo fixo não rola mais por decisão de projeto (FlatList apenas em coleções); cobertura global permanece abaixo de 80% por módulos novos de `b47aea9` (pendência preexistente); validação em aparelho Android físico segue pendente; gate G1 mantido aberto.
+
+### CHG-026 — Correção das regressões funcionais (nome, limpar fatias, som, Modo Treino)
+
+- **Data:** 29/11/2026
+- **Escopo:** corrigir as regressões confirmadas na auditoria pós-464d071, sem reintroduzir ScrollView e sem restaurar Pista do Entregador/Receita Secreta no Mapa. (1) Edição do nome do jogador restaurada no Perfil (Configurações), reaproveitando `progressUseCases.updateChefName` (validação/persistência existentes) e movendo a responsabilidade de `useHomeViewModel` para `useProgressViewModel`; salvar e cancelar. (2) Botão compacto "Limpar fatias" na comanda da Pizza reutilizando `handleSetSelectedCount(0)`, preservando seleção por toque e sem restaurar o slider. (3) Som mantido em Perfil→Configurações e na Aventura; removidas props mortas `soundEnabled`/`onToggleSound` de `Screen`/`ActivityShell` e das views que as repassavam; preferência persistida e efeitos sonoros preservados. (4) Duelo Relâmpago: níveis fácil/médio/difícil (60/45/25s) preservados e restaurado o modo "Treino" sem temporizador, sem pontuar na economia (não chama `recordArcadeScore`). (5) Limpeza de código morto (`circleSize`/`traySpacer` em quantity; ações/estado de nome em `useHomeViewModel`).
+- **Rastreabilidade:** qualidade/regressões → auditoria pós-464d071 → T: `npm run check`, `npm test -- --runInBand`, `git diff --check` → EV: comandos listados. Validação em dispositivo Android físico: **NÃO EXECUTADO**.
+- **Arquivos:** `src/viewmodel/useProgressViewModel.ts`; `src/viewmodel/useHomeViewModel.ts`; `src/view/progress.tsx`; `src/view/pizza.tsx`; `src/viewmodel/useArcadeViewModel.ts`; `src/view/arcade.tsx`; `src/view/components/screen.tsx`; `src/view/components/activityShell.tsx`; `src/view/number-line.tsx`; `src/view/monster.tsx`; `src/view/sandbox.tsx`; `src/view/memory.tsx`; `src/view/decimal.tsx`; `src/view/equivalent.tsx`; `src/view/operations.tsx`; `src/view/quantity.tsx`; `__tests__/hooks/coreViewModels.test.ts`; `__tests__/hooks/arcadeAndSandboxViewModels.test.ts`; `__tests__/components-mocked/pizzaViewMocked.test.tsx`; `__tests__/components-mocked/homeAndWelcomeViewMocked.test.tsx`; `__tests__/components-mocked/shopAndProgressViewMocked.test.tsx`; `__tests__/components/screenAndStage.test.tsx`; `__tests__/integration/chefProfileAndResetFlow.test.tsx`.
+- **Verificações:** `npm run check` — **PASSOU** (`Arquitetura OK`; `ScrollView OK`; `tsc --noEmit` sem erros); `npm test -- --runInBand` — **PASSOU** (32 suítes, 181 testes); `git diff --check` — **PASSOU**.
+- **Evidência:** resultados reais dos comandos acima em 29/11/2026.
+- **Riscos e pendências:** validação física Android pendente (G1 aberto); cobertura global não iniciada nesta etapa; Modo Treino encerra apenas por perda das 3 vidas (sem botão de saída dedicado).
+
+### CHG-027 — Recuperação da cobertura global para ≥ 80%
+
+- **Data:** 29/11/2026
+- **Escopo:** elevar a cobertura global aos limiares de 80% (statements, branches, functions, lines) por meio de testes comportamentais reais, sem reduzir limiares, sem excluir arquivos e sem alterar a configuração do Jest. Cobertura de componentes de Aventura, representações visuais, componentes de minigames, `LessonStageVisual` (todos os tipos), variantes/estados condicionais, ramos de `activityUseCases`/`kitchenUseCases`, `getPizzeriaLevelInfo`, `resolveMapReturnRoute`, `ExpoSoundService`, `AsyncStorageProgressDataSource`, `useAdventureViewModel` (progressão completa) e `useArcadeViewModel` (níveis/tempo/Modo Treino).
+- **Rastreabilidade:** qualidade/testes → objetivo de cobertura → T: `npm run check`, `npm test -- --runInBand --coverage`, `git diff --check` → EV: resultados listados. Validação física Android: **NÃO EXECUTADO**.
+- **Arquivos:** `__tests__/components/adventure/*`; `__tests__/components/visuals/*`; `__tests__/components/minigames/*`; `__tests__/components/variants.test.tsx`; `__tests__/hooks/useAdventureViewModelBranches.test.ts`; `__tests__/hooks/useArcadeViewModelBranches.test.ts`; `__tests__/unit/*Branches.test.ts`; `__tests__/unit/gameHelpers.test.ts`; `__tests__/unit/adventureConfig.test.ts`; `__tests__/infra/*`.
+- **Verificações:** `npm run check` — **PASSOU**; `npm test -- --runInBand --coverage` — **PASSOU** (Cobertura: Statements 92.03%, Branches 80.09%, Functions 92.43%, Lines 93.86%); `git diff --check` — **PASSOU**.
+- **Evidência:** resultados reais em 29/11/2026.
+- **Riscos e pendências:** validação física Android pendente (G1 aberto); sem push.
+
+### CHG-028 — Auditoria final de estabilidade e desempenho
+
+- **Data:** 29/11/2026
+- **Escopo:** auditoria de estabilidade/desempenho antes da entrega. Verificados: timers/intervals e limpeza (`useMemoryViewModel` limpa `timerRef` no desmonte; `useArcadeViewModel` limpa `revealTimerRef` e `setInterval`; `pizzaAvatar` para o loop de animação); ciclo de vida do áudio (`ExpoSoundService` com players nativos cacheados e `dispose` disponível); atualizações assíncronas após desmontagem (adicionadas guardas `mounted` em `useKitchenViewModel` e `useChefGamesViewModel`); FlatList (coleções reais, sem item único, sem aninhamento na mesma direção); persistência (infra inalterada); Modo Treino (encerra por vidas; saída por navegação sem perder vidas); dependências (`npm ls` íntegro). Correção real aplicada: setState após desmontagem em `useKitchenViewModel`/`useChefGamesViewModel`.
+- **Rastreabilidade:** qualidade/estabilidade → auditoria final → T: `npm run check`, `npm test -- --runInBand --coverage`, `git diff --check` → EV: resultados listados. Validação física Android: **NÃO EXECUTADO**.
+- **Arquivos:** `src/viewmodel/useKitchenViewModel.ts`; `src/viewmodel/useChefGamesViewModel.ts`; `docs/harness/07-registro-de-mudancas.md`; `docs/harness/04-checklist-entrega.md`.
+- **Verificações:** `npm run check` — **PASSOU**; `npm test -- --runInBand --coverage` — **PASSOU**; `git diff --check` — **PASSOU**.
+- **Evidência:** resultados reais em 29/11/2026.
+- **Riscos e pendências:** suspeitas que dependem de validação física (cortes de conteúdo em telas pequenas; desempenho real; ciclo de vida do áudio em sessões prolongadas) não confirmadas; G1 aberto; sem push.
+
+### CHG-029 — Validação técnica final (dependências, Expo e exportações)
+
+- **Data:** 29/11/2026
+- **Escopo:** validação técnica antes da validação física. Executados: `git status` (limpo), `npm ls --depth=0` (íntegro), `npx expo install --check` (dependências atualizadas), `npx expo-doctor` (20/20), `npx expo export --platform android` (bundle 3.3MB OK), `npx expo export --platform web` (OK). Auditoria: `app.json` (package `br.edu.ifpi.fatiamatica`, sem permissões explícitas), `eas.json` (projectId definido), ausência de `expo-speech`/TTS/voz, ausência de segredos versionados, assets/caminhos válidos, `dist/` e `coverage/` ignorados e não versionados. Nenhuma dependência corrigida; `package.json`/`package-lock.json` inalterados nesta etapa.
+- **Rastreabilidade:** qualidade/entrega → validação técnica → T: comandos listados → EV: resultados. Validação física Android: **NÃO EXECUTADO**.
+- **Arquivos:** `docs/harness/07-registro-de-mudancas.md`; `docs/harness/04-checklist-entrega.md`.
+- **Verificações:** `npm run check` — **PASSOU**; `npm test -- --runInBand --coverage` — **PASSOU** (S 91.88%, B 80.03%, F 92.47%, L 93.87%); `git diff --check` — **PASSOU**; `git status` — limpo.
+- **Evidência:** resultados reais em 29/11/2026.
+- **Riscos e pendências:** exportação JS não equivale a APK/validação física; G1 aberto; sem push.
+
+### CHG-031 — Recuperação visual do Perfil/Oficina e IHC
+
+- **Data:** 30/11/2026
+- **Escopo:** comparar seletivamente com a referência `trabalho-final-pdm-ih - sem node_modules` (somente leitura) e recuperar a experiência visual da Oficina sem copiar arquivos antigos integralmente: banner de prévia (PizzaAvatar + Pizza SVG + nome/título + Cofre) mantendo `FlatList`; corrigir truncamento de "Estrelas por Mundo" (`SegmentedTabs` com 2 linhas e centralização); ajustar grade de conquistas (remover `flexBasis` conflitante com `numColumns`). Excluir a pasta de referência do `tsconfig` e do Git para não versioná-la. Crash da Oficina: sem logcat, não confirmado; não desabilitada. Sem alterar economia, arquitetura, identidade ou limiares.
+- **Rastreabilidade:** IHC/estabilidade → CHG-031 → T: `npm run check`, `npm test -- --runInBand --coverage`, `git diff --check` → EV: resultados. Validação física Android: **NÃO EXECUTADO**.
+- **Arquivos:** `src/view/shop.tsx`; `src/view/components/segmentedTabs.tsx`; `tsconfig.json`; `.gitignore`; `__tests__/components-mocked/shopAndProgressViewMocked.test.tsx`; `__tests__/integration/shopPurchaseFlow.test.tsx`; `__tests__/components/variants.test.tsx`.
+- **Verificações:** `npm run check` — **PASSOU**; `npm test -- --runInBand --coverage` — **PASSOU** (S 91.88%, B 80.00%, F 92.47%, L 93.87%); `git diff --check` — **PASSOU**.
+- **Evidência:** resultados reais em 30/11/2026.
+- **Riscos e pendências:** crash da Oficina depende de logcat; validação visual/Playwright e Expo Go pendentes (modelo sem suporte a imagem); G1 aberto; sem push.
+
+### CHG-032 — Reconstrução do Perfil com personalização integrada
+
+- **Data:** 30/11/2026
+- **Escopo:** reconstruir a tela Perfil integrando personalização (acessórios, sabores, títulos) ao próprio Perfil, reutilizando `useShopViewModel` e os Use Cases existentes (sem nova lógica de negócio). Mantidos `FlatList` (vertical para conquistas/mundos; horizontal para itens de personalização, eixos diferentes), MVVM, SOLID, Harness, persistência, economia e regras. Exibidos avatar ilustrado, prévia, nível/XP, saldo, conquistas, edição de nome e configurações. Sem emojis; ilustrações SVG existentes. Nenhum outro jogo alterado; sem novas funcionalidades fora do Perfil.
+- **Rastreabilidade:** IHC/entrega → CHG-032 → T: `npm run check`, `npm test -- --runInBand --coverage`, `git diff --check` → EV: resultados. Validação física/visual: **NÃO EXECUTADO**.
+- **Arquivos:** `src/view/progress.tsx`; `__tests__/components-mocked/shopAndProgressViewMocked.test.tsx`.
+- **Verificações:** `npm run check` — **PASSOU**; `npm test -- --runInBand --coverage` — **PASSOU** (S 91.92%, B 80.22%, F 92.50%, L 93.90%); `git diff --check` — **PASSOU**.
+- **Evidência:** resultados reais em 30/11/2026.
+- **Riscos e pendências:** aprovação visual do usuário pendente; validação em dispositivo/Playwright pendente; G1 aberto; sem push.
+
+### CHG-033 — Centralização dos ícones de conquistas
+
+- **Data:** 30/11/2026
+- **Escopo:** corrigir o alinhamento interno dos ícones de conquistas em `src/view/progress.tsx`. O container interno passou a centralizar nos dois eixos (`alignItems:"center"`, `justifyContent:"center"`); o texto ganhou `textAlign/textAlignVertical:"center"`, `includeFontPadding:false` e `lineHeight` coerente. Como não é possível confirmar visualmente por este modelo, os caracteres tipográficos ★/? foram substituídos por ícones SVG (viewBox 24×24, 16×16) com centralização geométrica, nos estados desbloqueado (estrela) e bloqueado (interrogação). Grade, cartões, textos e dimensões inalterados. Teste adaptado para acessibilidade (rótulo do ícone) sem enfraquecer.
+- **Rastreabilidade:** IHC → CHG-033 → T: `npm run check`, `npm test -- --runInBand --coverage`, `git diff --check` → EV: resultados. Confirmação visual: **PENDENTE** (modelo sem suporte a imagem).
+- **Arquivos:** `src/view/progress.tsx`; `__tests__/components-mocked/shopAndProgressViewMocked.test.tsx`.
+- **Verificações:** `npm run check` — **PASSOU**; `npm test -- --runInBand --coverage` — **PASSOU** (S 91.92%, B 80.22%, F 92.50%, L 93.90%); `git diff --check` — **PASSOU**.
+- **Evidência:** resultados reais em 30/11/2026.
+- **Riscos e pendências:** confirmação visual pendente; G1 aberto; sem push.
+
+### CHG-034 — Hierarquia textual e IHC (Perfil/Home/abas)
+
+- **Data:** 30/11/2026
+- **Escopo:** eliminar concatenação de indicadores distintos. Perfil: herói com nome em destaque, título em linha própria, chip "Nível X", chip de estrelas com ícone SVG + contador, e XP em barra; removida a string "Chef · Nível 4 · 1/30 estrelas". Home: `titleMeta` passou a exibir apenas o título, com chips separados de nível e estrelas (SVG + contador). Abas: `adjustsFontSizeToFit`/`minimumFontScale` e 1 linha para corrigir quebra de "Acessórios" e truncamento de "Estrelas por Mundo". Personalização: nomes completos dos itens (sem truncar). Diretrizes IHC registradas em `docs/harness/04-views-e-design-system.md`. Sem alterar regras/negócio/economia/navegação.
+- **Rastreabilidade:** IHC → CHG-034 → T: `npm run check`, `npm test -- --runInBand --coverage`, `git diff --check` → EV: resultados. Confirmação visual: **PENDENTE**.
+- **Arquivos:** `src/view/progress.tsx`; `src/view/home.tsx`; `src/view/components/segmentedTabs.tsx`; `__tests__/integration/pizzaRoundTripFlow.test.tsx`; `__tests__/integration/chefProfileAndResetFlow.test.tsx`; `docs/harness/04-views-e-design-system.md`.
+- **Verificações:** `npm run check` — **PASSOU**; `npm test -- --runInBand --coverage` — **PASSOU** (S 91.83%, B 80.22%, F 92.37%, L 93.79%); `git diff --check` — **PASSOU**.
+- **Evidência:** resultados reais em 30/11/2026.
+- **Riscos e pendências:** confirmação visual pendente; outras telas com concatenação (ex.: VictoryCard "Turno Concluído · Nome") permanecem para etapa posterior; G1 aberto; sem push.
+
+### CHG-035 — Conclusão da auditoria de concatenação (VictoryCard, Aventura, jogos)
+
+- **Data:** 30/11/2026
+- **Escopo:** concluir a separação de informações concatenadas nas demais telas. `stageProgress` (VictoryCard): "Turno Concluído" e nome do chef em linhas próprias; bônus "+25 XP" e "Estrelas salvas no seu mapa" separados. `AdventureVictoryCard`: idem. `chefGameBoard`: "Corações" e "Fases" separados. `memory`: "Pares" e "Jogadas" separados. `feedback`: "+X XP" e "+10 Q" em linha de recompensas. `AdventureUnitBanner`: unidade e progresso separados. Ícones de conquistas mantidos em SVG com centralização geométrica (CHG-033). Sem alterar textos matemáticos, regras, funcionalidades ou identidade; fontes legíveis; tokens do design system.
+- **Rastreabilidade:** IHC → CHG-035 → T: `npm run check`, `npm test -- --runInBand --coverage`, `git diff --check` → EV: resultados. Confirmação visual: **PENDENTE**.
+- **Arquivos:** `src/view/components/stageProgress.tsx`; `src/view/components/adventure/AdventureVictoryCard.tsx`; `src/view/components/adventure/AdventureUnitBanner.tsx`; `src/view/components/chefGameBoard.tsx`; `src/view/components/feedback.tsx`; `src/view/memory.tsx`; testes ajustados.
+- **Verificações:** `npm run check` — **PASSOU**; `npm test -- --runInBand --coverage` — **PASSOU** (S 91.83%, B 80.22%, F 92.37%, L 93.79%); `git diff --check` — **PASSOU**.
+- **Evidência:** resultados reais em 30/11/2026.
+- **Riscos e pendências:** confirmação visual pendente; G1 aberto; sem push.
+
+### CHG-036 — Refinamento visual do cartão da Aventura
+
+- **Data:** 30/11/2026
+- **Escopo:** corrigir a inconsistência do cartão principal da Aventura (`AdventureHeroCard`): fundo passou de `hudBg` (marrom escuro) para tokens claros (`surface`/`outlineVariant`), alinhado ao Perfil/Mapa; "Trilha da Pizzaria" e "6º Ano" em linhas independentes; indicadores de Fases, Estrelas (SVG + contador) e Progresso com rótulos próprios; barra de progresso e botão laranja mantidos; cabeçalho/nav escuros preservados. Sem alterar mecânicas, trilha, unidades ou progressão.
+- **Rastreabilidade:** IHC → CHG-036 → T: `npm run check`, `npm test -- --runInBand --coverage`, `git diff --check` → EV: resultados. Confirmação visual: **PENDENTE**.
+- **Arquivos:** `src/view/components/adventure/AdventureHeroCard.tsx`.
+- **Verificações:** `npm run check` — **PASSOU**; `npm test -- --runInBand --coverage` — **PASSOU** (S 91.83%, B 80.22%, F 92.37%, L 93.79%); `git diff --check` — **PASSOU**.
+- **Evidência:** resultados reais em 30/11/2026.
+- **Riscos e pendências:** confirmação visual pendente; G1 aberto; sem push.
+
+### CHG-037 — Refinamento tipográfico, composição e linguagem lúdica
+
+- **Data:** 30/11/2026
+- **Escopo:** padronizar hierarquia tipográfica com tokens `theme.type` (screenTitle 24, sectionTitle 20, playerName 22, subtitle 16, body 16, indicator 20, label 13, button 18). Perfil: consolidar classificação no cartão principal (nome/título/nível/estrelas/acertos/XP em barra única), removendo a seção repetida de nível/XP; reduzir altura. Aventura: indicadores em 3 colunas alinhadas (rótulo+valor) sem cápsulas; CTA separa "Continuar" do nome da fase; removido "6º Ano" do cartão. Diretrizes registradas em `04-views-e-design-system.md`. Sem alterar regras/mecânicas/currículo/BNCC/enunciados; 335 testes e cobertura preservados.
+- **Rastreabilidade:** IHC → CHG-037 → T: `npm run check`, `npm test -- --runInBand --coverage`, `npx expo-doctor`, `git diff --check` → EV: resultados. Confirmação visual: **PENDENTE**.
+- **Arquivos:** `src/view/theme.ts`; `src/view/progress.tsx`; `src/view/components/adventure/AdventureHeroCard.tsx`; `docs/harness/04-views-e-design-system.md`.
+- **Verificações:** `npm run check` — **PASSOU**; `npm test -- --runInBand --coverage` — **PASSOU** (S 91.83%, B 80.25%, F 92.37%, L 93.79%); `expo-doctor` — **PASSOU**; `git diff --check` — **PASSOU**.
+- **Evidência:** resultados reais em 30/11/2026.
+- **Riscos e pendências:** confirmação visual pendente (modelo sem imagem); G1 aberto; sem push.
+
+### CHG-038 — Responsividade do Perfil e onboarding
+
+- **Data:** 30/11/2026
+- **Escopo:** corrigir regressão de layout do Perfil (indicador "acertos" ultrapassando o cartão). Estrutura: linha 1 avatar+nome+título; linha 2 três indicadores (nível/estrelas/acertos) com ícone+valor+rótulo, distribuídos por `flex:1` sem cápsulas; linha 3 barra de XP de largura total com rótulo e contador. Onboarding em 3 etapas (boas-vindas, nome com padrão Chef, tutorial de pizza 2/4) com persistência via `PlayerProfile.onboardingCompleted` e `completeOnboarding`; usuários existentes mantêm dados e não repetem; opção de pular; sem cadastro; efeitos sonoros existentes. Testes de onboarding adicionados; 340 testes.
+- **Rastreabilidade:** IHC/onboarding → CHG-038 → T: `npm run check`, `npm test -- --runInBand --coverage`, `expo-doctor`, `git diff --check` → EV: resultados. Confirmação visual: **PENDENTE**.
+- **Arquivos:** `src/view/progress.tsx`; `src/view/index.tsx`; `src/viewmodel/useWelcomeViewModel.ts`; `src/model/entities/progress.ts`; `src/usecase/iProgressUseCases.ts`; `src/usecase/progressUseCases.ts`; `__tests__/components/onboarding.test.tsx`; `__tests__/components-mocked/homeAndWelcomeViewMocked.test.tsx`; `__tests__/components-mocked/shopAndProgressViewMocked.test.tsx`; `__tests__/integration/*`.
+- **Verificações:** `npm run check` — **PASSOU**; `npm test -- --runInBand --coverage` — **PASSOU** (S 91.11%, B 80.10%, F 90.95%, L 93.02%); `expo-doctor` — **PASSOU**; `git diff --check` — **PASSOU**.
+- **Evidência:** resultados reais em 30/11/2026.
+- **Riscos e pendências:** confirmação visual pendente; G1 aberto; sem push.
+
+### CHG-039 — Remoção do botão Oficina e checklist funcional
+
+- **Data:** 30/11/2026
+- **Escopo:** crash da Oficina (abre `/shop`) bloqueia a entrega; causa raiz **NÃO DETERMINADA** por código (sem logcat). Como a personalização já está integrada ao Perfil, removido o botão redundante "Oficina" do rodapé do Perfil (dependências verificadas; aquisição/equipamento preservados na personalização). Não é correção paliativa: a rota `/shop` permanece e o crash nativo não foi comprovado como resolvido. Adicionado checklist de validação funcional no harness e teste de regressão (Perfil sem botão Oficina). Auditoria preventiva: sem novas exceções comprovadas; guards de montagem já aplicados em cozinha/chef games.
+- **Rastreabilidade:** estabilidade/crash → CHG-039 → T: `npm run check`, `npm test -- --runInBand --coverage`, `expo-doctor`, `git diff --check` → EV: resultados. Validação física/logcat: **NÃO EXECUTADO**.
+- **Arquivos:** `src/view/progress.tsx`; `__tests__/components-mocked/shopAndProgressViewMocked.test.tsx`; `docs/harness/04-checklist-entrega.md`; `docs/harness/07-registro-de-mudancas.md`.
+- **Verificações:** `npm run check` — **PASSOU**; `npm test -- --runInBand --coverage` — **PASSOU** (S 91.06%, B 80.10%, F 91.07%, L 92.96%); `expo-doctor` — **PASSOU**; `git diff --check` — **PASSOU**.
+- **Evidência:** resultados reais em 30/11/2026.
+- **Riscos e pendências:** crash nativo da Oficina **NÃO CONFIRMADO** como resolvido; requer logcat; G1 aberto; sem push.
+
+### CHG-040 — Correções funcionais finais e limpeza
+
+- **Data:** 30/11/2026
+- **Escopo:** (1) Removido botão "Bancada" do Perfil (handlers/imports não necessários; "Como jogar?" e "Zerar progresso" preservados). (2) Desafio Final da Aventura: nó "Chef Supremo" agora usa `/lesson/chef-supremo` (não `/arcade`), com banco de questões próprio reutilizando a infraestrutura de lições (XP/estrelas/feedback/conclusão/retorno à trilha; sem recompensas duplicadas; Duelo Relâmpago independente). (3) Nome do app: `app.json` contém "FatiaMática"; configuração resolvida do Expo consistente; launcher Android depende do APK (pendência). (4) Crash da Oficina: removido também o atalho "Personalizar avatar" do cabeçalho (último caminho para `/shop`); causa raiz nativa **NÃO DETERMINADA** (sem logcat), pendência mantida. (5) Auditoria preventiva e checklist funcional; testes de regressão (Perfil sem Bancada/Oficina; desafio final; onboarding existente).
+- **Rastreabilidade:** funcional/estabilidade → CHG-040 → T: `npm run check`, `npm test -- --runInBand --coverage`, `npm ls`, `expo install --check`, `expo-doctor`, `expo export` Android/Web, `git diff --check` → EV: resultados. Validação física/logcat: **NÃO EXECUTADO**.
+- **Arquivos:** `src/view/progress.tsx`; `src/view/components/screen.tsx`; `src/model/entities/curriculum.ts`; `src/model/entities/lessonGenerator.ts`; `__tests__/components-mocked/shopAndProgressViewMocked.test.tsx`; `__tests__/integration/finalLesson.test.ts`; `__tests__/hooks/welcomeOnboarding.test.ts`; `__tests__/components/variants.test.tsx`; `__tests__/components/minigames/minigameArtwork.test.tsx`.
+- **Verificações:** `npm run check` — **PASSOU**; `npm test -- --runInBand --coverage` — **PASSOU** (S 91.18%, B 80.10%, F 91.43%, L 93.15%); `npm ls` — **PASSOU**; `expo install --check` — **PASSOU**; `expo-doctor` — **PASSOU**; export Android/Web — **PASSOU**; `git diff --check` — **PASSOU**.
+- **Evidência:** resultados reais em 30/11/2026.
+- **Riscos e pendências:** crash nativo da Oficina **NÃO CONFIRMADO** (logcat pendente); nome no launcher depende do APK; G1 aberto; sem push.
+
+### CHG-041 — Correções da validação física Android
+
+- **Data:** 30/11/2026
+- **Escopo:** (1) "Estrelas por Mundo": endurecido o acesso a `worldStars` (dados legados/nulos não quebram); teste de regressão com dados legados. Crash nativo **NÃO CONFIRMADO** sem logcat (pendência). (2) Lições da Aventura: conteúdo em `FlatList` multi-item (prompt/visual/alternativas/feedback) com rodapé de ação acessível por rolagem; sem ScrollView; Safe Area via Screen. (3) Onboarding em 4 etapas (boas-vindas, nome, tutorial das 4 abas, "Vamos jogar!"), persistência `onboardingCompleted`, jogadores existentes não repetem; "Como jogar?" mantido. (4) Fração vertical (`FractionValue`) no indicador de fases com rótulo acessível "X de Y fases concluídas". Auditoria preventiva: sem novas exceções comprovadas.
+- **Rastreabilidade:** IHC/estabilidade → CHG-041 → T: `npm run check`, `npm test -- --runInBand --coverage`, `npm ls`, `expo install --check`, `expo-doctor`, exports Android/Web, `git diff --check` → EV: resultados. Validação física/logcat: **NÃO EXECUTADO**.
+- **Arquivos:** `src/view/lesson/[id].tsx`; `src/view/components/adventure/FractionValue.tsx`; `src/view/components/adventure/AdventureHeroCard.tsx`; `src/view/progress.tsx`; `src/view/index.tsx`; `src/viewmodel/useWelcomeViewModel.ts`; testes associados.
+- **Verificações:** `npm run check` — **PASSOU**; `npm test -- --runInBand --coverage` — **PASSOU** (S 91.22%, B 80.23%, F 91.68%, L 93.16%); `npm ls` — **PASSOU**; `expo install --check` — **PASSOU**; `expo-doctor` — **PASSOU**; exports — **PASSOU**; `git diff --check` — **PASSOU**.
+- **Evidência:** resultados reais em 30/11/2026.
+- **Riscos e pendências:** crash "Estrelas por Mundo" **NÃO CONFIRMADO** (logcat pendente); nome no launcher depende do APK; G1 aberto; sem push.
+
+### CHG-042 — Crash da FlatList e onboarding definitivo
+
+- **Data:** 30/11/2026
+- **Escopo:** (1) Crash "Estrelas por Mundo": causa real `Invariant Violation: columnWrapperStyle not supported for single column lists` — `columnWrapperStyle` era aplicado com `numColumns=1`. Corrigido condicionando `columnWrapperStyle` a `numColumns > 1` em progress, shop, home, memory e quantity; `key` já inclui colunas (remontagem). (2) Onboarding reformulado em 7 etapas (boas-vindas, nome, mapa, arcade, aventura, perfil, tudo pronto) com layout compartilhado, indicador de progresso, botões inferiores, voltar, pular e Safe Area; "Como jogar?" abre o tutorial (`/?tutorial=1`) sem pedir nome; jogadores existentes não repetem. (3) Auditoria de FlatLists: sem `columnWrapperStyle` em coluna única; sem `numColumns` com `horizontal`; sem listas aninhadas na mesma direção. Crash da Oficina: sem evidência de causa compartilhada.
+- **Rastreabilidade:** crash/IHC → CHG-042 → T: `npm run check`, `npm test -- --runInBand --coverage`, `npm ls`, `expo install --check`, `expo-doctor`, exports Android/Web, `git diff --check` → EV: resultados. Validação física/visual: **NÃO EXECUTADO**.
+- **Arquivos:** `src/view/progress.tsx`; `src/view/shop.tsx`; `src/view/home.tsx`; `src/view/memory.tsx`; `src/view/quantity.tsx`; `src/view/index.tsx`; `src/viewmodel/useWelcomeViewModel.ts`; testes associados.
+- **Verificações:** `npm run check` — **PASSOU**; `npm test -- --runInBand --coverage` — **PASSOU** (S 91.06%, B 80.16%, F 91.34%, L 93.05%); `npm ls` — **PASSOU**; `expo install --check` — **PASSOU**; `expo-doctor` — **PASSOU**; exports — **PASSOU**; `git diff --check` — **PASSOU**.
+- **Evidência:** resultados reais em 30/11/2026.
+- **Riscos e pendências:** validação visual/Playwright **NÃO EXECUTADO**; crash da Oficina **NÃO CONFIRMADO**; G1 aberto; sem push.
+
+### CHG-043 — Estabilidade, acessibilidade e consistência
+
+- **Data:** 30/11/2026
+- **Escopo:** (1) Onboarding: removida a tela antiga (jogador existente vai direto ao Mapa via `router.replace`), estado explícito de `loading`, "Pular" nome usa Chef e avança (não conclui), tutorial `/?tutorial=1` começa no Mapa e retorna ao Perfil, 7 etapas com visuais (MinigameArtwork/PizzaAvatar), indicador de progresso, voltar/pular. (2) Perfil: removida a listagem "Estrelas por Mundo" (dados `worldStars` preservados; estrelas no Mapa); "Zerar progresso" movido para Configurações com confirmação; XP separado. (3) Memória: colunas por quantidade (6→3, 12/16→4), tamanho de carta calculado por largura, rolagem habilitada. (4) Navegação: `handleNavigate` ignora rota já ativa. (5) Auditoria de dois cliques e acessibilidade documentadas. Desempenho: **NÃO MEDIDO** (sem dispositivo).
+- **Rastreabilidade:** estabilidade/IHC → CHG-043 → T: `npm run check`, `npm test -- --runInBand --coverage`, `npm ls`, `expo install --check`, `expo-doctor`, exports, `git diff --check` → EV: resultados. Validação física/visual: **NÃO EXECUTADO**.
+- **Arquivos:** `src/view/index.tsx`; `src/viewmodel/useWelcomeViewModel.ts`; `src/view/progress.tsx`; `src/view/memory.tsx`; testes associados.
+- **Verificações:** `npm run check` — **PASSOU**; `npm test -- --runInBand --coverage` — **PASSOU** (S 90.75%, B 79.66%, F 90.82%, L 92.73%); `npm ls` — **PASSOU**; `expo install --check` — **PASSOU**; `expo-doctor` — **PASSOU**; exports — **PASSOU**; `git diff --check` — **PASSOU**.
+- **Evidência:** resultados reais em 30/11/2026.
+- **Riscos e pendências:** **Branches 79.66% < 80% (FALHOU)**; desempenho não medido; validação visual/Playwright **NÃO EXECUTADO**; G1 aberto; sem push.
+
+### CHG-043 (complemento) — Cobertura e Memória
+
+- **Data:** 30/11/2026
+- **Escopo:** Memória com tamanho calculado por largura E altura (linhas por quantidade), `scrollEnabled=false`; testes de tela, onboarding (fluxo, tutorial, skip, nome) e variantes. Cobertura final: S 91.66%, B 79.93%, F 92.63%, L 93.63%. **Branches 79.93% < 80% (FALHOU)**. Demais verificações PASSOU; desempenho/visual NÃO EXECUTADO.
+
+### CHG-043 (encerramento) — Divergência e cobertura
+
+- **Data:** 30/11/2026
+- **Escopo:** confirmado 81 suítes / 373 testes (o "32" foi typo; `jest --listTests` = 81). Cobertura final: S 91.66%, B 79.89%, F 92.63%, L 93.63%. **Branches 79.89% < 80% (FALHOU)**. Sem exclusões; testes reais. G1 NÃO EXECUTADO; desempenho NÃO MEDIDO.
+
+### CHG-043 (branches) — Números absolutos
+
+- **Data:** 30/11/2026
+- **Escopo:** total de branches 2597; cobertos ~2050 (78,93%); meta 80,5% exigiria 2091 (16 adicionais). Adicionados testes reais (activityUseCases zero, sandbox, variants). **Branches 78,93% < 80% (FALHOU)**. 366 testes / 81 suítes PASSOU; `npm run check` PASSOU. G1 NÃO EXECUTADO; desempenho NÃO MEDIDO.
+
+### CHG-043 (recuperação) — Resultado
+
+- **Data:** 30/11/2026
+- **Escopo:** SandboxScreen restaurada (9 testes); adicionados lesson retry, progress reset. Total branches 2597, cobertos 2076 (79,94%), não cobertos 521; necessário +2 para 80%, +15 para 80,5%. **Branches 79,94% < 80% (FALHOU)**. 377 testes / 82 suítes PASSOU; `npm run check` PASSOU; doctor/exports PASSOU. G1 NÃO EXECUTADO.
+
+### CHG-043 (meta) — Branches ≥ 80%
+
+- **Data:** 30/11/2026
+- **Escopo:** novo arquivo `__tests__/unit/coverageBranches.test.ts` cobrindo ramos de `generator` (memory especial, monster/pizza acima do pool) e `activityUseCases.getCurriculumProgress` (arcade por estrelas/highscore). Branches: total 2597, cobertos 2078 (80,02%), não cobertos 519; +13 para 80,5%. 379 testes / 83 suítes PASSOU; `npm run check` PASSOU; doctor/exports PASSOU. G1 NÃO EXECUTADO.
+
+### CHG-043 (responsividade) — Perfil/Arcade/Personalização/Aventura
+
+- **Data:** 30/11/2026
+- **Escopo:** Perfil com hero responsivo (flexWrap, minWidth 0) em 3 linhas; `SegmentedTabs` com padding menor e `minimumFontScale` 0,6 (Fácil/Médio/Difícil/Treino e Acessórios/Sabores/Títulos sem reticências); Aventura "2 de 43" e contadores "X de Y" (Perfil/estrelas/conquistas), preservando frações matemáticas. 379 testes / 83 suítes PASSOU; cobertura S 91,75/B 80,01/F 92,76/L 93,70; check/doctor/exports PASSOU. G1 NÃO EXECUTADO.
+
+### CHG-043 (alinhamento) — Indicadores da Aventura
+
+- **Data:** 30/11/2026
+- **Escopo:** `AdventureHeroCard` com 3 colunas `flex:1`, `alignItems:center`, títulos/valores `textAlign:center`, ícone de estrela + valor centralizados, `minHeight` iguais para títulos/valores e remoção de assimetrias; "2 de 43" preservado. 379 testes / 83 suítes PASSOU; cobertura inalterada (B 80,01%); check PASSOU. G1 NÃO EXECUTADO.
+
+### CHG-043 (encerramento) — Prontidão para PR
+
+- **Data:** 30/11/2026
+- **Escopo:** responsável confirmou testes físicos satisfatórios no Expo Go (evidência humana). G1: **parcialmente atendido** (validação física/UX confirmada pelo responsável; pendente aprovação formal de wireframes/revisão da equipe — não marcado como concluído artificialmente). Verificações: `npm run check` PASSOU; 83 suítes/379 testes PASSOU; cobertura S 91,75/B 80,01/F 92,76/L 93,70; `npm ls`/install/doctor PASSOU; exports Android/Web PASSOU; `git diff --check` PASSOU; `origin/main...HEAD` = 0 atrás / 66 à frente; 189 arquivos. README atualizado. Sem push/PR.
+
+### CHG-043 (padronização pt-BR) — Reescrita de mensagens
+
+- **Data:** 30/11/2026
+- **Escopo:** 67 commits exclusivos reescritos com `git filter-branch --msg-filter` (somente mensagens; autores/datas/conteúdo/topologia preservados). Backup: `backup/v2-antes-padronizacao-portugues` (HEAD antigo `e03a4bd`). `git diff backup..HEAD` vazio (conteúdo idêntico). 379 testes / 83 suítes PASSOU; cobertura S 91,75/B 80,01/F 92,76/L 93,70; check/ci/ls/install/doctor/exports PASSOU. G1 NÃO EXECUTADO.
+
+### CHG-044 (Etapa A) — Simplificação visual: Perfil, Mapa, Aventura
+
+- **Data:** 30/11/2026
+- **Escopo:** Perfil com `section` transparente (sem fundo/borda) para reduzir caixas; Mapa com bordas internas 2/4→2 (hero/world) mantendo cards interativos; Aventura preservada (trilha/indicadores). Sem remover funcionalidades; FlatList/MVVM/economia/progressão intactos. 379 testes / 83 suítes PASSOU; cobertura S 91,75/B 80,01/F 92,76/L 93,70; check PASSOU. G1 NÃO EXECUTADO. Etapa B pendente de autorização.
+
+### CHG-044 (Etapa A complemento) — Remoção de superfícies
+
+- **Data:** 30/11/2026
+- **Escopo:** Perfil/Mapa/Aventura com herói/cartão **transparentes** (sem fundo/borda) — elimina caixas aninhadas; marrom-escuro restrito à barra inferior; indicadores e "2 de 43" preservados; evidências Playwright 6 resoluções (18 capturas, rotas/elementos confirmados) em ZIP não versionado. 379 testes / 83 suítes PASSOU; cobertura S 91,75/B 80,01/F 92,76/L 93,70; check PASSOU. G1 NÃO EXECUTADO. Etapa B não iniciada.
+
+### CHG-044 (Etapa A v2) — Cabeçalho claro e simplificação
+
+- **Data:** 30/11/2026
+- **Escopo:** `screen.tsx` cabeçalho **claro** (canvas) com textos/ícones escuros; marrom-escuro só na navegação inferior (verificado topDark=0). Mapa sem classificação/nível/estrelas/XP globais (só saudação+queijos+estações). Aventura com banner de unidade claro. Perfil mantém 3 linhas; **pendência**: 3 elementos interativos fora da viewport em ≤412 (corte horizontal). Evidências v2 (18 capturas) em ZIP não versionado. 379 testes PASSOU; cobertura S 91,75/B 80,01/F 92,76/L 93,70. G1 NÃO EXECUTADO.
+
+### CHG-044 (C1) — Pizza/Monstrinho sem slider/presets
+
+- **Data:** 30/11/2026
+- **Escopo:** novo `PizzaCutControl` (−/quantidade/+), removendo slider/presets/input; usado em `pizza.tsx` e `monster.tsx`; "Limpar fatias"→"Reiniciar"; comanda clara; seleção por toque preservada. Testes adaptados (pizzaRoundTripFlow, pizzaViewMocked) + `pizzaCutControl.test`. 380 testes / 84 suítes PASSOU; cobertura S 91,77/B 79,96/F 92,82/L 93,71 — **Branches < 80% (FALHOU)**. G1 NÃO EXECUTADO. C2 não iniciada.
+
+### CHG-044 — Validação visual C1 (Monte a Pizza / Monstrinho)
+
+- **Data:** 30/11/2026
+- **Escopo:** Playwright 6 resoluções (320×568 … 1440×900) para `/pizza` e `/monster`, 12 capturas, rotas e elementos confirmados (todos PASSOU), sem erros de pageerror. ZIP não versionado `FatiaMatica-CHG044-C1-Evidencias.zip`. `expo-doctor` 20/20; export Android/Web PASSOU; `git diff --check` PASSOU. 384 testes / 88 suítes preservados; cobertura S 91,77/B 80,31/F 92,82/L 93,71. G1 NÃO EXECUTADO. C2 não iniciada.
+
+### CHG-044 (continuidade) — Configurações claras no Perfil e fluxo acessível de pizza
+
+- **Data:** 01/12/2026
+- **Escopo:** botão de Configurações no cabeçalho do Perfil trocou superfície e contorno escuros por tokens dourados claros; ícone usa `goldInk`, alvo preservado em 48 dp, rótulo acessível e estado pressionado. Teste de regressão confirma acionamento. Atualizados testes antigos para refletir o comportamento atual: desafios que não permitem mudar cortes não exibem o controle; o fluxo integrado seleciona as fatias pelos checkboxes acessíveis. Capturas web da tela Perfil com configurações fechadas/abertas em 390×844, salvas no diretório de evidências da sessão. A captura confirma pendência visual distinta: métricas do hero do Perfil continuam comprimidas/cortadas em viewport estreita.
+- **Verificações:** `npm run check` — **PASSOU** (arquitetura, ausência de `ScrollView` e TypeScript); `python3 scripts/check_harness.py` — **PASSOU** (verificação documental/estrutural); `npm test -- --coverage --no-cache --silent` — **PASSOU** (88 suítes, 387 testes; statements 91,80%, branches 80,40%, functions 92,86%, lines 93,73%); `git diff --check` — **PASSOU**; captura Playwright web em 390×844 — **PASSOU**. Expo Doctor, Android físico e TalkBack — **NÃO EXECUTADOS**.
+- **Limites:** nenhuma configuração ou regra pedagógica/econômica foi alterada. Sugestões de game feel para outras telas não foram implementadas nem validadas nesta continuidade.
+
+### CHG-044 (continuidade) — Fatias roláveis sem controles de corte
+
+- **Data:** 01/12/2026
+- **Escopo:** removidos os controles `+`/`−` de Monte a Pizza; a faixa horizontal de caixas acessíveis permanece e agora orienta: “Deslize para o lado e toque nas fatias para selecionar.” Os pedidos são gerados com a pizza pré-dividida pelo denominador solicitado, incluindo 5/8; os desafios gerados deixam de oferecer alteração de cortes. Instruções dos pedidos atualizadas para descrever essa divisão fixa.
+- **Verificações:** `npm run check` — **PASSOU**; `python3 scripts/check_harness.py` — **PASSOU**; testes direcionados — **PASSOU** (4 suítes, 17 testes); `npm test -- --coverage --no-cache --silent` — primeira execução **FALHOU** por timeout de 5 s em `ticketsAndCoupons.test.tsx` durante execução concorrente; repetição sem processos concorrentes **PASSOU** (88 suítes, 387 testes; statements 91,84%, branches 80,28%, functions 92,96%, lines 93,72%); `git diff --check` — **PASSOU**; capturas web 320×568 e 390×844 — **PASSOU** (dica visível, lista rolável, sem `+`/`−`).
+- **Limite:** a escolha de pré-dividir a pizza foi confirmada pelo responsável. Este fluxo não altera os desafios de Monstrinho Comilão. Android físico e TalkBack — **NÃO EXECUTADOS**.
+
+### CHG-045 — Finalização da simplificação do Harness
+
+- **Data:** 01/12/2026
+- **Escopo:** simplificada a governança para manter o Harness acadêmico baseado em instruções, conhecimento, receitas, verificadores e hooks; removido o fluxo administrativo por fases e autorização. Mantidos MVVM, SOLID, DI, Design System, acessibilidade, privacidade, matriz BNCC, testes e revisão de código. Não houve mudança no aplicativo.
+- **Rastreabilidade:** RNF07 (arquitetura e auditoria automatizada); demais RF/UC/CA/T: N/A — alteração de governança, sem mudança do aplicativo.
+- **Arquivos:** instruções `AGENTS.md`/`.github/copilot-instructions.md`; configuração `harness.config.json`; estado do projeto; documentação Harness, engenharia, Design System, propostas visuais, publicação e histórico; skills; `scripts/check_harness.py`; checklist e este registro. O protótipo foi renomeado para `docs/design-proposta/prototipos.html`.
+- **Verificações:** `python3 scripts/check_harness.py` — PASSOU (documentação/estrutura; não valida UI, IHC, matemática, BNCC, TalkBack ou Android); `npm run check` — PASSOU (arquitetura, ScrollView e `tsc --noEmit`); `npm test -- --coverage --no-cache` — PASSOU (88 suítes, 384 testes; statements 91,77%, branches 80,27%, functions 92,82%, lines 93,71%); `python3 -m json.tool harness.config.json` — PASSOU; scanner Python inline de links locais — PASSOU (0 quebrados); testes negativos temporários de `check_harness.py`, `check-arquitetura.mjs` e `check-scrollview.mjs` — PASSOU (os três detectaram a fixture inválida, removida em seguida); `git diff --check` — PASSOU.
+- **Evidência:** comparação com o PDF e decisão anterior preservadas em `docs/historico/decisao-governanca-anterior.md`; comandos e resultados registrados neste CHG. Logs ou capturas persistentes: NÃO EXECUTADOS.
+- **Riscos e pendências:** revisão de código, evidências observáveis e decisões humanas de alto impacto continuam relevantes e não são substituídas por testes. Android físico, TalkBack e validação pedagógica permanecem não comprovados até execução e registro.
+
+### CHG-046 — Carregamento estável da Aventura
+
+- **Data:** 01/12/2026
+- **Escopo:** impedir que a trilha seja exibida usando o perfil padrão antes da leitura do progresso salvo. Durante o carregamento, a tela apresenta uma mensagem acessível sem mostrar fases, saldo ou cabeçalho dependentes do perfil; após a leitura, mostra o estado carregado. Erros de carregamento exibidos pelo ViewModel não revelam a trilha provisória. Progresso, regras e navegação não foram alterados.
+- **Rastreabilidade:** BNCC e RF/UC/CA de conteúdo — N/A (correção de apresentação de estado, sem mudança pedagógica ou funcional); RNF de acessibilidade e arquitetura MVVM preservados.
+- **Arquivos:** View — `src/view/adventure.tsx`; teste — `__tests__/components-mocked/adventureViewMocked.test.tsx`; Harness — este registro e `docs/harness/04-checklist-entrega.md`.
+- **Verificações:** `npm run check` — **PASSOU**; `npx jest __tests__/components-mocked/adventureViewMocked.test.tsx --runInBand --no-cache` — primeira execução **FALHOU** porque o estado de acessibilidade do indicador ainda não estava marcado como acessível; após a correção, repetição **PASSOU** (1 suíte, 1 teste); `npm test -- --coverage --no-cache --silent` — **PASSOU** (89 suítes, 388 testes; statements 91,84%, branches 80,28%, functions 92,96%, lines 93,72%); `python3 scripts/check_harness.py` — **PASSOU**; `git diff --check` — **PASSOU**.
+- **Evidência:** teste de regressão da View verifica que o carregamento oculta trilha e saldo provisórios, que o estado carregado apresenta a trilha e que um erro não revela progresso padrão. Captura visual, Android físico e TalkBack — **NÃO EXECUTADOS**.
+- **Riscos e pendências:** a validação do comportamento em aparelho físico e com TalkBack continua pendente; os testes automatizados verificam apenas a renderização condicional.
+
+### CHG-047 — Padronização do nome no cabeçalho
+
+- **Data:** 01/12/2026
+- **Escopo:** corrigir a grafia visível e o rótulo acessível da marca no cabeçalho compartilhado para “Fatiamática”. O nome de exibição do Expo, o identificador do pacote e demais textos não foram alterados.
+- **Rastreabilidade:** BNCC e RF/UC/CA — N/A (correção textual de identidade no cabeçalho; sem mudança de conteúdo pedagógico ou comportamento).
+- **Arquivos:** View/componentes — `src/view/components/screen.tsx`; teste — `__tests__/components/screenAndStage.test.tsx`; Design System — `docs/design-system/04-componentes/cabecalho-app.md`; Harness — este registro e `docs/harness/04-checklist-entrega.md`.
+- **Verificações:** `npx jest __tests__/components/screenAndStage.test.tsx --runInBand --no-cache` — **PASSOU** (1 suíte, 5 testes; o teste existente emite avisos `act(...)` ao alterar `Dimensions`); `npm run check` — **PASSOU**; `python3 scripts/check_harness.py` — **PASSOU**; `git diff --check` — **PASSOU**; suíte completa — **NÃO EXECUTADA**.
+- **Evidência:** expectativa automatizada confirma a grafia “Fatiamática” no cabeçalho. Captura visual, Android físico e TalkBack — **NÃO EXECUTADOS**.
+- **Riscos e pendências:** verificar a apresentação em dispositivo físico permanece fora desta validação automatizada.
+
+### CHG-048 — Entrega lúdica e resposta da Memória
+
+- **Data:** 01/12/2026
+- **Escopo:** Monte a Pizza substitui o título numerado da comanda por “Vamos preparar!” e, após um acerto perfeito, apresenta o Fatinho levando a pizza; solicita paisagem temporariamente quando suportada e restaura retrato ao concluir ou sair. Em Web ou plataforma sem suporte, mantém a orientação atual e apresenta uma instrução alternativa. Memória das Fatias usa cartas quadradas dimensionadas para a grade; bloqueia entradas durante a resolução de um par incorreto e reduz a pausa de 850 ms para 600 ms. Regras matemáticas, recompensas e progresso foram preservados.
+- **Rastreabilidade:** BNCC e RF/UC/CA de conteúdo — N/A (não foram introduzidas atividades ou regras matemáticas); RNF de arquitetura, responsividade e acessibilidade considerados.
+- **Arquivos:** model/infra/use case/DI — `src/model/services/iScreenOrientationService.ts`, `src/infra/services/expoScreenOrientationService.ts`, `src/infra/services/memoryScreenOrientationService.ts`, `src/usecase/iPizzaDeliveryUseCases.ts`, `src/usecase/pizzaDeliveryUseCases.ts`, `src/di/container.ts`; View/ViewModel — `src/view/pizza.tsx`, `src/viewmodel/usePizzaViewModel.ts`, `src/view/components/pizzaDeliveryScene.tsx`, `src/view/memory.tsx`, `src/view/components/memoryCardView.tsx`, `src/viewmodel/useMemoryViewModel.ts`, `src/view/theme.ts`; testes — `src/infra/services/expoScreenOrientationService.test.ts`, `__tests__/components/pizzaDeliveryScene.test.tsx`, `__tests__/hooks/useMemoryViewModel.test.ts` e demais testes diretamente relacionados; Design System — `docs/design-system/04-componentes/pizza-entrega.md` e referências atualizadas em README, padrões e changelog.
+- **Verificações:** `npm run check` — **PASSOU** (arquitetura, ausência de `ScrollView` e TypeScript); `python3 scripts/check_harness.py` — **PASSOU**; `npm test -- --coverage --no-cache --silent` — **PASSOU** (92 suítes, 401 testes; statements 91,70%, branches 80,02%, functions 93,01%, lines 93,50%); `npx expo-doctor` — **PASSOU** (20/20 verificações); testes direcionados de orientação/Memória e cena de entrega — **PASSARAM** (3 suítes, 26 testes); `git diff --check` — **PASSOU**.
+- **Evidência:** inspeção web da Memória em 320×568 mostrou as 16 cartas do nível difícil visíveis em grade 4×4. Cena de entrega inspecionada em Web; o navegador emitiu aviso de fallback da animação nativa para animação JS. Web não valida rotação física. Demais resoluções, Android físico e TalkBack — **NÃO EXECUTADOS**.
+- **Riscos e pendências:** confirmar orientação temporária, enquadramento em diferentes densidades/tamanhos e acessibilidade com leitor de tela em Android físico. A validação web não substitui esses testes.
+
+### CHG-049 — Toque compatível na pizza da Pizzaria Maluca Web
+
+- **Data:** 01/12/2026
+- **Escopo:** removidos os handlers de toque dos elementos `Path` SVG da pizza da Pizzaria Maluca, que causavam eventos `onResponder*` inválidos no React Native Web. A pizza agora recebe o toque em uma área `Pressable` e calcula a fatia usando as coordenadas do evento; a mesma função de resolução é reutilizada pela pizza interativa de Monte a Pizza. O desenho SVG não recebe mais eventos de toque.
+- **Rastreabilidade:** BNCC e RF/UC/CA de conteúdo — N/A (correção de compatibilidade de interação existente); RNF01/RNF05 considerados.
+- **Arquivos:** View/componentes — `src/view/kitchen.tsx`, `src/view/components/pizza.tsx`; teste — `__tests__/components/KitchenScreen.test.tsx`; Harness — este registro e `docs/harness/04-checklist-entrega.md`.
+- **Verificações:** `npx jest __tests__/components/KitchenScreen.test.tsx __tests__/components/pizzaAndCutControl.test.tsx --runInBand` — **PASSOU** (2 suítes, 6 testes); `npm test -- --coverage --no-cache --silent` — **PASSOU** (93 suítes, 403 testes; statements 91,68%, branches 80,04%, functions 93,02%, lines 93,47%); `npm run check` — **PASSOU**; `python3 scripts/check_harness.py` — **PASSOU**; `git diff --check` — **PASSOU**.
+- **Evidência:** navegador Web em `/kitchen`: ao tocar a pizza no quadrante superior direito, a fatia 1 mudou de “Vazia” para “Tomate”; a captura após navegação nova não registrou erro/aviso de SVG ou VirtualizedList. Android físico e TalkBack — **NÃO EXECUTADOS**.
+- **Riscos e pendências:** a interação foi verificada no navegador e coberta por teste; validar gesto e escala de toque em dispositivo Android continua pendente.
+
+### CHG-050 — Remoção da entrega animada em Monte a Pizza
+
+- **Data:** 01/12/2026
+- **Escopo:** removida a animação de entrega e a troca temporária de orientação após acertar em Monte a Pizza, mantendo o feedback, a progressão manual dos pedidos e as recompensas existentes. A transição entre conferir e avançar usa botões distintos para impedir que o mesmo toque acione as duas ações. A futura ideia de entrega por moto não faz parte desta mudança.
+- **Rastreabilidade:** manutenção corretiva do comportamento visual introduzido em CHG-048; sem alteração de BNCC, regras matemáticas, recompensas ou requisitos funcionais.
+- **Arquivos:** View/ViewModel/DI — `src/view/pizza.tsx`, `src/viewmodel/usePizzaViewModel.ts`, `src/di/container.ts`; removidos os serviços, contratos e Use Cases exclusivos da orientação/entrega e `expo-screen-orientation`; testes atualizados para o fluxo direto após acerto; Design System — `docs/design-system/README.md`, `docs/design-system/05-padroes.md`, `docs/design-system/CHANGELOG.md` e removida a especificação exclusiva da cena.
+- **Verificações:** `npx jest __tests__/components-mocked/pizzaViewMocked.test.tsx __tests__/integration/pizzaRoundTripFlow.test.tsx __tests__/hooks/activityViewModels.test.ts --runInBand` — **PASSOU** (3 suítes, 13 testes); `npm test -- --coverage --no-cache --silent` — **PASSOU** (90 suítes, 393 testes; statements 91,84%, branches 80,05%, functions 92,96%, lines 93,66%); `npm run check` — **PASSOU**; `python3 scripts/check_harness.py` — **PASSOU**; `npx expo-doctor` — **PASSOU** (20/20); `git diff --check` — **PASSOU**.
+- **Evidência e limites:** no navegador Web, após responder corretamente, o feedback e “Próximo pedido” permaneceram na tela do Pedido 1/4 até ação explícita; cena de entrega e rotação não apareceram. Android físico e TalkBack — **NÃO EXECUTADOS**.
+
+### CHG-051 — Correção de atributo acessível inválido no Web
+
+- **Data:** 01/12/2026
+- **Escopo:** corrigido o atributo `accessible={false}` passado diretamente ao `Svg` do ícone de estrelas no Mapa. No React Native Web, ele chegava ao DOM como atributo booleano inválido `accessible="false"`; no Web, o atributo passa a ser omitido, preservando `accessible={false}` nas plataformas nativas e o rótulo acessível do contador.
+- **Rastreabilidade:** correção de compatibilidade Web e acessibilidade; sem alteração de regra de jogo ou escopo BNCC.
+- **Arquivos:** View — `src/view/home.tsx`; Harness — este registro e `docs/harness/04-checklist-entrega.md`.
+- **Verificações:** `npx jest __tests__/components-mocked/homeAndWelcomeViewMocked.test.tsx --runInBand` — **PASSOU** (1 suíte, 2 testes); `npm run check` — **PASSOU**; `python3 scripts/check_harness.py` — **PASSOU**; `git diff --check` — **PASSOU**.
+- **Limites:** a Web ainda exibiu aviso de fallback `useNativeDriver`; é um aviso distinto. Android físico e TalkBack — **NÃO EXECUTADOS**.

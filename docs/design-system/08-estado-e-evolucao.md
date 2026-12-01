@@ -1,7 +1,7 @@
 # Referência visual e evolução de recursos
 
 **Versão documental:** 1.1.0  
-**Referência visual:** [`docs/oi.html`](../oi.html)  
+**Referência visual histórica:** protótipo `docs/oi.html`, cujo arquivo-fonte não está disponível nesta cópia.
 **Plataforma deste Design System:** app Android nativo; o protótipo HTML também apresenta um palco desktop para avaliação.
 
 Este arquivo distingue o que o HTML demonstra, o que já existe no app e o que permanece como proposta. A presença de uma função no protótipo não comprova implementação ou validação no app nativo.

@@ -1,4 +1,4 @@
-import { type Href, usePathname, useRouter } from "expo-router";
+import { type Href, usePathname, useRouter, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { activityUseCases, progressUseCases } from "@/di/container";
 import type { ArcadeQuestion } from "@/model/entities/generator";
@@ -9,18 +9,18 @@ import type { IProgressUseCases } from "@/usecase/iProgressUseCases";
 
 export const ARCADE_MAX_LIVES = 3;
 
-export type ArcadePhase = "ready" | "playing" | "won" | "gameover";
+export const ARCADE_LEVELS = { easy: 60, medium: 45, hard: 25, training: 0 } as const;
+export type ArcadeLevel = keyof typeof ARCADE_LEVELS;
+export type ArcadePhase = "ready" | "playing" | "gameover";
 
 export type ArcadeState = {
   profile: PlayerProfile;
   activeRoute: string;
   phase: ArcadePhase;
-  timedMode: boolean;
+  level: ArcadeLevel;
   timeLeft: number;
   lives: number;
   lostHeartIdx: number | null;
-  qIdx: number;
-  totalQuestions: number;
   current: ArcadeQuestion | undefined;
   score: number;
   combo: number;
@@ -32,7 +32,7 @@ export type ArcadeActions = {
   handleNavigate: (route: string) => void;
   handleBackToMap: () => void;
   handleToggleSound: () => void;
-  handleSetTimedMode: (mode: "timed" | "untimed") => void;
+  handleSetLevel: (level: ArcadeLevel) => void;
   handleStartGame: () => void;
   handleAnswerQuestion: (option: string) => void;
 };
@@ -43,12 +43,11 @@ export function useArcadeViewModel(
 ): [ArcadeState, ArcadeActions] {
   const router = useRouter();
   const pathname = usePathname();
+  const { origin } = useLocalSearchParams<{ origin?: string }>();
   const [profile, setProfile] = useState<PlayerProfile>(DEFAULT_PROFILE);
-  const [questions, setQuestions] = useState<ArcadeQuestion[]>(() =>
-    actUseCases.createArcadeSession(7)
-  );
+  const [questions, setQuestions] = useState<ArcadeQuestion[]>([]);
   const [phase, setPhase] = useState<ArcadePhase>("ready");
-  const [timedMode, setTimedMode] = useState(true);
+  const [level, setLevel] = useState<ArcadeLevel>("medium");
   const [timeLeft, setTimeLeft] = useState(45);
   const [lives, setLives] = useState(ARCADE_MAX_LIVES);
   const [lostHeartIdx, setLostHeartIdx] = useState<number | null>(null);
@@ -57,6 +56,10 @@ export function useArcadeViewModel(
   const [combo, setCombo] = useState(0);
   const [reveal, setReveal] = useState<{ picked: string; correct: boolean } | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const deadline = useRef<number | null>(null);
+  const runningRef = useRef(false);
+  const timedRef = useRef(true);
+  const latestScore = useRef(0);
   const revealTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const load = useCallback(async () => {
@@ -84,17 +87,38 @@ export function useArcadeViewModel(
     };
   }, []);
 
-  useEffect(() => {
-    if (phase !== "playing" || !timedMode || reveal !== null) return;
-    if (timeLeft <= 0) {
-      setPhase("gameover");
-      progUseCases.playSound("oops", profile.soundEnabled);
-      void progUseCases.recordArcadeScore(score);
-      return;
+  const finishGame = useCallback(() => {
+    if (!runningRef.current) return;
+    runningRef.current = false;
+    deadline.current = null;
+    if (revealTimerRef.current !== null) {
+      clearTimeout(revealTimerRef.current);
+      revealTimerRef.current = null;
     }
-    const timer = setTimeout(() => setTimeLeft((t) => t - 1), 1000);
-    return () => clearTimeout(timer);
-  }, [phase, timedMode, timeLeft, reveal, score, progUseCases, profile.soundEnabled]);
+    setReveal(null);
+    setLostHeartIdx(null);
+    setPhase("gameover");
+    if (timedRef.current) {
+      void progUseCases.recordArcadeScore(latestScore.current);
+    }
+  }, [progUseCases]);
+
+  const expireGame = useCallback(() => {
+    setTimeLeft(0);
+    progUseCases.playSound("oops", profile.soundEnabled);
+    finishGame();
+  }, [finishGame, profile.soundEnabled, progUseCases]);
+
+  useEffect(() => {
+    if (phase !== "playing" || !timedRef.current) return;
+    const timer = setInterval(() => {
+      if (deadline.current === null) return;
+      const remaining = Math.max(0, Math.ceil((deadline.current - Date.now()) / 1000));
+      setTimeLeft(remaining);
+      if (remaining === 0) expireGame();
+    }, 250);
+    return () => clearInterval(timer);
+  }, [phase, expireGame]);
 
   const handleNavigate = useCallback(
     (route: string) => {
@@ -106,8 +130,8 @@ export function useArcadeViewModel(
 
   const handleBackToMap = useCallback(() => {
     progUseCases.playSound("pop", profile.soundEnabled);
-    router.push("/home" as Href);
-  }, [profile.soundEnabled, progUseCases, router]);
+    router.push((origin === "adventure" ? "/adventure" : "/home") as Href);
+  }, [origin, profile.soundEnabled, progUseCases, router]);
 
   const handleToggleSound = useCallback(() => {
     const nextEnabled = !profile.soundEnabled;
@@ -117,92 +141,89 @@ export function useArcadeViewModel(
     void progUseCases.toggleSound();
   }, [profile.soundEnabled, progUseCases]);
 
-  const handleSetTimedMode = useCallback(
-    (mode: "timed" | "untimed") => {
+  const handleSetLevel = useCallback(
+    (next: ArcadeLevel) => {
       progUseCases.playSound("pop", profile.soundEnabled);
-      setTimedMode(mode === "timed");
+      setLevel(next);
     },
     [profile.soundEnabled, progUseCases]
   );
 
   const handleStartGame = useCallback(() => {
-    if (revealTimerRef.current) clearTimeout(revealTimerRef.current);
+    if (runningRef.current) return;
     progUseCases.playSound("pop", profile.soundEnabled);
-    setQuestions(actUseCases.createArcadeSession(7));
+    setQuestions(actUseCases.createArcadeSession());
     setQIdx(0);
+    latestScore.current = 0;
     setScore(0);
     setCombo(0);
     setLives(ARCADE_MAX_LIVES);
     setLostHeartIdx(null);
-    setTimeLeft(45);
+    const timed = level !== "training";
+    timedRef.current = timed;
+    runningRef.current = true;
+    if (timed) {
+      const duration = ARCADE_LEVELS[level];
+      deadline.current = Date.now() + duration * 1000;
+      setTimeLeft(duration);
+    } else {
+      deadline.current = null;
+      setTimeLeft(0);
+    }
     setReveal(null);
     setPhase("playing");
-  }, [actUseCases, profile.soundEnabled, progUseCases]);
+  }, [actUseCases, level, profile.soundEnabled, progUseCases]);
 
   const handleAnswerQuestion = useCallback(
     (option: string) => {
-      if (reveal !== null || phase !== "playing") return;
+      if (!runningRef.current || revealTimerRef.current !== null) return;
+      if (timedRef.current && deadline.current !== null && Date.now() >= deadline.current) {
+        expireGame();
+        return;
+      }
       const current = questions[qIdx];
       if (!current) return;
 
       const correct = option === current.answer;
+      const nextLives = correct ? lives : lives - 1;
       setReveal({ picked: option, correct });
 
       if (correct) {
         progUseCases.playSound("success", profile.soundEnabled);
         const nextCombo = combo + 1;
-        const points = 20 + nextCombo * 5;
-        const nextScore = score + points;
         setCombo(nextCombo);
-        setScore(nextScore);
+        latestScore.current += 20 + nextCombo * 5;
+        setScore(latestScore.current);
+      } else {
+        progUseCases.playSound("oops", profile.soundEnabled);
+        setLives(nextLives);
+        setLostHeartIdx(nextLives);
+        setCombo(0);
+      }
 
-        revealTimerRef.current = setTimeout(() => {
-          void (async () => {
-            setReveal(null);
-            if (qIdx + 1 >= questions.length) {
-              const lifeBonus = lives * 15;
-              const finalScore = nextScore + lifeBonus;
-              setScore(finalScore);
-              setPhase("won");
-              progUseCases.playSound("fanfare", profile.soundEnabled);
-              await progUseCases.recordArcadeScore(finalScore);
-              return;
-            }
-            setQIdx((i) => i + 1);
-          })();
-        }, 480);
+      if (nextLives === 0) {
+        finishGame();
         return;
       }
 
-      progUseCases.playSound("oops", profile.soundEnabled);
-      const nextLives = lives - 1;
-      setLostHeartIdx(nextLives);
-      setLives(nextLives);
-      setCombo(0);
-
       revealTimerRef.current = setTimeout(() => {
-        void (async () => {
-          setReveal(null);
-          setLostHeartIdx(null);
-
-          if (nextLives <= 0) {
-            setPhase("gameover");
-            await progUseCases.recordArcadeScore(score);
-            return;
-          }
-
-          if (qIdx + 1 >= questions.length) {
-            setPhase("won");
-            progUseCases.playSound("fanfare", profile.soundEnabled);
-            await progUseCases.recordArcadeScore(score);
-            return;
-          }
-
-          setQIdx((i) => i + 1);
-        })();
-      }, 1150);
+        revealTimerRef.current = null;
+        if (!runningRef.current) return;
+        if (timedRef.current && deadline.current !== null && Date.now() >= deadline.current) {
+          expireGame();
+          return;
+        }
+        setReveal(null);
+        setLostHeartIdx(null);
+        if (qIdx + 1 >= questions.length) {
+          setQuestions(actUseCases.createArcadeSession());
+          setQIdx(0);
+        } else {
+          setQIdx(qIdx + 1);
+        }
+      }, correct ? 480 : 1150);
     },
-    [combo, lives, phase, profile.soundEnabled, progUseCases, qIdx, questions, reveal, score]
+    [actUseCases, combo, expireGame, finishGame, lives, profile.soundEnabled, progUseCases, qIdx, questions]
   );
 
   return [
@@ -210,12 +231,10 @@ export function useArcadeViewModel(
       profile,
       activeRoute: pathname,
       phase,
-      timedMode,
+      level,
       timeLeft,
       lives,
       lostHeartIdx,
-      qIdx,
-      totalQuestions: questions.length,
       current: questions[qIdx],
       score,
       combo,
@@ -226,7 +245,7 @@ export function useArcadeViewModel(
       handleNavigate,
       handleBackToMap,
       handleToggleSound,
-      handleSetTimedMode,
+      handleSetLevel,
       handleStartGame,
       handleAnswerQuestion
     }

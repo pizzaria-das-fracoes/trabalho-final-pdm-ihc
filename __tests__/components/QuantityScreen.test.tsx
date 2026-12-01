@@ -104,18 +104,15 @@ describe("QuantityScreen — renderização, jogabilidade e navegação", () => 
     expect(screen.getByText("Pedido 1/4")).toBeTruthy();
   });
 
-  it("exibe bandejas com acessibilidade e botão de som no cabeçalho", async () => {
+  it("exibe bandejas com acessibilidade", async () => {
     await render(<QuantityScreen />);
 
     await waitFor(() => {
-      expect(screen.getByText("Separe 3/4 de 20 mini-pizzas!")).toBeTruthy();
+      expect(screen.getByText("Bandeja 1")).toBeTruthy();
+      expect(screen.getByText("Bandeja 2")).toBeTruthy();
+      expect(screen.getByText("Bandeja 3")).toBeTruthy();
+      expect(screen.getByText("Bandeja 4")).toBeTruthy();
     });
-    expect(screen.getByText("Bandeja 1")).toBeTruthy();
-    expect(screen.getByText("Bandeja 2")).toBeTruthy();
-    expect(screen.getByText("Bandeja 3")).toBeTruthy();
-    expect(screen.getByText("Bandeja 4")).toBeTruthy();
-    expect(screen.getByText(/42\s+Queijos/)).toBeTruthy();
-    expect(screen.getByText("Som")).toBeTruthy();
   });
 
   it("habilita botão ao selecionar bandejas", async () => {
@@ -223,7 +220,7 @@ describe("QuantityScreen — renderização, jogabilidade e navegação", () => 
 
     await waitFor(() => {
       expect(screen.getByText("Fornada Completa!")).toBeTruthy();
-      expect(screen.getByText(/Turno Concluído · Chef Teste/)).toBeTruthy();
+      expect(screen.getByText(/Turno Concluído/)).toBeTruthy();
     });
     expect(progressUseCases.awardWorldStars).toHaveBeenCalledWith("quantity", 3);
     expect(progressUseCases.playSound).toHaveBeenCalledWith("fanfare", true);
@@ -278,14 +275,6 @@ describe("QuantityScreen — renderização, jogabilidade e navegação", () => 
     expect(progressUseCases.playSound).toHaveBeenCalledWith("pop", true);
   });
 
-  it("alterna som", async () => {
-    await render(<QuantityScreen />);
-
-    await waitFor(() => expect(screen.getByRole("button", { name: "Desligar sons do jogo" })).toBeTruthy());
-    await fireEvent.press(screen.getByRole("button", { name: "Desligar sons do jogo" }));
-    expect(progressUseCases.toggleSound).toHaveBeenCalledTimes(1);
-  });
-
   it("não quebra se loadProgress falhar", async () => {
     jest.spyOn(progressUseCases, "loadProgress").mockRejectedValueOnce(new Error("falha"));
 
@@ -308,7 +297,6 @@ describe("QuantityScreen — renderização, jogabilidade e navegação", () => 
 
     await waitFor(() => {
       expect(screen.getByText("Separe 3/4 de 20 mini-pizzas!")).toBeTruthy();
-      expect(screen.getByText(/42\s+Q/)).toBeTruthy();
     });
   });
 });

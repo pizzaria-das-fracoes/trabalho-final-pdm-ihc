@@ -18,4 +18,4 @@ description: Cria uma tela no padrão MVVM Sofisticado (rota fina, tela em view/
    - Use somente tokens de `@/view/theme`; inclua estados (carregando, erro, vazio e conteúdo), área segura e acessibilidade (`accessibilityLabel`, `accessibilityRole`, alvo mínimo de toque).
 6. **Crie a rota fina** em `src/app/<rota>.tsx`:
    - Apenas `import <Nome>Screen from "@/view/<rota>";` e `export default <Nome>Screen;`.
-7. **Verifique e conclua:** rode `npm run check` (`node scripts/check-arquitetura.mjs && tsc --noEmit`), corrija qualquer erro e liste os arquivos por camada, tokens e componentes usados.
+7. **Verifique e conclua:** rode `npm run check` (`node scripts/check-arquitetura.mjs && node scripts/check-scrollview.mjs && tsc --noEmit`), corrija qualquer erro e liste os arquivos por camada, tokens e componentes usados.

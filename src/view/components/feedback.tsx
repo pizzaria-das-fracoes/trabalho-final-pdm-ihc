@@ -56,7 +56,10 @@ export const Feedback = ({ correct, message, xp, hat = "chef" }: FeedbackProps) 
           </Text>
 
           {correct && xp !== undefined && (
-            <Text style={styles.xp}>+{xp} XP · +10 Q</Text>
+            <View style={styles.rewardsRow}>
+              <Text style={styles.xp}>+{xp} XP</Text>
+              <Text style={styles.xp}>+10 Q</Text>
+            </View>
           )}
         </View>
         <Text style={[styles.message, isCompact && styles.messageCompact]} numberOfLines={2}>
@@ -115,6 +118,10 @@ const styles = StyleSheet.create({
   },
   titleWrong: {
     color: theme.color.error
+  },
+  rewardsRow: {
+    flexDirection: "row",
+    gap: theme.space.md
   },
   xp: {
     fontFamily: theme.font.bodyExtraBold,

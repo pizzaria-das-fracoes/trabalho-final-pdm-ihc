@@ -5,6 +5,7 @@ import type { QuizChallenge } from "@/model/entities/game";
 import { ActivityShell } from "@/view/components/activityShell";
 import { PizzaAvatar } from "@/view/components/pizzaAvatar";
 import { Screen } from "@/view/components/screen";
+import { theme } from "@/view/theme";
 import { StageHeader, VictoryCard } from "@/view/components/stageProgress";
 
 const baseChallenge: QuizChallenge = {
@@ -36,25 +37,23 @@ describe("Componentes Screen, StageProgress, PizzaAvatar e ActivityShell", () =>
     jest.restoreAllMocks();
   });
 
-  it("Screen exibe saldo de Queijos, botão de som acessível e marca guia ativa em tela ampla e compacta", async () => {
+  it("Screen exibe saldo de Q, marca guia ativa e navega em tela ampla e compacta", async () => {
     const onNavigate = jest.fn();
-    const onToggleSound = jest.fn();
     const { rerender } = await render(
       <Screen
         navigation
         coins={45}
-        soundEnabled
         equippedTopping="pepperoni"
         activeRoute="/pizza"
         onNavigate={onNavigate}
-        onToggleSound={onToggleSound}
       >
         <Text>Conteúdo da Pizzaria</Text>
       </Screen>
     );
 
-    expect(screen.getByText(/45\s+Queijos/)).toBeTruthy();
-    expect(screen.getByText("Som")).toBeTruthy();
+    expect(screen.getByText("Fatiamática")).toBeTruthy();
+    expect(screen.getByText(/45\s*Q/)).toBeTruthy();
+    expect(screen.getByText("45 Q").props.style.color).toBe(theme.color.goldInk);
     expect(screen.getByRole("tab", { name: "Mapa" }).props.accessibilityState).toEqual({
       selected: true
     });
@@ -62,11 +61,10 @@ describe("Componentes Screen, StageProgress, PizzaAvatar e ActivityShell", () =>
     await fireEvent.press(screen.getByRole("button", { name: "Ir para o Mapa da Pizzaria" }));
     expect(onNavigate).toHaveBeenCalledWith("/home");
 
-    await fireEvent.press(screen.getByRole("button", { name: "Desligar sons do jogo" }));
-    expect(onToggleSound).toHaveBeenCalledTimes(1);
+    expect(screen.getAllByRole("tab").map(tab => tab.props.accessibilityLabel)).toEqual(["Mapa", "Arcade", "Aventura", "Perfil"]);
 
-    await fireEvent.press(screen.getByRole("tab", { name: "Oficina" }));
-    expect(onNavigate).toHaveBeenCalledWith("/shop");
+    await fireEvent.press(screen.getByRole("tab", { name: "Aventura" }));
+    expect(onNavigate).toHaveBeenCalledWith("/adventure");
 
     ReactNative.Dimensions.set({
       window: { width: 360, height: 540, scale: 2, fontScale: 1 },
@@ -77,20 +75,33 @@ describe("Componentes Screen, StageProgress, PizzaAvatar e ActivityShell", () =>
       <Screen
         navigation={false}
         coins={45}
-        soundEnabled={false}
         equippedTopping="olive"
         activeRoute="/about"
         onNavigate={onNavigate}
-        onToggleSound={onToggleSound}
       >
         <Text>Sobre compacto</Text>
       </Screen>
     );
 
     expect(screen.getByText("45 Q")).toBeTruthy();
-    expect(screen.getByText("Mudo")).toBeTruthy();
-    await fireEvent.press(screen.getByRole("button", { name: "Ligar sons do jogo" }));
-    expect(onToggleSound).toHaveBeenCalledTimes(2);
+  });
+
+  it("Screen oferece o botão claro de configurações com rótulo acessível", async () => {
+    const onOpenSettings = jest.fn();
+    await render(
+      <Screen
+        coins={45}
+        equippedTopping="pepperoni"
+        activeRoute="/progress"
+        onNavigate={jest.fn()}
+        onOpenSettings={onOpenSettings}
+      >
+        <Text>Perfil</Text>
+      </Screen>
+    );
+
+    await fireEvent.press(screen.getByRole("button", { name: "Configurações" }));
+    expect(onOpenSettings).toHaveBeenCalledTimes(1);
   });
 
   it("StageHeader e VictoryCard exibem progresso, combo, estrelas e ações de saída", async () => {
@@ -119,7 +130,7 @@ describe("Componentes Screen, StageProgress, PizzaAvatar e ActivityShell", () =>
 
     expect(screen.getByText("Pedido 2/4")).toBeTruthy();
     expect(screen.getByText("Combo ×3")).toBeTruthy();
-    expect(screen.getByText("Turno Concluído · Maria")).toBeTruthy();
+    expect(screen.getByText("Turno Concluído")).toBeTruthy();
     expect(screen.getByLabelText("3 de 3 estrelas")).toBeTruthy();
 
     await fireEvent.press(screen.getByRole("button", { name: "Voltar para o Mapa" }));
@@ -141,7 +152,6 @@ describe("Componentes Screen, StageProgress, PizzaAvatar e ActivityShell", () =>
         visual="operations"
         coins={30}
         streak={0}
-        soundEnabled
         equippedTopping="pepperoni"
         equippedHat="chef"
         chefName="Chef"
@@ -155,7 +165,6 @@ describe("Componentes Screen, StageProgress, PizzaAvatar e ActivityShell", () =>
         completed={false}
         earnedStars={0}
         onNavigate={jest.fn()}
-        onToggleSound={jest.fn()}
         onBackToMap={onBackToMap}
         onSelectAnswer={onSelectAnswer}
         onSubmit={onSubmit}
@@ -180,7 +189,6 @@ describe("Componentes Screen, StageProgress, PizzaAvatar e ActivityShell", () =>
         visual="operations"
         coins={30}
         streak={2}
-        soundEnabled
         equippedTopping="pepperoni"
         equippedHat="chef"
         chefName="Chef"
@@ -194,7 +202,6 @@ describe("Componentes Screen, StageProgress, PizzaAvatar e ActivityShell", () =>
         completed={false}
         earnedStars={0}
         onNavigate={jest.fn()}
-        onToggleSound={jest.fn()}
         onBackToMap={onBackToMap}
         onSelectAnswer={onSelectAnswer}
         onSubmit={onSubmit}
@@ -211,7 +218,6 @@ describe("Componentes Screen, StageProgress, PizzaAvatar e ActivityShell", () =>
         visual="equivalent"
         coins={30}
         streak={0}
-        soundEnabled
         equippedTopping="olive"
         equippedHat="cap"
         chefName="Leo"
@@ -225,7 +231,6 @@ describe("Componentes Screen, StageProgress, PizzaAvatar e ActivityShell", () =>
         completed={false}
         earnedStars={0}
         onNavigate={jest.fn()}
-        onToggleSound={jest.fn()}
         onBackToMap={onBackToMap}
         onSelectAnswer={onSelectAnswer}
         onSubmit={onSubmit}
@@ -243,7 +248,6 @@ describe("Componentes Screen, StageProgress, PizzaAvatar e ActivityShell", () =>
         visual="decimal"
         coins={40}
         streak={1}
-        soundEnabled
         equippedTopping="berry"
         equippedHat="crown"
         chefName="Chef"
@@ -257,7 +261,6 @@ describe("Componentes Screen, StageProgress, PizzaAvatar e ActivityShell", () =>
         completed={false}
         earnedStars={0}
         onNavigate={jest.fn()}
-        onToggleSound={jest.fn()}
         onBackToMap={onBackToMap}
         onSelectAnswer={onSelectAnswer}
         onSubmit={onSubmit}
@@ -276,7 +279,6 @@ describe("Componentes Screen, StageProgress, PizzaAvatar e ActivityShell", () =>
         visual="equivalent"
         coins={40}
         streak={1}
-        soundEnabled
         equippedTopping="olive"
         equippedHat="cap"
         chefName="Leo"
@@ -290,7 +292,6 @@ describe("Componentes Screen, StageProgress, PizzaAvatar e ActivityShell", () =>
         completed
         earnedStars={3}
         onNavigate={jest.fn()}
-        onToggleSound={jest.fn()}
         onBackToMap={onBackToMap}
         onSelectAnswer={onSelectAnswer}
         onSubmit={onSubmit}

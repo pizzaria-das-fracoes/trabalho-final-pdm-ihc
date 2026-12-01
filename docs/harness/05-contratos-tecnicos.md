@@ -1,7 +1,8 @@
-# Contratos técnicos e pré-requisitos do G2
+# Contratos técnicos: persistência, erros e compatibilidade
 
-Este documento define contratos para a implementação futura. Nenhum app,
-dependência ou serviço é criado no G1.
+Este documento define invariantes técnicos para tarefas de implementação.
+Consulte os requisitos e o escopo da tarefa antes de adicionar dependências ou
+serviços; registre decisões de alto impacto com a autoridade responsável.
 
 ## Contratos de persistência offline
 
@@ -38,17 +39,17 @@ memória, informar o estudante com feedback pedagógico e oferecer nova tentativ
 - **Áudio opcional:** se adotado, falha no áudio não bloqueia a atividade e
   não substitui feedback textual/visual.
 
-## Pré-requisitos técnicos do G2
+## Verificações técnicas para dependências e integração
 
-Antes de iniciar o G2, a equipe deve:
+Antes de adicionar ou alterar dependências, persistência ou integração Android:
 
-1. Aprovar este contrato, os wireframes Android e a proposta visual no G1.
+1. Confirmar os requisitos técnicos aplicáveis e as decisões de interação relacionadas à mudança.
 2. Fixar versões compatíveis de Expo, React Native e TypeScript usando a
    ferramenta oficial do Expo; registrar a matriz de versões escolhida.
 3. Decidir a biblioteca de persistência local e documentar sua porta,
    serialização, versionamento e migração, sem introduzir backend.
-4. Criar o app Expo somente após a aprovação, com Expo Router habilitado,
-   estrutura de rotas e safe areas verificadas em Android.
+4. Manter Expo Router habilitado e verificar a estrutura de rotas e safe areas
+   em Android quando a tarefa alterar esses elementos.
 5. Configurar lint, type-check e testes unitários/integrados, incluindo a
    auditoria automatizada dos imports MVVM.
 6. Validar em Expo Go ou build Android compatível: abertura, navegação,
@@ -57,5 +58,6 @@ Antes de iniciar o G2, a equipe deve:
 7. Registrar evidências reproduzíveis no checklist; sem evidência, o item fica
    como `NÃO EXECUTADO`.
 
-Os nomes das bibliotecas e versões permanecem uma decisão do G2. Não instalar
-dependências nem declarar compatibilidade Android antes dessa decisão.
+Selecione bibliotecas e versões pertinentes ao escopo usando as ferramentas
+oficiais do Expo. Não declare compatibilidade Android sem executar a
+verificação aplicável e registrar seu resultado.

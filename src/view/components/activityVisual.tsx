@@ -70,7 +70,7 @@ export const ActivityVisual = ({
               denominator={d}
               selected={Array.from({ length: n }, (_, index) => index)}
               label={`Pizza de referência ${n}/${d}`}
-              size={isCompact ? 68 : 106}
+              size={Math.min(width - 72, 222)}
               showSummary={false}
               topping={topping}
             />
@@ -102,25 +102,28 @@ export const ActivityVisual = ({
 
     return (
       <View style={[styles.panel, isCompact && styles.panelCompact]}>
-        <View style={[styles.decTopRow, isCompact && styles.decTopRowCompact]}>
+        <View style={styles.eqPizzaCol}>
           <Pizza
             denominator={d}
             selected={Array.from({ length: n }, (_, index) => index)}
             label={`Pizza de ${n}/${d}`}
-            size={isCompact ? 66 : 96}
+            size={Math.min(width - 72, 216)}
             showSummary={false}
             topping={topping}
           />
+        </View>
+        <View style={[styles.decTopRow, isCompact && styles.decTopRowCompact]}>
           <FractionDisplay numerator={n} denominator={d} compact={isCompact} />
           <Text style={[styles.operatorText, isCompact && styles.operatorTextCompact]}>=</Text>
           <View style={[styles.digitalBoard, isCompact && styles.digitalBoardCompact]}>
             <Text style={[styles.digitalText, isCompact && styles.digitalTextCompact]}>
-              {answeredCorrectly ? challenge.expected : "0,??"}
+              {answeredCorrectly ? challenge.expected : "?"}
             </Text>
           </View>
         </View>
 
         <View style={styles.gaugeWrap}>
+          <Text style={styles.gaugeLabel}>Medidor de precisão</Text>
           <View style={[styles.gaugeTrack, isCompact && styles.gaugeTrackCompact]}>
             <View style={[styles.gaugeFill, { width: answeredCorrectly ? `${pct}%` : "0%" }]} />
           </View>
@@ -189,9 +192,7 @@ const styles = StyleSheet.create({
     gap: theme.space.sm
   },
   eqRow: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    alignItems: "center",
+    alignItems: "stretch",
     justifyContent: "center",
     gap: theme.space.xlPlus
   },
@@ -213,6 +214,7 @@ const styles = StyleSheet.create({
     fontSize: 11
   },
   eqCard: {
+    alignSelf: "stretch",
     alignItems: "center",
     gap: theme.space.sm,
     paddingHorizontal: theme.space.xl,
@@ -310,6 +312,7 @@ const styles = StyleSheet.create({
   digitalTextCompact: {
     fontSize: 19
   },
+  gaugeLabel: { fontFamily: theme.font.display, color: theme.color.onSurface, textAlign: "center" },
   gaugeWrap: {
     width: "100%",
     maxWidth: 420,

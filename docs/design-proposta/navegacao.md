@@ -1,6 +1,6 @@
-# Proposta de navegação e IHC — Gate G1
+# Proposta de navegação e IHC — revisão humana
 
-> **Pendente de aprovação.** Fluxos e nomes de destinos abaixo são uma proposta de interface, não uma decisão já aprovada nem uma descrição de comportamento implementado. Não altera os requisitos de engenharia.
+> **Proposta para revisão humana.** Fluxos e nomes de destinos abaixo não são uma decisão de interface nem uma descrição de comportamento implementado. Não altera os requisitos de engenharia.
 
 ## 1. Destinos e mapa dos mundos
 
@@ -13,7 +13,7 @@ Propõe-se uma barra inferior persistente com quatro destinos principais, na mes
 
 **Configurações** ficam em uma ação com rótulo acessível no cabeçalho do Início; a partir de outras telas, o caminho é Início → Configurações. Essa ação não ocupa um destino adicional da barra. A barra não aparece em etapas internas de aula, exercício, feedback ou resultado, para não competir com ações pedagógicas.
 
-Os quatro cartões abaixo preservam a quantidade de mundos solicitada e agrupam os objetivos já presentes nos requisitos. **Nomes e agrupamento não existem na documentação anterior e dependem de aprovação.**
+Os quatro cartões abaixo preservam a quantidade de mundos solicitada e agrupam os objetivos já presentes nos requisitos. **Nomes e agrupamento não existem na documentação anterior e requerem uma decisão de design da equipe.**
 
 | Mundo (proposta) | Conteúdo vinculado | Referência |
 |---|---|---|
@@ -103,7 +103,7 @@ Persistência de rascunho e restauração são recomendações de UX; precisam d
 | Caderno de erros | Questões refeitas com contexto e ação de revisão | Vazio, indisponibilidade e retorno sem perder o lugar na lista |
 | Configurações | Preferências nomeadas; não usar apenas ícones ou cor | Estado atual legível e retorno à tela de origem |
 
-Os quadros visuais estão em [prototipos-g1.html](prototipos-g1.html). Eles são propostas estáticas e não confirmam comportamento real.
+Os quadros visuais estão em [prototipos.html](prototipos.html). Eles são propostas estáticas e não confirmam comportamento real.
 
 ## 7. Acessibilidade especificada
 
@@ -113,7 +113,7 @@ Os quadros visuais estão em [prototipos-g1.html](prototipos-g1.html). Eles são
 - **Pizza:** resumo anuncia denominador, numerador e quantidade; controles equivalentes identificam “Fatia N de D” e estado marcado. A pizza estática não recebe foco acionável.
 - **Feedback:** atualizar região de status sem interrupção indevida, preservar foco e oferecer conteúdo para releitura; nunca depender apenas de vermelho/verde, ícone ou som.
 - **Texto ampliado:** obedecer à escala Android, quebra de linha e rolagem; aumentar containers, não reduzir texto nem truncar rótulos. Se necessário, empilhar conteúdo.
-- **Cores:** acerto, erro, seleção e estado desabilitado também têm rótulo, forma, contorno ou estado semântico. Os pares cromáticos propostos estão separados e pendentes de aprovação em [08-proposta-paleta-atelie.md](../design-system/08-proposta-paleta-atelie.md).
+- **Cores:** acerto, erro, seleção e estado desabilitado também têm rótulo, forma, contorno ou estado semântico. Os pares cromáticos propostos estão separados para decisão de design em [08-proposta-paleta-atelie.md](../design-system/08-proposta-paleta-atelie.md).
 - **Movimento:** respeitar redução de movimento e apresentar estado final e feedback sem depender de animação.
 
 ## 8. Revisão pelas dez heurísticas de Nielsen
@@ -131,7 +131,7 @@ Os quadros visuais estão em [prototipos-g1.html](prototipos-g1.html). Eles são
 | 9. Reconhecimento, diagnóstico e recuperação de erros | Erro matemático recebe orientação; falha técnica tem mensagem e repetição própria. | Testar recuperação de falha/interrupção sem perda de resposta. |
 | 10. Ajuda e documentação | Aula contextual, instruções curtas e acesso a configurações e revisão. | Confirmar se ajuda contextual adicional é necessária; não há teste de compreensão. |
 
-## 9. Pendências antes do Gate G1
+## 9. Pendências para revisão humana
 
 1. Aprovar ou rejeitar formalmente a paleta e a proposta de tokens, sem alterar os valores oficiais antes disso.
 2. Aprovar os quatro nomes/agrupamentos de mundos e os destinos da navegação.

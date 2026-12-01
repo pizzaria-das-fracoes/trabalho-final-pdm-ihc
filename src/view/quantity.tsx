@@ -1,5 +1,5 @@
-import { Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
-import Svg, { Circle } from "react-native-svg";
+import { FlatList, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { PartyTray } from "@/view/components/partyTray";
 import { ActionButton } from "@/view/components/actionButton";
 import { Feedback } from "@/view/components/feedback";
 import { FractionDisplay } from "@/view/components/fractionDisplay";
@@ -16,32 +16,22 @@ const QuantityScreen = () => {
 
   const columns =
     isWide || state.challenge.denominator >= 5 || state.challenge.denominator === 3 ? 3 : 2;
-  const trayRows: Array<Array<number | null>> = [];
-  for (let i = 0; i < state.challenge.denominator; i += columns) {
-    const row: Array<number | null> = Array.from(
-      { length: Math.min(columns, state.challenge.denominator - i) },
-      (_, offset) => i + offset
-    );
-    while (row.length < columns) row.push(null);
-    trayRows.push(row);
-  }
+  const trayIndices = Array.from({ length: state.challenge.denominator }, (_, i) => i);
 
   return (
     <Screen
       title="Festa dos Pedidos"
-      navigation
+      headerless
+      navigation={false}
       coins={state.profile.coins}
-      soundEnabled={state.profile.soundEnabled}
       equippedTopping={state.profile.equippedTopping}
       activeRoute={state.activeRoute}
       onNavigate={actions.handleNavigate}
-      onToggleSound={actions.handleToggleSound}
     >
       <StageHeader
         title="Festa dos Pedidos"
         roundIndex={state.roundIndex}
         totalRounds={state.totalRounds}
-        coins={state.profile.coins}
         streak={state.profile.streak}
         onBackToMap={actions.handleBackToMap}
       />
@@ -79,81 +69,49 @@ const QuantityScreen = () => {
             </View>
           </View>
 
-          <View style={styles.trayRowsWrap}>
-            {trayRows.map((row, rowIdx) => (
-              <View key={`tray-row-${rowIdx}`} style={styles.trayRow}>
-                {row.map((groupIdx, colIdx) => {
-                  if (groupIdx === null) {
-                    return <View key={`tray-spacer-${colIdx}`} style={styles.traySpacer} />;
-                  }
-                  const active = state.selectedGroups.includes(groupIdx);
-                  const circleSize =
-                    state.challenge.denominator >= 5 && !isWide ? 14 : isCompact ? 16 : 20;
+          <FlatList
+            key={`qty-${columns}-${state.challenge.denominator}`}
+            data={trayIndices}
+            keyExtractor={(groupIdx) => `tray-${groupIdx}`}
+            numColumns={columns}
+            columnWrapperStyle={columns > 1 ? styles.trayRow : undefined}
+            contentContainerStyle={styles.trayRowsWrap}
+            scrollEnabled={false}
+            renderItem={({ item: groupIdx }) => {
+              const active = state.selectedGroups.includes(groupIdx);
 
-                  return (
-                    <Pressable
-                      key={groupIdx}
-                      onPress={() => actions.handleToggleGroup(groupIdx)}
-                      accessibilityRole="button"
-                      accessibilityLabel={`Bandeja ${groupIdx + 1}`}
-                      accessibilityState={{ selected: active }}
-                      style={({ pressed }) => [
-                        styles.trayCard,
-                        isCompact && styles.trayCardCompact,
-                        active ? styles.trayCardActive : styles.trayCardDefault,
-                        pressed && styles.trayCardPressed
-                      ]}
-                    >
-                      <Text
-                        style={[styles.trayTitle, isCompact && styles.trayTitleCompact]}
-                        selectable={false}
-                      >
-                        Bandeja {groupIdx + 1}
-                      </Text>
-                      <View style={styles.itemsWrap}>
-                        {Array.from({ length: state.itemsPerGroup }, (_, itemIdx) => (
-                          <Svg
-                            key={itemIdx}
-                            width={circleSize}
-                            height={circleSize}
-                            viewBox="0 0 24 24"
-                          >
-                            <Circle
-                              cx={12}
-                              cy={12}
-                              r={10}
-                              fill={active ? theme.color.action : theme.color.surfaceMid}
-                              stroke={theme.color.onSurface}
-                              strokeWidth={1.8}
-                            />
-                            <Circle
-                              cx={9}
-                              cy={10}
-                              r={2}
-                              fill={active ? theme.color.goldSoft : theme.color.goldEdge}
-                            />
-                            <Circle
-                              cx={15}
-                              cy={14}
-                              r={2}
-                              fill={active ? theme.color.goldSoft : theme.color.goldEdge}
-                            />
-                          </Svg>
-                        ))}
-                      </View>
-                      <Text
-                        style={[styles.trayCount, isCompact && styles.trayCountCompact]}
-                        selectable={false}
-                        numberOfLines={1}
-                      >
-                        {state.itemsPerGroup} {state.challenge.itemName}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
-            ))}
-          </View>
+              return (
+                <Pressable
+                  onPress={() => actions.handleToggleGroup(groupIdx)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Bandeja ${groupIdx + 1}`}
+                  accessibilityHint={`${state.itemsPerGroup} ${state.challenge.itemName}`}
+                  accessibilityState={{ selected: active }}
+                  style={({ pressed }) => [
+                    styles.trayCard,
+                    isCompact && styles.trayCardCompact,
+                    active ? styles.trayCardActive : styles.trayCardDefault,
+                    pressed && styles.trayCardPressed
+                  ]}
+                >
+                  <Text
+                    style={[styles.trayTitle, isCompact && styles.trayTitleCompact]}
+                    selectable={false}
+                  >
+                    Bandeja {groupIdx + 1}
+                  </Text>
+                  <PartyTray count={state.itemsPerGroup} />
+                  <Text
+                    style={[styles.trayCount, isCompact && styles.trayCountCompact]}
+                    selectable={false}
+                    numberOfLines={1}
+                  >
+                    {state.itemsPerGroup} {state.challenge.itemName}
+                  </Text>
+                </Pressable>
+              );
+            }}
+          />
 
           <View style={[styles.summaryBar, isCompact && styles.summaryBarCompact]}>
             <Text style={[styles.summaryText, isCompact && styles.summaryTextCompact]}>
@@ -278,9 +236,6 @@ const styles = StyleSheet.create({
     gap: theme.space.smPlus,
     alignItems: "stretch"
   },
-  traySpacer: {
-    flex: 1
-  },
   trayCard: {
     flex: 1,
     alignItems: "center",
@@ -317,12 +272,6 @@ const styles = StyleSheet.create({
   },
   trayTitleCompact: {
     fontSize: 11.5
-  },
-  itemsWrap: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "center",
-    gap: theme.space.tiny
   },
   trayCount: {
     fontFamily: theme.font.display,

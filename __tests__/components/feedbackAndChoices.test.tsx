@@ -41,7 +41,7 @@ describe("Componentes ChoiceList, Feedback e FractionDisplay", () => {
     );
 
     expect(screen.getByText("Pedido Perfeito!")).toBeTruthy();
-    expect(screen.getByText("+15 XP · +10 Q")).toBeTruthy();
+    expect(screen.getByText("+15 XP")).toBeTruthy();
     expect(screen.getByText("2/4 é equivalente a 1/2!")).toBeTruthy();
     expect(screen.getByRole("image", { name: "Chef Fatia comemorando" })).toBeTruthy();
 

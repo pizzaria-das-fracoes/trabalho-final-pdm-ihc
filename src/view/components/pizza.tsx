@@ -1,6 +1,6 @@
 import { type ComponentRef, useRef, useCallback } from "react";
 import { type GestureResponderEvent, Pressable, StyleSheet, Text, View } from "react-native";
-import Svg, { Circle, Ellipse, G, Line, Path, Rect } from "react-native-svg";
+import Svg, { Circle, G, Line, Path, Rect } from "react-native-svg";
 import type { ToppingId } from "@/model/entities/progress";
 import { pizzaSvgColors, pizzaToppingColors, theme } from "@/view/theme";
 
@@ -11,6 +11,7 @@ type PizzaProps = {
   size?: number;
   showSummary?: boolean;
   topping?: ToppingId;
+  hasAccessibleSliceControls?: boolean;
   onToggleSlice?: (index: number) => void;
 };
 
@@ -26,7 +27,10 @@ const sectorPath = (index: number, denominator: number, radius = 84): string => 
   return `M ${center} ${center} L ${startX} ${startY} A ${radius} ${radius} 0 ${largeArc} 1 ${endX} ${endY} Z`;
 };
 
-const getSliceFromCoords = (localX: number, localY: number, size: number, safeDenominator: number): number | null => {
+export const getSliceFromCoords = (localX: number, localY: number, size: number, safeDenominator: number): number | null => {
+  if (!Number.isFinite(localX) || !Number.isFinite(localY) || !Number.isFinite(size) || size <= 0) {
+    return null;
+  }
   const center = size / 2;
   const dx = localX - center;
   const dy = localY - center;
@@ -42,6 +46,55 @@ const getSliceFromCoords = (localX: number, localY: number, size: number, safeDe
   );
 };
 
+export const getSliceFromPressEvent = (
+  event: GestureResponderEvent,
+  size: number,
+  safeDenominator: number
+): number | null => {
+  if (safeDenominator === 1) return 0;
+
+  const native = (event.nativeEvent ?? {}) as unknown as {
+    locationX?: number;
+    locationY?: number;
+    changedTouches?: ReadonlyArray<{ locationX?: number; locationY?: number }>;
+    offsetX?: number;
+    offsetY?: number;
+  };
+
+  let localX: number | undefined;
+  let localY: number | undefined;
+
+  if (
+    typeof native.locationX === "number" &&
+    typeof native.locationY === "number" &&
+    Number.isFinite(native.locationX) &&
+    Number.isFinite(native.locationY)
+  ) {
+    localX = native.locationX;
+    localY = native.locationY;
+  } else if (
+    typeof native.offsetX === "number" &&
+    typeof native.offsetY === "number" &&
+    Number.isFinite(native.offsetX) &&
+    Number.isFinite(native.offsetY)
+  ) {
+    localX = native.offsetX;
+    localY = native.offsetY;
+  } else if (
+    native.changedTouches?.length &&
+    typeof native.changedTouches[0].locationX === "number" &&
+    typeof native.changedTouches[0].locationY === "number" &&
+    Number.isFinite(native.changedTouches[0].locationX) &&
+    Number.isFinite(native.changedTouches[0].locationY)
+  ) {
+    localX = native.changedTouches[0].locationX;
+    localY = native.changedTouches[0].locationY;
+  }
+
+  if (localX === undefined || localY === undefined) return null;
+  return getSliceFromCoords(localX, localY, size, safeDenominator);
+};
+
 export const Pizza = ({
   denominator,
   selected,
@@ -49,6 +102,7 @@ export const Pizza = ({
   size = theme.pizza.size,
   showSummary = true,
   topping = "pepperoni",
+  hasAccessibleSliceControls = false,
   onToggleSlice
 }: PizzaProps) => {
   const safeDenominator = Math.min(100, Math.max(1, Math.round(denominator)));
@@ -62,51 +116,7 @@ export const Pizza = ({
   const handlePizzaPressIn = useCallback(
     (event: GestureResponderEvent) => {
       if (!onToggleSlice) return;
-      if (safeDenominator === 1) {
-        handleToggle(0);
-        return;
-      }
-
-      const native = (event.nativeEvent ?? {}) as unknown as {
-        locationX?: number;
-        locationY?: number;
-        changedTouches?: ReadonlyArray<{ locationX?: number; locationY?: number }>;
-        offsetX?: number;
-        offsetY?: number;
-      };
-
-      let localX: number | undefined;
-      let localY: number | undefined;
-
-      if (
-        typeof native.locationX === "number" &&
-        typeof native.locationY === "number" &&
-        !Number.isNaN(native.locationX) &&
-        !Number.isNaN(native.locationY)
-      ) {
-        localX = native.locationX;
-        localY = native.locationY;
-      } else if (
-        native.offsetX !== undefined &&
-        native.offsetY !== undefined &&
-        !Number.isNaN(native.offsetX) &&
-        !Number.isNaN(native.offsetY)
-      ) {
-        localX = native.offsetX;
-        localY = native.offsetY;
-      } else if (
-        native.changedTouches &&
-        native.changedTouches.length > 0 &&
-        typeof native.changedTouches[0].locationX === "number" &&
-        typeof native.changedTouches[0].locationY === "number"
-      ) {
-        localX = native.changedTouches[0].locationX!;
-        localY = native.changedTouches[0].locationY!;
-      }
-
-      if (localX === undefined || localY === undefined) return;
-
-      const sliceIndex = getSliceFromCoords(localX, localY, size, safeDenominator);
+      const sliceIndex = getSliceFromPressEvent(event, size, safeDenominator);
       if (sliceIndex !== null) handleToggle(sliceIndex);
     },
     [onToggleSlice, safeDenominator, size]
@@ -120,13 +130,7 @@ export const Pizza = ({
   const svgContent = (
     <View pointerEvents="none" style={{ width: size, height: size }}>
       <Svg width={size} height={size} viewBox="0 0 200 200">
-        <Circle cx={100} cy={103} r={96} fill={pizzaSvgColors.trayShadow} />
-        <Circle cx={100} cy={100} r={96} fill={pizzaSvgColors.crustOuter} stroke={pizzaSvgColors.strokeInk} strokeWidth={2.5} />
-        <Circle cx={100} cy={100} r={90} fill={pizzaSvgColors.crustInner} />
-        <Circle cx={42} cy={38} r={3} fill={pizzaSvgColors.crustSpeck} opacity={0.65} />
-        <Circle cx={158} cy={46} r={3.5} fill={pizzaSvgColors.crustSpeck} opacity={0.65} />
-        <Circle cx={166} cy={140} r={3} fill={pizzaSvgColors.crustSpeck} opacity={0.65} />
-        <Circle cx={36} cy={142} r={3.5} fill={pizzaSvgColors.crustSpeck} opacity={0.65} />
+        <Circle cx={100} cy={100} r={96} fill={pizzaSvgColors.crustInner} stroke={pizzaSvgColors.strokeInk} strokeWidth={4} />
 
         <Circle cx={100} cy={100} r={84} fill={pizzaSvgColors.dough} />
 
@@ -136,9 +140,8 @@ export const Pizza = ({
               cx={100}
               cy={100}
               r={84}
-              fill={selected.includes(0) ? palette.cheese : pizzaSvgColors.dough}
+              fill={selected.includes(0) ? palette.sauce : pizzaSvgColors.dough}
             />
-            {selected.includes(0) && <Circle cx={100} cy={100} r={76} fill={palette.sauce} />}
           </G>
         ) : (
           Array.from({ length: safeDenominator }, (_, index) => {
@@ -147,11 +150,8 @@ export const Pizza = ({
               <G key={`slice-${index}`}>
                 <Path
                   d={sectorPath(index, safeDenominator, 84)}
-                  fill={isSelected ? palette.cheese : pizzaSvgColors.dough}
+                  fill={isSelected ? (index % 2 ? palette.cheese : palette.sauce) : pizzaSvgColors.dough}
                 />
-                {isSelected && (
-                  <Path d={sectorPath(index, safeDenominator, 76)} fill={palette.sauce} />
-                )}
               </G>
             );
           })
@@ -324,23 +324,11 @@ export const Pizza = ({
                     strokeWidth={1.8 * scale}
                   />
                   <Circle cx={p2.x - 1.4 * scale} cy={p2.y - 1.4 * scale} r={1.3 * scale} fill={pizzaSvgColors.pepperoniHighlight} />
-                </G>,
-                <Ellipse
-                  key={`basil-${index}`}
-                  cx={p3.x}
-                  cy={p3.y}
-                  rx={4.5 * scale}
-                  ry={2.8 * scale}
-                  transform={`rotate(${(index * 45) % 180} ${p3.x} ${p3.y})`}
-                  fill={pizzaSvgColors.basilFill}
-                  stroke={pizzaSvgColors.oliveInk}
-                  strokeWidth={1.3 * scale}
-                />
+                </G>
               ];
             })}
 
         <Circle cx={100} cy={100} r={84} fill="none" stroke={pizzaSvgColors.strokeInk} strokeWidth={2.5} />
-        <Circle cx={100} cy={100} r={safeDenominator > 24 ? 3 : 4.5} fill={pizzaSvgColors.strokeInk} />
       </Svg>
     </View>
   );
@@ -350,9 +338,10 @@ export const Pizza = ({
       {onToggleSlice ? (
         <Pressable
           onPress={handlePizzaPressIn}
-          accessibilityRole="button"
-          accessibilityLabel={label}
-          accessibilityHint="Toque em uma fatia da pizza para pintar ou limpar"
+          accessible={!hasAccessibleSliceControls}
+          accessibilityRole={hasAccessibleSliceControls ? undefined : "button"}
+          accessibilityLabel={hasAccessibleSliceControls ? undefined : label}
+          accessibilityHint={hasAccessibleSliceControls ? undefined : "Toque em uma fatia da pizza para pintar ou limpar"}
           style={({ pressed }) => [
             styles.interactiveBox,
             { width: size, height: size, borderRadius: size / 2 },

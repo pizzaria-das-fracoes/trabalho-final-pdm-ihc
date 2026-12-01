@@ -1,8 +1,8 @@
 # FatiaMática
 
-Pizzaria das Frações é um aplicativo educativo desenvolvido em React Native, Expo e TypeScript para apoiar estudantes do 6º ano no aprendizado de frações.
+FatiaMática é um aplicativo educativo em React Native, Expo e TypeScript para apoiar estudantes do 6º ano no aprendizado de frações. O jogador monta pizzas, compara frações, reconhece equivalências, posiciona valores na reta, relaciona frações com decimais, calcula frações de quantidade e realiza operações com denominadores comuns.
 
-O projeto transforma conceitos matemáticos em atividades visuais: montar pizzas, comparar frações, reconhecer equivalências, posicionar valores na reta, relacionar frações com decimais, calcular frações de quantidade e realizar operações com denominadores comuns.
+Além das atividades, o app reúne dez mundos no Mapa, Duelo Relâmpago (com Modo Treino), Aventura com lições e progressão, Sala de Troféus, Loja/Personalização integrada ao Perfil e onboarding de boas-vindas. Os minigames incluem Memória das Fatias, Monstrinho Comilão, Pizzaria Maluca, Chefão da Fornalha e Chef de Memória.
 
 ## Equipe
 
@@ -58,7 +58,7 @@ O conteúdo matemático e as atividades estão alinhados principalmente às habi
   <img src="docs/videos/demonstracao-fatiamatica.gif" alt="Demonstração das principais telas do FatiaMática" width="390" />
 </p>
 
-[Baixar ou abrir o vídeo da demonstração](docs/videos/demonstracao-fatiamatica.webm).
+[Abrir a demonstração em GIF](docs/videos/demonstracao-fatiamatica.gif).
 
 O vídeo mostra a entrada no aplicativo, o acesso ao mapa, a abertura da atividade Monte a Pizza, a transição pela Oficina e o retorno ao mapa.
 
@@ -358,7 +358,7 @@ Itens que devem ser tratados como evidência real executada:
 Leia antes de alterar o projeto:
 
 - `AGENTS.md`
-- `docs/harness/00-estado-e-gates.md`
+- `docs/harness/00-estado-do-projeto.md`
 - `docs/harness/01-arquitetura-mvvm.md`
 - `docs/harness/02-convencoes-de-codigo.md`
 - `docs/harness/03-expo-e-react-native.md`

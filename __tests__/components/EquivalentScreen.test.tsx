@@ -140,16 +140,6 @@ describe("EquivalentScreen — renderização, jogabilidade e navegação", () =
     expect(screen.getByRole("button", { name: "Conferir resposta" }).props.accessibilityState).toEqual({ disabled: true });
   });
 
-  it("exibe moedas e botão de som no cabeçalho via Screen", async () => {
-    await render(<EquivalentScreen />);
-
-    await waitFor(() => {
-      expect(screen.getByText(/42\s+Queijos/)).toBeTruthy();
-    });
-
-    expect(screen.getByText("Som")).toBeTruthy();
-  });
-
   it("habilita botão Conferir após selecionar uma resposta", async () => {
     await render(<EquivalentScreen />);
 
@@ -257,7 +247,7 @@ describe("EquivalentScreen — renderização, jogabilidade e navegação", () =
 
     await waitFor(() => {
       expect(screen.getByText("Fornada Completa!")).toBeTruthy();
-      expect(screen.getByText(/Turno Concluído · Chef Teste/)).toBeTruthy();
+      expect(screen.getByText(/Turno Concluído/)).toBeTruthy();
     });
 
     expect(progressUseCases.awardWorldStars).toHaveBeenCalledWith("equivalent", 3);
@@ -309,18 +299,6 @@ describe("EquivalentScreen — renderização, jogabilidade e navegação", () =
     await fireEvent.press(screen.getByRole("button", { name: "Voltar para o Mapa" }));
 
     expect(progressUseCases.playSound).toHaveBeenCalledWith("pop", true);
-  });
-
-  it("alterna som ao clicar no botão de som", async () => {
-    await render(<EquivalentScreen />);
-
-    await waitFor(() => {
-      expect(screen.getByRole("button", { name: "Desligar sons do jogo" })).toBeTruthy();
-    });
-
-    await fireEvent.press(screen.getByRole("button", { name: "Desligar sons do jogo" }));
-
-    expect(progressUseCases.toggleSound).toHaveBeenCalledTimes(1);
   });
 
   it("não quebra se loadProgress falhar com erro não-DomainError", async () => {

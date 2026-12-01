@@ -1,6 +1,6 @@
 # Publicação Android — roteiro futuro, não executado
 
-1. **Antes de publicar:** concluir gates G1–G4; testar em Android real; preparar política de privacidade adequada a app educacional e eventual público infantil; verificar exigências atuais da Play Store.
+1. **Antes de publicar:** revisar a versão candidata com a equipe; testar em Android real, acessibilidade e fluxos críticos; preparar política de privacidade adequada a app educacional e eventual público infantil; verificar exigências atuais da Play Store.
 2. **Identidade:** definir `android.package` único, nome, ícone, splash, versão, permissões mínimas e capturas de tela. Não usar credenciais no repositório.
 3. **Conta:** criar conta Google Play Console (há taxas e requisitos de verificação; confirmar condições vigentes na data da publicação). Avaliar regras específicas para contas pessoais novas e testes fechados.
 4. **Build:** instalar e configurar EAS CLI conforme documentação oficial, autenticar com conta Expo, configurar `eas.json` e gerar **AAB** de produção via `eas build --platform android --profile production` após configurar credenciais.

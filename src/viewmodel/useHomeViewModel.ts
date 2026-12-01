@@ -17,8 +17,6 @@ export type HomeState = {
   loading: boolean;
   error: string | null;
   activeRoute: string;
-  editingName: boolean;
-  draftName: string;
   level: number;
   currentXp: number;
   totalStars: number;
@@ -31,9 +29,6 @@ export type HomeState = {
 export type HomeActions = {
   handleNavigate: (route: string) => void;
   handleToggleSound: () => void;
-  handleStartEditName: () => void;
-  handleDraftNameChange: (value: string) => void;
-  handleSaveName: () => void;
 };
 
 export function useHomeViewModel(
@@ -45,8 +40,6 @@ export function useHomeViewModel(
   const [profile, setProfile] = useState<PlayerProfile>(DEFAULT_PROFILE);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [editingName, setEditingName] = useState(false);
-  const [draftName, setDraftName] = useState(DEFAULT_PROFILE.chefName);
 
   const load = useCallback(async () => {
     try {
@@ -92,38 +85,12 @@ export function useHomeViewModel(
     void progUseCases.toggleSound();
   }, [profile.soundEnabled, progUseCases]);
 
-  const handleStartEditName = useCallback(() => {
-    setDraftName(profile.chefName);
-    setEditingName(true);
-  }, [profile.chefName]);
-
-  const handleDraftNameChange = useCallback((value: string) => {
-    setDraftName(value);
-  }, []);
-
-  const handleSaveName = useCallback(() => {
-    void (async () => {
-      try {
-        const updated = await progUseCases.updateChefName(draftName);
-        setProfile(updated);
-        setEditingName(false);
-        progUseCases.playSound("success", updated.soundEnabled);
-      } catch (err: unknown) {
-        if (err instanceof DomainError) {
-          setError(err.message);
-        }
-      }
-    })();
-  }, [draftName, progUseCases]);
-
   return [
     {
       profile,
       loading,
       error,
       activeRoute: pathname,
-      editingName,
-      draftName,
       level,
       currentXp,
       totalStars: summary.totalStars,
@@ -134,10 +101,7 @@ export function useHomeViewModel(
     },
     {
       handleNavigate,
-      handleToggleSound,
-      handleStartEditName,
-      handleDraftNameChange,
-      handleSaveName
+      handleToggleSound
     }
   ];
 }

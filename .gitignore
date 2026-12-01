@@ -12,3 +12,6 @@ expo-env.d.ts
 /test-results/
 /playwright-report/
 /coverage/
+
+# Referencia de leitura (nao versionar)
+trabalho-final-pdm-ih - sem node_modules/

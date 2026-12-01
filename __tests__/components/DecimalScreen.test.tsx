@@ -109,16 +109,7 @@ describe("DecimalScreen — renderização, jogabilidade e navegação", () => {
     expect(screen.getByText("Pense em 1 inteiro dividido em 4 partes.")).toBeTruthy();
     expect(screen.getAllByRole("radio")).toHaveLength(3);
     expect(screen.getByText("Pedido 1/4")).toBeTruthy();
-    expect(screen.getByText("0,??")).toBeTruthy();
-  });
-
-  it("exibe moedas e botão de som no cabeçalho", async () => {
-    await render(<DecimalScreen />);
-
-    await waitFor(() => {
-      expect(screen.getByText(/42\s+Queijos/)).toBeTruthy();
-    });
-    expect(screen.getByText("Som")).toBeTruthy();
+    expect(screen.getByText("?")).toBeTruthy();
   });
 
   it("habilita botão após selecionar resposta", async () => {
@@ -209,7 +200,7 @@ describe("DecimalScreen — renderização, jogabilidade e navegação", () => {
 
     await waitFor(() => {
       expect(screen.getByText("Fornada Completa!")).toBeTruthy();
-      expect(screen.getByText(/Turno Concluído · Chef Teste/)).toBeTruthy();
+      expect(screen.getByText(/Turno Concluído/)).toBeTruthy();
     });
     expect(progressUseCases.awardWorldStars).toHaveBeenCalledWith("decimal", 3);
     expect(progressUseCases.playSound).toHaveBeenCalledWith("fanfare", true);
@@ -256,14 +247,6 @@ describe("DecimalScreen — renderização, jogabilidade e navegação", () => {
     expect(progressUseCases.playSound).toHaveBeenCalledWith("pop", true);
   });
 
-  it("alterna som", async () => {
-    await render(<DecimalScreen />);
-
-    await waitFor(() => expect(screen.getByRole("button", { name: "Desligar sons do jogo" })).toBeTruthy());
-    await fireEvent.press(screen.getByRole("button", { name: "Desligar sons do jogo" }));
-    expect(progressUseCases.toggleSound).toHaveBeenCalledTimes(1);
-  });
-
   it("não quebra se loadProgress falhar", async () => {
     jest.spyOn(progressUseCases, "loadProgress").mockRejectedValueOnce(new Error("falha"));
 
@@ -286,7 +269,6 @@ describe("DecimalScreen — renderização, jogabilidade e navegação", () => {
 
     await waitFor(() => {
       expect(screen.getByText("Quanto vale 1/4 no medidor digital?")).toBeTruthy();
-      expect(screen.getByText(/42\s+Q/)).toBeTruthy();
     });
   });
 });

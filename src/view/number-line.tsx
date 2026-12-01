@@ -18,11 +18,9 @@ const NumberLineScreen = () => {
       title="Pista do Entregador"
       navigation
       coins={state.profile.coins}
-      soundEnabled={state.profile.soundEnabled}
       equippedTopping={state.profile.equippedTopping}
       activeRoute={state.activeRoute}
       onNavigate={actions.handleNavigate}
-      onToggleSound={actions.handleToggleSound}
     >
       <StageHeader
         title="Pista do Entregador"

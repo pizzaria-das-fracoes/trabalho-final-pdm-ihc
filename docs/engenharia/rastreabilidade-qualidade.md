@@ -1,4 +1,4 @@
-# Rastreabilidade de qualidade — G1
+# Rastreabilidade de qualidade
 
 Este documento complementa, sem substituir ou alterar, a [matriz BNCC](matriz-bncc.md). Preserva os identificadores existentes e fecha a ligação para critérios de aceitação e testes planejados. RF01–RF12 são MVP; RF13–RF14 e T11 são futuros e excluídos da cobertura/aceitação do MVP.
 
@@ -41,5 +41,5 @@ Legenda de status: **PLANEJADO / NÃO EXECUTADO**. A presença de uma relação 
 - **MVP:** todos RF01–RF12 aparecem com ao menos um UC, CA e teste planejado; RNF01–RNF08 também possuem CA e teste.
 - **Identificadores preservados:** RF01–RF14, RNF01–RNF08, UC01–UC09, CA01–CA10 e T01–T15 mantêm sua identidade. UC10, CA11–CA22 e T16–T31 são acréscimos; nenhum ID é reutilizado.
 - **Futuro:** RF13/RF14, UC09 e T11 não são contabilizados como requisito coberto ou aceito do MVP.
-- **Dependências:** T20, parte da validação de T21/T29 e os critérios G1 associados não podem ser aprovados até as decisões listadas no plano de testes e a aprovação visual/pedagógica.
+- **Dependências:** T20 e parte da validação de T21/T29 dependem das decisões pedagógicas e visuais descritas no plano de testes. Registre essas decisões e evidências antes de declarar os critérios correspondentes atendidos.
 - **Execução:** todos os testes estão planejados e não executados; não há evidência de app Android nesta documentação.

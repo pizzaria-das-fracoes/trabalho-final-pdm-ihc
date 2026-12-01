@@ -71,13 +71,12 @@ describe("SandboxScreen — renderização, jogabilidade e navegação", () => {
     expect(screen.getByText("+ 1/10")).toBeTruthy();
   });
 
-  it("exibe moedas e botão de som no cabeçalho", async () => {
+  it("exibe moedas no cabeçalho", async () => {
     await render(<SandboxScreen />);
 
     await waitFor(() => {
-      expect(screen.getByText(/42\s+Queijos/)).toBeTruthy();
+      expect(screen.getByText(/42\s*Q/)).toBeTruthy();
     });
-    expect(screen.getByText("Som")).toBeTruthy();
   });
 
   it("adiciona peça à Bandeja B (ativa por padrão) ao clicar na paleta", async () => {
@@ -145,14 +144,6 @@ describe("SandboxScreen — renderização, jogabilidade e navegação", () => {
     await waitFor(() => expect(screen.getByRole("button", { name: "Ir para o Mapa da Pizzaria" })).toBeTruthy());
     await fireEvent.press(screen.getByRole("button", { name: "Ir para o Mapa da Pizzaria" }));
     expect(progressUseCases.playSound).toHaveBeenCalledWith("pop", true);
-  });
-
-  it("alterna som", async () => {
-    await render(<SandboxScreen />);
-
-    await waitFor(() => expect(screen.getByRole("button", { name: "Desligar sons do jogo" })).toBeTruthy());
-    await fireEvent.press(screen.getByRole("button", { name: "Desligar sons do jogo" }));
-    expect(progressUseCases.toggleSound).toHaveBeenCalledTimes(1);
   });
 
   it("não quebra se loadProgress falhar", async () => {

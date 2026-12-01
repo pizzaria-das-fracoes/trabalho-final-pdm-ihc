@@ -6,17 +6,26 @@ type SliceCheckboxProps = {
   denominator: number;
   checked: boolean;
   onPress: () => void;
+  disabled?: boolean;
 };
 
-export const SliceCheckbox = ({ index, denominator, checked, onPress }: SliceCheckboxProps) => (
+export const SliceCheckbox = ({
+  index,
+  denominator,
+  checked,
+  onPress,
+  disabled = false
+}: SliceCheckboxProps) => (
   <Pressable
     onPress={onPress}
+    disabled={disabled}
     accessibilityRole="checkbox"
     accessibilityLabel={`Fatia ${index + 1} de ${denominator}`}
-    accessibilityState={{ checked }}
+    accessibilityState={{ checked, disabled }}
     style={({ pressed }) => [
       styles.button,
       checked ? styles.buttonChecked : styles.buttonDefault,
+      disabled && styles.buttonDisabled,
       pressed && styles.buttonPressed
     ]}
   >
@@ -38,7 +47,7 @@ export const SliceCheckbox = ({ index, denominator, checked, onPress }: SliceChe
 
 const styles = StyleSheet.create({
   button: {
-    minHeight: 46,
+    minHeight: theme.touchTarget,
     paddingHorizontal: theme.space.lgPlus,
     paddingVertical: theme.space.md,
     borderRadius: 14,
@@ -60,6 +69,10 @@ const styles = StyleSheet.create({
   },
   buttonPressed: {
     opacity: 0.92
+  },
+  buttonDisabled: {
+    backgroundColor: theme.color.disabledBg,
+    borderColor: theme.color.outlineVariant
   },
   box: {
     width: 20,

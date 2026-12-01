@@ -1,5 +1,7 @@
 # Changelog
 
+> As entradas registram o estado do projeto em cada versão; referências a processos anteriores são históricas e não descrevem o fluxo operacional vigente.
+
 ## 2.0.0 — fase documental
 - Reinício controlado: Harness, mapa de erros, requisitos, casos de uso, matriz BNCC, plano de testes e publicação.
 - Preservada a documentação original do Design System, sem implementação do app.

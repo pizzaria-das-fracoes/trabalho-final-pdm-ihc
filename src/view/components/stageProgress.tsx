@@ -8,10 +8,10 @@ import { PizzaAvatar } from "@/view/components/pizzaAvatar";
 import { theme } from "@/view/theme";
 
 type StageHeaderProps = {
+  coins?: number;
   title: string;
   roundIndex: number;
   totalRounds: number;
-  coins: number;
   streak: number;
   onBackToMap: () => void;
 };
@@ -20,7 +20,6 @@ export const StageHeader = ({
   title,
   roundIndex,
   totalRounds,
-  coins,
   streak,
   onBackToMap
 }: StageHeaderProps) => {
@@ -51,9 +50,7 @@ export const StageHeader = ({
           </View>
         </View>
 
-        <Text style={styles.streakText}>
-          {streak >= 2 ? `Combo ×${streak}` : `${coins} Q`}
-        </Text>
+        {streak >= 2 && <Text style={styles.streakText}>Combo ×{streak}</Text>}
       </View>
     </View>
   );
@@ -100,7 +97,8 @@ export const VictoryCard = ({
       <PizzaAvatar size={116} hat={hat} mood="excited" animated />
 
       <View style={styles.victoryHeading}>
-        <Text style={styles.victoryKicker}>Turno Concluído · {chefName}</Text>
+        <Text style={styles.victoryKicker}>Turno Concluído</Text>
+        <Text style={styles.victoryChef}>{chefName}</Text>
         <Text style={styles.victoryTitle}>Fornada Completa!</Text>
         <Text style={styles.victorySub}>
           Você entregou todos os pedidos de {worldTitle}!
@@ -129,7 +127,8 @@ export const VictoryCard = ({
         })}
       </View>
 
-      <Text style={styles.victoryBonus}>+25 XP bônus · Estrelas salvas no seu mapa</Text>
+      <Text style={styles.victoryBonus}>+25 XP bônus</Text>
+      <Text style={styles.victoryBonusNote}>Estrelas salvas no seu mapa</Text>
 
       <View style={styles.victoryActions}>
         <View style={styles.victoryBtnWrap}>
@@ -223,6 +222,12 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: theme.color.goldInk
   },
+  victoryChef: {
+    fontFamily: theme.font.display,
+    fontSize: 20,
+    color: theme.color.onSurface,
+    textAlign: "center"
+  },
   victoryTitle: {
     fontFamily: theme.font.display,
     fontSize: 28,
@@ -244,6 +249,12 @@ const styles = StyleSheet.create({
     fontFamily: theme.font.bodyExtraBold,
     fontSize: 14,
     color: theme.color.successInk,
+    textAlign: "center"
+  },
+  victoryBonusNote: {
+    fontFamily: theme.font.body,
+    fontSize: 13,
+    color: theme.color.onSurfaceMuted,
     textAlign: "center"
   },
   victoryActions: {

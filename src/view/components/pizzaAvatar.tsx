@@ -1,14 +1,17 @@
 import { useEffect, useRef } from "react";
-import { AccessibilityInfo, Animated, Easing } from "react-native";
+import { AccessibilityInfo, Animated, Easing, View, Text, StyleSheet } from "react-native";
 import Svg, { Circle, G, Line, Path, Polygon, Rect } from "react-native-svg";
 import type { HatId } from "@/model/entities/progress";
-import { avatarSvgColors } from "@/view/theme";
+import { avatarSvgColors, theme } from "@/view/theme";
+
+export type FatinhoMood = "happy" | "excited" | "thinking" | "surprised";
 
 type PizzaAvatarProps = {
   size?: number;
   label?: string;
   hat?: HatId;
-  mood?: "happy" | "excited" | "thinking";
+  mood?: FatinhoMood;
+  reducedMotion?: boolean;
   animated?: boolean;
 };
 
@@ -17,12 +20,13 @@ export const PizzaAvatar = ({
   label = "Chef Fatia, mascote do jogo",
   hat = "chef",
   mood = "happy",
-  animated = false
+  animated = false,
+  reducedMotion = false
 }: PizzaAvatarProps) => {
   const bob = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
-    if (!animated) {
+    if (!animated || reducedMotion) {
       bob.setValue(0);
       return;
     }
@@ -52,7 +56,7 @@ export const PizzaAvatar = ({
     return () => {
       loop?.stop();
     };
-  }, [animated, bob]);
+  }, [animated, bob, reducedMotion]);
 
   return (
     <Animated.View
@@ -188,3 +192,65 @@ export const PizzaAvatar = ({
     </Animated.View>
   );
 };
+
+type FatinhoBubbleProps = {
+  hat?: HatId;
+  mood?: FatinhoMood;
+  speaker?: string;
+  message: string;
+  animated?: boolean;
+  reducedMotion?: boolean;
+};
+
+export const FatinhoBubble = ({
+  hat = "chef",
+  mood = "happy",
+  speaker = "Fatinho",
+  message,
+  animated = true,
+  reducedMotion = false
+}: FatinhoBubbleProps) => (
+  <View style={bubbleStyles.wrap}>
+    <PizzaAvatar
+      size={52}
+      hat={hat}
+      mood={mood}
+      animated={animated}
+      reducedMotion={reducedMotion}
+      label={`${speaker} explicando`}
+    />
+    <View style={bubbleStyles.speechBox}>
+      <Text style={bubbleStyles.speaker}>{speaker}</Text>
+      <Text style={bubbleStyles.message}>{message}</Text>
+    </View>
+  </View>
+);
+
+const bubbleStyles = StyleSheet.create({
+  wrap: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.space.md,
+    padding: theme.space.md,
+    borderRadius: theme.shape.md,
+    backgroundColor: theme.color.surface,
+    borderWidth: 2,
+    borderBottomWidth: 4,
+    borderColor: theme.color.goldBorderSoft
+  },
+  speechBox: {
+    flex: 1,
+    gap: theme.space.hair
+  },
+  speaker: {
+    fontFamily: theme.font.display,
+    fontSize: 12,
+    color: theme.color.action
+  },
+  message: {
+    fontFamily: theme.font.bodyBold,
+    fontSize: 13,
+    lineHeight: 18,
+    color: theme.color.onSurface
+  }
+});

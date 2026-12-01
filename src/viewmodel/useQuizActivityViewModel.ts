@@ -1,4 +1,4 @@
-import { type Href, usePathname, useRouter } from "expo-router";
+import { type Href, usePathname, useRouter, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { activityUseCases, progressUseCases } from "@/di/container";
 import type { QuizChallenge, WorldId } from "@/model/entities/game";
@@ -45,6 +45,7 @@ export function useQuizActivityViewModel(
   actUseCases: IActivityUseCases = activityUseCases
 ): [QuizActivityState, QuizActivityActions] {
   const router = useRouter();
+  const { origin } = useLocalSearchParams<{ origin?: string }>();
   const pathname = usePathname();
   const [profile, setProfile] = useState<PlayerProfile>(DEFAULT_PROFILE);
   const [challenges, setChallenges] = useState<QuizChallenge[]>(() =>
@@ -92,8 +93,8 @@ export function useQuizActivityViewModel(
 
   const handleBackToMap = useCallback(() => {
     progUseCases.playSound("pop", profile.soundEnabled);
-    router.push("/home" as Href);
-  }, [profile.soundEnabled, progUseCases, router]);
+    router.push((origin === "adventure" ? "/adventure" : "/home") as Href);
+  }, [origin, profile.soundEnabled, progUseCases, router]);
 
   const handleToggleSound = useCallback(() => {
     const nextEnabled = !profile.soundEnabled;

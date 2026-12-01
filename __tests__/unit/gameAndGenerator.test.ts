@@ -78,7 +78,7 @@ describe("Regras de jogo, missões da Bancada e geradores BNCC", () => {
   });
 
   it("verifica critérios de conquistas e catálogo de mundos", () => {
-    expect(GAME_WORLDS).toHaveLength(7);
+    expect(GAME_WORLDS).toHaveLength(10);
     const firstSlice = ACHIEVEMENTS.find((a) => a.id === "first-slice");
     const starCollector = ACHIEVEMENTS.find((a) => a.id === "star-collector");
     const arcadeHero = ACHIEVEMENTS.find((a) => a.id === "arcade-hero");
@@ -97,7 +97,7 @@ describe("Regras de jogo, missões da Bancada e geradores BNCC", () => {
     const ops = generateOperationsSession(4);
     const nl = generateNumberLineSession(4);
     const qty = generateQuantitySession(4);
-    const arcade = generateArcadeSession(7);
+    const arcade = generateArcadeSession(10);
 
     expect(pizza).toHaveLength(4);
     expect(compare).toHaveLength(4);
@@ -106,9 +106,16 @@ describe("Regras de jogo, missões da Bancada e geradores BNCC", () => {
     expect(ops).toHaveLength(4);
     expect(nl).toHaveLength(4);
     expect(qty).toHaveLength(4);
-    expect(arcade).toHaveLength(7);
+    expect(arcade).toHaveLength(9);
 
     expect(new Set(pizza.map((q) => q.id)).size).toBe(4);
+    expect(
+      pizza.every(
+        (challenge) =>
+          challenge.initialDenominator === challenge.targetDenominator &&
+          !challenge.allowCutChange
+      )
+    ).toBe(true);
     expect(eq.every((q) => q.options.includes(q.expected))).toBe(true);
     expect(dec.every((q) => q.options.includes(q.expected))).toBe(true);
     expect(ops.every((q) => q.options.includes(q.expected))).toBe(true);
@@ -124,7 +131,15 @@ describe("Regras de jogo, missões da Bancada e geradores BNCC", () => {
     expect(generateOperationsSession(9)).toHaveLength(9);
     expect(generateNumberLineSession(9)).toHaveLength(9);
     expect(generateQuantitySession(9)).toHaveLength(9);
-    expect(generatePizzaSession(10)).toHaveLength(10);
+    const allPizzaChallenges = generatePizzaSession(10);
+    expect(allPizzaChallenges).toHaveLength(10);
+    expect(
+      allPizzaChallenges.every(
+        (challenge) =>
+          challenge.initialDenominator === challenge.targetDenominator &&
+          !challenge.allowCutChange
+      )
+    ).toBe(true);
     expect(generateArcadeSession(7)).toHaveLength(7);
 
     randomSpy.mockReturnValue(0.75);

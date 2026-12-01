@@ -14,24 +14,22 @@ const CompareScreen = () => {
   const isCompact = width < 480 || height < 740;
   const [state, actions] = useCompareViewModel();
   const { left, right } = state.challenge;
-  const pizzaSize = width < 420 ? 78 : isWide ? 136 : 98;
+  const pizzaSize = isWide ? 136 : 116;
 
   return (
     <Screen
       title="Duelo de Pizzas"
-      navigation
+      headerless
+      navigation={false}
       coins={state.profile.coins}
-      soundEnabled={state.profile.soundEnabled}
       equippedTopping={state.profile.equippedTopping}
       activeRoute={state.activeRoute}
       onNavigate={actions.handleNavigate}
-      onToggleSound={actions.handleToggleSound}
     >
       <StageHeader
         title="Duelo de Pizzas"
         roundIndex={state.roundIndex}
         totalRounds={state.totalRounds}
-        coins={state.profile.coins}
         streak={state.profile.streak}
         onBackToMap={actions.handleBackToMap}
       />
@@ -71,42 +69,24 @@ const CompareScreen = () => {
               ]}
             >
               <Text style={styles.trayTitle} selectable={false}>Pizza A</Text>
-              <Pizza
-                denominator={left.denominator}
-                selected={Array.from({ length: left.numerator }, (_, i) => i)}
-                label={`Pizza A com ${left.numerator} de ${left.denominator}`}
-                size={pizzaSize}
-                showSummary={false}
-                topping={state.profile.equippedTopping}
-              />
-              <FractionDisplay
-                numerator={left.numerator}
-                denominator={left.denominator}
-                compact={isCompact}
-              />
+              <View style={styles.trayVisual}>
+                <Pizza
+                  denominator={left.denominator}
+                  selected={Array.from({ length: left.numerator }, (_, i) => i)}
+                  label={`Pizza A com ${left.numerator} de ${left.denominator}`}
+                  size={pizzaSize}
+                  showSummary={false}
+                  topping={state.profile.equippedTopping}
+                />
+                <FractionDisplay
+                  numerator={left.numerator}
+                  denominator={left.denominator}
+                  compact={isCompact}
+                />
+              </View>
             </Pressable>
 
-            <View style={styles.vsCol}>
-              <Text style={styles.vsText}>VS</Text>
-              <Pressable
-                onPress={() => actions.handleSelectChoice("tie")}
-                accessibilityRole="button"
-                accessibilityLabel="Escolher Empate"
-                accessibilityState={{ selected: state.choice === "tie" }}
-                style={({ pressed }) => [
-                  styles.tieBtn,
-                  state.choice === "tie" ? styles.tieSelected : styles.tieDefault,
-                  pressed && styles.trayPressed
-                ]}
-              >
-                <Text
-                  selectable={false}
-                  style={[styles.tieText, state.choice === "tie" && styles.tieTextSelected]}
-                >
-                  {isWide ? "Empate (=)" : "Empate\n(=)"}
-                </Text>
-              </Pressable>
-            </View>
+            <Text style={styles.vsText}>VS</Text>
 
             <Pressable
               onPress={() => actions.handleSelectChoice("right")}
@@ -120,19 +100,39 @@ const CompareScreen = () => {
               ]}
             >
               <Text style={styles.trayTitle} selectable={false}>Pizza B</Text>
-              <Pizza
-                denominator={right.denominator}
-                selected={Array.from({ length: right.numerator }, (_, i) => i)}
-                label={`Pizza B com ${right.numerator} de ${right.denominator}`}
-                size={pizzaSize}
-                showSummary={false}
-                topping={state.profile.equippedTopping}
-              />
-              <FractionDisplay
-                numerator={right.numerator}
-                denominator={right.denominator}
-                compact={isCompact}
-              />
+              <View style={styles.trayVisual}>
+                <Pizza
+                  denominator={right.denominator}
+                  selected={Array.from({ length: right.numerator }, (_, i) => i)}
+                  label={`Pizza B com ${right.numerator} de ${right.denominator}`}
+                  size={pizzaSize}
+                  showSummary={false}
+                  topping={state.profile.equippedTopping}
+                />
+                <FractionDisplay
+                  numerator={right.numerator}
+                  denominator={right.denominator}
+                  compact={isCompact}
+                />
+              </View>
+            </Pressable>
+            <Pressable
+              onPress={() => actions.handleSelectChoice("tie")}
+              accessibilityRole="button"
+              accessibilityLabel="Escolher Empate"
+              accessibilityState={{ selected: state.choice === "tie" }}
+              style={({ pressed }) => [
+                styles.tieBtn,
+                state.choice === "tie" ? styles.tieSelected : styles.tieDefault,
+                pressed && styles.trayPressed
+              ]}
+            >
+              <Text
+                selectable={false}
+                style={[styles.tieText, state.choice === "tie" && styles.tieTextSelected]}
+              >
+                Empate (=)
+              </Text>
             </Pressable>
           </View>
 
@@ -210,12 +210,11 @@ const styles = StyleSheet.create({
     lineHeight: 15
   },
   arena: {
-    flexDirection: "row",
     alignItems: "center",
     gap: theme.space.md
   },
   trayCard: {
-    flex: 1,
+    width: "100%",
     alignItems: "center",
     justifyContent: "center",
     gap: theme.space.sm,
@@ -242,10 +241,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: theme.color.onSurface
   },
-  vsCol: {
-    alignItems: "center",
-    gap: theme.space.sm
-  },
+  trayVisual: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: theme.space.xxxxl },
   vsText: {
     fontFamily: theme.font.display,
     fontSize: 17,

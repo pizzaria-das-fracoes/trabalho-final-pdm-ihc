@@ -1,3 +1,7 @@
+import { ChefGamesUseCases } from "@/usecase/chefGamesUseCases";
+import type { IChefGamesUseCases } from "@/usecase/iChefGamesUseCases";
+import { KitchenUseCases } from "@/usecase/kitchenUseCases";
+import type { IKitchenUseCases } from "@/usecase/iKitchenUseCases";
 import { AsyncStorageProgressDataSource } from "@/infra/datasources/asyncStorageProgressDataSource";
 import { MemoryProgressDataSource } from "@/infra/datasources/memoryProgressDataSource";
 import { ExpoSoundService } from "@/infra/services/expoSoundService";
@@ -37,3 +41,7 @@ export const shopUseCases: IShopUseCases = new ShopUseCases(
 );
 
 export const activityUseCases: IActivityUseCases = new ActivityUseCases();
+
+export const kitchenUseCases: IKitchenUseCases = new KitchenUseCases();
+
+export const chefGamesUseCases: IChefGamesUseCases = new ChefGamesUseCases();

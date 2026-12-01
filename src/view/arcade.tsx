@@ -7,7 +7,7 @@ import { PizzaAvatar } from "@/view/components/pizzaAvatar";
 import { Screen } from "@/view/components/screen";
 import { SegmentedTabs } from "@/view/components/segmentedTabs";
 import { heartSvgColors, theme } from "@/view/theme";
-import { ARCADE_MAX_LIVES, useArcadeViewModel } from "@/viewmodel/useArcadeViewModel";
+import { ARCADE_LEVELS, ARCADE_MAX_LIVES, useArcadeViewModel } from "@/viewmodel/useArcadeViewModel";
 
 type HeartIconProps = {
   filled: boolean;
@@ -81,13 +81,12 @@ const ArcadeScreen = () => {
   return (
     <Screen
       title="Duelo Relâmpago"
-      navigation
+      navigation={state.phase === "ready"}
+      headerless
       coins={state.profile.coins}
-      soundEnabled={state.profile.soundEnabled}
       equippedTopping={state.profile.equippedTopping}
       activeRoute={state.activeRoute}
       onNavigate={actions.handleNavigate}
-      onToggleSound={actions.handleToggleSound}
     >
       {state.error && <Text style={styles.errorText}>{state.error}</Text>}
 
@@ -97,7 +96,7 @@ const ArcadeScreen = () => {
           <View style={styles.readyTexts}>
             <Text style={styles.readyTitle}>Duelo Relâmpago!</Text>
             <Text style={styles.readySub}>
-              Cada partida traz perguntas novas! Você tem 3 corações e ganha bônus pelas vidas que sobrarem.
+              Responda ao máximo de perguntas antes do tempo acabar. Você tem 3 corações.
             </Text>
             <View style={styles.heartsRow} accessibilityLabel="3 vidas iniciais">
               {[0, 1, 2].map((i) => (
@@ -111,14 +110,22 @@ const ArcadeScreen = () => {
 
           <View style={styles.timerSwitchWrap}>
             <SegmentedTabs
-              value={state.timedMode ? "timed" : "untimed"}
-              onChange={actions.handleSetTimedMode}
+              value={state.level}
+              onChange={actions.handleSetLevel}
               items={[
-                { id: "timed", label: "Com Relógio (45s)", activeColor: theme.color.magic },
-                { id: "untimed", label: "Sem Relógio", activeColor: theme.color.success }
+                { id: "easy", label: "Fácil", activeColor: theme.color.success },
+                { id: "medium", label: "Médio", activeColor: theme.color.magic },
+                { id: "hard", label: "Difícil", activeColor: theme.color.action },
+                { id: "training", label: "Treino", activeColor: theme.color.gold }
               ]}
             />
           </View>
+
+          <Text style={styles.readySub}>
+            {state.level === "training"
+              ? "Modo Treino: sem relógio, sem pontuação na economia."
+              : `Tempo de partida: ${state.level === "easy" ? "1 min" : `${ARCADE_LEVELS[state.level]}s`}`}
+          </Text>
 
           <View style={styles.startBtnWrap}>
             <ActionButton label="Começar Duelo!" variant="magic" onPress={actions.handleStartGame} />
@@ -157,16 +164,11 @@ const ArcadeScreen = () => {
             </View>
 
             <View style={styles.statsRow}>
-              <Text style={styles.statMuted}>
-                {state.qIdx + 1}/{state.totalQuestions}
-              </Text>
               <Text style={styles.statMagic}>{state.score} pts</Text>
               {state.combo >= 2 && <Text style={styles.statAction}>Combo ×{state.combo}</Text>}
-              {state.timedMode && (
-                <Text style={[styles.statTimer, state.timeLeft <= 10 && styles.statUrgent]}>
-                  {state.timeLeft}s
-                </Text>
-              )}
+              <Text style={[styles.statTimer, state.timeLeft <= 10 && styles.statUrgent]}>
+                {state.level === "training" ? "∞" : `${state.timeLeft}s`}
+              </Text>
             </View>
           </View>
 
@@ -263,23 +265,13 @@ const ArcadeScreen = () => {
         </View>
       )}
 
-      {(state.phase === "won" || state.phase === "gameover") && (
-        <View
-          style={[
-            styles.endCard,
-            state.phase === "won" ? styles.endCardWon : styles.endCardOver
-          ]}
-        >
-          <PizzaAvatar
-            size={96}
-            hat={state.profile.equippedHat}
-            mood={state.phase === "won" ? "excited" : "thinking"}
-            animated
-          />
+      {state.phase === "gameover" && (
+        <View style={[styles.endCard, styles.endCardOver]}>
+          <PizzaAvatar size={96} hat={state.profile.equippedHat} mood="thinking" animated />
           <Text style={styles.endTitle}>
-            {state.phase === "won"
-              ? "Vitória no Duelo!"
-              : state.lives <= 0
+            {state.level === "training"
+              ? "Treino Encerrado!"
+              : state.lives === 0
                 ? "Acabaram as Vidas!"
                 : "Tempo Esgotado!"}
           </Text>
@@ -292,22 +284,12 @@ const ArcadeScreen = () => {
 
           <Text style={styles.finalScore}>{state.score} pontos</Text>
           <Text style={styles.endSub}>
-            {state.phase === "won"
-              ? `Você fechou o duelo com ${state.lives} vida(s) e ganhou +${Math.max(5, Math.floor(state.score / 10))} Queijos!`
-              : `Você marcou ${state.score} pontos e ganhou +${Math.max(5, Math.floor(state.score / 10))} Queijos. Jogue outra rodada com novas perguntas!`}
+            {state.level === "training"
+              ? "O Modo Treino não pontua na economia."
+              : `Você marcou ${state.score} pontos e ganhou +${Math.max(5, Math.floor(state.score / 10))} Queijos.`}
           </Text>
-
-          <View style={styles.endActions}>
-            <View style={styles.endBtnWrap}>
-              <ActionButton label="Novo Duelo!" variant="magic" onPress={actions.handleStartGame} />
-            </View>
-            <View style={styles.endBtnWrap}>
-              <ActionButton
-                label="Ir à Oficina"
-                variant="gold"
-                onPress={() => actions.handleNavigate("/shop")}
-              />
-            </View>
+          <View style={styles.endBtnWrap}>
+            <ActionButton label="Novo Duelo!" variant="magic" onPress={actions.handleStartGame} />
           </View>
         </View>
       )}
@@ -418,11 +400,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: theme.space.base
   },
-  statMuted: {
-    fontFamily: theme.font.display,
-    fontSize: 15,
-    color: theme.color.onSurfaceMuted
-  },
   statMagic: {
     fontFamily: theme.font.display,
     fontSize: 16,
@@ -489,9 +466,6 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderBottomWidth: 5
   },
-  endCardWon: {
-    borderColor: theme.color.magic
-  },
   endCardOver: {
     borderColor: theme.color.error
   },
@@ -513,16 +487,9 @@ const styles = StyleSheet.create({
     color: theme.color.onSurfaceMuted,
     textAlign: "center"
   },
-  endActions: {
-    width: "100%",
-    maxWidth: 420,
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: theme.space.base
-  },
   endBtnWrap: {
-    flex: 1,
-    minWidth: 150
+    width: "100%",
+    maxWidth: 280
   }
 });
 

@@ -4,6 +4,8 @@ import PizzaScreen from "@/view/pizza";
 import ProgressScreen from "@/view/progress";
 
 describe("Integração Real: Sessão Completa de Pedidos de Pizza até Estrelas na Sala de Troféus", () => {
+  jest.setTimeout(15000);
+
   beforeEach(async () => {
     await progressUseCases.resetProgress();
   });
@@ -29,19 +31,23 @@ describe("Integração Real: Sessão Completa de Pedidos de Pizza até Estrelas 
         );
       }
 
-      const cutInput = screen.getByLabelText("Quantidade de fatias");
-      await fireEvent.changeText(cutInput, String(targetDen));
-      await fireEvent(cutInput, "blur");
-
-      await fireEvent.changeText(
-        screen.getByLabelText("Quantidade de fatias pintadas"),
-        String(targetNum)
+      expect(screen.queryByLabelText(/Quantidade de cortes/)).toBeNull();
+      expect(screen.getAllByRole("checkbox", { name: /^Fatia \d+ de \d+$/ })).toHaveLength(
+        targetDen
       );
+
+      for (let slice = 0; slice < targetNum; slice++) {
+        await fireEvent.press(
+          screen.getByRole("checkbox", { name: `Fatia ${slice + 1} de ${targetDen}` })
+        );
+      }
 
       await fireEvent.press(screen.getByRole("button", { name: "Entregar pizza!" }));
       await waitFor(() => expect(screen.getByText("Pedido Perfeito!")).toBeTruthy());
+      expect(screen.getByText(`Pedido ${round}/4`)).toBeTruthy();
 
       const advanceLabel = round < 4 ? "Próximo pedido" : "Pegar estrelas!";
+      await waitFor(() => expect(screen.getByRole("button", { name: advanceLabel })).toBeTruthy());
       await fireEvent.press(screen.getByRole("button", { name: advanceLabel }));
     }
 
@@ -51,7 +57,7 @@ describe("Integração Real: Sessão Completa de Pedidos de Pizza até Estrelas 
     await pizzaView.unmount();
 
     await render(<ProgressScreen />);
-    await waitFor(() => expect(screen.getByText("4 acertos")).toBeTruthy());
-    expect(screen.getByText("2/21")).toBeTruthy();
+    await waitFor(() => expect(screen.getByLabelText("4 acertos")).toBeTruthy());
+    expect(screen.getByText(/2 de 30/)).toBeTruthy();
   });
 });

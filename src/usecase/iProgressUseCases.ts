@@ -22,6 +22,7 @@ export interface IProgressUseCases {
   recordArcadeScore(score: number): Promise<PlayerProfile>;
   toggleSound(): Promise<PlayerProfile>;
   updateChefName(rawName: string): Promise<PlayerProfile>;
+  completeOnboarding(): Promise<PlayerProfile>;
   resetProgress(): Promise<PlayerProfile>;
   playSound(effect: SoundEffect, enabled: boolean): void;
 }

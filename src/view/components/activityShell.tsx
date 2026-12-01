@@ -14,7 +14,6 @@ type ActivityShellProps = {
   visual: ActivityVisualKind;
   coins: number;
   streak: number;
-  soundEnabled: boolean;
   equippedTopping: ToppingId;
   equippedHat: HatId;
   chefName: string;
@@ -28,7 +27,6 @@ type ActivityShellProps = {
   completed: boolean;
   earnedStars: number;
   onNavigate: (route: string) => void;
-  onToggleSound: () => void;
   onBackToMap: () => void;
   onSelectAnswer: (option: string) => void;
   onSubmit: () => void;
@@ -41,7 +39,6 @@ export const ActivityShell = ({
   visual,
   coins,
   streak,
-  soundEnabled,
   equippedTopping,
   equippedHat,
   chefName,
@@ -55,7 +52,6 @@ export const ActivityShell = ({
   completed,
   earnedStars,
   onNavigate,
-  onToggleSound,
   onBackToMap,
   onSelectAnswer,
   onSubmit,
@@ -68,19 +64,17 @@ export const ActivityShell = ({
   return (
     <Screen
       title={screenTitle}
-      navigation
+      headerless={visual !== "operations"}
+      navigation={visual === "operations"}
       coins={coins}
-      soundEnabled={soundEnabled}
       equippedTopping={equippedTopping}
       activeRoute={activeRoute}
       onNavigate={onNavigate}
-      onToggleSound={onToggleSound}
     >
       <StageHeader
         title={screenTitle}
         roundIndex={roundIndex}
         totalRounds={totalRounds}
-        coins={coins}
         streak={streak}
         onBackToMap={onBackToMap}
       />
@@ -114,6 +108,7 @@ export const ActivityShell = ({
 
           <ChoiceList
             options={challenge.options}
+            showNumbers={visual !== "decimal"}
             selected={answer}
             wrongAttempts={wrongAttempts}
             onSelect={onSelectAnswer}

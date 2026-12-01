@@ -24,6 +24,10 @@ export type ProgressState = {
   tab: ProgressTab;
   confirmReset: boolean;
   level: number;
+  currentXp: number;
+  settingsOpen: boolean;
+  editingName: boolean;
+  draftName: string;
   totalStars: number;
   maxStars: number;
   totalCorrect: number;
@@ -35,6 +39,11 @@ export type ProgressState = {
 export type ProgressActions = {
   handleNavigate: (route: string) => void;
   handleToggleSound: () => void;
+  handleToggleSettings: () => void;
+  handleStartEditName: () => void;
+  handleDraftNameChange: (value: string) => void;
+  handleSaveName: () => void;
+  handleCancelEditName: () => void;
   handleSelectTab: (next: ProgressTab) => void;
   handleRequestReset: () => void;
   handleCancelReset: () => void;
@@ -75,8 +84,13 @@ export function useProgressViewModel(
     });
   }, [load, progUseCases]);
 
-  const { level } = getLevelFromXp(profile.xp);
-  const totalStars = Object.values(profile.worldStars).reduce((a, b) => a + b, 0);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [editingName, setEditingName] = useState(false);
+  const [draftName, setDraftName] = useState(DEFAULT_PROFILE.chefName);
+  const handleToggleSettings = useCallback(() => setSettingsOpen((open) => !open), []);
+
+  const { level, currentXp } = getLevelFromXp(profile.xp);
+  const totalStars = GAME_WORLDS.reduce((sum, world) => sum + (profile.worldStars[world.id] ?? 0), 0);
   const totalCorrect = attempts.filter((a) => a.correct).length;
   const activeTitle =
     TITLE_SHOP.find((t) => t.id === profile.equippedTitle)?.name ?? "Aprendiz do Forno";
@@ -104,6 +118,35 @@ export function useProgressViewModel(
     },
     [profile.soundEnabled, progUseCases]
   );
+
+  const handleStartEditName = useCallback(() => {
+    setDraftName(profile.chefName);
+    setEditingName(true);
+  }, [profile.chefName]);
+
+  const handleDraftNameChange = useCallback((value: string) => {
+    setDraftName(value);
+  }, []);
+
+  const handleCancelEditName = useCallback(() => {
+    setEditingName(false);
+    setDraftName(profile.chefName);
+  }, [profile.chefName]);
+
+  const handleSaveName = useCallback(() => {
+    void (async () => {
+      try {
+        const updated = await progUseCases.updateChefName(draftName);
+        setProfile(updated);
+        setEditingName(false);
+        progUseCases.playSound("success", updated.soundEnabled);
+      } catch (err: unknown) {
+        if (err instanceof DomainError) {
+          setError(err.message);
+        }
+      }
+    })();
+  }, [draftName, progUseCases]);
 
   const handleRequestReset = useCallback(() => {
     setConfirmReset(true);
@@ -136,6 +179,10 @@ export function useProgressViewModel(
       tab,
       confirmReset,
       level,
+      currentXp,
+      settingsOpen,
+      editingName,
+      draftName,
       totalStars,
       maxStars: GAME_WORLDS.length * 3,
       totalCorrect,
@@ -146,6 +193,11 @@ export function useProgressViewModel(
     {
       handleNavigate,
       handleToggleSound,
+      handleToggleSettings,
+      handleStartEditName,
+      handleDraftNameChange,
+      handleSaveName,
+      handleCancelEditName,
       handleSelectTab,
       handleRequestReset,
       handleCancelReset,

@@ -73,7 +73,7 @@ describe("Hooks ViewModel principais (Welcome, Home, Shop, Progress, About, Redi
     await act(async () => {
       result.current[1].handleStart();
     });
-    expect(push).toHaveBeenCalledWith("/home");
+    expect(replace).toHaveBeenCalledWith("/home");
     expect(sound.played).toContain("success");
 
     await act(async () => {
@@ -98,7 +98,7 @@ describe("Hooks ViewModel principais (Welcome, Home, Shop, Progress, About, Redi
       aboutHook.result.current[1].handleNavigate("/home");
       aboutHook.result.current[1].handleToggleSound();
     });
-    expect(push).toHaveBeenCalledWith("/home");
+    expect(replace).toHaveBeenCalledWith("/home");
 
     jest.spyOn(progUseCases, "loadProgress").mockRejectedValueOnce(new Error("Falha inesperada"));
     const unexpectedHook = await renderHook(() => useWelcomeViewModel(progUseCases));
@@ -106,36 +106,13 @@ describe("Hooks ViewModel principais (Welcome, Home, Shop, Progress, About, Redi
     expect(unexpectedHook.result.current[0].error).toBeNull();
   });
 
-  it("useHomeViewModel gerencia edição de nome, som e trata DomainError ao salvar", async () => {
+  it("useHomeViewModel carrega perfil, navega, alterna som e trata DomainError", async () => {
     const { progUseCases, actUseCases } = setup();
     const { result } = await renderHook(() => useHomeViewModel(progUseCases, actUseCases));
 
     await waitFor(() => expect(result.current[0].loading).toBe(false));
     expect(result.current[0].level).toBe(1);
     expect(result.current[0].activeTitle).toBe("Aprendiz do Forno");
-
-    await act(async () => {
-      result.current[1].handleStartEditName();
-    });
-    expect(result.current[0].editingName).toBe(true);
-
-    await act(async () => {
-      result.current[1].handleDraftNameChange("Master Sofia");
-    });
-    await act(async () => {
-      result.current[1].handleSaveName();
-    });
-    await waitFor(() => expect(result.current[0].editingName).toBe(false));
-    expect(result.current[0].profile.chefName).toBe("Master Sofia");
-
-    jest.spyOn(progUseCases, "updateChefName").mockRejectedValueOnce(new ValidationError("Nome inválido"));
-    await act(async () => {
-      result.current[1].handleStartEditName();
-    });
-    await act(async () => {
-      result.current[1].handleSaveName();
-    });
-    await waitFor(() => expect(result.current[0].error).toBe("Nome inválido"));
 
     await act(async () => {
       result.current[1].handleNavigate("/pizza");
@@ -151,6 +128,42 @@ describe("Hooks ViewModel principais (Welcome, Home, Shop, Progress, About, Redi
     jest.spyOn(progUseCases, "loadProgress").mockRejectedValueOnce(new DomainError("Erro home"));
     const homeErr = await renderHook(() => useHomeViewModel(progUseCases, actUseCases));
     await waitFor(() => expect(homeErr.result.current[0].error).toBe("Erro home"));
+  });
+
+  it("useProgressViewModel edita e persiste o nome, permite cancelar e captura DomainError", async () => {
+    const { progUseCases } = setup();
+    const { result } = await renderHook(() => useProgressViewModel(progUseCases));
+
+    await waitFor(() => expect(result.current[0].loading).toBe(false));
+
+    await act(async () => {
+      result.current[1].handleStartEditName();
+    });
+    expect(result.current[0].editingName).toBe(true);
+
+    await act(async () => {
+      result.current[1].handleDraftNameChange("Master Sofia");
+    });
+    await act(async () => {
+      result.current[1].handleSaveName();
+    });
+    await waitFor(() => expect(result.current[0].editingName).toBe(false));
+    expect(result.current[0].profile.chefName).toBe("Master Sofia");
+
+    await act(async () => {
+      result.current[1].handleStartEditName();
+      result.current[1].handleDraftNameChange("Rascunho");
+      result.current[1].handleCancelEditName();
+    });
+    expect(result.current[0].editingName).toBe(false);
+    expect(result.current[0].profile.chefName).toBe("Master Sofia");
+
+    jest.spyOn(progUseCases, "updateChefName").mockRejectedValueOnce(new ValidationError("Nome inválido"));
+    await act(async () => {
+      result.current[1].handleStartEditName();
+      result.current[1].handleSaveName();
+    });
+    await waitFor(() => expect(result.current[0].error).toBe("Nome inválido"));
   });
 
   it("useShopViewModel alterna abas, compra chapéu/sabor/título e expõe erro quando saldo não basta", async () => {

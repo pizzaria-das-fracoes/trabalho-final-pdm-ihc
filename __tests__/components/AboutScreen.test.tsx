@@ -30,7 +30,6 @@ describe("AboutScreen — renderização, navegação e interações", () => {
       attempts: [],
     });
     jest.spyOn(progressUseCases, "playSound").mockImplementation(() => {});
-    jest.spyOn(progressUseCases, "toggleSound").mockResolvedValue(mockProfile);
 
     ReactNative.Dimensions.set({
       window: { width: 750, height: 1334, scale: 2, fontScale: 1 },
@@ -57,33 +56,34 @@ describe("AboutScreen — renderização, navegação e interações", () => {
     expect(screen.getByText("Um jogo divertido para explorar frações, fatia por fatia!")).toBeTruthy();
 
     expect(screen.getByText("1. Trilha da Pizzaria")).toBeTruthy();
-    expect(screen.getByText("Jogue 7 mundos com pedidos de clientes, duelos de bandejas, entregas na avenida e receitas secretas para ganhar estrelas.")).toBeTruthy();
+    expect(screen.getByText("Jogue as cinco estações da pizzaria para praticar frações e ganhar estrelas.")).toBeTruthy();
 
-    expect(screen.getByText("2. Bancada & Relâmpago")).toBeTruthy();
+    expect(screen.getByText("2. Duelo Relâmpago")).toBeTruthy();
+    expect(screen.getByText("Teste seus reflexos no Duelo Relâmpago com três níveis de tempo!")).toBeTruthy();
+
     expect(screen.getByText("3. Oficina do Chef")).toBeTruthy();
+    expect(screen.getByText("Junte Queijos acertando desafios e desbloqueie chapéus, óculos e novos sabores para suas pizzas!")).toBeTruthy();
 
     expect(screen.getByText("Privacidade em 1º lugar")).toBeTruthy();
     expect(screen.getByText("Não precisa criar conta nem colocar e-mail. Suas estrelas e moedas ficam salvas apenas neste aparelho.")).toBeTruthy();
   });
 
-  it("exibe moedas e botão de som no cabeçalho via Screen", async () => {
+  it("exibe moedas no cabeçalho via Screen", async () => {
     await render(<AboutScreen />);
 
     await waitFor(() => {
-      expect(screen.getByText(/42\s+Queijos/)).toBeTruthy();
+      expect(screen.getByText(/42\s*Q/)).toBeTruthy();
     });
-
-    expect(screen.getByText("Som")).toBeTruthy();
   });
 
-  it("navega para a Sala de Troféus ao clicar em 'Voltar aos Troféus'", async () => {
+  it("navega para o Perfil ao clicar em 'Voltar ao Perfil'", async () => {
     await render(<AboutScreen />);
 
     await waitFor(() => {
-      expect(screen.getByRole("button", { name: "Voltar aos Troféus" })).toBeTruthy();
+      expect(screen.getByRole("button", { name: "Voltar ao Perfil" })).toBeTruthy();
     });
 
-    await fireEvent.press(screen.getByRole("button", { name: "Voltar aos Troféus" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Voltar ao Perfil" }));
 
     expect(progressUseCases.playSound).toHaveBeenCalledWith("pop", true);
     expect(progressUseCases.playSound).toHaveBeenCalledTimes(1);
@@ -99,19 +99,6 @@ describe("AboutScreen — renderização, navegação e interações", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Ir para o Mapa" }));
 
     expect(progressUseCases.playSound).toHaveBeenCalledWith("pop", true);
-  });
-
-  it("alterna som ao clicar no botão de som no cabeçalho", async () => {
-    await render(<AboutScreen />);
-
-    await waitFor(() => {
-      expect(screen.getByRole("button", { name: "Desligar sons do jogo" })).toBeTruthy();
-    });
-
-    // Som está ligado (mockProfile.soundEnabled = true); clicar desliga, então playSound não é chamado
-    await fireEvent.press(screen.getByRole("button", { name: "Desligar sons do jogo" }));
-
-    expect(progressUseCases.toggleSound).toHaveBeenCalledTimes(1);
   });
 
   it("renderiza avatar com chapéu e humor configurados do perfil", async () => {

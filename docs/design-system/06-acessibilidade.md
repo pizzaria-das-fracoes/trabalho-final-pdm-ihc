@@ -1,11 +1,11 @@
 # Acessibilidade
 
-> A paleta oficial e as razões atualmente consolidadas permanecem as de [02-tokens.md](02-tokens.md). A alternativa Ateliê Matemático e suas medições estão separadas em [08-proposta-paleta-atelie.md](08-proposta-paleta-atelie.md), pendentes de aprovação formal; não aplicar a proposta como substituição nesta versão.
+> A paleta oficial e as razões atualmente consolidadas permanecem as de [02-tokens.md](02-tokens.md). A alternativa Ateliê Matemático e suas medições estão separadas em [08-proposta-paleta-atelie.md](08-proposta-paleta-atelie.md); qualquer adoção exige decisão de design registrada e revisão dos pares de contraste.
 
 
 ## Contraste dos pares de cor
 
-Base: Google Material Design 3, adaptada pelos tokens locais e pela referência visual [`docs/oi.html`](../oi.html). Os pares abaixo reproduzem as cores de [02-tokens.md](02-tokens.md), recalculadas em sRGB por script nesta etapa documental. Normalize os canais, linearize-os e calcule a luminância conforme a fórmula WCAG registrada no arquivo de tokens; compare os valores integrais antes de arredondar para duas casas na tabela. Nas camadas de estado, use as composições já resolvidas em `02-tokens.md`.
+Base: Google Material Design 3, adaptada pelos tokens locais e pela referência visual citada historicamente como `docs/oi.html` (arquivo-fonte ausente nesta cópia). Os pares abaixo reproduzem as cores de [02-tokens.md](02-tokens.md), recalculadas em sRGB por script nesta etapa documental. Normalize os canais, linearize-os e calcule a luminância conforme a fórmula WCAG registrada no arquivo de tokens; compare os valores integrais antes de arredondar para duas casas na tabela. Nas camadas de estado, use as composições já resolvidas em `02-tokens.md`.
 
 | Par (texto sobre fundo) | Modo | Cores | Razão | Mínimo | Resultado |
 | --- | --- | --- | --- | --- | --- |
@@ -48,7 +48,7 @@ Base: Google Material Design 3, adaptada pelos tokens locais e pela referência 
 ## Foco
 
 - Herde o foco visível do componente Material 3 correspondente para botão, campo, card, navegação e caixas de seleção textuais; não crie contorno personalizado ou novas medidas neste arquivo.
-- Use `color.focus` como referência cromática local quando houver mapeamento aprovado; não substitua silenciosamente o tratamento completo herdado por uma mudança de cor.
+- Use `color.focus` como referência cromática local quando houver mapeamento de design registrado; não substitua silenciosamente o tratamento completo herdado por uma mudança de cor.
 - Preserve uma ordem de foco que acompanhe a ordem visual e a tarefa: enunciado, representação e resumo acessíveis, controles de resposta e ação de conferir. Exponha textos estáticos à leitura sem torná-los controles acionáveis.
 - Na pizza interativa, ofereça uma parada por controle de parte em ordem previsível; evite duplicar a mesma ação no desenho e na lista textual. As fatias gráficas não são o único alvo acionável; o foco permanece nos controles equivalentes de 48 dp.
 - Mantenha a ordem de navegação `Início`, `Sobre`, `Progresso`, conforme [BarraNavegacao](04-componentes/barra-navegacao.md).
@@ -81,12 +81,28 @@ Base: Google Material Design 3, adaptada pelos tokens locais e pela referência 
 
 ## Controles de avaliação do protótipo
 
-O painel em `docs/oi.html` demonstra ferramentas para inspecionar tema, escala de texto, movimento, tons de cinza, alvos de toque e pares de contraste. Essa demonstração não comprova acessibilidade do app e não transforma cada controle em requisito de interface nativa.
+O painel do protótipo visual citado historicamente como `docs/oi.html` demonstra ferramentas para inspecionar tema, escala de texto, movimento, tons de cinza, alvos de toque e pares de contraste. Essa demonstração não comprova acessibilidade do app e não transforma cada controle em requisito de interface nativa.
 
 - **Estado atual:** o painel é proposto para o app; consulte [08-estado-e-evolucao.md](08-estado-e-evolucao.md) antes de declarar disponibilidade.
 - **Tema:** verifique claro e escuro em todas as superfícies e estados; não altere somente a cor de fundo.
-- **Escala:** o slider do protótipo não substitui o suporte à escala do sistema Android. Se houver controle local aprovado, preserve reflow de 100% a 200%, sem corte ou redução de texto.
+- **Escala:** o slider do protótipo não substitui o suporte à escala do sistema Android. Se houver controle local decidido pela equipe, preserve reflow de 100% a 200%, sem corte ou redução de texto.
 - **Movimento:** respeite a preferência do sistema e mantenha informação e feedback disponíveis sem animação.
 - **Tons de cinza:** use como inspeção de dependência cromática; não como prova de contraste ou de leitura por tecnologia assistiva.
 - **Alvos e contraste:** guias e números calculados são auxiliares. Meça controles e pares efetivamente renderizados no app e registre os resultados de dispositivo.
 - **Áudio:** efeitos devem iniciar desligados e nunca substituir informação textual ou visual. Áudio no HTML não está implementado no app.
+
+## Pares de runtime adicionados no CHG-044
+
+Razões recalculadas em sRGB pela fórmula WCAG documentada em `02-tokens.md`; são verificações estáticas dos aliases atuais de `theme.ts`, não uma avaliação física ou de TalkBack.
+
+| Par (texto/fundo ou estado) | Cores | Razão | Resultado |
+| --- | --- | ---: | --- |
+| `onSurface` sobre `surface` | `#261911` / `#FFFDF8` | 16,80:1 | Acima de 4,5:1 |
+| `onSurface` sobre `surfaceLow` | `#261911` / `#FFF5E8` | 15,84:1 | Acima de 4,5:1 |
+| `onSurface` sobre `goldSoft` | `#261911` / `#FEF3C7` | 15,34:1 | Acima de 4,5:1 |
+| `goldInk` sobre `goldSoft` (ícone de configurações e saldo) | `#78350F` / `#FEF3C7` | 8,15:1 | Acima de 4,5:1 |
+| `onSurface` sobre `woodLight` (bancada) | `#261911` / `#C98C52` | 5,98:1 | Acima de 4,5:1 |
+| `actionEdge` sobre `surfaceLow` | `#A63308` / `#FFF5E8` | 6,29:1 | Acima de 4,5:1 |
+| `onAction` sobre `actionEdge` (etiqueta) | `#FFFFFF` / `#A63308` | 6,78:1 | Acima de 4,5:1 |
+
+Esses pares não validam textos de outras Views, estados de interação não incluídos, contraste não textual, foco, ampliação de texto ou operação no Android. Testes físicos e TalkBack não foram realizados nesta etapa.

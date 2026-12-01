@@ -5,6 +5,7 @@
  *   por saldo insuficiente e troca de abas) e da Sala de Troféus (carregando, conquistas bloqueadas/desbloqueadas,
  *   aba de mundos e fluxo de confirmação/cancelamento de reset) sem gravar em storage real.
  */
+import { FlatList } from "react-native";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { ACHIEVEMENTS, GAME_WORLDS, HAT_SHOP, RARITY_META, TITLE_SHOP, TOPPING_SHOP } from "@/model/entities/game";
 import { DEFAULT_PROFILE } from "@/model/entities/progress";
@@ -72,8 +73,12 @@ const makeProgressMock = (
     tab: "achievements",
     confirmReset: false,
     level: 2,
+    currentXp: 0,
+    settingsOpen: false,
+    editingName: false,
+    draftName: DEFAULT_PROFILE.chefName,
     totalStars: 3,
-    maxStars: 21,
+    maxStars: 30,
     totalCorrect: 8,
     activeTitle: "Aprendiz do Forno",
     achievements: ACHIEVEMENTS,
@@ -84,6 +89,11 @@ const makeProgressMock = (
     handleNavigate: jest.fn(),
     handleToggleSound: jest.fn(),
     handleSelectTab: jest.fn(),
+    handleToggleSettings: jest.fn(),
+    handleStartEditName: jest.fn(),
+    handleDraftNameChange: jest.fn(),
+    handleSaveName: jest.fn(),
+    handleCancelEditName: jest.fn(),
     handleRequestReset: jest.fn(),
     handleCancelReset: jest.fn(),
     handleConfirmReset: jest.fn(),
@@ -103,7 +113,7 @@ describe("Views Shop e Progress com ViewModel mockado", () => {
     const { rerender } = await render(<ShopScreen />);
 
     expect(screen.getByText("Saldo insuficiente!")).toBeTruthy();
-    expect(screen.getByText("40 Q")).toBeTruthy();
+    expect(screen.getAllByText("40 Q").length).toBeGreaterThanOrEqual(1);
     expect(screen.getByRole("button", { name: "Equipado" }).props.accessibilityState).toEqual({
       disabled: true
     });
@@ -134,30 +144,24 @@ describe("Views Shop e Progress com ViewModel mockado", () => {
     expect(actions.handleSelectTitle).toHaveBeenCalledWith("velocista");
   });
 
-  it("ProgressScreen exibe métricas, alterna para Estrelas por Mundo e controla confirmação de reset", async () => {
+  it("ProgressScreen exibe métricas e controla confirmação de reset nas configurações", async () => {
     const [, actions] = makeProgressMock();
-    mockedProgressVm.mockReturnValue(makeProgressMock({ loading: true }, actions));
+    mockedProgressVm.mockReturnValue(makeProgressMock({ loading: true, settingsOpen: true }, actions));
 
     const { rerender } = await render(<ProgressScreen />);
     expect(screen.getByText("...")).toBeTruthy();
-    expect(screen.getByText("★")).toBeTruthy();
+    expect(screen.getAllByLabelText("Conquista desbloqueada").length).toBeGreaterThanOrEqual(1);
 
     await fireEvent.press(screen.getByRole("button", { name: "Zerar progresso" }));
     expect(actions.handleRequestReset).toHaveBeenCalledTimes(1);
 
-    await fireEvent.press(screen.getByRole("tab", { name: "Estrelas por Mundo" }));
-    expect(actions.handleSelectTab).toHaveBeenCalledWith("worlds");
-
     mockedProgressVm.mockReturnValue(
-      makeProgressMock({ loading: false, tab: "worlds", confirmReset: true, error: "Erro" }, actions)
+      makeProgressMock({ loading: false, settingsOpen: true, confirmReset: true, error: "Erro" }, actions)
     );
     await rerender(<ProgressScreen />);
 
-    expect(screen.getByText("8 acertos")).toBeTruthy();
-    expect(screen.getByText("3/3 ★ →")).toBeTruthy();
-
-    await fireEvent.press(screen.getByRole("button", { name: "Abrir Monte a Pizza" }));
-    expect(actions.handleNavigate).toHaveBeenCalledWith("/pizza");
+    expect(screen.getByLabelText("8 acertos")).toBeTruthy();
+    expect(screen.getByText("Conquistas (1 de 6)")).toBeTruthy();
 
     await fireEvent.press(screen.getByRole("button", { name: "Confirmar" }));
     expect(actions.handleConfirmReset).toHaveBeenCalledTimes(1);
@@ -165,4 +169,77 @@ describe("Views Shop e Progress com ViewModel mockado", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Cancelar" }));
     expect(actions.handleCancelReset).toHaveBeenCalledTimes(1);
   });
+
+  it("ProgressScreen abre configurações e alterna o som do jogo", async () => {
+    const [, actions] = makeProgressMock();
+    mockedProgressVm.mockReturnValue(makeProgressMock({ settingsOpen: true }, actions));
+
+    await render(<ProgressScreen />);
+
+    await fireEvent.press(screen.getByRole("button", { name: "Configurações" }));
+    expect(actions.handleToggleSettings).toHaveBeenCalledTimes(1);
+
+    await fireEvent.press(screen.getByRole("button", { name: "Desligar sons do jogo" }));
+    expect(actions.handleToggleSound).toHaveBeenCalledTimes(1);
+
+    await fireEvent.press(screen.getByRole("button", { name: "Fechar configurações" }));
+    expect(actions.handleToggleSettings).toHaveBeenCalledTimes(2);
+  });
+
+  it("ProgressScreen personaliza itens no proprio Perfil", async () => {
+    const [, progressActions] = makeProgressMock();
+    mockedProgressVm.mockReturnValue(makeProgressMock({}, progressActions));
+    const [, shopActions] = makeShopMock();
+    mockedShopVm.mockReturnValue(makeShopMock({}, shopActions));
+
+    const { rerender } = await render(<ProgressScreen />);
+
+    expect(screen.getByText("Personalização")).toBeTruthy();
+    await fireEvent.press(screen.getByRole("button", { name: "Chapéu de Chef" }));
+    expect(shopActions.handleSelectHat).toHaveBeenCalledWith("chef");
+
+    await fireEvent.press(screen.getByRole("tab", { name: "Sabores" }));
+    expect(shopActions.handleSelectTab).toHaveBeenCalledWith("toppings");
+    mockedShopVm.mockReturnValue(makeShopMock({ tab: "toppings" }, shopActions));
+    await rerender(<ProgressScreen />);
+    await fireEvent.press(screen.getByRole("button", { name: "Pepperoni Clássico" }));
+    expect(shopActions.handleSelectTopping).toHaveBeenCalledWith("pepperoni");
+
+    mockedShopVm.mockReturnValue(makeShopMock({ tab: "titles" }, shopActions));
+    await rerender(<ProgressScreen />);
+    await fireEvent.press(screen.getByRole("button", { name: "Aprendiz do Forno" }));
+    expect(shopActions.handleSelectTitle).toHaveBeenCalledWith("aprendiz");
+  });
+
+  it("ProgressScreen nao exibe botoes redundantes Oficina e Bancada", async () => {
+    const [, progressActions] = makeProgressMock();
+    mockedProgressVm.mockReturnValue(makeProgressMock({}, progressActions));
+    const [, shopActions] = makeShopMock();
+    mockedShopVm.mockReturnValue(makeShopMock({}, shopActions));
+
+    await render(<ProgressScreen />);
+
+    expect(screen.queryByRole("button", { name: "Oficina" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Bancada" })).toBeNull();
+    expect(screen.getByText("Personalização")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Como jogar?" })).toBeTruthy();
+  });
+
+  it("ProgressScreen tolera dados legados de worldStars", async () => {
+    const [, progressActions] = makeProgressMock();
+    mockedProgressVm.mockReturnValue(
+      makeProgressMock(
+        { profile: { ...DEFAULT_PROFILE, worldStars: [] as never } },
+        progressActions
+      )
+    );
+    const [, shopActions] = makeShopMock();
+    mockedShopVm.mockReturnValue(makeShopMock({}, shopActions));
+
+    await render(<ProgressScreen />);
+
+    expect(screen.getByText("Conquistas (0 de 6)")).toBeTruthy();
+    expect(screen.queryByText("3/3 ★ →")).toBeNull();
+  });
+
 });

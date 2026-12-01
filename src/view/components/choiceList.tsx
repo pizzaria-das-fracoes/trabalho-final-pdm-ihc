@@ -10,6 +10,7 @@ type ChoiceListProps = {
   onSelect: (option: string) => void;
   fractionOptions?: Record<string, { numerator: number; denominator: number }>;
   topping?: ToppingId;
+  showNumbers?: boolean;
 };
 
 export const ChoiceList = ({
@@ -18,7 +19,8 @@ export const ChoiceList = ({
   wrongAttempts = [],
   onSelect,
   fractionOptions,
-  topping
+  topping,
+  showNumbers = true
 }: ChoiceListProps) => {
   const { width, height } = useWindowDimensions();
   const horizontalGrid = width >= 340;
@@ -66,7 +68,7 @@ export const ChoiceList = ({
               />
             )}
             <View style={[styles.labelRow, isCompact && styles.labelRowCompact]}>
-              <View
+              {(showNumbers || isTriedWrong) && <View
                 style={[
                   styles.badge,
                   isCompact && styles.badgeCompact,
@@ -87,7 +89,7 @@ export const ChoiceList = ({
                 >
                   {isTriedWrong ? "✕" : String(idx + 1)}
                 </Text>
-              </View>
+              </View>}
               <Text
                 selectable={false}
                 style={[

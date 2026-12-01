@@ -5,7 +5,7 @@ description: Sincroniza docs/design-system/ com src/view/theme.ts, carregamento 
 
 # Receita: sincronizar tema
 
-1. **Leia o Design System oficial:** `docs/design-system/README.md`, `02-tokens.md`, `03-fundamentos.md` e `06-acessibilidade.md`. Pare e pergunte se houver `TODO` ou token ausente. Nunca use `docs/design-proposta/` sem aprovação explícita.
+1. **Leia o Design System oficial:** `docs/design-system/README.md`, `02-tokens.md`, `03-fundamentos.md` e `06-acessibilidade.md`. Pare e pergunte se houver `TODO` ou token ausente. Não use tokens de `docs/design-proposta/` sem decisão de design registrada.
 2. **Atualize `src/view/theme.ts`:**
    - Mantenha `palette` privado (não exportado) neste único arquivo com literais de cor.
    - Exporte os tokens semânticos exatos de `02-tokens.md` (`theme`, `accentColors`, `rarityColors`, etc.).

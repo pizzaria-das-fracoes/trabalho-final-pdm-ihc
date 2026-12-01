@@ -14,13 +14,10 @@ const AboutScreen = () => {
     <Screen
       title="Como Jogar"
       navigation
-      scrollable
       coins={state.profile.coins}
-      soundEnabled={state.profile.soundEnabled}
       equippedTopping={state.profile.equippedTopping}
       activeRoute={state.activeRoute}
       onNavigate={actions.handleNavigate}
-      onToggleSound={actions.handleToggleSound}
     >
       <View style={styles.page}>
         {state.error && <Text style={styles.errorText}>{state.error}</Text>}
@@ -42,16 +39,16 @@ const AboutScreen = () => {
               1. Trilha da Pizzaria
             </Text>
             <Text style={styles.cardBody}>
-              Jogue 7 mundos com pedidos de clientes, duelos de bandejas, entregas na avenida e receitas secretas para ganhar estrelas.
+              Jogue as cinco estações da pizzaria para praticar frações e ganhar estrelas.
             </Text>
           </View>
 
           <View style={[styles.infoCard, isWide && styles.infoCardWide]}>
             <Text style={[styles.cardTitle, { color: theme.color.magicInk }]}>
-              2. Bancada & Relâmpago
+              2. Duelo Relâmpago
             </Text>
             <Text style={styles.cardBody}>
-              Experimente blocos coloridos na Bancada Mágica ou teste seus reflexos no Duelo Relâmpago com ou sem relógio!
+              Teste seus reflexos no Duelo Relâmpago com três níveis de tempo!
             </Text>
           </View>
 
@@ -75,7 +72,7 @@ const AboutScreen = () => {
         <View style={styles.actionsRow}>
           <View style={styles.btnWrap}>
             <ActionButton
-              label="Voltar aos Troféus"
+              label="Voltar ao Perfil"
               variant="outline"
               onPress={() => actions.handleNavigate("/progress")}
             />

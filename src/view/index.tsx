@@ -1,146 +1,201 @@
-import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { StyleSheet, Text, TextInput, View } from "react-native";
 import { ActionButton } from "@/view/components/actionButton";
-import { Pizza } from "@/view/components/pizza";
+import { MinigameArtwork } from "@/view/components/minigameArtwork";
 import { PizzaAvatar } from "@/view/components/pizzaAvatar";
 import { Screen } from "@/view/components/screen";
 import { theme } from "@/view/theme";
 import { useWelcomeViewModel } from "@/viewmodel/useWelcomeViewModel";
 
+const STEPS = [
+  { title: "Explore a pizzaria!", desc: "Escolha atividades e conquiste estrelas.", art: "pizza" as const },
+  { title: "Hora do desafio!", desc: "Jogue, acerte e supere seus recordes.", art: "arcade" as const },
+  { title: "Uma grande aventura!", desc: "Aprenda matemática e desbloqueie novas fases.", art: "monster" as const },
+  { title: "Seu chef, seu estilo!", desc: "Personalize seu chef e acompanhe suas conquistas.", art: "pizza" as const }
+];
+
 const WelcomeScreen = () => {
-  const { width } = useWindowDimensions();
   const [state, actions] = useWelcomeViewModel();
-  const isWide = width >= 720;
+
+  if (state.loading || !state.showOnboarding) {
+    return (
+      <Screen navigation={false} activeRoute={state.activeRoute} onNavigate={actions.handleNavigate} coins={state.profile.coins} equippedTopping={state.profile.equippedTopping}>
+        <View style={styles.center}>
+          <PizzaAvatar size={120} hat={state.profile.equippedHat} mood="happy" animated={!state.profile.reducedMotion} reducedMotion={state.profile.reducedMotion} />
+          <Text style={styles.subtitle}>Carregando...</Text>
+        </View>
+      </Screen>
+    );
+  }
+
+  const step = state.onboardingStep;
+  const isName = step === 1;
+  const isFinish = step === 6;
+  const tutorial = STEPS[step - 2];
 
   return (
-    <Screen
-      title="FatiaMática"
-      navigation={false}
-      coins={state.profile.coins}
-      soundEnabled={state.profile.soundEnabled}
-      equippedTopping={state.profile.equippedTopping}
-      activeRoute={state.activeRoute}
-      onNavigate={actions.handleNavigate}
-      onToggleSound={actions.handleToggleSound}
-    >
-      <View style={[styles.hero, isWide && styles.heroWide]}>
-        <View style={[styles.copyCol, isWide && styles.copyColWide]}>
-          <Text style={[styles.title, isWide && styles.titleLeft]}>
-            Pizzaria <Text style={styles.titleAccent}>FatiaMática</Text>
-          </Text>
-          <Text style={[styles.subtitle, isWide && styles.titleLeft]}>
-            Monte pizzas deliciosas, duele na arena, brinque na bancada mágica e ganhe moedas de queijo para equipar o Chef Fatia!
-          </Text>
-          {state.error && <Text style={styles.errorText}>{state.error}</Text>}
-          <View style={styles.ctaCol}>
-            <ActionButton label="Entrar na Pizzaria" variant="primary" onPress={actions.handleStart} />
-            <ActionButton
-              label="Abrir Bancada Mágica"
-              variant="outline"
-              onPress={() => actions.handleNavigate("/sandbox")}
-            />
-          </View>
-          <Text style={[styles.note, isWide && styles.titleLeft]}>
-            Sem cadastro e sem cronômetro obrigatório — jogue no seu ritmo!
-          </Text>
+    <Screen navigation={false} activeRoute={state.activeRoute} onNavigate={actions.handleNavigate} coins={state.profile.coins} equippedTopping={state.profile.equippedTopping}>
+      <View style={styles.center}>
+        <View style={styles.dots}>
+          {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+            <View key={i} style={[styles.dot, i === step && styles.dotActive]} />
+          ))}
         </View>
 
-        <View style={styles.showcaseCard}>
-          <PizzaAvatar size={isWide ? 132 : 104} hat={state.profile.equippedHat} mood="excited" animated />
-          <View style={styles.pizzaShowcase}>
-            <Pizza
-              denominator={6}
-              selected={[0, 1, 2, 4]}
-              label="Pizza especial da casa"
-              size={isWide ? 136 : 112}
-              showSummary={false}
-              topping={state.profile.equippedTopping}
+        {tutorial ? (
+          <MinigameArtwork kind={tutorial.art} size={132} />
+        ) : (
+          <PizzaAvatar
+            size={132}
+            hat={state.profile.equippedHat}
+            mood={isFinish ? "excited" : "happy"}
+            animated={!state.profile.reducedMotion}
+            reducedMotion={state.profile.reducedMotion}
+          />
+        )}
+
+        {step === 0 ? (
+          <>
+            <Text style={styles.title}>Bem-vindo à pizzaria!</Text>
+            <Text style={styles.subtitle}>Sua aventura começa aqui!</Text>
+          </>
+        ) : null}
+
+        {isName ? (
+          <>
+            <Text style={styles.title}>Qual é o seu nome?</Text>
+            <TextInput
+              value={state.draftName}
+              onChangeText={actions.handleDraftNameChange}
+              accessibilityLabel="Nome do Chef"
+              placeholder="Digite seu nome"
+              placeholderTextColor={theme.color.onSurfaceMuted}
+              style={styles.input}
+              maxLength={24}
+              autoCapitalize="words"
             />
-            <Text style={styles.pizzaCaption}>4/6 saindo do forno!</Text>
-          </View>
+          </>
+        ) : null}
+
+        {tutorial ? (
+          <>
+            <Text style={styles.title}>{tutorial.title}</Text>
+            <Text style={styles.subtitle}>{tutorial.desc}</Text>
+          </>
+        ) : null}
+
+        {isFinish ? (
+          <>
+            <Text style={styles.title}>Tudo pronto, {state.profile.chefName}!</Text>
+            <Text style={styles.subtitle}>Vamos preparar pizzas?</Text>
+          </>
+        ) : null}
+
+        {state.error ? <Text style={styles.errorText}>{state.error}</Text> : null}
+
+        <View style={styles.actions}>
+          {step === 0 ? (
+            <View style={styles.actionWrap}>
+              <ActionButton label="Começar" onPress={actions.handleBeginOnboarding} />
+            </View>
+          ) : null}
+          {isName ? (
+            <>
+              <View style={styles.actionWrap}>
+                <ActionButton label="Continuar" onPress={actions.handleContinueName} />
+              </View>
+              <View style={styles.actionWrap}>
+                <ActionButton label="Pular" variant="outline" onPress={actions.handleSkipName} />
+              </View>
+            </>
+          ) : null}
+          {tutorial ? (
+            <>
+              <View style={styles.actionWrap}>
+                <ActionButton label="Próximo" onPress={actions.handleNextTutorial} />
+              </View>
+              <View style={styles.actionWrap}>
+                <ActionButton label="Pular" variant="outline" onPress={actions.handleSkipTutorial} />
+              </View>
+            </>
+          ) : null}
+          {isFinish ? (
+            <View style={styles.actionWrap}>
+              <ActionButton label="Vamos jogar!" onPress={actions.handleFinishOnboarding} />
+            </View>
+          ) : null}
         </View>
+
+        {step > (state.tutorialMode ? 2 : 0) && !isFinish ? (
+          <View style={styles.backWrap}>
+            <ActionButton label="Voltar" variant="outline" size="sm" onPress={actions.handleBackStep} />
+          </View>
+        ) : null}
       </View>
     </Screen>
   );
 };
 
 const styles = StyleSheet.create({
-  hero: {
+  center: {
     flex: 1,
-    flexDirection: "column",
     alignItems: "center",
     justifyContent: "center",
-    gap: theme.space.xxl
+    gap: theme.space.lg,
+    padding: theme.space.lg
   },
-  heroWide: {
+  dots: {
     flexDirection: "row",
-    gap: theme.space.xxxxl
+    gap: theme.space.sm
   },
-  copyCol: {
-    width: "100%",
-    maxWidth: 480,
-    alignItems: "center",
-    gap: theme.space.lg
+  dot: {
+    width: 8,
+    height: 8,
+    borderRadius: theme.shape.full,
+    backgroundColor: theme.color.outlineVariant
   },
-  copyColWide: {
-    flex: 1,
-    alignItems: "flex-start"
+  dotActive: {
+    backgroundColor: theme.color.action
   },
   title: {
-    fontFamily: theme.font.display,
-    fontSize: 32,
-    lineHeight: 38,
+    ...theme.type.screenTitle,
     color: theme.color.onSurface,
     textAlign: "center"
   },
-  titleLeft: {
-    textAlign: "left"
-  },
-  titleAccent: {
-    color: theme.color.action
-  },
   subtitle: {
-    fontFamily: theme.font.body,
-    fontSize: 16,
-    lineHeight: 22,
+    ...theme.type.subtitle,
     color: theme.color.onSurfaceMuted,
     textAlign: "center"
   },
-  errorText: {
-    fontFamily: theme.font.bodyBold,
-    fontSize: 13,
-    color: theme.color.error
-  },
-  ctaCol: {
+  input: {
     width: "100%",
     maxWidth: 320,
+    minHeight: theme.touchTarget,
+    paddingHorizontal: theme.space.md,
+    borderRadius: theme.shape.md,
+    backgroundColor: theme.color.surfaceLow,
+    borderWidth: 1.5,
+    borderColor: theme.color.outlineVariant,
+    fontFamily: theme.font.body,
+    fontSize: 16,
+    color: theme.color.onSurface
+  },
+  actions: {
+    width: "100%",
+    alignItems: "center",
     gap: theme.space.md
   },
-  note: {
-    fontFamily: theme.font.bodyBold,
-    fontSize: 13,
-    color: theme.color.onSurfaceMuted,
+  actionWrap: {
+    width: "100%",
+    maxWidth: 320
+  },
+  backWrap: {
+    width: "100%",
+    maxWidth: 320
+  },
+  errorText: {
+    ...theme.type.label,
+    color: theme.color.error,
     textAlign: "center"
-  },
-  showcaseCard: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: theme.space.xl,
-    padding: theme.space.xxl,
-    borderRadius: 24,
-    backgroundColor: theme.color.surface,
-    borderWidth: 2,
-    borderBottomWidth: 5,
-    borderColor: theme.color.outlineVariant
-  },
-  pizzaShowcase: {
-    alignItems: "center",
-    gap: theme.space.md
-  },
-  pizzaCaption: {
-    fontFamily: theme.font.bodyExtraBold,
-    fontSize: 13,
-    color: theme.color.onSurfaceMuted
   }
 });
 
