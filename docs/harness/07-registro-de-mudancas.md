@@ -11,9 +11,11 @@ Cada registro recebe um ID sequencial `CHG-NNN` e inclui:
 - **Arquivos:** caminhos alterados por camada/documentação.
 - **Verificações:** comando literal, resultado (`PASSOU`, `FALHOU`, `NÃO EXECUTADO`, `NÃO APLICÁVEL`) e observação sobre limites.
 - **Evidência:** caminho de relatório, log ou captura; se não houver, declarar `NÃO EXECUTADA`.
-- **Riscos e pendências:** itens abertos e gate afetado.
+- **Riscos e pendências:** itens abertos e validações ainda não executadas.
 
 Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base apenas em inspeção de código ou em um verificador textual.
+
+> Registros anteriores são fotografias do estado e das decisões em suas respectivas datas. Referências a processos antigos são históricas e não constituem instruções operacionais atuais.
 
 ## Registros
 
@@ -520,3 +522,13 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 
 - **Data:** 30/11/2026
 - **Escopo:** Playwright 6 resoluções (320×568 … 1440×900) para `/pizza` e `/monster`, 12 capturas, rotas e elementos confirmados (todos PASSOU), sem erros de pageerror. ZIP não versionado `FatiaMatica-CHG044-C1-Evidencias.zip`. `expo-doctor` 20/20; export Android/Web PASSOU; `git diff --check` PASSOU. 384 testes / 88 suítes preservados; cobertura S 91,77/B 80,31/F 92,82/L 93,71. G1 NÃO EXECUTADO. C2 não iniciada.
+
+### CHG-045 — Finalização da simplificação do Harness
+
+- **Data:** 01/12/2026
+- **Escopo:** simplificada a governança para manter o Harness acadêmico baseado em instruções, conhecimento, receitas, verificadores e hooks; removido o fluxo administrativo por fases e autorização. Mantidos MVVM, SOLID, DI, Design System, acessibilidade, privacidade, matriz BNCC, testes e revisão de código. Não houve mudança no aplicativo.
+- **Rastreabilidade:** RNF07 (arquitetura e auditoria automatizada); demais RF/UC/CA/T: N/A — alteração de governança, sem mudança do aplicativo.
+- **Arquivos:** instruções `AGENTS.md`/`.github/copilot-instructions.md`; configuração `harness.config.json`; estado do projeto; documentação Harness, engenharia, Design System, propostas visuais, publicação e histórico; skills; `scripts/check_harness.py`; checklist e este registro. O protótipo foi renomeado para `docs/design-proposta/prototipos.html`.
+- **Verificações:** `python3 scripts/check_harness.py` — PASSOU (documentação/estrutura; não valida UI, IHC, matemática, BNCC, TalkBack ou Android); `npm run check` — PASSOU (arquitetura, ScrollView e `tsc --noEmit`); `npm test -- --coverage --no-cache` — PASSOU (88 suítes, 384 testes; statements 91,77%, branches 80,27%, functions 92,82%, lines 93,71%); `python3 -m json.tool harness.config.json` — PASSOU; scanner Python inline de links locais — PASSOU (0 quebrados); testes negativos temporários de `check_harness.py`, `check-arquitetura.mjs` e `check-scrollview.mjs` — PASSOU (os três detectaram a fixture inválida, removida em seguida); `git diff --check` — PASSOU.
+- **Evidência:** comparação com o PDF e decisão anterior preservadas em `docs/historico/decisao-governanca-anterior.md`; comandos e resultados registrados neste CHG. Logs ou capturas persistentes: NÃO EXECUTADOS.
+- **Riscos e pendências:** revisão de código, evidências observáveis e decisões humanas de alto impacto continuam relevantes e não são substituídas por testes. Android físico, TalkBack e validação pedagógica permanecem não comprovados até execução e registro.

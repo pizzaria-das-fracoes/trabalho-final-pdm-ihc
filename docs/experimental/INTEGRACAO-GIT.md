@@ -1,5 +1,7 @@
 # CHG-031 — Candidata experimental de integração
 
+> **Arquivo histórico experimental.** Registra decisões e instruções válidas na data de sua elaboração; não é procedimento operacional atual.
+
 Base oficial: ZIP de 29/11/2026, HEAD 33d4199, igual à referência origin/main armazenada no ZIP (sem fetch). Fonte: Ciclo05.3. Branch feat/integracao-fatiamatica-v2. Nenhum push.
 
 Preservadas as configurações oficiais, histórico, infraestrutura, áudio, verificadores e gates. Alterações locais preexistentes em app.json e remoção de bun.lock foram registradas em commit separado. Código e testes do ciclo importados juntos por dependências cruzadas; arquivos oficiais ausentes no experimental não foram apagados. Finais de linha CRLF normalizados. Identidade de autoria técnica local: FatiaMatica Integration (endereço placeholder).

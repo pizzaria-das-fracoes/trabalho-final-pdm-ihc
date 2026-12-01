@@ -1,7 +1,7 @@
 # Fundamentos
 
 
-Base: Google Material Design 3, adaptada pela linguagem visual móvel de [`docs/oi.html`](../oi.html). As regras abaixo aplicam os tokens de [02-tokens.md](02-tokens.md). Herdado indica uma diretriz M3 mantida; Adaptado indica sua aplicação à marca e ao contexto educativo. Valores do palco desktop do HTML não definem dimensões fixas para a tela Android.
+Base: Google Material Design 3, adaptada pela linguagem visual móvel do protótipo citado historicamente como `docs/oi.html` (arquivo-fonte ausente nesta cópia). As regras abaixo aplicam os tokens de [02-tokens.md](02-tokens.md). Herdado indica uma diretriz M3 mantida; Adaptado indica sua aplicação à marca e ao contexto educativo. Valores do palco desktop do HTML não definem dimensões fixas para a tela Android.
 
 ## Cor
 

@@ -38,7 +38,7 @@ convertidas em estados compreensíveis pelo ViewModel.
 
 ## Rotas Expo Router e navegação Android
 
-Rotas previstas (nomes ilustrativos para o G2, sem criar o app nesta fase):
+Rotas Expo Router exemplificativas; ajuste-as à estrutura e aos requisitos da tarefa:
 
 | Arquivo | Rota | Parâmetros |
 |---|---|---|

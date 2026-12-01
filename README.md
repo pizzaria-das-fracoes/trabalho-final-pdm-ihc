@@ -58,7 +58,7 @@ O conteúdo matemático e as atividades estão alinhados principalmente às habi
   <img src="docs/videos/demonstracao-fatiamatica.gif" alt="Demonstração das principais telas do FatiaMática" width="390" />
 </p>
 
-[Baixar ou abrir o vídeo da demonstração](docs/videos/demonstracao-fatiamatica.webm).
+[Abrir a demonstração em GIF](docs/videos/demonstracao-fatiamatica.gif).
 
 O vídeo mostra a entrada no aplicativo, o acesso ao mapa, a abertura da atividade Monte a Pizza, a transição pela Oficina e o retorno ao mapa.
 
@@ -358,7 +358,7 @@ Itens que devem ser tratados como evidência real executada:
 Leia antes de alterar o projeto:
 
 - `AGENTS.md`
-- `docs/harness/00-estado-e-gates.md`
+- `docs/harness/00-estado-do-projeto.md`
 - `docs/harness/01-arquitetura-mvvm.md`
 - `docs/harness/02-convencoes-de-codigo.md`
 - `docs/harness/03-expo-e-react-native.md`

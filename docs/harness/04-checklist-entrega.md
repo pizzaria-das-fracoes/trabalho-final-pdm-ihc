@@ -1,6 +1,6 @@
 # Checklist obrigatório por tarefa
 
-- [x] Escopo aprovado e gate correto (adequação arquitetural e do Harness ao PDF de referência em `CHG-008`; G1 mantido aberto)
+- [x] Escopo e mudanças desta atualização registrados em CHG-045; verificações técnicas e revisão de código preservadas.
 - [x] Fonte de verdade lida (`AGENTS.md`, `docs/harness/01..04`, `docs/design-system/`, `docs/engenharia/matriz-bncc.md`, PDF de referência)
 - [x] Requisitos e critérios de aceitação identificados (`RF01–RF12` / `UC01–UC09` / `CA01–CA10` preservados)
 - [x] Camadas MVVM respeitadas (`app/` fino ↔ `view/` 1:1, `viewmodel/` `[state, actions]`, `usecase/` `implements`, `model/` puro, `infra/` `implements`, `di/container.ts`)
@@ -25,7 +25,19 @@
 - [x] Testes Playwright executados em Chromium (**5/13 fluxos aprovados**; documentados em `e2e/fatiamatica.e2e.spec.ts`)
 - [x] Evidência de tela real anexada, se houver implementação (inspeção HTTP 200 e bundle Metro 200 em Web executados; captura em aparelho Android físico **NÃO EXECUTADA**)
 
-**Relatório (`CHG-023`, `CHG-024`, `CHG-025`):** DEFEITO 1 e DEFEITO 2 corrigidos e bundling Android/Web validado. `CHG-022`: API pública `createAudioPlayer` aplicada. `CHG-023`: continuidade do áudio corrigida via `playNativePlayer` + `seekTo(0)`. `CHG-024`: expectativas de teste atualizadas para a nova UI e fluxo de integração `pizzaRoundTripFlow` restaurado. `CHG-025`: ScrollView substituído por FlatList em coleções e View/Flexbox em conteúdo fixo, com verificação automatizada. 177 testes aprovados em 32 suítes; `npm run check` (Arquitetura + ScrollView + `tsc --noEmit`) aprovado. Cobertura global **abaixo de 80%** (S: 61.81%, B: 51.95%, F: 62.31%, L: 64.14%) por módulos novos não cobertos de `b47aea9`. Edição de nome e "Zerar fatias" removidos da UI (não transferidos); ações de ViewModel cobertas por testes de hook. Validação física Android: PENDENTE para G1.
+**Relatório (`CHG-023`, `CHG-024`, `CHG-025`):** DEFEITO 1 e DEFEITO 2 corrigidos e bundling Android/Web validado. `CHG-022`: API pública `createAudioPlayer` aplicada. `CHG-023`: continuidade do áudio corrigida via `playNativePlayer` + `seekTo(0)`. `CHG-024`: expectativas de teste atualizadas para a nova UI e fluxo de integração `pizzaRoundTripFlow` restaurado. `CHG-025`: ScrollView substituído por FlatList em coleções e View/Flexbox em conteúdo fixo, com verificação automatizada. 177 testes aprovados em 32 suítes; `npm run check` (Arquitetura + ScrollView + `tsc --noEmit`) aprovado. Cobertura global **abaixo de 80%** (S: 61.81%, B: 51.95%, F: 62.31%, L: 64.14%) por módulos novos não cobertos de `b47aea9`. Edição de nome e "Zerar fatias" removidos da UI (não transferidos); ações de ViewModel cobertas por testes de hook. Validação física Android: não comprovada por este registro histórico; deve ser anotada quando executada.
+
+## Verificações da atualização de governança (CHG-045)
+
+- `python3 scripts/check_harness.py` — **PASSOU** (verificação documental/estrutural; não valida UI, IHC, matemática, BNCC, TalkBack ou Android).
+- `npm run check` — **PASSOU** (arquitetura, ScrollView e TypeScript com `tsc --noEmit`).
+- `npm test -- --coverage --no-cache` — **PASSOU** (88 suítes, 384 testes; statements 91,77%, branches 80,27%, functions 92,82%, lines 93,71%).
+- `python3 -m json.tool harness.config.json` — **PASSOU**.
+- Validação Python inline de links locais Markdown — **PASSOU** (0 links quebrados).
+- Testes negativos temporários: `python3 scripts/check_harness.py`, `node scripts/check-arquitetura.mjs` e `node scripts/check-scrollview.mjs` rejeitaram a fixture inválida como esperado; fixture removida após os testes.
+- `git diff --check` — **PASSOU**.
+- Validação visual, Android físico e TalkBack — **NÃO EXECUTADOS**; esta atualização não alterou o aplicativo.
+
 ## Checklist de validação funcional (CHG-039)
 
 - [ ] Rotas e parâmetros de todas as telas (Mapa, Arcade, Aventura, Perfil, lição, jogos).
@@ -36,4 +48,4 @@
 - [ ] Minigames: início, vitória, derrota, reinício, temporizadores, limpeza.
 - [ ] Persistência/recuperação do progresso e ausência de recompensas duplicadas.
 - [ ] Ausência de exceções/nulos; promessas tratadas; sem setState pós-desmontagem.
-- [ ] Validação em dispositivo físico (G1) e logcat de falhas nativas.
+- [ ] Validação em dispositivo físico e logcat de falhas nativas; registrar resultados com ambiente e escopo.

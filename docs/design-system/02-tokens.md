@@ -1,7 +1,7 @@
 # Tokens
 
 
-Base: **Google Material Design 3**, adaptada pela identidade e pelos valores locais demonstrados em [`docs/oi.html`](../oi.html). Referência técnica: tokens M3 v0.192 do repositório oficial Material Web. Este recorte usa duração/easing do M3, anterior ao movimento por física do M3 Expressive; não mistura as duas versões. Valores extraídos do protótipo descrevem a referência visual; não comprovam sua validação no app Android.
+Base: **Google Material Design 3**, adaptada pela identidade e pelos valores locais demonstrados no protótipo visual citado historicamente como `docs/oi.html` (arquivo-fonte ausente nesta cópia). Referência técnica: tokens M3 v0.192 do repositório oficial Material Web. Este recorte usa duração/easing do M3, anterior ao movimento por física do M3 Expressive; não mistura as duas versões. Valores extraídos do protótipo descrevem a referência visual; não comprovam sua validação no app Android.
 
 Referências oficiais: [tipografia][type], [formas][shape], [elevação][elevation], [movimento][motion], [estados][state], [cores][colors] e [botão preenchido][button]. As etiquetas classificam a decisão, não a simples existência de um nome local. A paleta é uma adaptação para o FatiaMática, escolhida e medida nesta etapa; não é uma paleta oficial nem um resultado atribuído ao Material Theme Builder.
 
@@ -220,7 +220,7 @@ Contrastes calculados pela [fórmula WCAG][contrast]: canais sRGB normalizados s
 
 #### Pares novos — tokens adicionados na v1.1.0
 
-Valores medidos com a mesma fórmula WCAG sRGB. O painel de IHC do protótipo G1 calcula e exibe esses contrastes em tempo real.
+Valores medidos com a mesma fórmula WCAG sRGB. O painel de IHC do protótipo visual calcula e exibe esses contrastes em tempo real.
 
 | Par (texto / fundo) | Modo | Cores resolvidas | Razão | Resultado |
 | --- | --- | --- | --- | --- |
@@ -362,7 +362,7 @@ Tipografia, espaçamento, raios, profundidade e movimento permanecem iguais. A r
 
 ## 5. Valores da referência mobile — versão 1.1.0
 
-Os aliases abaixo registram medidas e estados usados em `docs/oi.html`. Use nomes semânticos no código; a tabela não autoriza repetir valores literais em telas.
+Os aliases abaixo registram medidas e estados usados no protótipo visual citado historicamente como `docs/oi.html`. Use nomes semânticos no código; a tabela não autoriza repetir valores literais em telas.
 
 ### Tipografia complementar
 

@@ -12,9 +12,9 @@ Leia apenas o que a tarefa exigir, na ordem abaixo:
 | Criar um arquivo novo | `docs/harness/02-convencoes-de-codigo.md` |
 | Usar Expo, bibliotecas, persistência ou build | `docs/harness/03-expo-e-react-native.md` |
 | Criar ou mexer em uma tela / componente | `docs/harness/04-views-e-design-system.md`, `docs/design-system/README.md` |
-| Nova atividade ou alteração de escopo BNCC | `docs/harness/00-estado-e-gates.md`, `docs/engenharia/README.md`, `docs/engenharia/matriz-bncc.md` |
+| Nova atividade ou alteração de escopo BNCC | `docs/harness/00-estado-do-projeto.md`, `docs/engenharia/README.md`, `docs/engenharia/matriz-bncc.md` |
 
-> **Estado e Design System:** `docs/design-system/` é o kit oficial. `docs/design-proposta/` contém apenas sugestões pendentes, não tokens oficiais. G1 permanece aberto até decisão documentada da equipe.
+> **Estado e Design System:** `docs/design-system/` é o kit oficial. `docs/design-proposta/` contém propostas para revisão humana, não tokens oficiais. Use os critérios de verificação e registre decisões/evidências; decisões de alto impacto seguem a autoridade responsável.
 
 ---
 
@@ -94,8 +94,9 @@ src/
 
 ## 6. Verificação
 
-- Rode `npm run check` (`node scripts/check-arquitetura.mjs && tsc --noEmit`) e corrija **tudo** antes de declarar a tarefa concluída.
+- Rode `npm run check` (`node scripts/check-arquitetura.mjs && node scripts/check-scrollview.mjs && tsc --noEmit`) e corrija **tudo** antes de declarar a tarefa concluída.
 - Nunca altere `scripts/check-arquitetura.mjs`, `AGENTS.md` ou `docs/design-system/` para esconder um erro.
+- Antes do merge, submeta as alterações à revisão de código.
 - Para cada tarefa no FatiaMática, registre a mudança (`CHG-NNN`) em `docs/harness/07-registro-de-mudancas.md` e atualize `docs/harness/04-checklist-entrega.md` com os comandos realmente executados e seu estado real (`PASSOU`, `FALHOU`, `NÃO EXECUTADO`, `NÃO APLICÁVEL`). Nunca converta plano em evidência.
 
 ---

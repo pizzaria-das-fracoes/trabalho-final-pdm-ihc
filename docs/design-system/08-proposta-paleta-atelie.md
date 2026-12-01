@@ -1,6 +1,6 @@
 # Proposta de tokens — Ateliê Matemático
 
-> **STATUS: PENDENTE DE APROVAÇÃO FORMAL.** Esta é uma alternativa documental para revisão. Não substitui nem altera os tokens oficiais da versão 1.0.0 em [02-tokens.md](02-tokens.md). As telas que usam esta amostra são wireframes, não interface aprovada.
+> **STATUS: PROPOSTA PARA DECISÃO DE DESIGN.** Esta é uma alternativa documental para revisão. Não substitui nem altera os tokens oficiais da versão 1.0.0 em [02-tokens.md](02-tokens.md). As telas que usam esta amostra são wireframes, não interface aprovada.
 
 ## 1. Divergência registrada
 
@@ -14,7 +14,7 @@ O briefing de IHC solicita como referência desejada:
 | Verde manjericão | `#3F8067` |
 | Marrom cacau | `#44322C` |
 
-A versão oficial atual usa, entre outras cores, `#8C3900` como ação, `#FFF8F4` como superfície e `#241A14` como texto claro, conforme [02-tokens.md](02-tokens.md). A paleta Ateliê não é, portanto, a paleta atualmente consolidada no Design System. A proposta visual já condiciona essa troca à aprovação da equipe.
+A versão oficial atual usa, entre outras cores, `#8C3900` como ação, `#FFF8F4` como superfície e `#241A14` como texto claro, conforme [02-tokens.md](02-tokens.md). A paleta Ateliê não é, portanto, a paleta atualmente consolidada no Design System. A adoção exige decisão de design da equipe.
 
 ## 2. Mapeamento semântico proposto (tema claro)
 
@@ -22,14 +22,14 @@ Os valores abaixo são **candidatos**. As razões de contraste não representam 
 
 | Token candidato | Cor proposta | Uso candidato | Decisão |
 |---|---|---|---|
-| `color.action` | Terracota `#B94F27` | Ação principal | Aprovação da equipe |
-| `color.on-action` | Branco M3 `#FFFFFF` | Texto/ícone sobre ação | Manter só se a combinação for aprovada |
-| `color.surface` | Creme `#FFF5E8` | Superfície clara | Aprovação da equipe |
-| `color.on-surface` | Marrom cacau `#44322C` | Texto principal | Aprovação da equipe |
+| `color.action` | Terracota `#B94F27` | Ação principal | Decisão de design |
+| `color.on-action` | Branco M3 `#FFFFFF` | Texto/ícone sobre ação | Decidir após revisar contraste |
+| `color.surface` | Creme `#FFF5E8` | Superfície clara | Decisão de design |
+| `color.on-surface` | Marrom cacau `#44322C` | Texto principal | Decisão de design |
 | `color.accent` | Amarelo queijo `#F5B544` | Destaque não textual/superfície auxiliar | Usar texto cacau; não usar branco |
-| `color.on-accent` | Marrom cacau `#44322C` | Texto sobre amarelo queijo | Aprovação da equipe |
+| `color.on-accent` | Marrom cacau `#44322C` | Texto sobre amarelo queijo | Decisão de design |
 | `color.success` | Verde manjericão `#3F8067` | Superfície de sucesso com estado textual | Usar branco no texto; não usar como texto normal sobre creme |
-| `color.on-success` | Branco M3 `#FFFFFF` | Texto sobre verde manjericão | Aprovação da equipe |
+| `color.on-success` | Branco M3 `#FFFFFF` | Texto sobre verde manjericão | Decisão de design |
 | `color.error` | Vermelho M3 claro `#B3261E` | Erro; cor semântica fora da paleta de marca | Manter separado da identidade de marca |
 | `color.on-error` | Branco M3 `#FFFFFF` | Texto sobre vermelho de erro | Usar texto e rótulo, além da cor |
 | `color.focus` | Terracota `#B94F27` | Referência cromática de foco | Verificar o indicador completo no controle |
@@ -44,7 +44,7 @@ Branco e vermelho de erro são cores semânticas de base M3, não novas cores da
 | Branco `#FFFFFF` | Amarelo queijo `#F5B544` | 1,81:1 | **Falha** |
 | Marrom cacau `#44322C` | Terracota `#B94F27` | 2,42:1 | **Falha** |
 
-Manjericão sobre creme pode ser avaliado como elemento não textual separado, mas não deve ser promovido a texto sem uma cor aprovada que atinja o requisito textual. Não se deve inferir acessibilidade de controles a partir de uma medição de texto.
+Manjericão sobre creme pode ser avaliado como elemento não textual separado, mas não deve ser promovido a texto sem uma cor decidida que atinja o requisito textual. Não se deve inferir acessibilidade de controles a partir de uma medição de texto.
 
 ## 3. Razões de contraste calculadas
 
@@ -66,12 +66,12 @@ Razões calculadas nesta etapa documental pela fórmula WCAG de contraste relati
 ## 4. Limites e decisões abertas
 
 - **Tema escuro:** não proposto. Não derive inversões automáticas da paleta clara; um esquema escuro requer cores próprias e novo cálculo.
-- **Estados de interação:** hover, pressionado, foco, desabilitado, bordas, chips, seleção e contornos de campo não estão integralmente medidos aqui. Recalcular as composições reais e seus fundos antes de aprovação.
+- **Estados de interação:** hover, pressionado, foco, desabilitado, bordas, chips, seleção e contornos de campo não estão integralmente medidos aqui. Recalcular as composições reais e seus fundos antes de adotar a proposta.
 - **Gráficos:** pizza, linhas divisórias, indicadores e ícones exigem avaliação de contraste não textual; o contraste textual não os aprova.
 - **Disabled:** a versão oficial documenta valores abaixo de 4,5:1 com a exceção WCAG de controle inativo. A equipe deve decidir como esse caso atende ao requisito local do projeto, sem declarar que atingiu 4,5:1.
-- **Marca:** aprovar a paleta, o uso de branco/vermelho semântico e o mapeamento de cada papel antes de atualizar tokens oficiais, componentes, changelog versionado ou qualquer implementação.
-- **Wireframes:** a amostra de cores em [prototipos-g1.html](../design-proposta/prototipos-g1.html) serve somente para revisão da proposta.
+- **Marca:** decidir o uso da paleta, do branco/vermelho semântico e o mapeamento de cada papel antes de atualizar tokens oficiais, componentes, changelog versionado ou qualquer implementação.
+- **Wireframes:** a amostra de cores em [prototipos.html](../design-proposta/prototipos.html) serve somente para revisão da proposta.
 
 ## 5. Próximo passo
 
-Após aprovação formal, reconciliar esta tabela com tokens, estados e componentes, recalcular todos os pares e registrar a decisão/versionamento. Até lá, a versão oficial segue [02-tokens.md](02-tokens.md) e esta proposta não deve ser tratada como fonte de implementação.
+Após decisão de design, reconciliar esta tabela com tokens, estados e componentes, recalcular todos os pares e registrar a decisão/versionamento. Até lá, a versão oficial segue [02-tokens.md](02-tokens.md) e esta proposta não deve ser tratada como fonte de implementação.

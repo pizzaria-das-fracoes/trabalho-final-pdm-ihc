@@ -2,6 +2,8 @@
 
 Versões no formato `MAIOR.MENOR.CORREÇÃO`. Mudança grande = versão nova (ex.: 2.4.1 → 3.0.0).
 
+> As entradas abaixo preservam o histórico documental. Referências a processos antigos não descrevem o fluxo operacional vigente.
+
 ## 1.1.0 · 17/11/2026
 
 - Atualizada a documentação do Fatia Design System para usar `docs/oi.html` como referência visual mobile, mantendo o próprio Design System como documentação de conhecimento independente do Harness.

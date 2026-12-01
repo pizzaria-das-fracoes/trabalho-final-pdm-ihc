@@ -1,16 +1,13 @@
 {
   "project": "FatiaMática",
-  "phase": "implementation-partial",
-  "appImplementationAllowed": false,
   "implementedRFs": ["RF02", "RF03", "RF04", "RF05", "RF06", "RF07", "RF08", "RF09", "RF10", "RF11", "RF12"],
   "pendingRFs": ["RF13", "RF14"],
-  "activeGate": "G1",
-  "gateApproved": false,
   "designSystem": "docs/design-system",
   "designProposal": "docs/design-proposta",
   "tema": "src/view/theme.ts",
   "architecture": "mvvm-sofisticado",
   "requiredDocs": [
+    "docs/harness/00-estado-do-projeto.md",
     "docs/harness/01-arquitetura-mvvm.md",
     "docs/harness/02-convencoes-de-codigo.md",
     "docs/harness/03-expo-e-react-native.md",

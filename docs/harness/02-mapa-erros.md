@@ -18,4 +18,4 @@ Fonte: problemas relatados durante as tentativas anteriores; nem todos foram rep
 | Informação excessiva | hierarquia e densidade ruins | uma ação primária, divulgação progressiva, testes de IHC |
 | Botões sem efeito | ausência de fluxo e critério de aceite | matriz ação→resultado e testes de interação para todos os controles |
 | Progresso apenas em memória | persistência não implementada | contrato de armazenamento local, migração e teste de reinício |
-| Incerteza sobre publicação | fluxo de distribuição não planejado | plano EAS/Play Store e checklist G5 |
+| Incerteza sobre publicação | fluxo de distribuição não planejado | plano EAS/Play Store e checklist de publicação |

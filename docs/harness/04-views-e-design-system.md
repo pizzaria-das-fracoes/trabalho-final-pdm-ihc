@@ -12,7 +12,7 @@ O Design System oficial do **FatiaMática** está em `docs/design-system/`. O ar
 | `05-padroes.md` | ao montar um fluxo entre telas |
 | `06-acessibilidade.md` | ao revisar e finalizar a tela |
 
-> Atenção: `docs/design-proposta/` contém propostas não aprovadas; nunca trate rascunhos de lá como tokens oficiais sem aprovação explícita.
+> Atenção: `docs/design-proposta/` contém propostas para revisão; não trate rascunhos de lá como tokens oficiais sem uma decisão de design registrada.
 
 ## Regras de `src/view/theme.ts`
 

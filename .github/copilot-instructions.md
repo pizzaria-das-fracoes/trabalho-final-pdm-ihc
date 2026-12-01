@@ -1,3 +1,3 @@
 # GitHub Copilot
 
-Siga `AGENTS.md` e os gates em `docs/harness/00-estado-e-gates.md`. Não implemente o app antes da aprovação explícita do usuário. Antes de qualquer edição, leia a matriz BNCC e os requisitos.
+Siga `AGENTS.md` e as verificações em `docs/harness/00-estado-do-projeto.md`. Trabalhe somente no escopo solicitado pelo usuário. Antes de qualquer edição, leia a matriz BNCC e os requisitos.

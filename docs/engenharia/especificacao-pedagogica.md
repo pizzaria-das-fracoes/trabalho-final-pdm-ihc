@@ -1,4 +1,4 @@
-# Especificação pedagógica proposta — Gate G1
+# Especificação pedagógica proposta
 
 ## Status e fontes
 
