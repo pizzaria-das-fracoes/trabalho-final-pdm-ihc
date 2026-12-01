@@ -5,7 +5,7 @@ import { FractionDisplay } from "@/view/components/fractionDisplay";
 import { Pizza } from "@/view/components/pizza";
 import { PizzaAvatar } from "@/view/components/pizzaAvatar";
 import { Screen } from "@/view/components/screen";
-import { SliceCutControl } from "@/view/components/sliceCutControl";
+import { PizzaCutControl } from "@/view/components/pizzaCutControl";
 import { StageHeader, VictoryCard } from "@/view/components/stageProgress";
 import { theme } from "@/view/theme";
 import { usePizzaViewModel } from "@/viewmodel/usePizzaViewModel";
@@ -93,7 +93,7 @@ const PizzaScreen = () => {
               <Text style={styles.statusSub}>{state.selected.length} de {state.denominator} fatias pintadas</Text>
               <View style={styles.clearBtnWrap}>
                 <ActionButton
-                  label="Limpar fatias"
+                  label="Reiniciar"
                   variant="outline"
                   size="sm"
                   disabled={state.selected.length === 0}
@@ -103,10 +103,8 @@ const PizzaScreen = () => {
             </View>
 
             <View style={[styles.controlsCol, isCompact && styles.controlsColCompact, isWide && styles.halfCol]}>
-              <SliceCutControl
-                label="Cortes da pizza"
-                value={state.denominator}
-                presets={[2, 4, 6, 8, 12, 20, 100]}
+              <PizzaCutControl
+                denominator={state.denominator}
                 onChange={actions.handleSetDenominator}
               />
             </View>

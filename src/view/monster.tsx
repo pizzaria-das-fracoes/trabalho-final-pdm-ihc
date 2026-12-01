@@ -6,7 +6,7 @@ import { FractionDisplay } from "@/view/components/fractionDisplay";
 import { MonsterSprite } from "@/view/components/monsterSprite";
 import { Pizza } from "@/view/components/pizza";
 import { Screen } from "@/view/components/screen";
-import { SliceCutControl } from "@/view/components/sliceCutControl";
+import { PizzaCutControl } from "@/view/components/pizzaCutControl";
 import { StageHeader, VictoryCard } from "@/view/components/stageProgress";
 import { theme } from "@/view/theme";
 import { useMonsterViewModel } from "@/viewmodel/useMonsterViewModel";
@@ -133,12 +133,10 @@ const MonsterScreen = () => {
           </View>
 
           {state.challenge.allowCutChange && (
-            <SliceCutControl
-              label="Cortes da pizza (2 a 20)"
-              value={state.denominator}
+            <PizzaCutControl
+              denominator={state.denominator}
               min={2}
               max={20}
-              presets={[2, 4, 6, 8, 10, 12]}
               onChange={actions.handleSetDenominator}
             />
           )}

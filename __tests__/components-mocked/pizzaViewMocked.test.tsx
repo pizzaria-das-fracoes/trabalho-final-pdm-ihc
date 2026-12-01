@@ -86,9 +86,9 @@ describe("PizzaScreen com ViewModel mockado", () => {
     await render(<PizzaScreen />);
 
     await waitFor(() => expect(screen.getByText("2 de 4 fatias pintadas")).toBeTruthy());
-    expect(screen.getByRole("button", { name: "Limpar fatias" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Reiniciar" })).toBeTruthy();
 
-    await fireEvent.press(screen.getByRole("button", { name: "Limpar fatias" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Reiniciar" }));
     expect(actions.handleSetSelectedCount).toHaveBeenCalledWith(0);
   });
 

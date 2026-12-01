@@ -45,9 +45,14 @@ describe("Integração Real: Sessão Completa de Pedidos de Pizza até Estrelas 
         );
       }
 
-      const cutInput = screen.getByLabelText("Quantidade de fatias");
-      await fireEvent.changeText(cutInput, String(targetDen));
-      await fireEvent(cutInput, "blur");
+      for (let g = 0; g < 30; g++) {
+        const label = screen.getByLabelText(/Quantidade de cortes/).props.accessibilityLabel as string;
+        const current = Number(/: (\d+)/.exec(label)?.[1]);
+        if (current === targetDen) break;
+        await fireEvent.press(
+          screen.getByRole("button", { name: current < targetDen ? "Aumentar cortes" : "Diminuir cortes" })
+        );
+      }
 
       for (let slice = 0; slice < targetNum; slice++) {
         await tapSlice(targetDen, slice);
