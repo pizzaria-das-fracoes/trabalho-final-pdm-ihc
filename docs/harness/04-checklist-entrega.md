@@ -135,3 +135,37 @@
 - Playwright no Expo Web em viewport 390 × 844 — **PASSOU**: resposta correta em `/pizza` exibiu “Pedido Perfeito!”; tabuleiro ativo foi capturado em `/memory`; nenhum erro de console durante essas interações.
 - Validação Python inline — **PASSOU**: links locais do README existem, capturas têm 390 × 844 e o GIF contém 9 quadros.
 - Android físico, TalkBack e avaliação com estudantes — **NÃO EXECUTADOS**; esta tarefa atualizou apenas documentação e mídias.
+
+## Verificações da preparação da publicação Android (CHG-053)
+
+Data: 01/12/2026.
+
+- [x] Escopo e arquivos alterados registrados em CHG-053.
+- [x] Identificador Android e versão 1.0.0 preservados.
+- [x] Projeto EAS e credenciais Android configurados.
+- [x] Versionamento remoto e incremento automático configurados.
+- [x] Perfil de produção configurado para gerar AAB.
+- [x] `npx expo install --check` — **PASSOU**.
+- [x] `npx expo-doctor` — **PASSOU** (20/20).
+- [x] `npm run check` — **PASSOU** (arquitetura, ausência de ScrollView e TypeScript).
+- [x] `npx jest --runInBand --coverage` — **PASSOU** (90 suítes, 393 testes, 51,042 segundos).
+- [x] Cobertura mínima de 80% — **PASSOU**: statements 91,84%, branches 80,02%, functions 92,96%, lines 93,66%.
+- [x] `npm audit fix` — executado; vulnerabilidade crítica eliminada.
+- [ ] `npm audit` e `npm audit --omit=dev` — **FALHOU** quanto à ausência de vulnerabilidades: permanecem 20 moderadas.
+- [x] `npx expo config --type introspect` — **PASSOU** para configuração das quatro permissões bloqueadas.
+- [x] `file` e Python/Pillow — **PASSOU** para dimensões, formato e transparência dos ícones e banner.
+- [x] Arquivos temporários vazios removidos.
+- [x] `python3 scripts/check_harness.py` — **PASSOU**.
+- [x] `git diff --check` — **PASSOU**.
+- [ ] Revisão de código — **NÃO EXECUTADA**.
+- [ ] Build AAB de produção — **NÃO EXECUTADO**.
+- [ ] Inspeção do manifesto e permissões do AAB — **NÃO EXECUTADA**.
+- [ ] Validação visual do ícone instalado — **NÃO EXECUTADA**.
+- [ ] Android físico da versão candidata, TalkBack e fluxos E2E — **NÃO EXECUTADOS**.
+- [ ] Política de privacidade, segurança de dados e público-alvo — pendentes de preparação e revisão.
+- [ ] Testes internos e fechados pela Play Store — **NÃO EXECUTADOS**.
+- [ ] Publicação oficial — **NÃO EXECUTADA**.
+
+**Estado atual da cobertura:** a meta global de 80% foi atingida nas quatro métricas. Os resultados inferiores registrados nos CHGs anteriores são históricos e não representam a cobertura atual.
+
+**Dívidas técnicas:** vulnerabilidades moderadas transitivas, avisos de act() nos testes e aviso de script de instalação de @parcel/watcher. Não forçar atualizações incompatíveis nem ocultar avisos.
