@@ -604,3 +604,12 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 - **Arquivos:** View — `src/view/home.tsx`; Harness — este registro e `docs/harness/04-checklist-entrega.md`.
 - **Verificações:** `npx jest __tests__/components-mocked/homeAndWelcomeViewMocked.test.tsx --runInBand` — **PASSOU** (1 suíte, 2 testes); `npm run check` — **PASSOU**; `python3 scripts/check_harness.py` — **PASSOU**; `git diff --check` — **PASSOU**.
 - **Limites:** a Web ainda exibiu aviso de fallback `useNativeDriver`; é um aviso distinto. Android físico e TalkBack — **NÃO EXECUTADOS**.
+
+### CHG-052 — Atualização das mídias de apresentação no README
+
+- **Data:** 01/12/2026
+- **Escopo:** atualizar a galeria do README com capturas atuais das telas, substituir o GIF antigo por uma sequência de nove estados do Expo Web e corrigir as instruções de Monte a Pizza para refletir a seleção de fatias existente. Nenhum código do aplicativo ou comportamento foi alterado.
+- **Rastreabilidade:** BNCC e RF/UC/CA — N/A (documentação visual; sem alteração curricular ou funcional).
+- **Arquivos:** documentação — `README.md`, este registro e `docs/harness/04-checklist-entrega.md`; capturas — `docs/screenshots/index.png`, `home.png`, `adventure.png`, `pizza.png`, `pizza-success.png`, `compare.png`, `memory.png`, `kitchen.png`, `progress.png`; demonstração — `docs/videos/demonstracao-fatiamatica.gif`.
+- **Verificações:** `npm run check` — **PASSOU**; `python3 scripts/check_harness.py` — **PASSOU**; `git diff --check` — **PASSOU**; Playwright no Expo Web em 390 × 844, interação em `/pizza` e `/memory` — **PASSOU** (resposta correta mostrou “Pedido Perfeito!”, tabuleiro ativo da Memória capturado e sem erros no console); validação Python inline — **PASSOU** (links locais do README existentes, capturas em 390 × 844 e GIF com 9 quadros).
+- **Evidência e limites:** capturas em `docs/screenshots/` e GIF em `docs/videos/demonstracao-fatiamatica.gif`. A demonstração é uma sequência de capturas Web, não uma gravação contínua. Android físico, TalkBack e avaliação com estudantes — **NÃO EXECUTADOS**.

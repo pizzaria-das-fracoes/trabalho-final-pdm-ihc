@@ -55,26 +55,41 @@ O conteúdo matemático e as atividades estão alinhados principalmente às habi
 ### Vídeo de demonstração
 
 <p align="center">
-  <img src="docs/videos/demonstracao-fatiamatica.gif" alt="Demonstração das principais telas do FatiaMática" width="390" />
+  <img src="docs/videos/demonstracao-fatiamatica.gif" alt="Demonstração das telas atuais do FatiaMática" width="390" />
 </p>
 
 [Abrir a demonstração em GIF](docs/videos/demonstracao-fatiamatica.gif).
 
-O vídeo mostra a entrada no aplicativo, o acesso ao mapa, a abertura da atividade Monte a Pizza, a transição pela Oficina e o retorno ao mapa.
+A sequência mostra as telas de entrada, mapa, Aventura, Monte a Pizza, Duelo de Pizzas, Memória das Fatias, Pizzaria Maluca e Perfil. O GIF foi composto por capturas do Expo Web em viewport mobile; não é uma gravação contínua nem substitui testes em aparelho.
 
 ### Prévia das telas
 
 | Entrada | Mapa da aventura |
 |---|---|
 | ![Tela de entrada](docs/screenshots/index.png) | ![Mapa da aventura](docs/screenshots/home.png) |
-| Boas-vindas e acesso à Pizzaria. | Mundos, estrelas, nível, Queijos e oficinas disponíveis. |
+| Boas-vindas e acesso à Pizzaria. | Mundos, estrelas, nível e atividades disponíveis. |
 
-| Monte a Pizza | Oficina do Chef |
+| Aventura | Monte a Pizza |
 |---|---|
-| ![Tela Monte a Pizza](docs/screenshots/pizza.png) | ![Tela Oficina](docs/screenshots/shop.png) |
-| Escolha de cortes, fatias pintadas e feedback da fração. | Compra e equipamento de chapéus, sabores e títulos. |
+| ![Trilha da Aventura](docs/screenshots/adventure.png) | ![Atividade Monte a Pizza](docs/screenshots/pizza.png) |
+| Lições e progressão da Aventura. | Seleção das fatias que representam a fração pedida. |
 
-As imagens representam a interface executada no Expo Web em viewport mobile. Elas são capturas visuais, não substituem validações em aparelho Android, TalkBack ou avaliação com estudantes.
+| Feedback de Monte a Pizza | Duelo de Pizzas |
+|---|---|
+| ![Feedback após montar a fração correta](docs/screenshots/pizza-success.png) | ![Comparação de frações no Duelo de Pizzas](docs/screenshots/compare.png) |
+| Resposta correta e avanço manual para o próximo pedido. | Comparação visual entre duas pizzas. |
+
+| Memória das Fatias | Pizzaria Maluca |
+|---|---|
+| ![Tabuleiro da Memória das Fatias](docs/screenshots/memory.png) | ![Tela da Pizzaria Maluca](docs/screenshots/kitchen.png) |
+| Tabuleiro de cartas em uma rodada ativa. | Minigame de preparação de pizzas. |
+
+| Perfil e progresso |
+|---|
+| ![Perfil e progresso do jogador](docs/screenshots/progress.png) |
+| Personalização, conquistas e informações de progresso. |
+
+As capturas desta seção foram feitas no Expo Web em viewport mobile de 390 × 844. Elas documentam estados visuais do navegador, não substituem validações em aparelho Android, TalkBack ou avaliação com estudantes.
 
 ### Entrada
 
@@ -95,7 +110,7 @@ O mapa reúne os mundos disponíveis e mostra:
 
 | Rota | Tela | O que o usuário faz |
 |---|---|---|
-| `/pizza` | Monte a Pizza | Escolhe cortes, pinta fatias e monta a fração solicitada pelo cliente |
+| `/pizza` | Monte a Pizza | Seleciona as fatias que representam a fração solicitada pelo cliente |
 | `/compare` | Duelo de Pizzas | Compara duas frações e responde se uma é maior, menor ou equivalente |
 | `/equivalent` | Frações Equivalentes | Escolhe representações equivalentes à fração de referência |
 | `/decimal` | Medidor Decimal | Relaciona frações positivas a decimais exatos |
@@ -137,7 +152,7 @@ A tela `/about` apresenta informações sobre o projeto e a equipe.
 2. Seleciona **Entrar na Pizzaria**.
 3. Entra no mapa da aventura.
 4. Escolhe uma atividade, como **Monte a Pizza**.
-5. Ajusta o número de fatias e pinta a quantidade solicitada.
+5. Seleciona as fatias que representam a quantidade solicitada.
 6. Confere a resposta.
 7. Recebe feedback correto ou uma dica para tentar novamente.
 8. Ao concluir a rodada, ganha experiência, Queijos e estrelas.

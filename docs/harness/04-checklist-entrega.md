@@ -126,3 +126,12 @@
 - `git diff --check` — **PASSOU**.
 - Navegador Web em `/home` com estrelas conquistadas — **PASSOU**: o erro sobre atributo `accessible` não apareceu; permaneceu um aviso distinto de fallback `useNativeDriver`.
 - Dispositivo Android físico e TalkBack — **NÃO EXECUTADOS**.
+
+## Verificações da atualização de mídias do README (CHG-052)
+
+- `npm run check` — **PASSOU** (arquitetura, ausência de `ScrollView` e TypeScript; o app não foi alterado).
+- `python3 scripts/check_harness.py` — **PASSOU** (documentação e estrutura).
+- `git diff --check` — **PASSOU**.
+- Playwright no Expo Web em viewport 390 × 844 — **PASSOU**: resposta correta em `/pizza` exibiu “Pedido Perfeito!”; tabuleiro ativo foi capturado em `/memory`; nenhum erro de console durante essas interações.
+- Validação Python inline — **PASSOU**: links locais do README existem, capturas têm 390 × 844 e o GIF contém 9 quadros.
+- Android físico, TalkBack e avaliação com estudantes — **NÃO EXECUTADOS**; esta tarefa atualizou apenas documentação e mídias.
