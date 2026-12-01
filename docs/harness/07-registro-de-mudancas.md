@@ -515,3 +515,8 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 
 - **Data:** 30/11/2026
 - **Escopo:** novo `PizzaCutControl` (−/quantidade/+), removendo slider/presets/input; usado em `pizza.tsx` e `monster.tsx`; "Limpar fatias"→"Reiniciar"; comanda clara; seleção por toque preservada. Testes adaptados (pizzaRoundTripFlow, pizzaViewMocked) + `pizzaCutControl.test`. 380 testes / 84 suítes PASSOU; cobertura S 91,77/B 79,96/F 92,82/L 93,71 — **Branches < 80% (FALHOU)**. G1 NÃO EXECUTADO. C2 não iniciada.
+
+### CHG-044 — Validação visual C1 (Monte a Pizza / Monstrinho)
+
+- **Data:** 30/11/2026
+- **Escopo:** Playwright 6 resoluções (320×568 … 1440×900) para `/pizza` e `/monster`, 12 capturas, rotas e elementos confirmados (todos PASSOU), sem erros de pageerror. ZIP não versionado `FatiaMatica-CHG044-C1-Evidencias.zip`. `expo-doctor` 20/20; export Android/Web PASSOU; `git diff --check` PASSOU. 384 testes / 88 suítes preservados; cobertura S 91,77/B 80,31/F 92,82/L 93,71. G1 NÃO EXECUTADO. C2 não iniciada.
