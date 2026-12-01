@@ -105,6 +105,31 @@ describe("Hook useMemoryViewModel", () => {
     expect(sound.played).toContain("success");
   });
 
+  it("processa toques consecutivos sem perder a primeira virada", async () => {
+    const { progUseCases, actUseCases } = setup();
+    const { result } = await renderHook(() => useMemoryViewModel(progUseCases, actUseCases));
+
+    await waitFor(() => expect(result.current[0].loading).toBe(false));
+    await act(async () => {
+      result.current[1].handleStartDifficulty("facil");
+    });
+
+    const pair = result.current[0].cards.reduce<Record<string, number[]>>((groups, card, index) => {
+      groups[card.pairId] = [...(groups[card.pairId] ?? []), index];
+      return groups;
+    }, {});
+    const [firstIdx, secondIdx] = Object.values(pair).find((indices) => indices.length === 2)!;
+
+    await act(async () => {
+      result.current[1].handleFlipCard(firstIdx);
+      result.current[1].handleFlipCard(secondIdx);
+    });
+
+    await waitFor(() => expect(result.current[0].matchedPairIds).toHaveLength(1));
+    expect(result.current[0].moves).toBe(1);
+    expect(result.current[0].flippedIndices).toEqual([]);
+  });
+
   it("não permite virar mesma carta duas vezes", async () => {
     const { progUseCases, actUseCases, sound } = setup();
     const { result } = await renderHook(() => useMemoryViewModel(progUseCases, actUseCases));
@@ -187,14 +212,28 @@ describe("Hook useMemoryViewModel", () => {
       result.current[1].handleFlipCard(secondIdx);
     });
 
-    await waitFor(() => expect(result.current[0].mistakes).toBe(1));
+    expect(result.current[0].mistakes).toBe(1);
     expect(result.current[0].locked).toBe(true);
     expect(result.current[0].fatinhoMood).toBe("thinking");
     expect(result.current[0].feedbackText).toContain("Quase!");
     expect(sound.played).toContain("oops");
 
+    const flippedBeforeIgnoredTap = [...result.current[0].flippedIndices];
+    const soundCountBeforeIgnoredTap = sound.played.length;
+    const untouchedCard = cards.findIndex((_, index) => index !== firstIdx && index !== secondIdx);
     await act(async () => {
-      jest.advanceTimersByTime(900);
+      result.current[1].handleFlipCard(untouchedCard);
+    });
+    expect(result.current[0].flippedIndices).toEqual(flippedBeforeIgnoredTap);
+    expect(sound.played).toHaveLength(soundCountBeforeIgnoredTap);
+
+    await act(async () => {
+      jest.advanceTimersByTime(599);
+    });
+    expect(result.current[0].locked).toBe(true);
+
+    await act(async () => {
+      jest.advanceTimersByTime(1);
     });
     await waitFor(() => expect(result.current[0].locked).toBe(false));
     expect(result.current[0].flippedIndices).toEqual([]);

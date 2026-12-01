@@ -12,4 +12,23 @@ describe("MemoryCardView", () => {
     await rerender(<MemoryCardView card={card} faceUp matched topping="olive" onPress={jest.fn()} disabled />);
     expect(getByRole("button")).toBeTruthy();
   });
+
+  it("expõe a indisponibilidade de uma carta travada também para acessibilidade", async () => {
+    const { getByRole } = await render(
+      <MemoryCardView
+        card={card}
+        faceUp={false}
+        matched={false}
+        topping="olive"
+        size={48}
+        disabled
+        onPress={jest.fn()}
+      />
+    );
+
+    expect(getByRole("button").props.accessibilityState).toEqual({
+      selected: false,
+      disabled: true
+    });
+  });
 });

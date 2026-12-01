@@ -29,7 +29,7 @@ O FatiaMática é um aplicativo educacional para estudantes do 6º ano que ensin
 | --- | --- |
 | Entrada | Mascote Pizza, título e ação principal; coleta de perfil do protótipo marcada como proposta para o app |
 | Mapa | Fachada ilustrada da pizzaria, saudação com Fatinho e dez estações de jogo com artes próprias; navegação existente preservada |
-| Monte sua pizza | Comanda ilustrada, PizzaFracao em bancada, seleção direta com caixas de seleção acessíveis, corte condicionado ao desafio, conferência e feedback |
+| Monte sua pizza | Pedido ilustrado, PizzaFracao em bancada, seleção direta com caixas acessíveis, conferência e feedback; o avanço para o próximo pedido é explícito |
 | Compare as pizzas | Duas pizzas do mesmo tamanho, frações A/B, Radio Buttons para maior/menor/igual, conferência e feedback |
 | Frações equivalentes | Pizza de referência, opções com mini pizzas, Radio Buttons, dica e feedback |
 | Reta, decimal, quantidade e operações | Representação específica da ideia matemática, opções e feedback; detalhamento em `ActivityVisual` |
@@ -41,7 +41,8 @@ O FatiaMática é um aplicativo educacional para estudantes do 6º ano que ensin
 ### CHG-044 · Direção visual inicial (Mapa e Monte a Pizza)
 
 - O Mapa usa a fachada SVG e o mascote já existentes, mantém os dez destinos e apresenta os jogos como estações ilustradas, com menos molduras e indicadores repetidos.
-- Monte a Pizza usa cliente ilustrado, uma bancada de madeira sem cartão externo, pizza central maior, fração vertical e seleção textual acessível. Os controles de corte aparecem somente quando `allowCutChange` está definido no desafio.
+- Monte a Pizza usa cliente ilustrado, uma bancada de madeira sem cartão externo, pizza central maior, fração vertical e seleção textual acessível. A pizza já inicia dividida conforme o pedido; a faixa horizontal de fatias informa que pode ser deslizada para selecionar.
+- Após a resposta correta, a tela mantém o feedback e oferece a ação explícita para avançar; a orientação do dispositivo não é alterada.
 - O saldo de Queijos e o botão de Configurações do Perfil usam superfícies claras com conteúdo escuro e alvos de 48 dp; o marrom escuro fica concentrado na navegação inferior.
 - Tokens de cor/forma usados são aliases existentes em `src/view/theme.ts`; o mapeamento de runtime específico desta etapa está em [02-tokens.md](02-tokens.md). Não foram criados tokens de cor nem adicionados assets.
 

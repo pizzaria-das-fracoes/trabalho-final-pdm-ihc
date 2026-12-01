@@ -13,7 +13,7 @@ Origem: Adaptado da estrutura mobile de `docs/oi.html` e da Top app bar Material
 ## Estados e acessibilidade
 
 - Título identifica a tela atual; no conteúdo, não repita o mesmo título se isso não apoiar a tarefa.
-- Marca é anunciada como “FatiaMática” quando informativa e ocultada quando decorativa.
+- Marca é anunciada como “Fatiamática” quando informativa e ocultada quando decorativa.
 - Botões de ícone usam alvo mínimo de 48 dp, rótulo e `accessibilityState` quando alternáveis.
 - Modo escuro resolve o mesmo contrato com a paleta escura. Tema e estado não podem depender só da cor.
 - Preserve área segura, escala de texto e foco após ação.

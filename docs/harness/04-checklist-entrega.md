@@ -47,6 +47,15 @@
 - Captura Playwright web do Perfil em 390×844, configurações fechadas e abertas — **PASSOU**. A inspeção visual confirma o botão claro e também mostra métricas do perfil comprimidas/cortadas; a correção de responsividade permanece pendente.
 - Expo Doctor, validação Android físico e TalkBack — **NÃO EXECUTADOS**.
 
+## Verificações da atualização de fatias roláveis no CHG-044
+
+- `npm run check` — **PASSOU** (arquitetura, verificação de `ScrollView` e TypeScript).
+- `npx jest __tests__/components-mocked/pizzaViewMocked.test.tsx __tests__/hooks/activityViewModels.test.ts __tests__/integration/pizzaRoundTripFlow.test.tsx __tests__/unit/gameAndGenerator.test.ts --runInBand --no-cache` — **PASSOU** (4 suítes, 17 testes).
+- `npm test -- --coverage --no-cache --silent` — primeira execução **FALHOU** por timeout de 5 s em `ticketsAndCoupons.test.tsx` durante execução concorrente; repetição sem processos concorrentes **PASSOU** (88 suítes, 387 testes; statements 91,84%, branches 80,28%, functions 92,96%, lines 93,72%).
+- `python3 scripts/check_harness.py` e `git diff --check` — **PASSARAM**.
+- Capturas web em 320×568 e 390×844 — **PASSARAM**; confirmam a dica de rolagem, a lista de seleção e a ausência dos controles de corte.
+- Android físico e TalkBack — **NÃO EXECUTADOS**.
+
 ## Checklist de validação funcional (CHG-039)
 
 - [ ] Rotas e parâmetros de todas as telas (Mapa, Arcade, Aventura, Perfil, lição, jogos).
@@ -58,3 +67,62 @@
 - [ ] Persistência/recuperação do progresso e ausência de recompensas duplicadas.
 - [ ] Ausência de exceções/nulos; promessas tratadas; sem setState pós-desmontagem.
 - [ ] Validação em dispositivo físico e logcat de falhas nativas; registrar resultados com ambiente e escopo.
+
+## Verificações da correção do carregamento da Aventura (CHG-046)
+
+- `npm run check` — **PASSOU** (arquitetura, ausência de `ScrollView` e TypeScript).
+- `npx jest __tests__/components-mocked/adventureViewMocked.test.tsx --runInBand --no-cache` — primeira execução **FALHOU** por consulta de acessibilidade; após tornar o indicador acessível, repetição **PASSOU** (1 suíte, 1 teste; carregamento, progresso pronto e erro).
+- `npm test -- --coverage --no-cache --silent` — **PASSOU** (89 suítes, 388 testes; statements 91,84%, branches 80,28%, functions 92,96%, lines 93,72%).
+- `python3 scripts/check_harness.py` — **PASSOU** (verificação documental e estrutural; não valida a UI em execução).
+- `git diff --check` — **PASSOU**.
+- Captura visual, Android físico e TalkBack — **NÃO EXECUTADOS**.
+
+## Verificações da grafia do cabeçalho (CHG-047)
+
+- `npx jest __tests__/components/screenAndStage.test.tsx --runInBand --no-cache` — **PASSOU** (1 suíte, 5 testes; avisos `act(...)` existentes durante alterações de `Dimensions`).
+- `npm run check` — **PASSOU** (arquitetura, ausência de `ScrollView` e TypeScript).
+- `python3 scripts/check_harness.py` — **PASSOU** (documentação e estrutura).
+- `git diff --check` — **PASSOU**.
+- Suíte completa, captura visual, Android físico e TalkBack — **NÃO EXECUTADOS**.
+
+## Verificações da entrega lúdica e resposta da Memória (CHG-048)
+
+- `npx jest src/infra/services/expoScreenOrientationService.test.ts __tests__/hooks/useMemoryViewModel.test.ts --runInBand` — **PASSOU** (2 suítes, 24 testes).
+- `npx jest __tests__/components/pizzaDeliveryScene.test.tsx --runInBand` — **PASSOU** (1 suíte, 2 testes).
+- `npm test -- --coverage --no-cache --silent` — **PASSOU** (92 suítes, 401 testes; statements 91,70%, branches 80,02%, functions 93,01%, lines 93,50%).
+- `npm run check` — **PASSOU** (arquitetura, ausência de `ScrollView` e TypeScript).
+- `python3 scripts/check_harness.py` — **PASSOU** (documentação e estrutura; não valida interface, IHC, matemática, BNCC, TalkBack ou Android).
+- `npx expo-doctor` — **PASSOU** (20/20 verificações).
+- `git diff --check` — **PASSOU**.
+- Inspeção web da Memória em 320×568 — **PASSOU** para enquadramento: as 16 cartas difíceis ficaram visíveis em grade 4×4. Cena da entrega inspecionada em Web; o navegador registrou aviso de fallback de animação nativa para JS.
+- Resoluções 360×640, 390×844, 412×915, 768×1024 e 1440×900, validação Android físico, rotação nativa e TalkBack — **NÃO EXECUTADOS**.
+
+## Verificações de compatibilidade da pizza na Web (CHG-049)
+
+- `npx jest __tests__/components/KitchenScreen.test.tsx __tests__/components/pizzaAndCutControl.test.tsx --runInBand` — **PASSOU** (2 suítes, 6 testes).
+- `npm test -- --coverage --no-cache --silent` — **PASSOU** (93 suítes, 403 testes; statements 91,68%, branches 80,04%, functions 93,02%, lines 93,47%).
+- `npm run check` — **PASSOU** (arquitetura, ausência de `ScrollView` e TypeScript).
+- `python3 scripts/check_harness.py` — **PASSOU** (documentação e estrutura).
+- `git diff --check` — **PASSOU**.
+- Navegador Web em `/kitchen` — **PASSOU**: toque superior direito alterou a fatia 1 de “Vazia” para “Tomate”; não houve erro ou aviso de SVG/VirtualizedList nesta navegação.
+- Dispositivo Android físico e TalkBack — **NÃO EXECUTADOS**.
+
+## Verificações de remoção da entrega em Monte a Pizza (CHG-050)
+
+- `npx jest __tests__/components-mocked/pizzaViewMocked.test.tsx __tests__/integration/pizzaRoundTripFlow.test.tsx __tests__/hooks/activityViewModels.test.ts --runInBand` — **PASSOU** (3 suítes, 13 testes).
+- `npm run check` — **PASSOU** (arquitetura, ausência de `ScrollView` e TypeScript).
+- `npm test -- --coverage --no-cache --silent` — **PASSOU** (90 suítes, 393 testes; statements 91,84%, branches 80,05%, functions 92,96%, lines 93,66%).
+- `python3 scripts/check_harness.py` — **PASSOU** (documentação e estrutura).
+- `npx expo-doctor` — **PASSOU** (20/20 verificações).
+- `git diff --check` — **PASSOU**.
+- Navegador Web em Monte a Pizza — **PASSOU**: após acertar 3/5, mostrou “Pedido Perfeito!” e “Próximo pedido” mantendo “Pedido 1/4”; só avançou mediante ação explícita. Cena de entrega e mudança para paisagem ausentes.
+- Dispositivo Android físico e TalkBack — **NÃO EXECUTADOS**.
+
+## Verificações do atributo acessível no Mapa Web (CHG-051)
+
+- `npx jest __tests__/components-mocked/homeAndWelcomeViewMocked.test.tsx --runInBand` — **PASSOU** (1 suíte, 2 testes).
+- `npm run check` — **PASSOU** (arquitetura, ausência de `ScrollView` e TypeScript).
+- `python3 scripts/check_harness.py` — **PASSOU** (documentação e estrutura).
+- `git diff --check` — **PASSOU**.
+- Navegador Web em `/home` com estrelas conquistadas — **PASSOU**: o erro sobre atributo `accessible` não apareceu; permaneceu um aviso distinto de fallback `useNativeDriver`.
+- Dispositivo Android físico e TalkBack — **NÃO EXECUTADOS**.

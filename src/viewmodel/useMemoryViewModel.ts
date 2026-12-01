@@ -74,6 +74,18 @@ export function useMemoryViewModel(
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const cardsRef = useRef(cards);
+  const flippedIndicesRef = useRef(flippedIndices);
+  const matchedPairIdsRef = useRef(matchedPairIds);
+  const lockedRef = useRef(locked);
+  const completedRef = useRef(completed);
+  const mistakesRef = useRef(mistakes);
+  cardsRef.current = cards;
+  flippedIndicesRef.current = flippedIndices;
+  matchedPairIdsRef.current = matchedPairIds;
+  lockedRef.current = locked;
+  completedRef.current = completed;
+  mistakesRef.current = mistakes;
 
   const clearPendingTimer = useCallback(() => {
     if (timerRef.current) {
@@ -108,8 +120,15 @@ export function useMemoryViewModel(
   const startDeck = useCallback(
     (nextDiff: MemoryDifficulty) => {
       clearPendingTimer();
+      const nextCards = actUseCases.createMemoryDeck(nextDiff);
       setDifficulty(nextDiff);
-      setCards(actUseCases.createMemoryDeck(nextDiff));
+      cardsRef.current = nextCards;
+      setCards(nextCards);
+      flippedIndicesRef.current = [];
+      matchedPairIdsRef.current = [];
+      lockedRef.current = false;
+      completedRef.current = false;
+      mistakesRef.current = 0;
       setFlippedIndices([]);
       setMatchedPairIds([]);
       setMoves(0);
@@ -200,13 +219,17 @@ export function useMemoryViewModel(
 
   const handleFlipCard = useCallback(
     (index: number) => {
-      if (locked || completed) return;
-      const target = cards[index];
+      if (lockedRef.current || completedRef.current) return;
+      const currentCards = cardsRef.current;
+      const currentFlipped = flippedIndicesRef.current;
+      const currentMatched = matchedPairIdsRef.current;
+      const target = currentCards[index];
       if (!target) return;
-      if (flippedIndices.includes(index) || matchedPairIds.includes(target.pairId)) return;
+      if (currentFlipped.includes(index) || currentMatched.includes(target.pairId)) return;
 
       progUseCases.playSound("pop", profile.soundEnabled);
-      const nextFlipped = [...flippedIndices, index];
+      const nextFlipped = [...currentFlipped, index];
+      flippedIndicesRef.current = nextFlipped;
       setFlippedIndices(nextFlipped);
 
       if (nextFlipped.length < 2) {
@@ -214,8 +237,8 @@ export function useMemoryViewModel(
       }
 
       const [firstIdx, secondIdx] = nextFlipped;
-      const firstCard = cards[firstIdx];
-      const secondCard = cards[secondIdx];
+      const firstCard = currentCards[firstIdx];
+      const secondCard = currentCards[secondIdx];
       setMoves((m) => m + 1);
 
       const isMatch =
@@ -226,7 +249,9 @@ export function useMemoryViewModel(
         );
 
       if (isMatch) {
-        const nextMatched = [...matchedPairIds, firstCard.pairId];
+        const nextMatched = [...currentMatched, firstCard.pairId];
+        matchedPairIdsRef.current = nextMatched;
+        flippedIndicesRef.current = [];
         setMatchedPairIds(nextMatched);
         setFlippedIndices([]);
         setFatinhoMood("excited");
@@ -240,9 +265,10 @@ export function useMemoryViewModel(
           answer: `${firstCard.label}=${secondCard.label}`
         });
 
-        const totalPairs = cards.length / 2;
+        const totalPairs = currentCards.length / 2;
         if (nextMatched.length >= totalPairs) {
-          const stars = actUseCases.computeStars(Math.floor(mistakes / 2));
+          completedRef.current = true;
+          const stars = actUseCases.computeStars(Math.floor(mistakesRef.current / 2));
           setEarnedStars(stars);
           void (async () => {
             try {
@@ -250,6 +276,7 @@ export function useMemoryViewModel(
               progUseCases.playSound("fanfare", profile.soundEnabled);
               setCompleted(true);
             } catch (err: unknown) {
+              completedRef.current = false;
               if (err instanceof DomainError) {
                 setError(err.message);
               }
@@ -257,8 +284,10 @@ export function useMemoryViewModel(
           })();
         }
       } else {
+        lockedRef.current = true;
         setLocked(true);
-        setMistakes((m) => m + 1);
+        mistakesRef.current += 1;
+        setMistakes(mistakesRef.current);
         setFatinhoMood("thinking");
         setFeedbackText(
           `Quase! ${firstCard.label} e ${secondCard.label} são quantidades diferentes. Observe as fatias!`
@@ -266,23 +295,15 @@ export function useMemoryViewModel(
         progUseCases.playSound("oops", profile.soundEnabled);
 
         timerRef.current = setTimeout(() => {
+          flippedIndicesRef.current = [];
+          lockedRef.current = false;
           setFlippedIndices([]);
           setLocked(false);
-        }, 850);
+          timerRef.current = null;
+        }, 600);
       }
     },
-    [
-      actUseCases,
-      cards,
-      completed,
-      difficulty,
-      flippedIndices,
-      locked,
-      matchedPairIds,
-      mistakes,
-      profile.soundEnabled,
-      progUseCases
-    ]
+    [actUseCases, difficulty, profile.soundEnabled, progUseCases]
   );
 
   const handleRestart = useCallback(() => {

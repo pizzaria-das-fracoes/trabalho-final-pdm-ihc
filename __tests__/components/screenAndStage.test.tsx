@@ -51,6 +51,7 @@ describe("Componentes Screen, StageProgress, PizzaAvatar e ActivityShell", () =>
       </Screen>
     );
 
+    expect(screen.getByText("Fatiamática")).toBeTruthy();
     expect(screen.getByText(/45\s*Q/)).toBeTruthy();
     expect(screen.getByText("45 Q").props.style.color).toBe(theme.color.goldInk);
     expect(screen.getByRole("tab", { name: "Mapa" }).props.accessibilityState).toEqual({

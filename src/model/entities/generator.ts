@@ -47,20 +47,18 @@ type SimplePizzaSpec = {
 const PIZZA_RECIPES: Array<{
   n: number;
   d: number;
-  initialD: number;
-  allowCut: boolean;
   label: string;
 }> = [
-  { n: 3, d: 4, initialD: 4, allowCut: false, label: "3 quartos" },
-  { n: 2, d: 5, initialD: 5, allowCut: false, label: "2 quintos" },
-  { n: 5, d: 8, initialD: 4, allowCut: true, label: "5 oitavos" },
-  { n: 1, d: 2, initialD: 6, allowCut: true, label: "exatamente metade" },
-  { n: 2, d: 3, initialD: 3, allowCut: false, label: "2 terços" },
-  { n: 4, d: 6, initialD: 3, allowCut: true, label: "4 sextos" },
-  { n: 3, d: 5, initialD: 5, allowCut: false, label: "3 quintos" },
-  { n: 7, d: 8, initialD: 8, allowCut: false, label: "7 oitavos" },
-  { n: 5, d: 6, initialD: 6, allowCut: false, label: "5 sextos" },
-  { n: 3, d: 4, initialD: 8, allowCut: true, label: "3 quartos (use 8 fatias!)" }
+  { n: 3, d: 4, label: "3 quartos" },
+  { n: 2, d: 5, label: "2 quintos" },
+  { n: 5, d: 8, label: "5 oitavos" },
+  { n: 1, d: 2, label: "exatamente metade" },
+  { n: 2, d: 3, label: "2 terços" },
+  { n: 4, d: 6, label: "4 sextos" },
+  { n: 3, d: 5, label: "3 quintos" },
+  { n: 7, d: 8, label: "7 oitavos" },
+  { n: 5, d: 6, label: "5 sextos" },
+  { n: 3, d: 4, label: "3 quartos" }
 ];
 
 export const generatePizzaSession = (count = 4): PizzaOrderChallenge[] => {
@@ -71,11 +69,9 @@ export const generatePizzaSession = (count = 4): PizzaOrderChallenge[] => {
     customer: `Pedido de ${names[idx % names.length]}: quero ${r.label} da pizza!`,
     targetNumerator: r.n,
     targetDenominator: r.d,
-    initialDenominator: r.initialD,
-    allowCutChange: r.allowCut,
-    hint: r.allowCut
-      ? `Ajuste para ${r.d} fatias com + ou - e pinte ${r.n} fatias (ou uma fração equivalente!).`
-      : `A pizza tem ${r.d} fatias iguais. Pinte ${r.n} delas!`
+    initialDenominator: r.d,
+    allowCutChange: false,
+    hint: `A pizza já está dividida em ${r.d} partes iguais. Pinte ${r.n} delas!`
   }));
 };
 

@@ -27,7 +27,10 @@ const sectorPath = (index: number, denominator: number, radius = 84): string => 
   return `M ${center} ${center} L ${startX} ${startY} A ${radius} ${radius} 0 ${largeArc} 1 ${endX} ${endY} Z`;
 };
 
-const getSliceFromCoords = (localX: number, localY: number, size: number, safeDenominator: number): number | null => {
+export const getSliceFromCoords = (localX: number, localY: number, size: number, safeDenominator: number): number | null => {
+  if (!Number.isFinite(localX) || !Number.isFinite(localY) || !Number.isFinite(size) || size <= 0) {
+    return null;
+  }
   const center = size / 2;
   const dx = localX - center;
   const dy = localY - center;
@@ -41,6 +44,55 @@ const getSliceFromCoords = (localX: number, localY: number, size: number, safeDe
     safeDenominator - 1,
     Math.max(0, Math.floor((angle / (Math.PI * 2)) * safeDenominator))
   );
+};
+
+export const getSliceFromPressEvent = (
+  event: GestureResponderEvent,
+  size: number,
+  safeDenominator: number
+): number | null => {
+  if (safeDenominator === 1) return 0;
+
+  const native = (event.nativeEvent ?? {}) as unknown as {
+    locationX?: number;
+    locationY?: number;
+    changedTouches?: ReadonlyArray<{ locationX?: number; locationY?: number }>;
+    offsetX?: number;
+    offsetY?: number;
+  };
+
+  let localX: number | undefined;
+  let localY: number | undefined;
+
+  if (
+    typeof native.locationX === "number" &&
+    typeof native.locationY === "number" &&
+    Number.isFinite(native.locationX) &&
+    Number.isFinite(native.locationY)
+  ) {
+    localX = native.locationX;
+    localY = native.locationY;
+  } else if (
+    typeof native.offsetX === "number" &&
+    typeof native.offsetY === "number" &&
+    Number.isFinite(native.offsetX) &&
+    Number.isFinite(native.offsetY)
+  ) {
+    localX = native.offsetX;
+    localY = native.offsetY;
+  } else if (
+    native.changedTouches?.length &&
+    typeof native.changedTouches[0].locationX === "number" &&
+    typeof native.changedTouches[0].locationY === "number" &&
+    Number.isFinite(native.changedTouches[0].locationX) &&
+    Number.isFinite(native.changedTouches[0].locationY)
+  ) {
+    localX = native.changedTouches[0].locationX;
+    localY = native.changedTouches[0].locationY;
+  }
+
+  if (localX === undefined || localY === undefined) return null;
+  return getSliceFromCoords(localX, localY, size, safeDenominator);
 };
 
 export const Pizza = ({
@@ -64,51 +116,7 @@ export const Pizza = ({
   const handlePizzaPressIn = useCallback(
     (event: GestureResponderEvent) => {
       if (!onToggleSlice) return;
-      if (safeDenominator === 1) {
-        handleToggle(0);
-        return;
-      }
-
-      const native = (event.nativeEvent ?? {}) as unknown as {
-        locationX?: number;
-        locationY?: number;
-        changedTouches?: ReadonlyArray<{ locationX?: number; locationY?: number }>;
-        offsetX?: number;
-        offsetY?: number;
-      };
-
-      let localX: number | undefined;
-      let localY: number | undefined;
-
-      if (
-        typeof native.locationX === "number" &&
-        typeof native.locationY === "number" &&
-        !Number.isNaN(native.locationX) &&
-        !Number.isNaN(native.locationY)
-      ) {
-        localX = native.locationX;
-        localY = native.locationY;
-      } else if (
-        native.offsetX !== undefined &&
-        native.offsetY !== undefined &&
-        !Number.isNaN(native.offsetX) &&
-        !Number.isNaN(native.offsetY)
-      ) {
-        localX = native.offsetX;
-        localY = native.offsetY;
-      } else if (
-        native.changedTouches &&
-        native.changedTouches.length > 0 &&
-        typeof native.changedTouches[0].locationX === "number" &&
-        typeof native.changedTouches[0].locationY === "number"
-      ) {
-        localX = native.changedTouches[0].locationX!;
-        localY = native.changedTouches[0].locationY!;
-      }
-
-      if (localX === undefined || localY === undefined) return;
-
-      const sliceIndex = getSliceFromCoords(localX, localY, size, safeDenominator);
+      const sliceIndex = getSliceFromPressEvent(event, size, safeDenominator);
       if (sliceIndex !== null) handleToggle(sliceIndex);
     },
     [onToggleSlice, safeDenominator, size]

@@ -22,8 +22,6 @@ const AdventureScreen = () => {
 
   const header = (
     <View style={styles.page}>
-      {state.error && <Text style={styles.errorText}>{state.error}</Text>}
-
       <AdventureHeroCard
         chefName={state.profile.chefName}
         hat={state.profile.equippedHat}
@@ -119,23 +117,55 @@ const AdventureScreen = () => {
   };
 
   return (
-    <Screen equippedTopping={state.profile.equippedTopping} activeRoute={state.activeRoute} onNavigate={actions.handleNavigate}
+    <Screen
+      headerless={state.loading || Boolean(state.error)}
+      equippedTopping={state.profile.equippedTopping}
+      activeRoute={state.activeRoute}
+      onNavigate={actions.handleNavigate}
       title="FatiaMática · Aventura"
       coins={state.profile.coins}
     >
-      <FlatList
-        data={state.units}
-        renderItem={renderUnit}
-        keyExtractor={(item) => item.unit.id}
-        ListHeaderComponent={header}
-        contentContainerStyle={styles.listContent}
-        showsVerticalScrollIndicator={false}
-      />
+      {state.loading ? (
+        <View
+          style={styles.loadingState}
+          accessible
+          accessibilityRole="progressbar"
+          accessibilityLabel="Carregando o progresso da aventura"
+        >
+          <Text style={styles.loadingText} accessibilityLiveRegion="polite">
+            Preparando sua aventura...
+          </Text>
+        </View>
+      ) : state.error ? (
+        <View style={styles.loadingState}>
+          <Text style={styles.errorText}>{state.error}</Text>
+        </View>
+      ) : (
+        <FlatList
+          data={state.units}
+          renderItem={renderUnit}
+          keyExtractor={(item) => item.unit.id}
+          ListHeaderComponent={header}
+          contentContainerStyle={styles.listContent}
+          showsVerticalScrollIndicator={false}
+        />
+      )}
     </Screen>
   );
 };
 
 const styles = StyleSheet.create({
+  loadingState: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: theme.space.lg
+  },
+  loadingText: {
+    ...theme.type.body,
+    color: theme.color.onSurface,
+    textAlign: "center"
+  },
   page: {
     gap: theme.space.lg
   },

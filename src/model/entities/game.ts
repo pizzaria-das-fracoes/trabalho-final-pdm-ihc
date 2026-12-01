@@ -204,10 +204,10 @@ export const PIZZA_CHALLENGES: PizzaOrderChallenge[] = [
     orderType: "simple",
     targetNumerator: 5,
     targetDenominator: 8,
-    initialDenominator: 4,
-    allowCutChange: true,
+    initialDenominator: 8,
+    allowCutChange: false,
     ingredientTargets: [{ ingredient: "tomato", numerator: 5, denominator: 8 }],
-    hint: "Use os botões + e - para cortar a pizza em 8 fatias e pinte 5 com tomate."
+    hint: "A pizza já está dividida em 8 partes iguais. Pinte 5 fatias com tomate."
   },
   {
     id: "pizza-pair-equiv",

@@ -9,7 +9,7 @@ Use os tokens de [02-tokens.md](../02-tokens.md) e as regras de [03-fundamentos.
 - Use para relacionar numerador, denominador e partes iguais de um mesmo inteiro.
 - Use a representação gráfica para denominadores de **2 a 8 partes iguais** nesta versão.
 - Em atividades de montagem da fração, a `PizzaFracao` pode ser interativa; nesse caso, ative a seleção por controles textuais equivalentes acessíveis com alvo mínimo de 48 dp.
-- Respeite `allowCutChange` do desafio: preserve o corte inicial e oculte os controles `+`/`−` quando a divisão for fixa.
+- Em Monte a Pizza, apresente a divisão indicada no pedido desde o início; não ofereça controles para alterar o número de cortes.
 - Em “Compare as pizzas”, use duas representações visuais estáticas com o mesmo `pizza.size`; selecione a resposta exclusivamente por Radio Buttons Material 3, não pelas fatias.
 
 ## Quando não usar
@@ -74,7 +74,7 @@ Em atividades de montagem da fração, os controles equivalentes permitem seleci
 - Para cards, use mini pizzas com tamanho derivado `card.activity-pizza`; em comparações, mantenha as duas representações iguais e identifique-as como A e B.
 - Na montagem, o protótipo permite tocar fatias e também oferece checkboxes “Fatia N de D”. Ambos devem atualizar o mesmo estado. No app Android, controles textuais de 48 dp continuam obrigatórios; toque na cunha é um atalho adicional, não substituto.
 - No fluxo V2 de Monte a Pizza, as checkboxes ficam numa lista horizontal para preservar o alvo mínimo sem ocupar várias linhas em telas estreitas. Quando essa alternativa é apresentada, o toque direto continua disponível visualmente, mas não cria uma parada duplicada no leitor de tela.
-- Os controles `+`/`−` só são exibidos nos pedidos cujo `allowCutChange` seja verdadeiro. Os pedidos de corte fixo usam automaticamente `initialDenominator`.
+- Em Monte a Pizza, a divisão inicial corresponde ao denominador do pedido. A lista horizontal de caixas por fatia tem rolagem e recebe uma instrução curta para deslizar e selecionar; não há controles `+`/`−`.
 - A representação é apresentada sobre uma bancada de madeira sem cartão externo; a comanda usa o retrato já existente do cliente e a fração pedida permanece vertical.
 - O resumo da fração deve ficar associado à figura. Quando outra representação numérica já aparece ao lado, não repita o mesmo `N/D` sem função.
 - Não anime continuamente as fatias. Redução de movimento deve remover animações do mascote e transições decorativas, preservando seleção e feedback.

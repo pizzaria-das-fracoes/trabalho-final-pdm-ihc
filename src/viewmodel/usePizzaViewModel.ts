@@ -1,5 +1,5 @@
 import { type Href, usePathname, useRouter, useLocalSearchParams } from "expo-router";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { activityUseCases, progressUseCases } from "@/di/container";
 import type { PizzaOrderChallenge } from "@/model/entities/game";
 import { DEFAULT_PROFILE, type PlayerProfile } from "@/model/entities/progress";
@@ -16,6 +16,7 @@ export type PizzaState = {
   denominator: number;
   selected: number[];
   feedback: { correct: boolean; message: string; xp?: number } | null;
+  checking: boolean;
   completed: boolean;
   earnedStars: number;
   error: string | null;
@@ -25,7 +26,6 @@ export type PizzaActions = {
   handleNavigate: (route: string) => void;
   handleBackToMap: () => void;
   handleToggleSound: () => void;
-  handleSetDenominator: (rawNext: number) => void;
   handleSetSelectedCount: (rawCount: number) => void;
   handleToggleSlice: (slice: number) => void;
   handleCheck: () => void;
@@ -50,11 +50,12 @@ export function usePizzaViewModel(
   const [feedback, setFeedback] = useState<{ correct: boolean; message: string; xp?: number } | null>(
     null
   );
+  const [checking, setChecking] = useState(false);
   const [mistakes, setMistakes] = useState(0);
   const [completed, setCompleted] = useState(false);
   const [earnedStars, setEarnedStars] = useState(0);
   const [error, setError] = useState<string | null>(null);
-
+  const checkingRef = useRef(false);
   const load = useCallback(async () => {
     try {
       const snapshot = await progUseCases.loadProgress();
@@ -63,6 +64,8 @@ export function usePizzaViewModel(
     } catch (err: unknown) {
       if (err instanceof DomainError) {
         setError(err.message);
+      } else {
+        setError("Não foi possível carregar o progresso.");
       }
     }
   }, [progUseCases]);
@@ -97,20 +100,6 @@ export function usePizzaViewModel(
     void progUseCases.toggleSound();
   }, [profile.soundEnabled, progUseCases]);
 
-  const handleSetDenominator = useCallback(
-    (rawNext: number) => {
-      if (feedback?.correct) return;
-      const clamped = Math.min(100, Math.max(2, Math.round(rawNext)));
-      if (clamped !== denominator) {
-        progUseCases.playSound("pop", profile.soundEnabled);
-      }
-      setDenominator(clamped);
-      setSelected((prev) => prev.filter((idx) => idx < clamped));
-      setFeedback(null);
-    },
-    [denominator, feedback?.correct, profile.soundEnabled, progUseCases]
-  );
-
   const handleSetSelectedCount = useCallback(
     (rawCount: number) => {
       if (feedback?.correct) return;
@@ -135,6 +124,11 @@ export function usePizzaViewModel(
   );
 
   const handleCheck = useCallback(() => {
+    if (checkingRef.current || feedback?.correct) return;
+    checkingRef.current = true;
+    setChecking(true);
+    setError(null);
+
     void (async () => {
       try {
         const correct = actUseCases.checkPizzaAnswer(
@@ -169,15 +163,29 @@ export function usePizzaViewModel(
       } catch (err: unknown) {
         if (err instanceof DomainError) {
           setError(err.message);
+        } else {
+          setError("Não foi possível verificar o pedido.");
         }
+      } finally {
+        checkingRef.current = false;
+        setChecking(false);
       }
     })();
-  }, [actUseCases, challenge, denominator, profile.soundEnabled, progUseCases, selected.length]);
+  }, [
+    actUseCases,
+    challenge,
+    denominator,
+    feedback?.correct,
+    profile.soundEnabled,
+    progUseCases,
+    selected.length
+  ]);
 
   const handleNextRound = useCallback(() => {
     void (async () => {
       try {
         const next = roundIndex + 1;
+        setError(null);
         if (next >= challenges.length) {
           const stars = actUseCases.computeStars(mistakes);
           setEarnedStars(stars);
@@ -194,6 +202,8 @@ export function usePizzaViewModel(
       } catch (err: unknown) {
         if (err instanceof DomainError) {
           setError(err.message);
+        } else {
+          setError("Não foi possível avançar para o próximo pedido.");
         }
       }
     })();
@@ -221,6 +231,7 @@ export function usePizzaViewModel(
       denominator,
       selected,
       feedback,
+      checking,
       completed,
       earnedStars,
       error
@@ -229,7 +240,6 @@ export function usePizzaViewModel(
       handleNavigate,
       handleBackToMap,
       handleToggleSound,
-      handleSetDenominator,
       handleSetSelectedCount,
       handleToggleSlice,
       handleCheck,

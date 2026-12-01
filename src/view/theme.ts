@@ -248,6 +248,13 @@ export const theme = {
     label: { fontFamily: "Nunito_700Bold", fontSize: 13, lineHeight: 18 },
     button: { fontFamily: "Fredoka_600SemiBold", fontSize: 18, lineHeight: 24 }
   },
+  motion: {
+    duration: {
+      short: 100,
+      medium: 300,
+      celebration: 600
+    }
+  },
   space: {
     none: 0,
     hair: 1,

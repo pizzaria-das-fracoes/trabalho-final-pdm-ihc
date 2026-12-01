@@ -32,7 +32,7 @@ describe("Hooks ViewModel de atividades pedagógicas", () => {
     jest.mocked(usePathname).mockReturnValue("/pizza");
   });
 
-  it("usePizzaViewModel ajusta fatias, navega, alterna som, valida resposta e trata DomainError", async () => {
+  it("usePizzaViewModel gerencia fatias, navega, alterna som, valida resposta e trata DomainError", async () => {
     const { progUseCases, actUseCases } = setup();
     const { result } = await renderHook(() => usePizzaViewModel(progUseCases, actUseCases));
 
@@ -48,14 +48,7 @@ describe("Hooks ViewModel de atividades pedagógicas", () => {
     });
     await waitFor(() => expect(result.current[0].profile.soundEnabled).toBe(true));
 
-    await act(async () => {
-      result.current[1].handleSetDenominator(150);
-    });
-    expect(result.current[0].denominator).toBe(100);
-    await act(async () => {
-      result.current[1].handleSetDenominator(8);
-    });
-    expect(result.current[0].denominator).toBe(8);
+    expect(result.current[0].denominator).toBe(result.current[0].challenge.targetDenominator);
 
     await act(async () => {
       result.current[1].handleToggleSlice(0);
@@ -73,9 +66,7 @@ describe("Hooks ViewModel de atividades pedagógicas", () => {
 
     for (let round = 0; round < result.current[0].totalRounds; round++) {
       const ch = result.current[0].challenge;
-      await act(async () => {
-        result.current[1].handleSetDenominator(ch.targetDenominator);
-      });
+      expect(result.current[0].denominator).toBe(ch.targetDenominator);
       await act(async () => {
         result.current[1].handleSetSelectedCount(ch.targetNumerator);
       });
@@ -83,7 +74,6 @@ describe("Hooks ViewModel de atividades pedagógicas", () => {
         result.current[1].handleCheck();
       });
       await waitFor(() => expect(result.current[0].feedback?.correct).toBe(true));
-
       await act(async () => {
         result.current[1].handleNextRound();
       });
@@ -106,6 +96,27 @@ describe("Hooks ViewModel de atividades pedagógicas", () => {
       result.current[1].handleBackToMap();
     });
     expect(push).toHaveBeenCalledWith("/home");
+  });
+
+  it("ignora toques repetidos enquanto confere a resposta", async () => {
+    const { progUseCases, actUseCases } = setup();
+    const { result } = await renderHook(() => usePizzaViewModel(progUseCases, actUseCases));
+
+    await waitFor(() => expect(result.current[0].profile.chefName).toBe("Chef"));
+    const challenge = result.current[0].challenge;
+    await act(async () => {
+      result.current[1].handleSetSelectedCount(challenge.targetNumerator);
+    });
+
+    const recordAttempt = jest.spyOn(progUseCases, "recordAttempt");
+    await act(async () => {
+      result.current[1].handleCheck();
+      result.current[1].handleCheck();
+    });
+
+    await waitFor(() => expect(result.current[0].feedback?.correct).toBe(true));
+    expect(recordAttempt).toHaveBeenCalledTimes(1);
+    expect(result.current[0].checking).toBe(false);
   });
 
   it("useCompareViewModel avalia palpite errado/certo, navega, alterna som e captura DomainError", async () => {

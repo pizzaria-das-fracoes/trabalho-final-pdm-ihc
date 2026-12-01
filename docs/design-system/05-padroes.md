@@ -73,14 +73,15 @@
 ## Padrão 3: Escolher estação e montar pedido
 
 - **Objetivo do usuário:** abrir um jogo existente no Mapa e preparar a pizza correspondente ao pedido.
-- **Componentes usados:** fachada e estações ilustradas do Mapa, `PizzaFracao`, `FractionDisplay`, controle `SliceCheckbox`, `PizzaCutControl` quando permitido, `Botao` e `FeedbackAprendizagem`.
+- **Componentes usados:** fachada e estações ilustradas do Mapa, `PizzaFracao`, `FractionDisplay`, controle `SliceCheckbox`, `Botao` e `FeedbackAprendizagem`.
 - **Passos:**
   1. Apresente a fachada e o mascote como contexto visual; mostre os dez jogos existentes com nomes legíveis e uma ação acessível por estação.
   2. Preserve destinos e progresso; mostre apenas as estrelas conquistadas, sem exibir três estrelas vazias em cada estação.
   3. Ao abrir Monte a Pizza, apresente cliente, comanda e fração pedida antes da interação.
   4. Desenhe a pizza proporcionalmente ao espaço disponível e mantenha suas partes matematicamente iguais. O toque direto é um atalho; as caixas por fatia são a alternativa anunciável de 48 dp.
-  5. Exiba o controle de corte somente quando `allowCutChange` for verdadeiro. Caso contrário, mantenha `initialDenominator`.
+  5. Apresente a pizza já dividida conforme o denominador do pedido; não permita mudar a divisão nesta tela.
   6. Preserve a seleção até a ação principal “Entregar pizza!”; apresente o feedback da tentativa sem trocar a regra matemática, XP, estrelas ou saldo.
+  7. Após o acerto, mantenha o feedback na tela e permita avançar pela ação explícita “Próximo pedido”; não altere a orientação do dispositivo.
 - **Estados:** carregamento e erro de dados seguem o ViewModel. Pedido correto desabilita alterações de seleção e permite avançar; pedido incorreto preserva a tentativa para revisão.
 - **Composição responsiva:** coluna em telefone; bancada e controles lado a lado quando houver largura. A coleção de estações e a faixa de fatias usam `FlatList`, não `ScrollView`.
 - **Limite:** esse padrão documenta as duas telas da primeira entrega do CHG-044; não especifica nem autoriza expansão visual para os demais jogos.

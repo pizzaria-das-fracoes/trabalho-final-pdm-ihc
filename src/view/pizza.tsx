@@ -5,7 +5,6 @@ import { Feedback } from "@/view/components/feedback";
 import { FractionDisplay } from "@/view/components/fractionDisplay";
 import { Pizza } from "@/view/components/pizza";
 import { Screen } from "@/view/components/screen";
-import { PizzaCutControl } from "@/view/components/pizzaCutControl";
 import { SliceCheckbox } from "@/view/components/sliceCheckbox";
 import { StageHeader, VictoryCard } from "@/view/components/stageProgress";
 import { theme } from "@/view/theme";
@@ -58,7 +57,7 @@ const PizzaScreen = () => {
               happy={state.feedback?.correct ?? false}
             />
             <View style={styles.orderCopy}>
-              <Text style={styles.comandaKicker}>Comanda #{state.roundIndex + 1} · Balcão</Text>
+              <Text style={styles.comandaKicker}>Vamos preparar!</Text>
               <Text style={styles.comandaCustomer}>{state.challenge.customer}</Text>
             </View>
             <View style={styles.targetOrder}>
@@ -98,7 +97,9 @@ const PizzaScreen = () => {
             <View style={[styles.controlsCol, isWide && styles.controlsColWide]}>
               <View style={styles.selectionHeader}>
                 <View>
-                  <Text style={styles.tapHint}>Toque nas fatias para montar o pedido</Text>
+                  <Text style={styles.tapHint}>
+                    Deslize para o lado e toque nas fatias para selecionar.
+                  </Text>
                   <Text style={styles.statusSub}>
                     {state.selected.length} de {state.denominator} fatias selecionadas
                   </Text>
@@ -114,18 +115,6 @@ const PizzaScreen = () => {
                   </Pressable>
                 )}
               </View>
-
-              {state.challenge.allowCutChange && (
-                <View style={styles.cutControls}>
-                  <Text style={styles.cutLabel}>Cortes</Text>
-                  <PizzaCutControl
-                    denominator={state.denominator}
-                    onChange={actions.handleSetDenominator}
-                    compact={isShort}
-                    disabled={state.feedback?.correct ?? false}
-                  />
-                </View>
-              )}
 
               <FlatList
                 horizontal
@@ -158,6 +147,7 @@ const PizzaScreen = () => {
 
           {state.feedback?.correct ? (
             <ActionButton
+              key="next-order"
               label={state.roundIndex + 1 < state.totalRounds ? "Próximo pedido" : "Pegar estrelas!"}
               variant="success"
               size="md"
@@ -165,9 +155,11 @@ const PizzaScreen = () => {
             />
           ) : (
             <ActionButton
-              label="Entregar pizza!"
+              key="check-answer"
+              label={state.checking ? "Conferindo..." : "Entregar pizza!"}
               variant="primary"
               size="md"
+              disabled={state.checking}
               onPress={actions.handleCheck}
             />
           )}
@@ -294,17 +286,6 @@ const styles = StyleSheet.create({
     fontFamily: theme.font.displaySemi,
     fontSize: 13,
     color: theme.color.onSurface
-  },
-  cutControls: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: theme.space.md,
-    minHeight: theme.touchTarget
-  },
-  cutLabel: {
-    ...theme.type.label,
-    color: theme.color.onSurfaceMuted
   },
   sliceControls: {
     alignItems: "center",

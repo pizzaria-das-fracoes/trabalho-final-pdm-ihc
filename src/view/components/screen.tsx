@@ -110,13 +110,13 @@ export const Screen = ({
             <Pizza
               denominator={4}
               selected={[0, 1, 2]}
-              label="FatiaMática"
+              label="Fatiamática"
               size={30}
               showSummary={false}
               topping={equippedTopping}
             />
             <Text style={styles.brandText} selectable={false}>
-              Fatia<Text style={styles.brandGold}>Mática</Text>
+              Fatia<Text style={styles.brandGold}>mática</Text>
             </Text>
           </Pressable>
 

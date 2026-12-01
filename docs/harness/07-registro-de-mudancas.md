@@ -530,6 +530,13 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 - **Verificações:** `npm run check` — **PASSOU** (arquitetura, ausência de `ScrollView` e TypeScript); `python3 scripts/check_harness.py` — **PASSOU** (verificação documental/estrutural); `npm test -- --coverage --no-cache --silent` — **PASSOU** (88 suítes, 387 testes; statements 91,80%, branches 80,40%, functions 92,86%, lines 93,73%); `git diff --check` — **PASSOU**; captura Playwright web em 390×844 — **PASSOU**. Expo Doctor, Android físico e TalkBack — **NÃO EXECUTADOS**.
 - **Limites:** nenhuma configuração ou regra pedagógica/econômica foi alterada. Sugestões de game feel para outras telas não foram implementadas nem validadas nesta continuidade.
 
+### CHG-044 (continuidade) — Fatias roláveis sem controles de corte
+
+- **Data:** 01/12/2026
+- **Escopo:** removidos os controles `+`/`−` de Monte a Pizza; a faixa horizontal de caixas acessíveis permanece e agora orienta: “Deslize para o lado e toque nas fatias para selecionar.” Os pedidos são gerados com a pizza pré-dividida pelo denominador solicitado, incluindo 5/8; os desafios gerados deixam de oferecer alteração de cortes. Instruções dos pedidos atualizadas para descrever essa divisão fixa.
+- **Verificações:** `npm run check` — **PASSOU**; `python3 scripts/check_harness.py` — **PASSOU**; testes direcionados — **PASSOU** (4 suítes, 17 testes); `npm test -- --coverage --no-cache --silent` — primeira execução **FALHOU** por timeout de 5 s em `ticketsAndCoupons.test.tsx` durante execução concorrente; repetição sem processos concorrentes **PASSOU** (88 suítes, 387 testes; statements 91,84%, branches 80,28%, functions 92,96%, lines 93,72%); `git diff --check` — **PASSOU**; capturas web 320×568 e 390×844 — **PASSOU** (dica visível, lista rolável, sem `+`/`−`).
+- **Limite:** a escolha de pré-dividir a pizza foi confirmada pelo responsável. Este fluxo não altera os desafios de Monstrinho Comilão. Android físico e TalkBack — **NÃO EXECUTADOS**.
+
 ### CHG-045 — Finalização da simplificação do Harness
 
 - **Data:** 01/12/2026
@@ -539,3 +546,61 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 - **Verificações:** `python3 scripts/check_harness.py` — PASSOU (documentação/estrutura; não valida UI, IHC, matemática, BNCC, TalkBack ou Android); `npm run check` — PASSOU (arquitetura, ScrollView e `tsc --noEmit`); `npm test -- --coverage --no-cache` — PASSOU (88 suítes, 384 testes; statements 91,77%, branches 80,27%, functions 92,82%, lines 93,71%); `python3 -m json.tool harness.config.json` — PASSOU; scanner Python inline de links locais — PASSOU (0 quebrados); testes negativos temporários de `check_harness.py`, `check-arquitetura.mjs` e `check-scrollview.mjs` — PASSOU (os três detectaram a fixture inválida, removida em seguida); `git diff --check` — PASSOU.
 - **Evidência:** comparação com o PDF e decisão anterior preservadas em `docs/historico/decisao-governanca-anterior.md`; comandos e resultados registrados neste CHG. Logs ou capturas persistentes: NÃO EXECUTADOS.
 - **Riscos e pendências:** revisão de código, evidências observáveis e decisões humanas de alto impacto continuam relevantes e não são substituídas por testes. Android físico, TalkBack e validação pedagógica permanecem não comprovados até execução e registro.
+
+### CHG-046 — Carregamento estável da Aventura
+
+- **Data:** 01/12/2026
+- **Escopo:** impedir que a trilha seja exibida usando o perfil padrão antes da leitura do progresso salvo. Durante o carregamento, a tela apresenta uma mensagem acessível sem mostrar fases, saldo ou cabeçalho dependentes do perfil; após a leitura, mostra o estado carregado. Erros de carregamento exibidos pelo ViewModel não revelam a trilha provisória. Progresso, regras e navegação não foram alterados.
+- **Rastreabilidade:** BNCC e RF/UC/CA de conteúdo — N/A (correção de apresentação de estado, sem mudança pedagógica ou funcional); RNF de acessibilidade e arquitetura MVVM preservados.
+- **Arquivos:** View — `src/view/adventure.tsx`; teste — `__tests__/components-mocked/adventureViewMocked.test.tsx`; Harness — este registro e `docs/harness/04-checklist-entrega.md`.
+- **Verificações:** `npm run check` — **PASSOU**; `npx jest __tests__/components-mocked/adventureViewMocked.test.tsx --runInBand --no-cache` — primeira execução **FALHOU** porque o estado de acessibilidade do indicador ainda não estava marcado como acessível; após a correção, repetição **PASSOU** (1 suíte, 1 teste); `npm test -- --coverage --no-cache --silent` — **PASSOU** (89 suítes, 388 testes; statements 91,84%, branches 80,28%, functions 92,96%, lines 93,72%); `python3 scripts/check_harness.py` — **PASSOU**; `git diff --check` — **PASSOU**.
+- **Evidência:** teste de regressão da View verifica que o carregamento oculta trilha e saldo provisórios, que o estado carregado apresenta a trilha e que um erro não revela progresso padrão. Captura visual, Android físico e TalkBack — **NÃO EXECUTADOS**.
+- **Riscos e pendências:** a validação do comportamento em aparelho físico e com TalkBack continua pendente; os testes automatizados verificam apenas a renderização condicional.
+
+### CHG-047 — Padronização do nome no cabeçalho
+
+- **Data:** 01/12/2026
+- **Escopo:** corrigir a grafia visível e o rótulo acessível da marca no cabeçalho compartilhado para “Fatiamática”. O nome de exibição do Expo, o identificador do pacote e demais textos não foram alterados.
+- **Rastreabilidade:** BNCC e RF/UC/CA — N/A (correção textual de identidade no cabeçalho; sem mudança de conteúdo pedagógico ou comportamento).
+- **Arquivos:** View/componentes — `src/view/components/screen.tsx`; teste — `__tests__/components/screenAndStage.test.tsx`; Design System — `docs/design-system/04-componentes/cabecalho-app.md`; Harness — este registro e `docs/harness/04-checklist-entrega.md`.
+- **Verificações:** `npx jest __tests__/components/screenAndStage.test.tsx --runInBand --no-cache` — **PASSOU** (1 suíte, 5 testes; o teste existente emite avisos `act(...)` ao alterar `Dimensions`); `npm run check` — **PASSOU**; `python3 scripts/check_harness.py` — **PASSOU**; `git diff --check` — **PASSOU**; suíte completa — **NÃO EXECUTADA**.
+- **Evidência:** expectativa automatizada confirma a grafia “Fatiamática” no cabeçalho. Captura visual, Android físico e TalkBack — **NÃO EXECUTADOS**.
+- **Riscos e pendências:** verificar a apresentação em dispositivo físico permanece fora desta validação automatizada.
+
+### CHG-048 — Entrega lúdica e resposta da Memória
+
+- **Data:** 01/12/2026
+- **Escopo:** Monte a Pizza substitui o título numerado da comanda por “Vamos preparar!” e, após um acerto perfeito, apresenta o Fatinho levando a pizza; solicita paisagem temporariamente quando suportada e restaura retrato ao concluir ou sair. Em Web ou plataforma sem suporte, mantém a orientação atual e apresenta uma instrução alternativa. Memória das Fatias usa cartas quadradas dimensionadas para a grade; bloqueia entradas durante a resolução de um par incorreto e reduz a pausa de 850 ms para 600 ms. Regras matemáticas, recompensas e progresso foram preservados.
+- **Rastreabilidade:** BNCC e RF/UC/CA de conteúdo — N/A (não foram introduzidas atividades ou regras matemáticas); RNF de arquitetura, responsividade e acessibilidade considerados.
+- **Arquivos:** model/infra/use case/DI — `src/model/services/iScreenOrientationService.ts`, `src/infra/services/expoScreenOrientationService.ts`, `src/infra/services/memoryScreenOrientationService.ts`, `src/usecase/iPizzaDeliveryUseCases.ts`, `src/usecase/pizzaDeliveryUseCases.ts`, `src/di/container.ts`; View/ViewModel — `src/view/pizza.tsx`, `src/viewmodel/usePizzaViewModel.ts`, `src/view/components/pizzaDeliveryScene.tsx`, `src/view/memory.tsx`, `src/view/components/memoryCardView.tsx`, `src/viewmodel/useMemoryViewModel.ts`, `src/view/theme.ts`; testes — `src/infra/services/expoScreenOrientationService.test.ts`, `__tests__/components/pizzaDeliveryScene.test.tsx`, `__tests__/hooks/useMemoryViewModel.test.ts` e demais testes diretamente relacionados; Design System — `docs/design-system/04-componentes/pizza-entrega.md` e referências atualizadas em README, padrões e changelog.
+- **Verificações:** `npm run check` — **PASSOU** (arquitetura, ausência de `ScrollView` e TypeScript); `python3 scripts/check_harness.py` — **PASSOU**; `npm test -- --coverage --no-cache --silent` — **PASSOU** (92 suítes, 401 testes; statements 91,70%, branches 80,02%, functions 93,01%, lines 93,50%); `npx expo-doctor` — **PASSOU** (20/20 verificações); testes direcionados de orientação/Memória e cena de entrega — **PASSARAM** (3 suítes, 26 testes); `git diff --check` — **PASSOU**.
+- **Evidência:** inspeção web da Memória em 320×568 mostrou as 16 cartas do nível difícil visíveis em grade 4×4. Cena de entrega inspecionada em Web; o navegador emitiu aviso de fallback da animação nativa para animação JS. Web não valida rotação física. Demais resoluções, Android físico e TalkBack — **NÃO EXECUTADOS**.
+- **Riscos e pendências:** confirmar orientação temporária, enquadramento em diferentes densidades/tamanhos e acessibilidade com leitor de tela em Android físico. A validação web não substitui esses testes.
+
+### CHG-049 — Toque compatível na pizza da Pizzaria Maluca Web
+
+- **Data:** 01/12/2026
+- **Escopo:** removidos os handlers de toque dos elementos `Path` SVG da pizza da Pizzaria Maluca, que causavam eventos `onResponder*` inválidos no React Native Web. A pizza agora recebe o toque em uma área `Pressable` e calcula a fatia usando as coordenadas do evento; a mesma função de resolução é reutilizada pela pizza interativa de Monte a Pizza. O desenho SVG não recebe mais eventos de toque.
+- **Rastreabilidade:** BNCC e RF/UC/CA de conteúdo — N/A (correção de compatibilidade de interação existente); RNF01/RNF05 considerados.
+- **Arquivos:** View/componentes — `src/view/kitchen.tsx`, `src/view/components/pizza.tsx`; teste — `__tests__/components/KitchenScreen.test.tsx`; Harness — este registro e `docs/harness/04-checklist-entrega.md`.
+- **Verificações:** `npx jest __tests__/components/KitchenScreen.test.tsx __tests__/components/pizzaAndCutControl.test.tsx --runInBand` — **PASSOU** (2 suítes, 6 testes); `npm test -- --coverage --no-cache --silent` — **PASSOU** (93 suítes, 403 testes; statements 91,68%, branches 80,04%, functions 93,02%, lines 93,47%); `npm run check` — **PASSOU**; `python3 scripts/check_harness.py` — **PASSOU**; `git diff --check` — **PASSOU**.
+- **Evidência:** navegador Web em `/kitchen`: ao tocar a pizza no quadrante superior direito, a fatia 1 mudou de “Vazia” para “Tomate”; a captura após navegação nova não registrou erro/aviso de SVG ou VirtualizedList. Android físico e TalkBack — **NÃO EXECUTADOS**.
+- **Riscos e pendências:** a interação foi verificada no navegador e coberta por teste; validar gesto e escala de toque em dispositivo Android continua pendente.
+
+### CHG-050 — Remoção da entrega animada em Monte a Pizza
+
+- **Data:** 01/12/2026
+- **Escopo:** removida a animação de entrega e a troca temporária de orientação após acertar em Monte a Pizza, mantendo o feedback, a progressão manual dos pedidos e as recompensas existentes. A transição entre conferir e avançar usa botões distintos para impedir que o mesmo toque acione as duas ações. A futura ideia de entrega por moto não faz parte desta mudança.
+- **Rastreabilidade:** manutenção corretiva do comportamento visual introduzido em CHG-048; sem alteração de BNCC, regras matemáticas, recompensas ou requisitos funcionais.
+- **Arquivos:** View/ViewModel/DI — `src/view/pizza.tsx`, `src/viewmodel/usePizzaViewModel.ts`, `src/di/container.ts`; removidos os serviços, contratos e Use Cases exclusivos da orientação/entrega e `expo-screen-orientation`; testes atualizados para o fluxo direto após acerto; Design System — `docs/design-system/README.md`, `docs/design-system/05-padroes.md`, `docs/design-system/CHANGELOG.md` e removida a especificação exclusiva da cena.
+- **Verificações:** `npx jest __tests__/components-mocked/pizzaViewMocked.test.tsx __tests__/integration/pizzaRoundTripFlow.test.tsx __tests__/hooks/activityViewModels.test.ts --runInBand` — **PASSOU** (3 suítes, 13 testes); `npm test -- --coverage --no-cache --silent` — **PASSOU** (90 suítes, 393 testes; statements 91,84%, branches 80,05%, functions 92,96%, lines 93,66%); `npm run check` — **PASSOU**; `python3 scripts/check_harness.py` — **PASSOU**; `npx expo-doctor` — **PASSOU** (20/20); `git diff --check` — **PASSOU**.
+- **Evidência e limites:** no navegador Web, após responder corretamente, o feedback e “Próximo pedido” permaneceram na tela do Pedido 1/4 até ação explícita; cena de entrega e rotação não apareceram. Android físico e TalkBack — **NÃO EXECUTADOS**.
+
+### CHG-051 — Correção de atributo acessível inválido no Web
+
+- **Data:** 01/12/2026
+- **Escopo:** corrigido o atributo `accessible={false}` passado diretamente ao `Svg` do ícone de estrelas no Mapa. No React Native Web, ele chegava ao DOM como atributo booleano inválido `accessible="false"`; no Web, o atributo passa a ser omitido, preservando `accessible={false}` nas plataformas nativas e o rótulo acessível do contador.
+- **Rastreabilidade:** correção de compatibilidade Web e acessibilidade; sem alteração de regra de jogo ou escopo BNCC.
+- **Arquivos:** View — `src/view/home.tsx`; Harness — este registro e `docs/harness/04-checklist-entrega.md`.
+- **Verificações:** `npx jest __tests__/components-mocked/homeAndWelcomeViewMocked.test.tsx --runInBand` — **PASSOU** (1 suíte, 2 testes); `npm run check` — **PASSOU**; `python3 scripts/check_harness.py` — **PASSOU**; `git diff --check` — **PASSOU**.
+- **Limites:** a Web ainda exibiu aviso de fallback `useNativeDriver`; é um aviso distinto. Android físico e TalkBack — **NÃO EXECUTADOS**.

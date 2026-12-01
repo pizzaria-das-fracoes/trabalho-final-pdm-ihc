@@ -71,7 +71,7 @@ Base: Google Material Design 3, adaptada pela linguagem visual móvel do protót
 
 - **Mapa:** use a fachada da pizzaria e o mascote para integrar a marca ao ambiente; apresente os dez jogos como estações ilustradas e acionáveis. Preserve as quatro abas, os destinos e a informação de estrelas já conquistadas. Não repita indicadores vazios de progresso em cada estação.
 - **Monte a Pizza:** apresente cliente/comanda em linha compacta e a pizza grande sobre uma bancada temática, sem moldura/card externo. Mantenha pedido e fração em leitura vertical, a pizza centralizada e a ação de entrega depois da seleção.
-- **Cortes:** respeite `allowCutChange` do desafio existente. Se for falso, mantenha o corte inicial e não mostre os botões `+`/`−`; se for verdadeiro, mostre-os como controles de 48 dp.
-- **Seleção:** o toque na pizza é um atalho visual; disponibilize uma caixa de seleção textual de 48 dp por fatia em uma lista horizontal quando a geometria das cunhas não comportar alvos independentes. Evite anunciar o mesmo toque gráfico e as caixas como duas ações distintas ao leitor de tela.
+- **Cortes:** apresente a pizza já dividida conforme o denominador pedido; não ofereça controles `+`/`−` para mudar a divisão.
+- **Seleção:** disponibilize uma caixa de seleção textual de 48 dp por fatia numa lista horizontal. Informe visualmente que o estudante pode deslizar a lista para o lado e tocar nas fatias. Evite anunciar o mesmo toque gráfico e as caixas como duas ações distintas ao leitor de tela.
 - **Responsividade:** use composição em coluna em telefones e lado a lado quando houver largura; preserve rolagem da coleção de estações com `FlatList`, sem introduzir `ScrollView`.
 - **Paleta:** superfícies de creme e tons suaves agrupam o jogo; marrom escuro fica reservado à navegação inferior. Os valores de runtime aplicados nesta etapa estão mapeados em `02-tokens.md`.

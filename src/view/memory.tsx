@@ -157,19 +157,18 @@ const MemoryScreen = () => {
 
           <FlatList
             key={`mem-${cols}-${state.cards.length}`}
+            style={styles.gridList}
             data={state.cards}
             keyExtractor={(card) => card.id}
             numColumns={cols}
             columnWrapperStyle={cols > 1 ? styles.gridRow : undefined}
             contentContainerStyle={styles.grid}
-            scrollEnabled={false}
+            scrollEnabled={height < 740}
             renderItem={({ item: card, index: idx }) => {
               const faceUp = state.flippedIndices.includes(idx);
               const matched = state.matchedPairIds.includes(card.pairId);
               return (
-                <View
-                  style={[styles.cardSlot, { width: `${Math.floor(96 / cols)}%` }]}
-                >
+                <View style={[styles.cardSlot, { width: cardSize, height: cardSize }]}>
                   <MemoryCardView
                     card={card}
                     faceUp={faceUp}
@@ -191,6 +190,7 @@ const MemoryScreen = () => {
 
 const styles = StyleSheet.create({
   page: {
+    flex: 1,
     gap: theme.space.md
   },
   errorText: {
@@ -312,18 +312,19 @@ const styles = StyleSheet.create({
     flex: 1
   },
   grid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "space-between",
-    gap: theme.space.sm
+    alignItems: "center",
+    gap: theme.space.sm,
+    paddingVertical: theme.space.xs
+  },
+  gridList: {
+    flex: 1
   },
   gridRow: {
-    flex: 1,
-    justifyContent: "space-between",
+    justifyContent: "center",
     gap: theme.space.sm
   },
   cardSlot: {
-    marginBottom: theme.space.xs
+    flexShrink: 0
   }
 });
 

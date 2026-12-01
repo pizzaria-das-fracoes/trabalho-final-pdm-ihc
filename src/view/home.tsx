@@ -1,4 +1,4 @@
-import { FlatList, Image, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { FlatList, Image, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import type { GameWorld } from "@/model/entities/game";
 import { MinigameArtwork } from "@/view/components/minigameArtwork";
@@ -76,7 +76,12 @@ const HomeScreen = () => {
         <View style={styles.worldFooter}>
           {stars > 0 && (
             <View style={styles.starCount} accessibilityLabel={`${stars} de 3 estrelas conquistadas`}>
-              <Svg width={16} height={16} viewBox="0 0 24 24" accessible={false}>
+              <Svg
+                width={16}
+                height={16}
+                viewBox="0 0 24 24"
+                accessible={Platform.OS === "web" ? undefined : false}
+              >
                 <Path
                   fill={theme.color.gold}
                   stroke={theme.color.goldInk}

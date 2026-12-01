@@ -4,6 +4,8 @@ import PizzaScreen from "@/view/pizza";
 import ProgressScreen from "@/view/progress";
 
 describe("Integração Real: Sessão Completa de Pedidos de Pizza até Estrelas na Sala de Troféus", () => {
+  jest.setTimeout(15000);
+
   beforeEach(async () => {
     await progressUseCases.resetProgress();
   });
@@ -29,23 +31,10 @@ describe("Integração Real: Sessão Completa de Pedidos de Pizza até Estrelas 
         );
       }
 
-      const cutCount = screen.queryByLabelText(/Quantidade de cortes/);
-      if (cutCount) {
-        for (let g = 0; g < 30; g++) {
-          const label = screen.getByLabelText(/Quantidade de cortes/).props.accessibilityLabel as string;
-          const current = Number(/: (\d+)/.exec(label)?.[1]);
-          if (current === targetDen) break;
-          await fireEvent.press(
-            screen.getByRole("button", {
-              name: current < targetDen ? "Aumentar cortes" : "Diminuir cortes"
-            })
-          );
-        }
-      } else {
-        expect(screen.getAllByRole("checkbox", { name: /^Fatia \d+ de \d+$/ })).toHaveLength(
-          targetDen
-        );
-      }
+      expect(screen.queryByLabelText(/Quantidade de cortes/)).toBeNull();
+      expect(screen.getAllByRole("checkbox", { name: /^Fatia \d+ de \d+$/ })).toHaveLength(
+        targetDen
+      );
 
       for (let slice = 0; slice < targetNum; slice++) {
         await fireEvent.press(
@@ -55,8 +44,10 @@ describe("Integração Real: Sessão Completa de Pedidos de Pizza até Estrelas 
 
       await fireEvent.press(screen.getByRole("button", { name: "Entregar pizza!" }));
       await waitFor(() => expect(screen.getByText("Pedido Perfeito!")).toBeTruthy());
+      expect(screen.getByText(`Pedido ${round}/4`)).toBeTruthy();
 
       const advanceLabel = round < 4 ? "Próximo pedido" : "Pegar estrelas!";
+      await waitFor(() => expect(screen.getByRole("button", { name: advanceLabel })).toBeTruthy());
       await fireEvent.press(screen.getByRole("button", { name: advanceLabel }));
     }
 

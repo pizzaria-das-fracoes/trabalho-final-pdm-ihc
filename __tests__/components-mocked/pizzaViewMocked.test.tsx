@@ -2,7 +2,7 @@
  * Por que mockar o usePizzaViewModel neste teste:
  * - O ViewModel gera pedidos aleatórios no início da sessão, calcula equivalência e grava em DataSource.
  * - Mockar o ViewModel fixa um pedido determinístico e permite validar diretamente os caminhos
- *   visuais da PizzaScreen: comanda ilustrada, controles acessíveis das fatias, cortes condicionais,
+ *   visuais da PizzaScreen: comanda ilustrada, controles acessíveis e faixa rolável de fatias,
  *   feedback positivo, transição para VictoryCard e botão de próximo pedido.
  */
 import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
@@ -41,6 +41,7 @@ const makePizzaMock = (
     denominator: 4,
     selected: [],
     feedback: null,
+    checking: false,
     completed: false,
     earnedStars: 0,
     error: null,
@@ -50,7 +51,6 @@ const makePizzaMock = (
     handleNavigate: jest.fn(),
     handleBackToMap: jest.fn(),
     handleToggleSound: jest.fn(),
-    handleSetDenominator: jest.fn(),
     handleSetSelectedCount: jest.fn(),
     handleToggleSlice: jest.fn(),
     handleCheck: jest.fn(),
@@ -71,7 +71,8 @@ describe("PizzaScreen com ViewModel mockado", () => {
 
     await render(<PizzaScreen />);
 
-    expect(screen.getByText("Comanda #1 · Balcão")).toBeTruthy();
+    expect(screen.getByText("Vamos preparar!")).toBeTruthy();
+    expect(screen.queryByText(/Comanda #/)).toBeNull();
     expect(screen.getByText("Pedido de Leo: quero 3 quartos da pizza!")).toBeTruthy();
     expect(screen.getByText("2 de 4 fatias selecionadas")).toBeTruthy();
     expect(screen.getByText("Aviso de teste")).toBeTruthy();
@@ -92,17 +93,19 @@ describe("PizzaScreen com ViewModel mockado", () => {
     expect(actions.handleSetSelectedCount).toHaveBeenCalledWith(0);
   });
 
-  it("mantém o corte definido pelo desafio e oferece alternativas acessíveis por fatia", async () => {
+  it("informa que a lista de fatias pode ser deslizada e não mostra controles de corte", async () => {
     mockedPizzaVm.mockReturnValue(makePizzaMock());
 
     await render(<PizzaScreen />);
 
     expect(screen.getByRole("checkbox", { name: "Fatia 1 de 4" })).toBeTruthy();
+    expect(screen.getByText("Deslize para o lado e toque nas fatias para selecionar.")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Aumentar cortes" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Diminuir cortes" })).toBeNull();
     expect(screen.queryByRole("button", { name: /Pizza cortada em 4 fatias/ })).toBeNull();
   });
 
-  it("exibe os controles de corte somente quando o desafio permite alterar a divisão", async () => {
+  it("apresenta o pedido de 5/8 com oito fatias prontas para selecionar", async () => {
     mockedPizzaVm.mockReturnValue(
       makePizzaMock({
         challenge: {
@@ -110,17 +113,18 @@ describe("PizzaScreen com ViewModel mockado", () => {
           customer: "Pedido de Maya: quero cinco oitavos!",
           targetNumerator: 5,
           targetDenominator: 8,
-          initialDenominator: 4,
-          allowCutChange: true,
-          hint: "Ajuste os cortes."
-        }
+          initialDenominator: 8,
+          allowCutChange: false,
+          hint: "A pizza já está dividida em 8 partes iguais."
+        },
+        denominator: 8
       })
     );
 
     await render(<PizzaScreen />);
 
-    expect(screen.getByRole("button", { name: "Aumentar cortes" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Diminuir cortes" })).toBeTruthy();
+    expect(screen.getByRole("checkbox", { name: "Fatia 8 de 8" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Aumentar cortes" })).toBeNull();
   });
 
   it("exibe feedback de acerto, botão Pegar estrelas! na última rodada e VictoryCard ao concluir", async () => {
@@ -147,4 +151,5 @@ describe("PizzaScreen com ViewModel mockado", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Novo Turno" }));
     expect(actions.handleRestart).toHaveBeenCalledTimes(1);
   });
+
 });
