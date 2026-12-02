@@ -1,0 +1,122 @@
+{
+  "appName": "FatiaMática",
+  "appVersion": "1.0.0",
+  "androidPackage": "br.edu.ifpi.fatiamatica",
+  "responsible": "Nilson Rodrigo Borges de Sousa",
+  "team": "Pizzaria das Frações",
+  "academicContext": "Projeto acadêmico do curso de Análise e Desenvolvimento de Sistemas do IFPI.",
+  "contactEmail": "fatiamaticaoficial@gmail.com",
+  "updatedAt": "1º de dezembro de 2026",
+  "sections": [
+    {
+      "id": "identificacao",
+      "title": "Identificação do aplicativo e dos responsáveis",
+      "paragraphs": [
+        "FatiaMática, versão 1.0.0. No Android, o identificador do aplicativo é br.edu.ifpi.fatiamatica.",
+        "Responsável pela publicação e manutenção: Nilson Rodrigo Borges de Sousa. Equipe: Pizzaria das Frações.",
+        "O FatiaMática é um projeto acadêmico do curso de Análise e Desenvolvimento de Sistemas do IFPI. A referência ao IFPI é apenas de contexto acadêmico e não atribui à instituição responsabilidade pela operação ou publicação do aplicativo."
+      ]
+    },
+    {
+      "id": "finalidade",
+      "title": "Finalidade do aplicativo",
+      "paragraphs": [
+        "O FatiaMática é um aplicativo educacional para praticar frações por meio de atividades, jogos e desafios. O perfil e o progresso permitem que o estudante acompanhe sua experiência no próprio aplicativo."
+      ]
+    },
+    {
+      "id": "informacoes",
+      "title": "Informações tratadas",
+      "paragraphs": [
+        "O nome de exibição do Chef pode ser informado durante as boas-vindas, pode ser editado no Perfil e não é obrigatório para usar o aplicativo. Não é necessário informar nome civil.",
+        "O perfil e o progresso podem incluir experiência (XP), nível, moedas virtuais, sequências, recordes, estrelas, conquistas, itens desbloqueados e preferências do aplicativo.",
+        "Os registros de tentativas podem incluir o identificador da questão e do mundo, a resposta enviada, se ela estava correta e a data e hora da tentativa.",
+        "O perfil contém as preferências de som e um indicador de redução de movimento. O feedback háptico pode ser usado durante o jogo quando os sons estão ativados.",
+        "O aplicativo não solicita conta, e-mail, telefone, data de nascimento, localização precisa, contatos, fotos, dados de pagamento ou gravações de áudio."
+      ]
+    },
+    {
+      "id": "finalidades-dados",
+      "title": "Como essas informações são usadas",
+      "paragraphs": [
+        "As informações são usadas localmente para mostrar o nome de exibição, manter o progresso e as recompensas virtuais, apresentar tentativas e resultados, e conservar preferências entre sessões.",
+        "As moedas do jogo não são dinheiro, não podem ser compradas no aplicativo e não representam saldo financeiro."
+      ]
+    },
+    {
+      "id": "armazenamento",
+      "title": "Armazenamento e persistência",
+      "paragraphs": [
+        "O perfil e o progresso são armazenados no espaço privado do aplicativo no dispositivo, usando armazenamento local. O aplicativo não oferece conta, sincronização ou cópia de progresso em servidores do responsável.",
+        "A configuração Android do projeto desativa o backup automático dos dados do aplicativo. A configuração efetiva deve ser conferida no pacote de cada versão antes de sua publicação."
+      ]
+    },
+    {
+      "id": "compartilhamento",
+      "title": "Compartilhamento e serviços de terceiros",
+      "paragraphs": [
+        "Na versão atual auditada, o aplicativo não envia o nome, o perfil ou o progresso a servidores do responsável e não integra login, publicidade ou SDKs diretos de analytics ou telemetria.",
+        "A permissão Android de acesso à Internet, por si só, não significa que informações do perfil sejam transmitidas. A página pública desta política é hospedada separadamente pelo GitHub Pages; a visita à página pode ser sujeita às práticas técnicas da plataforma de hospedagem."
+      ]
+    },
+    {
+      "id": "permissoes",
+      "title": "Permissões do dispositivo",
+      "paragraphs": [
+        "A configuração Android inspecionada inclui INTERNET e VIBRATE. A primeira é declarada pela plataforma Expo; a revisão do código não encontrou envio do perfil ou do progresso pela rede. VIBRATE é usada para feedback háptico durante o jogo.",
+        "As permissões de gravação de áudio, leitura e gravação de armazenamento externo e janela de sobreposição são bloqueadas na configuração do aplicativo. O aplicativo não usa câmera, microfone, contatos ou localização."
+      ]
+    },
+    {
+      "id": "criancas",
+      "title": "Crianças e adolescentes",
+      "paragraphs": [
+        "O aplicativo tem finalidade educacional e pode ser usado por crianças e adolescentes. Ele não solicita idade, conta ou contato para jogar. O nome de exibição é opcional.",
+        "Para reduzir a exposição de dados pessoais, recomendamos que estudantes usem um apelido e não informem nome completo, escola, endereço, telefone ou outros dados que identifiquem alguém. Pais ou responsáveis podem entrar em contato pelo canal informado nesta política."
+      ]
+    },
+    {
+      "id": "seguranca",
+      "title": "Segurança",
+      "paragraphs": [
+        "Os dados permanecem no armazenamento privado do aplicativo no dispositivo e o projeto desativa o backup automático Android. O aplicativo não implementa criptografia própria para esses registros; a proteção também depende da segurança do dispositivo e do sistema operacional."
+      ]
+    },
+    {
+      "id": "retencao",
+      "title": "Retenção e exclusão",
+      "paragraphs": [
+        "As informações locais são mantidas até serem apagadas pelo recurso Zerar progresso nas Configurações do Perfil, ou até a remoção dos dados/aplicativo pelo sistema do dispositivo.",
+        "Ao confirmar Zerar progresso, o aplicativo solicita a remoção do perfil e das tentativas armazenadas. Se o armazenamento do dispositivo não permitir a remoção, o aplicativo apresenta um erro em vez de confirmar uma exclusão que não foi concluída."
+      ]
+    },
+    {
+      "id": "direitos",
+      "title": "Solicitações sobre dados pessoais",
+      "paragraphs": [
+        "Como os dados do perfil ficam no dispositivo e não há conta, o estudante ou seu responsável pode consultar e corrigir o nome no Perfil e apagar o progresso nas Configurações. Dúvidas ou solicitações relacionadas a dados pessoais podem ser encaminhadas ao contato oficial abaixo, para análise conforme a legislação aplicável."
+      ]
+    },
+    {
+      "id": "alteracoes",
+      "title": "Alterações desta política",
+      "paragraphs": [
+        "Esta política poderá ser atualizada quando o aplicativo, suas práticas de dados ou requisitos aplicáveis mudarem. A versão atualizada será disponibilizada nesta página e no aplicativo."
+      ]
+    },
+    {
+      "id": "contato",
+      "title": "Contato",
+      "paragraphs": [
+        "Para dúvidas sobre privacidade, solicitações relacionadas a dados pessoais ou suporte, entre em contato com a equipe Pizzaria das Frações pelo e-mail oficial:"
+      ]
+    },
+    {
+      "id": "atualizacao",
+      "title": "Data da última atualização",
+      "paragraphs": [
+        "Esta política foi atualizada em {updatedAt}."
+      ]
+    }
+  ]
+}

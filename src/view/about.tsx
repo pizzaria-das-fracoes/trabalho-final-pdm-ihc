@@ -65,7 +65,7 @@ const AboutScreen = () => {
         <View style={styles.privacyBanner}>
           <Text style={styles.privacyTitle}>Privacidade em 1º lugar</Text>
           <Text style={styles.privacyBody}>
-            Não precisa criar conta nem colocar e-mail. Suas estrelas e moedas ficam salvas apenas neste aparelho.
+            Não precisa criar conta nem informar e-mail. O nome de exibição e o progresso ficam salvos localmente. Consulte a Política de Privacidade nas Configurações do Perfil.
           </Text>
         </View>
 

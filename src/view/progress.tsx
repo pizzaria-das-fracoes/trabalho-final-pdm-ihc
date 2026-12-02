@@ -49,6 +49,45 @@ const ProgressScreen = () => {
           ) : (
             <ActionButton label="Editar nome" variant="outline" onPress={actions.handleStartEditName} />
           )}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Abrir Política de Privacidade"
+            onPress={() => actions.handleNavigate("/privacy-policy")}
+            style={({ pressed }) => [styles.privacyLink, pressed && styles.privacyLinkPressed]}
+          >
+            <View style={styles.privacyIcon}>
+              <Svg width={22} height={22} viewBox="0 0 24 24">
+                <Path
+                  d="M12 3 4.5 6v5.5c0 4.5 3.2 7.8 7.5 9.5 4.3-1.7 7.5-5 7.5-9.5V6L12 3Z"
+                  fill="none"
+                  stroke={theme.color.action}
+                  strokeWidth={1.8}
+                  strokeLinejoin="round"
+                />
+                <Path
+                  d="M9.5 11V9.5a2.5 2.5 0 0 1 5 0V11m-5.8 0h6.6v5h-6.6z"
+                  fill="none"
+                  stroke={theme.color.action}
+                  strokeWidth={1.8}
+                  strokeLinejoin="round"
+                />
+              </Svg>
+            </View>
+            <View style={styles.privacyLinkText}>
+              <Text style={styles.privacyLinkTitle}>Política de Privacidade</Text>
+              <Text style={styles.privacyLinkDescription}>Saiba como os dados são tratados.</Text>
+            </View>
+            <Svg width={18} height={18} viewBox="0 0 24 24">
+              <Path
+                d="m9 5 7 7-7 7"
+                fill="none"
+                stroke={theme.color.onSurfaceMuted}
+                strokeWidth={2}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </Svg>
+          </Pressable>
           <ActionButton label="Fechar configurações" variant="outline" onPress={actions.handleToggleSettings} />
 
           {!state.confirmReset ? (
@@ -521,6 +560,41 @@ const styles = StyleSheet.create({
   },
   nameEditBox: {
     gap: theme.space.sm
+  },
+  privacyLink: {
+    minHeight: theme.touchTarget,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.space.md,
+    padding: theme.space.md,
+    borderRadius: theme.shape.lg,
+    backgroundColor: theme.color.surface,
+    borderWidth: 1.5,
+    borderColor: theme.color.outlineVariant
+  },
+  privacyLinkPressed: {
+    backgroundColor: theme.color.surfaceLow
+  },
+  privacyIcon: {
+    width: theme.touchTarget,
+    height: theme.touchTarget,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: theme.shape.md,
+    backgroundColor: theme.color.accentSoft
+  },
+  privacyLinkText: {
+    flex: 1,
+    gap: theme.space.xs
+  },
+  privacyLinkTitle: {
+    ...theme.type.label,
+    color: theme.color.onSurface
+  },
+  privacyLinkDescription: {
+    ...theme.type.body,
+    fontSize: 13,
+    color: theme.color.onSurfaceMuted
   },
   nameInput: {
     minHeight: theme.touchTarget,

@@ -169,3 +169,24 @@ Data: 01/12/2026.
 **Estado atual da cobertura:** a meta global de 80% foi atingida nas quatro métricas. Os resultados inferiores registrados nos CHGs anteriores são históricos e não representam a cobertura atual.
 
 **Dívidas técnicas:** vulnerabilidades moderadas transitivas, avisos de act() nos testes e aviso de script de instalação de @parcel/watcher. Não forçar atualizações incompatíveis nem ocultar avisos.
+
+## Verificações da Política de Privacidade (CHG-054)
+
+- [x] Política HTML em português, sem JavaScript obrigatório, recursos externos, analytics ou rastreadores; fonte compartilhada com a tela offline.
+- [x] Acesso nas Configurações do Perfil; rota/View/ViewModel conforme MVVM; sem nova aba inferior.
+- [x] Política organiza as 14 seções exigidas; identifica contato confirmado e data; não declara conformidade jurídica.
+- [x] Backup automático Android desativado na configuração; introspecção confirma `allowBackup: false`, pacote e versão preservados.
+- [x] Falha ao remover dados locais agora é reportada como erro, sem confirmar reset como sucesso.
+- [x] `npm run check` — **PASSOU** (arquitetura, ausência de ScrollView e TypeScript).
+- [x] `npm test -- --coverage --no-cache` — **PASSOU** (93 suítes, 400 testes; statements 91,87%, branches 80,02%, functions 93,02%, lines 93,68%).
+- [x] `npx jest __tests__/infra/asyncStorageProgressDataSource.test.ts __tests__/components-mocked/shopAndProgressViewMocked.test.tsx __tests__/components-mocked/privacyPolicyViewMocked.test.tsx __tests__/hooks/usePrivacyPolicyViewModel.test.ts __tests__/unit/privacyPolicyContent.test.ts --runInBand --no-cache` — **PASSOU** (5 suítes, 19 testes).
+- [x] `node scripts/generate-privacy-policy.mjs --check` — **PASSOU** (HTML sincronizado à fonte compartilhada).
+- [x] `npx expo config --type introspect --json` — **PASSOU** (allowBackup false; pacote `br.edu.ifpi.fatiamatica`; versão `1.0.0`).
+- [x] `npx expo install --check` — **PASSOU**; `npx expo-doctor` — **PASSOU** (20/20).
+- [x] `python3 scripts/check_harness.py` — **PASSOU**; `git diff --check` — **PASSOU**.
+- [x] Expo Web em 320 × 568: link de Configurações abriu a política, contato foi alcançável e botão de retorno voltou ao Perfil — **PASSOU**. Aviso `useNativeDriver` existente observado; fallback para JS.
+- [x] Conferência manual relatada pelo responsável: abriu a FatiaMática pelo Expo Go no celular e confirmou que a Política de Privacidade aparece corretamente. Escopo confirmado: exibição da tela no Expo Go. Modelo do aparelho, sistema, resolução e captura não informados; não equivale à validação do AAB, teste completo de acessibilidade ou TalkBack.
+- [ ] GitHub Pages — **NÃO EXECUTADO**: configuração remota não alterada; URL esperada consultada por `curl` retornou HTTP 404. Ativar após integração e confirmar URL antes de declarar a política pública.
+- [ ] Build AAB, inspeção do manifesto/backup, captura de tráfego, revisão jurídica, declarações Google Play, teste completo de acessibilidade, TalkBack e validação com estudantes — **NÃO EXECUTADOS**.
+
+O nome de exibição é opcional e local; a auditoria de código não identificou envio do perfil por API. Isso não substitui a revisão das dependências e do AAB final para as declarações Segurança de Dados e Families da Play Console.

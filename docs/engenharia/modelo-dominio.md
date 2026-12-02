@@ -64,7 +64,7 @@ Para conversão decimal, usar divisão inteira e restos; nunca usar aproximaçã
 
 **Tentativa:** questaoId, resposta, correto, ajudaUsada, instante local.
 
-**Progresso:** habilidade, tentativas, acertos, revisões, versão do esquema. Persistência apenas local, sem nome, telefone, e-mail ou identificadores pessoais.
+**Perfil e progresso existentes:** o perfil local pode conter um nome de exibição opcional (não exige nome civil), preferências e dados de jogo. Tentativas podem conter identificadores de questão/mundo, resposta, resultado e instante local. Não há exigência de conta, telefone ou e-mail para jogar; o conteúdo exato persistido é descrito na política de privacidade. A referência acima é descritiva do aplicativo atual, não uma decisão curricular ou um requisito para ampliar os dados tratados.
 
 **Portas:** `ProgressRepository` expõe `loadProgress(): Result<Progress, StorageError>`, `saveAttempt(attempt): Result<void, StorageError>` e `listAttempts(filter): Result<Attempt[], StorageError>`, conforme o contrato de armazenamento do Harness. `AudioFeedback` é opcional (`play` com fallback silencioso).
 
