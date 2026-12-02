@@ -658,3 +658,20 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 - **Evidências e limites:** capturas existentes e banner foram exibidos no preview local; o GIF é aberto somente por ação do visitante. O preview desta branch não foi publicado, pois não houve push; portanto, os novos caminhos ainda não foram verificados no domínio remoto. O HTTP 200 do site publicado corresponde à versão atualmente servida pela branch `main`; a URL preservada não mudou.
 - **Não executado:** testes automatizados da aplicação além dos checks listados, build/AAB, validação em Android, TalkBack, auditoria completa de acessibilidade no dispositivo, avaliação pedagógica, revisão jurídica e confirmação da composição nominal da equipe.
 - **Restrições respeitadas:** nenhum arquivo de `src/`, configuração Expo/Android/EAS, dependência ou configuração remota do GitHub Pages foi alterado. Sem commit, push, merge ou geração de AAB.
+
+### CHG-056 — Padronização da Pizzaria Maluca e correção da interface compartilhada
+
+- **Data:** 02/12/2026
+- **Escopo:** padronizar a interface da Pizzaria Maluca, reutilizar a representação visual da pizza, permitir remoção e substituição de ingredientes por toque e manter as dimensões da pizza durante o feedback. Corrigir o truncamento da marca FatiaMática e dos rótulos da navegação inferior.
+- **Rastreabilidade:** usabilidade, consistência visual, interação e prevenção de regressões. Sem alteração do conteúdo curricular, dos objetivos BNCC ou da economia do jogo.
+- **Arquivos — View:** `src/view/kitchen.tsx`, `src/view/components/pizza.tsx`, `src/view/components/screen.tsx`.
+- **Arquivos — ViewModel:** `src/viewmodel/useKitchenViewModel.ts`.
+- **Arquivos — testes:** `__tests__/components/KitchenScreen.test.tsx`, `__tests__/components/screenAndStage.test.tsx`, `__tests__/hooks/useKitchenViewModel.test.ts`.
+- **Arquivos — Harness:** `docs/harness/04-views-e-design-system.md` e este registro.
+- **Preservação:** nenhuma alteração direta em `src/view/pizza.tsx`. O componente compartilhado recebeu suporte específico aos ingredientes da Pizzaria Maluca, preservando seu comportamento padrão.
+- **Testes de regressão:** seleção, remoção e substituição de ingredientes, bloqueio após entrega, estabilidade dimensional, coordenadas inválidas e ausência de botão redundante de limpeza.
+- **Correção do Harness:** acrescentadas regras de preservação de interfaces aprovadas, reutilização de componentes, estabilidade dimensional, inspeção da estrutura e tipagem dos testes e manutenção dos limites de cobertura.
+- **Verificações:** `npm run check` — **PASSOU**; `python3 scripts/check_harness.py` — **PASSOU**; `git diff --check` — **PASSOU**; suíte completa Jest — **PASSOU** (93 suítes, 407 testes; cobertura global superior ou igual a 80% em todas as métricas).
+- **Evidência visual:** responsável confirmou no Expo Go em dispositivo físico a correção da Pizzaria Maluca, a estabilidade do tamanho da pizza, a preservação de Monte a Pizza e a correção do cabeçalho e da navegação.
+- **Aprendizado:** tentativas intermediárias de correção dos testes introduziram falhas relacionadas a act() e à estrutura e tipagem dos elementos renderizados. Os testes foram recuperados e corrigidos pontualmente, sem reduzir os limites de cobertura.
+- **Limites e pendências:** avisos de act() não foram comprovadamente eliminados. TalkBack, avaliação com estudantes, validação do AAB de produção e testes de distribuição pela Google Play — **NÃO EXECUTADOS** nesta etapa.

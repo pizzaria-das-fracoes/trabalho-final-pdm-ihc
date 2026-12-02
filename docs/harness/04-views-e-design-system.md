@@ -52,3 +52,16 @@ O Design System oficial do **FatiaMática** está em `docs/design-system/`. O ar
 - **Repetição:** não repetir nível/XP; consolidar classificação no cartão principal; uma barra de progresso.
 - **Linguagem:** tom lúdico de pizzaria; "6º Ano" apenas onde houver finalidade pedagógica; não expor ano escolar em cartões/cabeçalhos recorrentes.
 - **Densidade:** menos bordas, mais espaço em branco; reduzir altura sem comprometer legibilidade; preservar áreas de toque e acessibilidade.
+
+## Preservação de interfaces aprovadas (CHG-056)
+
+- Preservar interfaces aprovadas fora do escopo solicitado.
+- Reutilizar componentes SVG e tokens oficiais existentes.
+- Preservar o comportamento padrão dos componentes compartilhados.
+- Implementar variantes específicas por propriedades opcionais.
+- Manter as dimensões dos elementos principais durante o feedback.
+- Cobrir seleção, remoção, substituição e bloqueio com testes de regressão.
+- Aguardar operações assíncronas dos testes, incluindo act().
+- Conferir a estrutura e a tipagem reais antes de modificar testes.
+- Não reduzir limites de cobertura para aprovar alterações.
+- Validar visualmente alterações de interface em dispositivo físico.

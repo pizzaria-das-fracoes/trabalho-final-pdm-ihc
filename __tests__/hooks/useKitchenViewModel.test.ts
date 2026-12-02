@@ -83,6 +83,55 @@ describe("Hook useKitchenViewModel", () => {
     expect(result.current[0].session.slices[0]).toBe("cheese");
   });
 
+
+  it("remove o ingrediente ao tocar novamente na mesma fatia", async () => {
+    const { progUseCases, kitchenUseCases } = setup();
+    const { result } = await renderHook(() =>
+      useKitchenViewModel(kitchenUseCases, progUseCases)
+    );
+
+    await act(async () => {
+      result.current[1].handlePaint(0);
+      result.current[1].handlePaint(1);
+    });
+
+    expect(result.current[0].session.slices).toEqual([
+      "tomato", "tomato", null, null
+    ]);
+
+    await act(async () => {
+      result.current[1].handlePaint(0);
+    });
+
+    expect(result.current[0].session.slices).toEqual([
+      null, "tomato", null, null
+    ]);
+  });
+
+  it("substitui o ingrediente sem alterar as demais fatias", async () => {
+    const { progUseCases, kitchenUseCases } = setup();
+    const { result } = await renderHook(() =>
+      useKitchenViewModel(kitchenUseCases, progUseCases)
+    );
+
+    await act(async () => {
+      result.current[1].handlePaint(0);
+      result.current[1].handlePaint(1);
+    });
+
+    await act(async () => {
+      result.current[1].handleIngredient("cheese");
+    });
+
+    await act(async () => {
+      result.current[1].handlePaint(0);
+    });
+
+    expect(result.current[0].session.slices).toEqual([
+      "cheese", "tomato", null, null
+    ]);
+  });
+
   it("entrega pedido correto", async () => {
     const { progUseCases, kitchenUseCases, sound } = setup();
     const { result } = await renderHook(() => useKitchenViewModel(kitchenUseCases, progUseCases));
