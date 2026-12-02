@@ -1,6 +1,6 @@
 # Publicação Android — FatiaMática
 
-Atualizado em 01/12/2026 — CHG-053.
+Atualizado em 01/12/2026 — CHG-054.
 
 ## 1. Identificação do aplicativo
 
@@ -47,9 +47,9 @@ As capturas da ficha da loja devem representar a versão candidata real do aplic
 
 ## 4. Segurança e privacidade
 
-O projeto foi concebido para funcionamento offline, sem login, publicidade, telemetria ou coleta de dados de menores.
+O perfil e o progresso são armazenados localmente. A configuração Android desativa o backup automático. A política detalhada está em [`politica-de-privacidade.html`](./politica-de-privacidade.html) e também pode ser consultada offline nas Configurações do Perfil.
 
-Antes de preencher as declarações da Play Store, revisar o comportamento efetivo do aplicativo e das dependências incluídas no build.
+Antes de preencher as declarações da Play Store, revisar o comportamento efetivo do aplicativo e das dependências incluídas no build. Não usar apenas esta política ou a inspeção do código como evidência de tráfego do AAB.
 
 Permissões bloqueadas na configuração Expo:
 
@@ -65,6 +65,18 @@ A confirmação definitiva das permissões depende da inspeção do manifesto do
 O npm audit ainda identifica 20 vulnerabilidades moderadas. A vulnerabilidade crítica foi eliminada. Monitorar atualizações compatíveis e não utilizar correções forçadas sem revisão.
 
 Não versionar chaves privadas, keystores, senhas ou credenciais.
+
+### Publicar a política no GitHub Pages
+
+O arquivo público está em `docs/publicacao/politica-de-privacidade.html`. A fonte estruturada que também alimenta a tela offline está em `src/model/entities/privacyPolicyContent.json`. Para regenerar o HTML depois de editar a fonte:
+
+    node scripts/generate-privacy-policy.mjs
+
+O responsável pelo repositório deve habilitar o Pages manualmente em **Settings → Pages**, escolhendo deploy a partir da branch `main` e da pasta `/docs`, depois que as alterações forem integradas. Esta tarefa não altera configurações remotas. Com o Pages ativo, verificar a política publicada em:
+
+    https://pizzaria-das-fracoes.github.io/trabalho-final-pdm-ihc/publicacao/politica-de-privacidade.html
+
+Não informar a URL como publicada nem usá-la na Play Console antes de confirmar que a página está acessível publicamente e corresponde à versão vigente. A política deve ser atualizada e republicada quando as práticas de dados ou o aplicativo mudarem.
 
 ## 5. Verificações antes do build
 
@@ -105,7 +117,7 @@ https://expo.dev/accounts/niiilson/projects/fatiamatica/builds
 - [ ] Definir nome, idioma, categoria e distribuição.
 - [ ] Preparar descrição curta e descrição completa.
 - [ ] Inserir ícone, banner e capturas reais.
-- [ ] Disponibilizar política de privacidade pública.
+- [ ] Habilitar GitHub Pages e confirmar que a política de privacidade está acessível publicamente.
 - [ ] Preencher segurança de dados.
 - [ ] Preencher classificação indicativa.
 - [ ] Declarar público-alvo e revisar políticas para crianças.
@@ -141,6 +153,6 @@ Atualizar a versão pública e incrementar o versionCode conforme necessário.
 
 ## 11. Estado da publicação
 
-Preparação técnica em andamento.
+Preparação técnica em andamento. A política está implementada no aplicativo e o HTML foi preparado em `docs/`, mas o GitHub Pages ainda não foi habilitado nem confirmado publicamente.
 
-AAB de produção, envio à Play Store, testes da versão candidata e publicação oficial ainda não executados.
+AAB de produção, inspeção do manifesto final, envio à Play Store, testes da versão candidata e publicação oficial ainda não executados.

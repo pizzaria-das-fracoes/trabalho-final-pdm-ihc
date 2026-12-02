@@ -8,18 +8,19 @@
     "scheme": "fatiamatica",
     "userInterfaceStyle": "light",
     "android": {
-  "package": "br.edu.ifpi.fatiamatica",
-  "adaptiveIcon": {
-    "foregroundImage": "./assets/branding/adaptive-icon.png",
-    "backgroundColor": "#FBEAD2"
-  },
-  "blockedPermissions": [
-    "android.permission.READ_EXTERNAL_STORAGE",
-    "android.permission.WRITE_EXTERNAL_STORAGE",
-    "android.permission.SYSTEM_ALERT_WINDOW",
-    "android.permission.RECORD_AUDIO"
-  ]
-},
+      "package": "br.edu.ifpi.fatiamatica",
+      "allowBackup": false,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/branding/adaptive-icon.png",
+        "backgroundColor": "#FBEAD2"
+      },
+      "blockedPermissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.RECORD_AUDIO"
+      ]
+    },
     "plugins": [
       "expo-router",
       "expo-font",

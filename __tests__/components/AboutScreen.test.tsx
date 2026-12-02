@@ -65,7 +65,9 @@ describe("AboutScreen — renderização, navegação e interações", () => {
     expect(screen.getByText("Junte Queijos acertando desafios e desbloqueie chapéus, óculos e novos sabores para suas pizzas!")).toBeTruthy();
 
     expect(screen.getByText("Privacidade em 1º lugar")).toBeTruthy();
-    expect(screen.getByText("Não precisa criar conta nem colocar e-mail. Suas estrelas e moedas ficam salvas apenas neste aparelho.")).toBeTruthy();
+    expect(screen.getByText(
+      "Não precisa criar conta nem informar e-mail. O nome de exibição e o progresso ficam salvos localmente. Consulte a Política de Privacidade nas Configurações do Perfil."
+    )).toBeTruthy();
   });
 
   it("exibe moedas no cabeçalho via Screen", async () => {

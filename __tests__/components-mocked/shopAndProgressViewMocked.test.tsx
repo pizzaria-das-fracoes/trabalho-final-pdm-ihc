@@ -186,6 +186,16 @@ describe("Views Shop e Progress com ViewModel mockado", () => {
     expect(actions.handleToggleSettings).toHaveBeenCalledTimes(2);
   });
 
+  it("ProgressScreen abre a política de privacidade nas configurações", async () => {
+    const [, actions] = makeProgressMock();
+    mockedProgressVm.mockReturnValue(makeProgressMock({ settingsOpen: true }, actions));
+
+    await render(<ProgressScreen />);
+    await fireEvent.press(screen.getByRole("button", { name: "Abrir Política de Privacidade" }));
+
+    expect(actions.handleNavigate).toHaveBeenCalledWith("/privacy-policy");
+  });
+
   it("ProgressScreen personaliza itens no proprio Perfil", async () => {
     const [, progressActions] = makeProgressMock();
     mockedProgressVm.mockReturnValue(makeProgressMock({}, progressActions));

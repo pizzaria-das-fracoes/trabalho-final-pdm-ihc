@@ -37,11 +37,7 @@ export class AsyncStorageProgressDataSource implements IProgressDataSource {
 
   private async removeKey(key: string): Promise<void> {
     this.memoryFallback.delete(key);
-    try {
-      await AsyncStorage.removeItem(key);
-    } catch (_err: unknown) {
-      // Keep in-memory cleanup consistent
-    }
+    await AsyncStorage.removeItem(key);
   }
 
   async saveAttempt(attempt: Attempt): Promise<void> {
