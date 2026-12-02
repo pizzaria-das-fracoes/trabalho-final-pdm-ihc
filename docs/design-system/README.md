@@ -1,6 +1,6 @@
 # Fatia Design System · Sistema de design do app FatiaMática
 
-> Versão: 1.2.0 · Grupo: Nilson Rodrigo, Ana Rosa e Wesley Tiago · Disciplinas: IHC e PDM · IFPI Piripiri
+> Versão: 1.2.2 · Grupo: Equipe Pizzaria das Frações · Disciplinas: IHC e PDM · IFPI Piripiri
 
 ## 1. Visão geral
 
@@ -10,7 +10,7 @@ O FatiaMática é um aplicativo educacional para estudantes do 6º ano que ensin
 - **Plataforma e stack:** Android com React Native + TypeScript + Expo (implementação parcial em andamento)
 - **Sistema base:** Google Material Design 3
 - **Referência visual histórica:** protótipo mobile FatiaMática, modo claro inicial e alternativa escura demonstrada; o arquivo-fonte `docs/oi.html` não está nesta cópia.
-- **Escopo desta versão:** cabeçalho, navegação inferior, entrada, catálogo, atividades, PizzaFracao, frações, feedback, progresso, sobre, avatar e controles de acessibilidade demonstrados no HTML; recursos ainda ausentes do app estão marcados como propostos em [08-estado-e-evolucao.md](08-estado-e-evolucao.md).
+- **Escopo documental:** cabeçalho, navegação, entrada, catálogo, atividades, PizzaFracao, frações, feedback, progresso e controles de acessibilidade. O [estado de implementação](08-estado-e-evolucao.md) distingue os recursos presentes, parciais e propostos.
 
 ## 2. Por que este sistema base (as cinco forças)
 
@@ -64,7 +64,7 @@ Artes reutilizadas do próprio projeto: `assets/stations/*.png`, `MinigameArtwor
 | [01-principios.md](01-principios.md) | Valores que guiam as decisões |
 | [02-tokens.md](02-tokens.md) | Tokens primitivos, semânticos e de componente |
 | [03-fundamentos.md](03-fundamentos.md) | Regras de cor, tipografia, espaço, ícones, elevação e movimento |
-| [04-componentes/](04-componentes/) | Um arquivo por componente |
+| [Índice de componentes](04-componentes/index.md) | Catálogo navegável e um arquivo por componente |
 | [05-padroes.md](05-padroes.md) | Fluxos de resolução de atividades e acompanhamento de progresso |
 | [06-acessibilidade.md](06-acessibilidade.md) | Contraste, alvos de toque, foco, leitor de tela |
 | [07-teste-com-ia.md](07-teste-com-ia.md) | Validação do sistema com um assistente de IA |
@@ -97,7 +97,7 @@ Cada token, componente e regra traz uma etiqueta:
 ## 7. Quem mantém
 
 - **Modelo de governança:** Centralizado. Durante o desenvolvimento acadêmico, as mudanças no Fatia Design System são discutidas pela equipe e registradas de forma centralizada nos arquivos da pasta `design-system/`, evitando versões conflitantes das decisões de design.
-- **Responsável por revisar mudanças:** A equipe responsável pelo FatiaMática.
+- **Responsável por revisar mudanças:** Equipe Pizzaria das Frações.
 - **Como propor uma mudança:** Criar uma alteração em branch própria, submetê-la para revisão da equipe e, quando decidida, atualizar os arquivos afetados do Design System e registrar a mudança no `CHANGELOG.md`.
 
 ## 8. Uso de IA na redação

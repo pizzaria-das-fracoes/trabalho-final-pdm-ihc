@@ -4,6 +4,13 @@ Versões no formato `MAIOR.MENOR.CORREÇÃO`. Mudança grande = versão nova (ex
 
 > As entradas abaixo preservam o histórico documental. Referências a processos antigos não descrevem o fluxo operacional vigente.
 
+## 1.2.2 · 01/12/2026
+
+- Harmonizada a versão documental com o changelog e a referência de estado.
+- Atualizado o estado de recursos com base no código V2, distinguindo presença técnica, cobertura parcial e validação pendente.
+- Criado o índice navegável do catálogo de componentes e corrigida a discrepância de versão anterior entre o README e o changelog.
+- Nenhuma proposta visual foi aprovada nem incorporada ao tema por esta atualização documental.
+
 ## 1.2.1 · 01/12/2026
 
 - Removida de Monte a Pizza a cena animada de entrega e qualquer mudança temporária para paisagem; após o acerto, a tela mantém o feedback e a ação explícita de avançar.

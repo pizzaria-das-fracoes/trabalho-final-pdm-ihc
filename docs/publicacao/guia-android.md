@@ -1,6 +1,6 @@
 # Publicação Android — FatiaMática
 
-Atualizado em 01/12/2026 — CHG-054.
+Atualizado no CHG-055.
 
 ## 1. Identificação do aplicativo
 
@@ -72,11 +72,17 @@ O arquivo público está em `docs/publicacao/politica-de-privacidade.html`. A fo
 
     node scripts/generate-privacy-policy.mjs
 
-O responsável pelo repositório deve habilitar o Pages manualmente em **Settings → Pages**, escolhendo deploy a partir da branch `main` e da pasta `/docs`, depois que as alterações forem integradas. Esta tarefa não altera configurações remotas. Com o Pages ativo, verificar a política publicada em:
+O GitHub Pages está configurado para publicar a branch `main` a partir da pasta
+`/docs`. Esta tarefa não altera configurações remotas. A URL pública preservada
+é:
 
     https://pizzaria-das-fracoes.github.io/trabalho-final-pdm-ihc/publicacao/politica-de-privacidade.html
 
-Não informar a URL como publicada nem usá-la na Play Console antes de confirmar que a página está acessível publicamente e corresponde à versão vigente. A política deve ser atualizada e republicada quando as práticas de dados ou o aplicativo mudarem.
+Na auditoria documentada no CHG-055, a política respondeu HTTP 200. O
+responsável pelo projeto também confirmou manualmente que o acesso não exige
+login; esse relato não é uma validação do AAB. O histórico de uma verificação
+anterior com HTTP 404 foi preservado no CHG-054. A política deve ser atualizada
+e republicada quando as práticas de dados ou o aplicativo mudarem.
 
 ## 5. Verificações antes do build
 
@@ -117,7 +123,7 @@ https://expo.dev/accounts/niiilson/projects/fatiamatica/builds
 - [ ] Definir nome, idioma, categoria e distribuição.
 - [ ] Preparar descrição curta e descrição completa.
 - [ ] Inserir ícone, banner e capturas reais.
-- [ ] Habilitar GitHub Pages e confirmar que a política de privacidade está acessível publicamente.
+- [ ] Confirmar que a política publicada continua acessível, corresponde à versão vigente e mantém a URL pública preservada.
 - [ ] Preencher segurança de dados.
 - [ ] Preencher classificação indicativa.
 - [ ] Declarar público-alvo e revisar políticas para crianças.
@@ -153,6 +159,11 @@ Atualizar a versão pública e incrementar o versionCode conforme necessário.
 
 ## 11. Estado da publicação
 
-Preparação técnica em andamento. A política está implementada no aplicativo e o HTML foi preparado em `docs/`, mas o GitHub Pages ainda não foi habilitado nem confirmado publicamente.
+Preparação técnica em andamento. A política está implementada no aplicativo e
+publicada no GitHub Pages. A auditoria registrada no CHG-055 confirmou resposta
+HTTP 200; o responsável confirmou manualmente o acesso sem login. A verificação
+anterior que retornou HTTP 404 continua registrada no CHG-054.
 
-AAB de produção, inspeção do manifesto final, envio à Play Store, testes da versão candidata e publicação oficial ainda não executados.
+AAB de produção, inspeção do manifesto final, envio à Play Store, testes da
+versão candidata e publicação oficial ainda não executados. O aplicativo não
+possui página oficial na Google Play.
