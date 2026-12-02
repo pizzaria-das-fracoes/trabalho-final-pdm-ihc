@@ -110,13 +110,13 @@ export const Screen = ({
             <Pizza
               denominator={4}
               selected={[0, 1, 2]}
-              label="Fatiamática"
+              label="FatiaMática"
               size={30}
               showSummary={false}
               topping={equippedTopping}
             />
             <Text style={styles.brandText} selectable={false}>
-              Fatia<Text style={styles.brandGold}>mática</Text>
+              Fatia<Text style={styles.brandGold}>Mática</Text>
             </Text>
           </Pressable>
 
@@ -239,6 +239,8 @@ const styles = StyleSheet.create({
   brandText: {
     fontFamily: theme.font.display,
     fontSize: 19,
+    minWidth: 130,
+    flexShrink: 0,
     color: theme.color.magicInk
   },
   brandGold: {
@@ -329,6 +331,9 @@ const styles = StyleSheet.create({
   navLabel: {
     fontFamily: theme.font.bodyBold,
     fontSize: 11,
+    width: "100%",
+    textAlign: "center",
+    paddingHorizontal: theme.space.xs,
     color: theme.color.hudInactive
   },
   navLabelActive: {

@@ -1,12 +1,15 @@
 import { type ComponentRef, useRef, useCallback } from "react";
 import { type GestureResponderEvent, Pressable, StyleSheet, Text, View } from "react-native";
 import Svg, { Circle, G, Line, Path, Rect } from "react-native-svg";
+import type { KitchenSlice } from "@/model/entities/kitchen";
 import type { ToppingId } from "@/model/entities/progress";
-import { pizzaSvgColors, pizzaToppingColors, theme } from "@/view/theme";
+import { ingredientVisualColors, pizzaSvgColors, pizzaToppingColors, theme } from "@/view/theme";
 
 type PizzaProps = {
   denominator: number;
   selected: number[];
+  sliceIngredients?: readonly KitchenSlice[];
+  testID?: string;
   label: string;
   size?: number;
   showSummary?: boolean;
@@ -98,6 +101,8 @@ export const getSliceFromPressEvent = (
 export const Pizza = ({
   denominator,
   selected,
+  sliceIngredients,
+  testID,
   label,
   size = theme.pizza.size,
   showSummary = true,
@@ -107,6 +112,21 @@ export const Pizza = ({
 }: PizzaProps) => {
   const safeDenominator = Math.min(100, Math.max(1, Math.round(denominator)));
   const palette = pizzaToppingColors[topping];
+  const ingredientAt = (index: number) => sliceIngredients?.[index];
+  const ingredientAccent = (index: number) => {
+    const ingredient = ingredientAt(index);
+    return ingredient ? ingredientVisualColors[ingredient].accent : pizzaSvgColors.dough;
+  };
+  const sliceFill = (index: number) => {
+    if (sliceIngredients) {
+      const ingredient = ingredientAt(index);
+      if (!ingredient) return pizzaSvgColors.dough;
+      if (ingredient === "cheese") return pizzaToppingColors.pepperoni.cheese;
+      if (ingredient === "tomato") return pizzaToppingColors.pepperoni.sauce;
+      return pizzaToppingColors[ingredient].cheese;
+    }
+    return selected.includes(index) ? (index % 2 ? palette.cheese : palette.sauce) : pizzaSvgColors.dough;
+  };
 
   const handleToggle = (index: number) => {
     if (!onToggleSlice) return;
@@ -140,17 +160,16 @@ export const Pizza = ({
               cx={100}
               cy={100}
               r={84}
-              fill={selected.includes(0) ? palette.sauce : pizzaSvgColors.dough}
+              fill={sliceFill(0)}
             />
           </G>
         ) : (
           Array.from({ length: safeDenominator }, (_, index) => {
-            const isSelected = selected.includes(index);
             return (
               <G key={`slice-${index}`}>
                 <Path
                   d={sectorPath(index, safeDenominator, 84)}
-                  fill={isSelected ? (index % 2 ? palette.cheese : palette.sauce) : pizzaSvgColors.dough}
+                  fill={sliceFill(index)}
                 />
               </G>
             );
@@ -190,7 +209,9 @@ export const Pizza = ({
                   cy={y}
                   r={safeDenominator <= 24 ? 3.2 : 2}
                   fill={
-                    topping === "olive"
+                    sliceIngredients && ingredientAt(index)
+                      ? ingredientAccent(index)
+                      : topping === "olive"
                       ? pizzaSvgColors.oliveInk
                       : topping === "berry"
                         ? pizzaSvgColors.berryPink
@@ -214,7 +235,10 @@ export const Pizza = ({
               const p2 = point(64, 9 * scale);
               const p3 = point(32, -7 * scale);
 
-              if (topping === "olive") {
+              const ingredient = ingredientAt(index);
+              const garnish = sliceIngredients ? ingredient : topping;
+              if (sliceIngredients && !ingredient) return [];
+              if (garnish === "olive") {
                 return [
                   <Circle
                     key={`ol1-${index}`}
@@ -238,7 +262,7 @@ export const Pizza = ({
                 ];
               }
 
-              if (topping === "berry") {
+              if (garnish === "berry") {
                 return [
                   <Circle
                     key={`b1-${index}`}
@@ -270,7 +294,7 @@ export const Pizza = ({
                 ];
               }
 
-              if (topping === "mushroom") {
+              if (garnish === "mushroom") {
                 return [
                   <G key={`m1-${index}`}>
                     <Rect
@@ -337,6 +361,7 @@ export const Pizza = ({
     <View style={styles.container}>
       {onToggleSlice ? (
         <Pressable
+          testID={testID}
           onPress={handlePizzaPressIn}
           accessible={!hasAccessibleSliceControls}
           accessibilityRole={hasAccessibleSliceControls ? undefined : "button"}

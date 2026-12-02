@@ -1,63 +1,79 @@
-import { type GestureResponderEvent, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
-import Svg, { Circle, Path } from "react-native-svg";
+import { FlatList, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import type { KitchenSlice } from "@/model/entities/kitchen";
 import { ActionButton } from "@/view/components/actionButton";
-import { getSliceFromPressEvent } from "@/view/components/pizza";
+import { FractionDisplay } from "@/view/components/fractionDisplay";
+import { CustomerPortrait } from "@/view/components/pizzeriaArt";
+import { Pizza } from "@/view/components/pizza";
 import { Screen } from "@/view/components/screen";
 import { StageHeader, VictoryCard } from "@/view/components/stageProgress";
-import { theme } from "@/view/theme";
+import { ingredientVisualColors, theme } from "@/view/theme";
 import { useKitchenViewModel } from "@/viewmodel/useKitchenViewModel";
+
 const labels: Record<Exclude<KitchenSlice, null>, string> = { cheese: "Queijo", tomato: "Tomate", pepperoni: "Pepperoni", mushroom: "Cogumelo", olive: "Azeitona", berry: "Frutas" };
-const colors: Record<Exclude<KitchenSlice, null>, string> = { cheese: theme.color.gold, tomato: theme.color.action, pepperoni: theme.color.error, mushroom: theme.color.magic, olive: theme.color.success, berry: theme.color.magic };
+
 const KitchenScreen = () => {
   const [state, actions] = useKitchenViewModel();
-  const { width } = useWindowDimensions();
-  const size = Math.min(260, width - 64);
-  const handlePizzaPress = (event: GestureResponderEvent) => {
-    const slice = getSliceFromPressEvent(event, size, state.order.parts);
-    if (slice !== null) actions.handlePaint(slice);
-  };
-  return <Screen navigation={false} coins={state.profile.coins} equippedTopping={state.profile.equippedTopping} activeRoute="/kitchen" onNavigate={actions.handleBack}>
-    <StageHeader title="Pizzaria Maluca" roundIndex={state.session.index} totalRounds={state.total} streak={0} onBackToMap={actions.handleBack} />
-    {state.session.finished ? <VictoryCard worldTitle="Pizzaria Maluca" stars={state.stars} chefName={state.profile.chefName} hat={state.profile.equippedHat} onReplay={actions.handleRestart} onMap={actions.handleBack} /> : <View style={styles.card}>
-      <Text style={styles.title}>Pedido de {state.order.customer}</Text>
-      {state.order.targets.map(target => <Text key={target.ingredient} style={styles.body}>{target.count}/{state.order.parts} de {labels[target.ingredient]}</Text>)}
-      <Text style={styles.body}>Deixe as demais fatias sem cobertura.</Text>
-      <View style={styles.center}>
-        <Pressable
-          testID="kitchen-pizza-touch-area"
-          accessible={false}
-          onPress={handlePizzaPress}
-          style={{ width: size, height: size }}
-        >
-          <View pointerEvents="none" style={{ width: size, height: size }}>
-            <Svg width={size} height={size} viewBox="0 0 200 200">
-              <Circle cx={100} cy={100} r={98} fill={theme.color.woodMid} />
-              {state.session.slices.map((ingredient, i) => {
-                const a = (2 * Math.PI * i) / state.order.parts - Math.PI / 2;
-                const b = a + (2 * Math.PI) / state.order.parts;
-                return (
-                  <Path
-                    key={i}
-                    d={`M100 100 L${100 + 88 * Math.cos(a)} ${100 + 88 * Math.sin(a)} A88 88 0 0 1 ${100 + 88 * Math.cos(b)} ${100 + 88 * Math.sin(b)} Z`}
-                    fill={ingredient ? colors[ingredient] : theme.color.surfaceHigh}
-                    stroke={theme.color.onSurface}
-                    strokeWidth={2}
-                  />
-                );
-              })}
-            </Svg>
+  const { width, height } = useWindowDimensions();
+  const size = Math.max(48, Math.min(220, width - 80, height * 0.28));
+  const selected = state.session.slices.flatMap((ingredient, index) => ingredient ? [index] : []);
+  const ingredients = state.order.targets.map(target => target.ingredient);
+  return (
+    <Screen title="Pizzaria Maluca" headerless navigation={false} coins={state.profile.coins} equippedTopping={state.profile.equippedTopping} activeRoute="/kitchen" onNavigate={actions.handleBack}>
+      <StageHeader title="Pizzaria Maluca" roundIndex={state.session.index} totalRounds={state.total} streak={0} onBackToMap={actions.handleBack} />
+      {state.session.finished ? <VictoryCard worldTitle="Pizzaria Maluca" stars={state.stars} chefName={state.profile.chefName} hat={state.profile.equippedHat} onReplay={actions.handleRestart} onMap={actions.handleBack} /> : (
+        <View style={styles.game}>
+          <View style={styles.orderRow}>
+            <CustomerPortrait customerName={state.order.customer} size={48} happy={state.session.served} />
+            <View style={{ flex: 1 }}>
+              <Text style={styles.welcome}>Vamos preparar!</Text>
+              <Text style={styles.title}>Pedido de {state.order.customer}</Text>
+            </View>
           </View>
-        </Pressable>
-      </View>
-      <Text style={styles.title}>Escolha o ingrediente</Text>
-      <View style={styles.row}>{state.order.targets.map(target => <ActionButton key={target.ingredient} label={labels[target.ingredient]} variant={state.ingredient === target.ingredient ? "primary" : "outline"} disabled={state.session.served} onPress={() => actions.handleIngredient(target.ingredient)} />)}<ActionButton label="Limpar fatia" variant={state.ingredient === null ? "primary" : "outline"} disabled={state.session.served} onPress={() => actions.handleIngredient(null)} /></View>
-      <Text style={styles.body}>Toque na pizza ou escolha uma fatia abaixo.</Text>
-      <View style={styles.row}>{state.session.slices.map((ingredient, i) => <ActionButton key={i} label={`${i+1}: ${ingredient ? labels[ingredient] : "Vazia"}`} variant="outline" disabled={state.session.served} onPress={() => actions.handlePaint(i)} />)}</View>
-      <Text accessibilityLiveRegion="polite" style={styles.body}>{state.message}</Text>
-      {state.session.served ? <ActionButton label={state.busy ? "Salvando..." : state.session.index === state.total - 1 ? "Finalizar" : "Próximo pedido"} disabled={state.busy} onPress={actions.handleNext} variant="success" /> : <ActionButton label="Servir pedido" onPress={actions.handleSubmit} />}
-    </View>}
-  </Screen>;
+          <View style={styles.orderRow}>
+            {state.order.targets.map(target => <View key={target.ingredient} style={styles.orderRow}><FractionDisplay numerator={target.count} denominator={state.order.parts} compact /><Text style={styles.body}>{labels[target.ingredient]}</Text></View>)}
+          </View>
+          <Text style={styles.body}>Deixe as demais fatias sem cobertura.</Text>
+          <View style={styles.bench}>
+            <View pointerEvents="none" style={styles.benchGrain} />
+            <View pointerEvents="none" style={styles.benchLip} />
+            <Pizza denominator={state.order.parts} selected={selected} sliceIngredients={state.session.slices} label={`Pizza com ${state.order.parts} fatias`} size={size} showSummary={false} hasAccessibleSliceControls testID="kitchen-pizza-touch-area" onToggleSlice={state.session.served ? undefined : actions.handlePaint} />
+          </View>
+          <Text style={styles.title}>Escolha o ingrediente</Text>
+          <View style={styles.controls}>
+            <FlatList horizontal data={ingredients} keyExtractor={item => item} extraData={state.ingredient} renderItem={({ item }) => <ActionButton label={labels[item]} size="sm" style={[
+              styles.button,
+              {
+                backgroundColor: ingredientVisualColors[item].chipBg,
+                borderColor: state.ingredient === item
+                  ? theme.color.action
+                  : ingredientVisualColors[item].chipBorder
+              }
+            ]} variant="outline" disabled={state.session.served} onPress={() => actions.handleIngredient(item)} />} contentContainerStyle={styles.list} />
+          </View>
+          <Text style={styles.body}>Toque para colocar ou retirar o ingrediente.</Text>
+          <View style={styles.controls}>
+            <FlatList horizontal data={state.session.slices} keyExtractor={(_, index) => `slice-${index}`} extraData={state.session.served} renderItem={({ item, index }) => <ActionButton label={`${index + 1}: ${item ? labels[item] : "Vazia"}`} size="sm" style={styles.button} variant="outline" disabled={state.session.served} onPress={() => actions.handlePaint(index)} />} contentContainerStyle={styles.list} />
+          </View>
+          {!!state.message && <Text accessibilityLiveRegion="polite" style={styles.body}>{state.message}</Text>}
+          {state.session.served ? <ActionButton label={state.busy ? "Salvando..." : state.session.index === state.total - 1 ? "Finalizar" : "Próximo pedido"} disabled={state.busy} onPress={actions.handleNext} variant="success" /> : <ActionButton label="Entregar pizza!" onPress={actions.handleSubmit} />}
+        </View>
+      )}
+    </Screen>
+  );
 };
-const styles = StyleSheet.create({ card: { backgroundColor: theme.color.surface, borderRadius: theme.shape.lg, padding: theme.space.xl, gap: theme.space.lg }, title: { fontFamily: theme.font.display, color: theme.color.onSurface, fontSize: theme.space.xxl }, body: { fontFamily: theme.font.bodyBold, color: theme.color.onSurface, fontSize: theme.space.xl }, center: { alignItems: "center" }, row: { flexDirection: "row", flexWrap: "wrap", gap: theme.space.md } });
+
+const styles = StyleSheet.create({
+  game: { flex: 1, gap: theme.space.xs },
+  orderRow: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: theme.space.sm },
+  welcome: { fontFamily: theme.font.bodyExtraBold, color: theme.color.actionEdge, fontSize: 13 },
+  title: { fontFamily: theme.font.display, color: theme.color.onSurface, fontSize: 15 },
+  body: { fontFamily: theme.font.bodyBold, color: theme.color.onSurface, fontSize: 13 },
+  bench: { flex: 1, minHeight: 64, alignItems: "center", justifyContent: "center", borderRadius: theme.shape.lg, backgroundColor: theme.color.woodLight, borderBottomWidth: 6, borderBottomColor: theme.color.woodDark, overflow: "hidden" },
+  benchGrain: { position: "absolute", top: "22%", left: 0, right: 0, height: 2, backgroundColor: theme.color.woodMid, opacity: 0.35 },
+  benchLip: { position: "absolute", top: "67%", left: 0, right: 0, height: 2, backgroundColor: theme.color.woodMid, opacity: 0.3 },
+  controls: { flexShrink: 0 },
+  list: { alignItems: "center", gap: theme.space.xs },
+  button: { width: "auto", minHeight: theme.touchTarget, paddingHorizontal: theme.space.sm }
+});
+
 export default KitchenScreen;
