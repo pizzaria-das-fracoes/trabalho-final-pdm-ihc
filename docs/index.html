@@ -3,13 +3,29 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Conheça a FatiaMática, um aplicativo acadêmico para aprender frações com atividades e jogos.">
-    <meta name="theme-color" content="#fff8f1">
+    <meta
+      name="description"
+      content="FatiaMática: aprenda frações montando pizzas com o mascote Fatinho. Saiba como participar do teste fechado gratuito no Android."
+    >
+    <meta name="theme-color" content="#fff8f4">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:title" content="FatiaMática — Aprenda frações brincando | Seja um testador">
+    <meta
+      property="og:description"
+      content="Monte pizzas, vença desafios de frações com o mascote Fatinho e participe gratuitamente do teste fechado para Android."
+    >
+    <meta
+      property="og:image"
+      content="https://pizzaria-das-fracoes.github.io/trabalho-final-pdm-ihc/publicacao/play-store/feature-graphic.png"
+    >
     <title>FatiaMática — aprender frações brincando</title>
+    <link rel="icon" type="image/png" href="publicacao/play-store/play-store-icon.png">
     <link rel="stylesheet" href="portal.css">
   </head>
   <body>
     <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+
     <header class="site-header">
       <div class="container header-content">
         <a class="brand" href="./" aria-label="FatiaMática, página inicial">
@@ -17,8 +33,9 @@
           <span>FatiaMática<small>frações em cada fatia</small></span>
         </a>
         <nav class="site-nav" aria-label="Navegação principal">
+          <a class="nav-cta" href="#seja-testador">Testar o jogo</a>
+          <a href="#aplicativo">O jogo</a>
           <a href="#sobre">O projeto</a>
-          <a href="#aplicativo">Aplicativo</a>
           <a href="#documentacao">Documentação</a>
           <a href="#equipe">Equipe</a>
           <a href="#contato">Contato</a>
@@ -30,27 +47,294 @@
       <section class="hero section">
         <div class="container hero-grid">
           <div class="hero-copy">
-            <p class="eyebrow">Projeto acadêmico · FatiaMática V2</p>
+            <p class="eyebrow">Teste fechado Android · Participação gratuita</p>
             <h1>Aprender frações pode ser uma aventura.</h1>
             <p class="lead">
-              A FatiaMática reúne atividades matemáticas em uma experiência lúdica,
-              com pizza, desafios e uma trilha de aprendizagem.
+              Na FatiaMática, estudantes exploram frações montando pizzas, comparando porções
+              e superando desafios guiados pelo mascote <strong>Fatinho</strong>.
             </p>
             <div class="button-row">
-              <a class="button button-primary" href="#aplicativo">Conheça o aplicativo</a>
-              <a class="button button-secondary" href="#documentacao">Explorar documentação</a>
+              <a class="button button-primary button-hero" href="#seja-testador">
+                Quero testar o jogo
+              </a>
+              <a class="button button-secondary" href="#aplicativo">
+                Ver telas do jogo
+              </a>
             </div>
-            <p class="small-note">Aplicativo acadêmico FatiaMática V2; ainda sem publicação na Google Play.</p>
+            <p class="status-pill" role="note">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span>
+                <strong>Status:</strong> teste fechado em preparação — a vinculação do grupo
+                de testadores ainda está em processo de revisão.
+              </span>
+            </p>
           </div>
-          <figure class="hero-art">
-            <img
-              src="publicacao/play-store/feature-graphic.png"
-              alt="Banner oficial da FatiaMática com o mascote Fatinho e uma pizza."
-              width="1024"
-              height="500"
-              fetchpriority="high"
-            >
-          </figure>
+
+          <div class="hero-showcase">
+            <figure class="hero-art">
+              <img
+                src="publicacao/play-store/feature-graphic.png"
+                alt="Banner oficial da FatiaMática com o mascote Fatinho usando chapéu de chef diante de um forno de pizzaria."
+                width="1024"
+                height="500"
+                fetchpriority="high"
+              >
+            </figure>
+            <div class="mascot-spotlight">
+              <img
+                src="publicacao/play-store/play-store-icon.png"
+                alt="Ícone oficial com o mascote Fatinho, uma fatia de pizza com chapéu de chef."
+                width="72"
+                height="72"
+              >
+              <div>
+                <p class="mascot-kicker">Conheça o mascote</p>
+                <p class="mascot-text">
+                  <strong>Fatinho</strong> acompanha você pelo Mapa, pela Aventura e pelos
+                  minijogos, com dicas e retorno explicativo a cada rodada.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section-brand" id="seja-testador" aria-labelledby="testador-titulo">
+        <div class="container">
+          <div class="section-heading">
+            <p class="eyebrow">Teste fechado na Google Play</p>
+            <h2 id="testador-titulo">Seja um testador</h2>
+            <p>
+              Ajude a avaliar a FatiaMática no Android antes do lançamento aberto.
+              Siga as três etapas abaixo na ordem indicada diretamente pelo celular.
+            </p>
+          </div>
+
+          <div class="tester-notice" role="note" aria-label="Aviso importante sobre revisão e requisitos">
+            <p class="notice-title">Antes de começar: atenção às regras e ao status de revisão</p>
+            <ul class="tester-rules">
+              <li>
+                <strong>Participação 100% gratuita:</strong> o aplicativo não tem anúncios,
+                compras internas nem coleta de dados pessoais.
+              </li>
+              <li>
+                <strong>Use a mesma conta Google nas três etapas:</strong> a conta usada no
+                grupo precisa ser exatamente a mesma usada na Google Play do seu celular.
+              </li>
+              <li>
+                <strong>Permaneça inscrito por pelo menos 14 dias:</strong> mantenha o
+                teste ativo nesse período, jogando e enviando seu feedback.
+              </li>
+              <li>
+                <strong>Grupo em processo de revisão:</strong> a vinculação do grupo de
+                testadores ainda está em análise na plataforma. Caso algum link ainda não
+                libere acesso imediato, avise a equipe por e-mail.
+              </li>
+            </ul>
+          </div>
+
+          <ol class="tester-steps">
+            <li class="step-card">
+              <div class="step-header">
+                <span class="step-badge">Etapa 1 de 3</span>
+                <span class="step-status">Em processo de revisão</span>
+              </div>
+              <h3>Entrar no grupo de testadores</h3>
+              <p>
+                Abra o grupo oficial no Google Groups com a sua conta Google e conclua a
+                inscrição para habilitar o convite do teste fechado.
+              </p>
+              <a
+                class="button button-primary step-button"
+                href="https://groups.google.com/g/testadores-fatiamtica"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                1. Entrar no grupo de testadores
+                <span class="sr-only">(abre o Google Groups em nova aba)</span>
+              </a>
+            </li>
+
+            <li class="step-card">
+              <div class="step-header">
+                <span class="step-badge">Etapa 2 de 3</span>
+              </div>
+              <h3>Aceitar participar do teste fechado</h3>
+              <p>
+                Com a <strong>mesma conta Google</strong> usada na Etapa 1, acesse a página
+                de adesão da Google Play e confirme que deseja participar dos testes.
+              </p>
+              <a
+                class="button button-primary step-button"
+                href="https://play.google.com/apps/testing/br.edu.ifpi.fatiamatica"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                2. Aceitar o teste fechado
+                <span class="sr-only">(abre a página de testes da Google Play em nova aba)</span>
+              </a>
+            </li>
+
+            <li class="step-card">
+              <div class="step-header">
+                <span class="step-badge">Etapa 3 de 3</span>
+              </div>
+              <h3>Baixar o jogo e jogar por 14 dias</h3>
+              <p>
+                Depois de aceitar o convite com a mesma conta Google, instale a
+                FatiaMática na Google Play, permaneça inscrito por pelo menos
+                <strong>14 dias</strong>, jogue e conte como foi sua experiência.
+              </p>
+              <a
+                class="button button-primary step-button"
+                href="https://play.google.com/store/apps/details?id=br.edu.ifpi.fatiamatica"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                3. Baixar na Google Play
+                <span class="sr-only">(abre a ficha da Google Play em nova aba)</span>
+              </a>
+            </li>
+          </ol>
+
+          <div class="tester-feedback-box">
+            <div>
+              <h3>Encontrou dificuldade ou quer enviar feedback?</h3>
+              <p>
+                Se a vinculação do grupo ainda não aparecer liberada para a sua conta ou se
+                você quiser enviar sugestões sobre o jogo, fale diretamente com a equipe.
+              </p>
+            </div>
+            <a class="button button-secondary" href="mailto:fatiamaticaoficial@gmail.com">
+              Enviar feedback por e-mail
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="aplicativo">
+        <div class="container">
+          <div class="section-heading">
+            <p class="eyebrow">Conheça a FatiaMática V2</p>
+            <h2>Quatro espaços e capturas oficiais</h2>
+            <p>
+              Explore o Mapa, os minijogos do Arcade, a trilha de Aventura e o Perfil.
+              As telas abaixo são capturas reais registradas no Expo Web e não comprovam
+              por si só validação em aparelho Android ou avaliação pedagógica.
+            </p>
+          </div>
+
+          <div class="feature-grid">
+            <article class="feature-card">
+              <h3>Mapa</h3>
+              <p>
+                Ponto de partida na cozinha da pizzaria com acesso rápido às estações de
+                frações e desafios.
+              </p>
+            </article>
+            <article class="feature-card">
+              <h3>Arcade</h3>
+              <p>
+                Minijogos variados — como Monte a Pizza, Duelo de Pizzas e Memória das
+                Fatias — com modos sem cronômetro.
+              </p>
+            </article>
+            <article class="feature-card">
+              <h3>Aventura</h3>
+              <p>
+                Trilha progressiva de lições e fases que trabalha diferentes significados
+                e operações com frações.
+              </p>
+            </article>
+            <article class="feature-card">
+              <h3>Perfil</h3>
+              <p>
+                Personalização do chef com acessórios, sabores e títulos, além de
+                conquistas e histórico local.
+              </p>
+            </article>
+          </div>
+
+          <p class="gallery-hint">
+            <span aria-hidden="true">↔</span> Deslize horizontalmente no celular para conferir
+            todas as capturas oficiais.
+          </p>
+
+          <div class="screenshot-grid" tabindex="0" aria-label="Galeria de capturas de tela da FatiaMática">
+            <figure class="screenshot-card">
+              <img
+                src="screenshots/home.png"
+                alt="Tela do Mapa da FatiaMática com o mascote Fatinho e as estações Monte a Pizza, Duelo de Pizzas, Fornada Equivalente e Memória das Fatias."
+                width="390"
+                height="844"
+                loading="lazy"
+              >
+              <figcaption>Mapa — escolha sua estação de frações.</figcaption>
+            </figure>
+            <figure class="screenshot-card">
+              <img
+                src="screenshots/adventure.png"
+                alt="Tela da Aventura com o mascote Fatinho, contador de estrelas e fases da Trilha da Pizzaria."
+                width="390"
+                height="844"
+                loading="lazy"
+              >
+              <figcaption>Aventura — trilha progressiva da pizzaria.</figcaption>
+            </figure>
+            <figure class="screenshot-card">
+              <img
+                src="screenshots/pizza-success.png"
+                alt="Atividade Monte a Pizza exibindo três quartos selecionados na pizza e mensagem de acerto do Fatinho."
+                width="390"
+                height="844"
+                loading="lazy"
+              >
+              <figcaption>Monte a Pizza — retorno explicativo ao acertar.</figcaption>
+            </figure>
+            <figure class="screenshot-card">
+              <img
+                src="screenshots/compare.png"
+                alt="Minijogo Duelo de Pizzas comparando cinco sextos e sete oitavos com representação visual."
+                width="390"
+                height="844"
+                loading="lazy"
+              >
+              <figcaption>Duelo de Pizzas — comparação visual de frações.</figcaption>
+            </figure>
+            <figure class="screenshot-card">
+              <img
+                src="screenshots/memory.png"
+                alt="Minijogo Memória das Fatias com orientação do Fatinho e cartas viradas para combinar equivalências."
+                width="390"
+                height="844"
+                loading="lazy"
+              >
+              <figcaption>Memória das Fatias — pares equivalentes.</figcaption>
+            </figure>
+            <figure class="screenshot-card">
+              <img
+                src="screenshots/progress.png"
+                alt="Tela de Perfil com o mascote Fatinho, opções de personalização e conquistas do jogador."
+                width="390"
+                height="844"
+                loading="lazy"
+              >
+              <figcaption>Perfil — personalização e conquistas.</figcaption>
+            </figure>
+          </div>
+
+          <div class="demo-callout">
+            <div>
+              <h3>Veja a demonstração em GIF</h3>
+              <p>
+                O arquivo animado abre somente quando solicitado, evitando
+                reprodução automática e economizando dados móveis no celular.
+              </p>
+            </div>
+            <a class="button button-secondary" href="videos/demonstracao-fatiamatica.gif">
+              Abrir demonstração (GIF)
+            </a>
+          </div>
         </div>
       </section>
 
@@ -89,81 +373,6 @@
                 mapeamento não representa, por si só, validação pedagógica.
               </p>
             </article>
-          </div>
-        </div>
-      </section>
-
-      <section class="section" id="aplicativo">
-        <div class="container">
-          <div class="section-heading">
-            <p class="eyebrow">Conheça a FatiaMática V2</p>
-            <h2>Quatro espaços para explorar</h2>
-            <p>
-              As telas abaixo são capturas reais do aplicativo. A demonstração
-              visual disponível foi registrada no Expo Web e não comprova testes
-              em Android nem validação pedagógica.
-            </p>
-          </div>
-          <div class="feature-grid">
-            <article class="feature-card">
-              <h3>Mapa</h3>
-              <p>
-                Ponto de partida para acessar atividades e acompanhar a jornada
-                pelos espaços de aprendizagem.
-              </p>
-            </article>
-            <article class="feature-card">
-              <h3>Arcade</h3>
-              <p>
-                Área de minijogos com modos de desafio e treino, incluindo
-                experiências sem cronômetro.
-              </p>
-            </article>
-            <article class="feature-card">
-              <h3>Aventura</h3>
-              <p>
-                Trilha de lições e desafios que apresenta conteúdos de frações
-                em etapas.
-              </p>
-            </article>
-            <article class="feature-card">
-              <h3>Perfil</h3>
-              <p>
-                Área de personalização e acompanhamento de progresso e
-                conquistas disponíveis no aplicativo.
-              </p>
-            </article>
-          </div>
-
-          <div class="screenshot-grid">
-            <figure class="screenshot-card">
-              <img src="screenshots/home.png" alt="Tela do Mapa da FatiaMática com os caminhos para as atividades." width="390" height="844" loading="lazy">
-              <figcaption>Mapa — entrada para as atividades.</figcaption>
-            </figure>
-            <figure class="screenshot-card">
-              <img src="screenshots/adventure.png" alt="Tela da Aventura com etapas da trilha de aprendizagem." width="390" height="844" loading="lazy">
-              <figcaption>Aventura — trilha de aprendizagem.</figcaption>
-            </figure>
-            <figure class="screenshot-card">
-              <img src="screenshots/pizza.png" alt="Tela de atividade com uma pizza dividida em partes para representar frações." width="390" height="844" loading="lazy">
-              <figcaption>Atividade de representação de frações.</figcaption>
-            </figure>
-            <figure class="screenshot-card">
-              <img src="screenshots/progress.png" alt="Tela de progresso do jogador na FatiaMática." width="390" height="844" loading="lazy">
-              <figcaption>Perfil — acompanhamento do progresso.</figcaption>
-            </figure>
-          </div>
-          <div class="demo-callout">
-            <div>
-              <h3>Veja a demonstração em GIF</h3>
-              <p>
-                O arquivo animado abre somente quando solicitado, evitando
-                reprodução automática ao visitar a página.
-              </p>
-            </div>
-            <a class="button button-secondary" href="videos/demonstracao-fatiamatica.gif">
-              Abrir demonstração (GIF)
-            </a>
           </div>
         </div>
       </section>
@@ -238,12 +447,16 @@
             </p>
           </div>
           <aside class="play-panel" aria-labelledby="play-heading">
-            <p class="eyebrow">Disponibilidade</p>
-            <h3 id="play-heading">Google Play</h3>
+            <p class="eyebrow">Disponibilidade atual</p>
+            <h3 id="play-heading">Teste fechado Google Play</h3>
             <p>
-              A publicação é futura. O aplicativo ainda não possui uma página
-              oficial na Google Play.
+              O aplicativo está em etapa de preparação para teste fechado no Android.
+              A vinculação do grupo de testadores ainda está em processo de revisão e a
+              publicação aberta na Google Play depende das etapas seguintes.
             </p>
+            <a class="button button-secondary play-panel-cta" href="#seja-testador">
+              Ver etapas de participação
+            </a>
           </aside>
         </div>
       </section>
@@ -254,8 +467,8 @@
             <p class="eyebrow">Fale com a equipe</p>
             <h2>Contato oficial</h2>
             <p>
-              Dúvidas sobre o projeto ou sobre a documentação? Escreva para a
-              equipe FatiaMática.
+              Dúvidas sobre o teste fechado, feedback do aplicativo ou informações da
+              documentação? Escreva para a equipe FatiaMática.
             </p>
           </div>
           <a class="button button-primary" href="mailto:fatiamaticaoficial@gmail.com">
@@ -273,7 +486,10 @@
               oficial preservada do projeto.
             </p>
           </div>
-          <a class="button button-light" href="https://pizzaria-das-fracoes.github.io/trabalho-final-pdm-ihc/publicacao/politica-de-privacidade.html">
+          <a
+            class="button button-light"
+            href="https://pizzaria-das-fracoes.github.io/trabalho-final-pdm-ihc/publicacao/politica-de-privacidade.html"
+          >
             Ler a Política de Privacidade
           </a>
         </div>
@@ -283,7 +499,10 @@
     <footer class="site-footer">
       <div class="container footer-content">
         <p><strong>FatiaMática</strong> · Equipe Pizzaria das Frações</p>
-        <p>Projeto acadêmico. A disponibilidade na Google Play será informada quando houver publicação oficial.</p>
+        <p>
+          Projeto acadêmico. Teste fechado em preparação com vinculação do grupo em
+          processo de revisão.
+        </p>
         <a href="#conteudo">Voltar ao início</a>
       </div>
     </footer>
