@@ -190,3 +190,21 @@ Data: 01/12/2026.
 - [ ] Build AAB, inspeção do manifesto/backup, captura de tráfego, revisão jurídica, declarações Google Play, teste completo de acessibilidade, TalkBack e validação com estudantes — **NÃO EXECUTADOS**.
 
 O nome de exibição é opcional e local; a auditoria de código não identificou envio do perfil por API. Isso não substitui a revisão das dependências e do AAB final para as declarações Segurança de Dados e Families da Play Console.
+
+## CHG-055 — Portal oficial do GitHub Pages
+
+- [x] Criada a página inicial responsiva em `docs/index.html` e CSS local em `docs/portal.css`, usando identidade e mídia existentes, sem biblioteca externa, script ou tracker.
+- [x] Criados índices navegáveis para o projeto, Engenharia, Harness, Design System, componentes e qualidade; rotas de documentação verificadas contra os arquivos de origem.
+- [x] Conteúdo sobre Mapa, Arcade, Aventura, Perfil, objetivos, público-alvo e contexto acadêmico revisado; capturas identificadas como Expo Web; GIF disponível por ação, sem reprodução automática.
+- [x] Requisitos e rastreabilidade distinguem implementação inicial de aceite/validação. Referências T16–T31 foram preservadas no histórico e não são tratadas como testes ativos sem definição no plano.
+- [x] Design System harmonizado em 1.2.2 segundo o changelog; propostas não aprovadas preservadas.
+- [x] Nomes individuais omitidos do portal até confirmação da composição oficial da equipe.
+- [x] URL pública da Política de Privacidade preservada. `curl` — HTTP 200; o responsável relatou confirmação manual de acesso sem login. O HTTP 404 anterior permanece em CHG-054. O HTML da política não foi alterado.
+- [x] `npm run check` — **PASSOU** (arquitetura, ScrollView e TypeScript).
+- [x] `python3 scripts/check_harness.py` — **PASSOU**.
+- [x] `node scripts/generate-privacy-policy.mjs --check` — **PASSOU**.
+- [x] `git diff --check` — **PASSOU** após remover espaço final sinalizado na primeira execução.
+- [x] HTML, CSS, links, âncoras, imagens e arquivos de índice — **PASSOU** na verificação local; todos os seis elementos de imagem carregaram no navegador. Nenhum script ou tracker foi encontrado no portal.
+- [x] Preview local em 320 × 568, 390 × 844, 768 × 1024 e 1440 × 900 — **PASSOU** sem overflow horizontal. Navegação por teclado, foco visível, `prefers-reduced-motion` e pares de contraste medidos — **PASSOU** (mínimo 6,48:1 nos pares avaliados; não equivale a auditoria WCAG completa).
+- [ ] Publicação dos novos caminhos no domínio GitHub Pages — **NÃO EXECUTADO**: sem push, os arquivos desta branch não estão publicados; não houve alteração da configuração remota.
+- [ ] AAB de produção, validação Android, TalkBack, avaliação pedagógica, revisão jurídica e confirmação da equipe — **NÃO EXECUTADOS**.

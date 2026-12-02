@@ -1,6 +1,11 @@
-# Critérios de aceitação (planejados; não executados)
+# Critérios de aceitação e estado das evidências
 
 Os critérios abaixo tornam verificável o comportamento esperado do MVP. Os IDs CA01–CA10 foram preservados; CA11 em diante os complementam. Evidência exigida e cobertura estão no [plano de testes](plano-testes.md) e na [rastreabilidade](rastreabilidade-qualidade.md). Critério documentado não equivale a teste executado.
+
+O código atual contém implementação inicial de RF01–RF12, mas nenhum critério é
+considerado aprovado apenas por essa presença. Testes automatizados,
+verificação manual e avaliação pedagógica exigem evidência própria, registrada
+com seu escopo.
 
 ## Funcionalidades
 
@@ -10,7 +15,7 @@ Os critérios abaixo tornam verificável o comportamento esperado do MVP. Os IDs
 - **CA04 (RF06):** 1/2 é localizado em 0,5 e 3/2 em 1,5 na reta 0–2; a mesma ação pode ser concluída sem arrastar. A tolerância de posição usada para correção deve estar aprovada e registrada antes da implementação.
 - **CA05 (RF07):** 1/4 corresponde a 0,25; 1/3 não é exibido ou aceito como decimal finito exato. A regra de arredondamento/representação para periódicos deve estar aprovada antes de incluí-los em questões.
 - **CA06 (RF08):** 3/4 de 20 resulta em 15; a resposta inclui explicação visual que relaciona divisão em partes iguais e quantidade selecionada.
-- **CA07 (RF09):** 1/2 + 1/3 resulta em 5/6 e 3/4 − 1/2 resulta em 1/4, ambas reduzidas. Operandos inválidos não geram resultado nem tentativa válida. Cálculo de resultado negativo é coberto por teste unitário de domínio; questão de estudante com resultado negativo fica fora do MVP até aprovação pedagógica.
+- **CA07 (RF09):** 1/2 + 1/3 resulta em 5/6 e 3/4 − 1/2 resulta em 1/4, ambas reduzidas. Operandos inválidos não geram resultado nem tentativa válida. Resultado negativo é matematicamente representável pelo domínio técnico atual, mas sua inclusão em atividade depende de decisão pedagógica. Os testes unitários atuais não cobrem esses dois exemplos nem o resultado negativo; não declarar este critério atendido.
 - **CA08 (RF10):** em resposta incorreta, exibir uma dica conceitual antes de revelar resposta ou solução completa; após a ação explícita de solicitar/continuar ajuda, apresentar explicação relacionada à questão. Em acerto, explicar por que a resposta representa o conceito. Linguagem respeitosa, texto disponível para releitura, sem depender somente de cor e sem apagar tentativa. A sequência e a redação de cada habilidade precisam de aprovação pedagógica.
 - **CA09 (RF11):** tentativa e progresso por habilidade permanecem após encerrar e reabrir o app sem internet. Uma gravação interrompida não pode corromper dados previamente confirmados; comportamento de recuperação deve ser verificável.
 - **CA10 (RNF02/RNF05):** em 320 dp, com fonte ampliada e barras/gestos Android ativos, todos os controles e destinos visíveis ou alcançáveis por rolagem permanecem acionáveis; não há clipping, sobreposição, rota quebrada ou botão sem ação/feedback.
@@ -22,14 +27,18 @@ Os critérios abaixo tornam verificável o comportamento esperado do MVP. Os IDs
 ## Requisitos não funcionais
 
 - **CA15 (RNF01):** a matriz de compatibilidade identifica versões suportadas de Android, Expo e React Native; `expo install --check` e `expo-doctor` não reportam incompatibilidade não justificada e o build Android de teste conclui. Versões e logs devem ser registrados; incompatibilidade justificada requer aceite técnico explícito.
-- **CA16 (RNF02):** em 320, 393 e 430 dp, com escalas de fonte ampliada definidas em T28, telas e estados do MVP não cortam conteúdo ou controles; todas as ações são alcançáveis, incluindo com teclado e insets ativos.
+- **CA16 (RNF02):** em 320, 393 e 430 dp, com escala de fonte ampliada, telas e estados do MVP não cortam conteúdo ou controles; todas as ações são alcançáveis, incluindo com teclado e insets ativos. Os testes de componente existentes cobrem alguns layouts compactos, não constituindo validação completa dessas dimensões e condições.
 - **CA17 (RNF03):** cada alvo interativo mede pelo menos 48 × 48 dp sem sobreposição; cada combinação de texto/fundo em uso atende 4,5:1 para texto normal, ressalvados controles inativos conforme WCAG. Contraste não textual, foco e estados gráficos têm medição própria. Relatório inclui medições por tema e estados relevantes.
 - **CA18 (RNF04):** fluxos principais, leitura/gravação de progresso e revisão funcionam com conectividade desativada, sem depender de serviço remoto; falha de persistência é comunicada e não apresentada como sucesso.
 - **CA19 (RNF05):** inventário de rotas e controles tem destino/efeito esperado. Cada destino abre a tela definida; botão Voltar do Android retorna uma tela por vez sem duplicar gravação ou descartar progresso confirmado. Não há exceção não tratada nos fluxos de navegação testados.
-- **CA20 (RNF06):** operações e casos-limite definidos em T18–T20 têm testes unitários; T31 cobre integração dos fluxos críticos; falha em qualquer caso obrigatório bloqueia aprovação. Registrar comando e resultado real, sem inferir cobertura por existência de casos planejados.
+- **CA20 (RNF06):** operações e casos-limite dos testes definidos no [plano de testes](plano-testes.md) têm cobertura unitária; os fluxos de integração identificados também têm cobertura correspondente. A cobertura atual é parcial: os cenários nomeados em T01–T08 não estão todos reproduzidos literalmente nos testes existentes. Registrar comando e resultado real, sem inferir aprovação por existência de testes relacionados.
 - **CA21 (RNF07):** auditoria automatizada não encontra dependência proibida/ciclo entre camadas segundo as regras de `01-arquitetura.md`; rotas têm export default válido. Resultado e regra da auditoria ficam anexados à evidência.
 - **CA22 (RNF08):** o app não exige nome civil, telefone, e-mail, conta ou identificador pessoal para uso; o nome de exibição do Chef é opcional e deve ser tratado como dado pessoal quando informado. Revisão do código/configuração e do pacote não encontra analytics/telemetria ou endpoint remoto que transmita dados do perfil sem justificativa. Captura de tráfego durante os fluxos cobertos não mostra transmissão de dados pessoais. Permissões e tráfego não essenciais são ausentes ou justificados e aprovados.
 
 ## Escopo e aprovação
 
-RF13 e RF14 não possuem critério de aceite do MVP e não entram no denominador de conclusão do MVP; T11 é apenas referência futura. Cada CA exige execução do teste relacionado e evidência registrada para ser declarado aprovado. Status nesta rodada: **PLANEJADO / NÃO EXECUTADO**.
+RF13 e RF14 não possuem critério de aceite do MVP e não entram no denominador
+de conclusão; T11 é futuro. As referências a T16–T31 em registros históricos
+não têm definição no plano vigente e não são tratadas como casos de teste
+ativos. Cada CA exige evidência registrada para ser declarado aprovado. Consulte
+o registro de mudanças para comandos e resultados de cada rodada.

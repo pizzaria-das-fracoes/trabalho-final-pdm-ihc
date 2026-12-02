@@ -1,10 +1,13 @@
-# Modelo de domínio e regras matemáticas futuras
+# Modelo de domínio e regras matemáticas
 
-Modelo futuro: contratos de questão, tentativa, progresso e persistência estão documentados abaixo; regras matemáticas e limites numéricos são **propostas para aprovação**, não decisões aprovadas nem implementação. Consulte também [matriz-bncc.md](matriz-bncc.md) e [especificacao-pedagogica.md](especificacao-pedagogica.md).
+Este documento separa as regras matemáticas implementadas no domínio atual das
+propostas pedagógicas e dos limites ainda não implementados. Consulte também
+[matriz-bncc.md](matriz-bncc.md) e
+[especificacao-pedagogica.md](especificacao-pedagogica.md).
 
 ## Fração e representações
 
-- Uma fração de domínio é o par de inteiros `n/d`, com `d > 0`. O domínio didático desta etapa usa valores não negativos: `n >= 0`. Numerador e denominador negativos e resultados negativos ficam fora do escopo proposto. A validação do denominador ocorre antes de qualquer divisão ou simplificação.
+- No código atual, `Fraction` contém numerador e denominador inteiros seguros; o denominador deve ser positivo. O numerador pode ser negativo e a função `fraction()` reduz a fração para a forma canônica. Denominadores nulos/negativos e inteiros não seguros são rejeitados.
 - **Parte de um todo:** dividir um inteiro em `d` partes de mesma área/quantidade e considerar `n` dessas partes. O denominador conta partes iguais; o numerador conta as partes consideradas. Para uma única figura inteira, esta interpretação é direta quando `0 <= n <= d`. A figura não deve sugerir que partes desiguais representam a mesma fração.
 - **Resultado de divisão/partilha:** `n/d` também representa o quociente `n ÷ d`; por exemplo, 3 unidades repartidas igualmente entre 4 pessoas dão `3/4` de unidade para cada uma. Essa interpretação não deve ser reduzida ao desenho de uma única pizza.
 - **Fração própria:** `0 <= n < d`; seu valor está entre 0 e 1. **Fração imprópria:** `n >= d`; seu valor é pelo menos 1. As duas são frações válidas. A representação parte-todo de um único inteiro não basta para uma fração imprópria: usar mais de um inteiro ou a reta.
@@ -33,7 +36,13 @@ Modelo futuro: contratos de questão, tentativa, progresso e persistência estã
 
 Para `n/d` de uma quantidade natural `Q`, calcular `Q*n/d`. O resultado deve ser natural para os problemas associados à EF06MA09. Após reduzir a fração a `a/b`, a condição é `b | Q`; então repartir `Q` em `b` grupos iguais e considerar `a` grupos. Exemplo: `3/4` de 20: `20 ÷ 4 = 5`, `5 × 3 = 15`.
 
-Se a divisibilidade não ocorrer, a questão não atende ao escopo proposto de resultado natural: reformular os dados ou declarar explicitamente outro objetivo curricular aprovado. Não arredondar a quantidade. Para fração imprópria, representar grupos/unidades suficientes e verificar que o resultado continua natural.
+O helper de domínio atual calcula `Q*n/d` e exige que `Q` seja inteiro seguro,
+mas não exige divisibilidade nem valida que o resultado seja natural. Se a
+divisibilidade não ocorrer, a questão não atende ao escopo proposto de resultado
+natural: reformular os dados ou declarar explicitamente outro objetivo
+curricular aprovado. Não arredondar a quantidade. Para fração imprópria,
+representar grupos/unidades suficientes e verificar que o resultado continua
+natural.
 
 ## Adição e subtração
 
@@ -41,11 +50,17 @@ Se a divisibilidade não ocorrer, a questão não atende ao escopo proposto de r
 - Em termos gerais, `a/b ± c/d = (a*(m/b) ± c*(m/d))/m`, com `m = mmc(b,d)`. Somar denominadores diretamente é incorreto. Validar `b > 0` e `d > 0` antes da operação.
 - Simplificar o resultado quando a tarefa pedir forma reduzida; manter a forma não reduzida visível quando ela ajudar a explicar denominador comum.
 - Zero é resultado válido: por exemplo, `1/2 - 1/2 = 0/1` internamente, com forma de exibição contextual possível.
-- Política proposta para esta etapa: subtrair somente quando o minuendo é maior ou igual ao subtraendo. Se o resultado seria negativo, não aceitar a questão como atividade do escopo de racionais positivos; selecionar outra operação. Não transformar resultado negativo em zero nem usar valor absoluto. Incluir números negativos exigiria mudança curricular e revisão de escopo.
+- O domínio atual calcula subtrações com resultado negativo. A exclusão de
+  resultados negativos do conteúdo inicial é uma proposta pedagógica, não uma
+  restrição imposta por `Fraction` ou `subtractFractions`. Não transformar
+  resultado negativo em zero nem usar valor absoluto. A decisão sobre
+  apresentar tais resultados em atividades permanece pendente de validação
+  pedagógica.
 
 ## Limites de conteúdo e segurança numérica — proposta
 
-Os limites são guardrails de autoria/conteúdo para aprovação da equipe, não limites matemáticos universais:
+Os limites são uma proposta de autoria/conteúdo, não limites matemáticos
+universais nem validações implementadas:
 
 | Contexto inicial | Limite proposto | Motivo |
 |---|---|---|
@@ -54,30 +69,42 @@ Os limites são guardrails de autoria/conteúdo para aprovação da equipe, não
 | Atividades de decimal | Denominador até 100 para exemplos decimais finitos; periódicos somente por exemplos curados e curtos, como `1/3` e `2/3`. | Cobrir centésimos e a diferença entre decimal exato e periódico sem exibir expansões longas. |
 | Núcleo matemático | Inteiros seguros de JavaScript (`Number.isSafeInteger`) e limites explícitos de entrada de `|n| <= 1.000.000` e `1 <= d <= 1.000.000`; resultado canônico também deve respeitar os limites e a faixa segura. | Defesa adicional do modelo; não é limite pedagógico de exercício. |
 
-Com esses limites técnicos, produtos cruzados de comparação são no máximo `10^12`; produtos parciais de soma com denominador comum e soma de dois termos são no máximo `2 × 10^12`; `Q*n` com `Q <= 120` é no máximo `1,2 × 10^8`. Todos ficam abaixo do inteiro seguro máximo de JavaScript (`2^53 - 1`). Validar `Number.isSafeInteger` antes e depois de cada operação; reduzir por MDC; validar novamente numerador e denominador canônicos contra `1.000.000`; e retornar erro explícito se uma entrada, intermediário ou resultado exceder o domínio ou a faixa segura. Intermediários de até `10^12` podem ocorrer nas operações descritas, mas não devem ser aceitos como frações de entrada ou resultados canônicos. Não prosseguir com valor arredondado, `NaN` ou `Infinity`.
+O código atual valida que os operandos fornecidos à criação de `Fraction` e a
+quantidade sejam inteiros seguros e exige denominador positivo. Os limites de
+`1.000.000` não estão implementados. As operações não verificam explicitamente
+se produtos intermediários ou resultados continuam inteiros seguros; portanto,
+os limites propostos não podem ser tratados como garantias do domínio atual.
+Os testes existentes não cobrem overflow.
+
+Como proposta, com esses limites técnicos, produtos cruzados de comparação
+seriam no máximo `10^12`; produtos parciais de soma com denominador comum e soma
+de dois termos seriam no máximo `2 × 10^12`; `Q*n` com `Q <= 120` seria no
+máximo `1,2 × 10^8`. Esses valores ficam abaixo do inteiro seguro máximo de
+JavaScript (`2^53 - 1`). Antes de considerar a proposta como requisito,
+especificar e testar validações dos intermediários e resultados; não prosseguir
+com valor arredondado, `NaN` ou `Infinity`.
 
 Para conversão decimal, usar divisão inteira e restos; nunca usar aproximação binária para decidir igualdade. Não é necessário `BigInt` se todos os limites e verificações forem efetivamente impostos. Se limites forem ampliados, reavaliar os limites de produtos antes de aprovar a mudança. Os limites de autoria podem ser alterados pela equipe sem alterar a regra matemática.
 
 ## Questão, tentativa, progresso e privacidade
 
-**Questão:** id, habilidadeBNCC, objetivo, enunciado, representação, respostaEsperada, explicacao, dificuldade. O conteúdo deve indicar se a resposta é exata ou aproximada e identificar a representação avaliada.
+**Entidades atuais:** `Fraction` guarda `numerator` e `denominator`.
+`Attempt` guarda `questionId`, `worldId`, `correct`, `answer` e `timestamp`.
+`PlayerProfile` inclui nome de exibição do Chef, progresso, preferências e
+personalização. Os tipos e campos efetivos estão definidos em
+`src/model/entities/fraction.ts` e `src/model/entities/progress.ts`.
 
-**Tentativa:** questaoId, resposta, correto, ajudaUsada, instante local.
+**Persistência atual:** `IProgressDataSource` define `saveAttempt`,
+`listAttempts`, `getProfile`, `saveProfile`, `resetAll` e
+`onProgressChanged`. A implementação local e o estado persistido devem ser
+interpretados conforme a [Política de Privacidade](../publicacao/politica-de-privacidade.html).
+Não há exigência de conta, telefone ou e-mail para jogar.
 
-**Perfil e progresso existentes:** o perfil local pode conter um nome de exibição opcional (não exige nome civil), preferências e dados de jogo. Tentativas podem conter identificadores de questão/mundo, resposta, resultado e instante local. Não há exigência de conta, telefone ou e-mail para jogar; o conteúdo exato persistido é descrito na política de privacidade. A referência acima é descritiva do aplicativo atual, não uma decisão curricular ou um requisito para ampliar os dados tratados.
-
-**Portas:** `ProgressRepository` expõe `loadProgress(): Result<Progress, StorageError>`, `saveAttempt(attempt): Result<void, StorageError>` e `listAttempts(filter): Result<Attempt[], StorageError>`, conforme o contrato de armazenamento do Harness. `AudioFeedback` é opcional (`play` com fallback silencioso).
-
-```mermaid
-classDiagram
- class Fraction { +numerator +denominator +simplify() +compare() }
- class Question { +id +skillCode +expectedAnswer +explanation }
- class Attempt { +questionId +answer +correct +helpUsed }
- class ProgressRepository { <<interface>> +loadProgress() +saveAttempt() +listAttempts() }
- Question --> Fraction
- Attempt --> Question
- ProgressRepository --> Attempt
-```
+Os contratos de questão e parte das regras pedagógicas descritos neste arquivo
+continuam sendo especificações; não são entidades implementadas no modelo
+atual. O diagrama de classes anteriormente publicado foi removido por
+representar contratos incompatíveis com o código e com a terminologia do
+Harness.
 
 ## Pendências para aprovação
 
