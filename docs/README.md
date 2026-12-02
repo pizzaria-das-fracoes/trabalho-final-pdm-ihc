@@ -5,6 +5,7 @@ apresenta o aplicativo, as capturas existentes e os documentos técnicos e
 acadêmicos.
 
 - [Página inicial do portal](index.html)
+- [Participar do teste fechado (Seja um testador)](index.html#seja-testador)
 - [Contexto do projeto](projeto/)
 - [Engenharia de Software](engenharia/)
 - [Fatia Design System](design-system/)

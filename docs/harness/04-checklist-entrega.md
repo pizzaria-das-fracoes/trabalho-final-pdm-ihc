@@ -208,3 +208,16 @@ O nome de exibição é opcional e local; a auditoria de código não identifico
 - [x] Preview local em 320 × 568, 390 × 844, 768 × 1024 e 1440 × 900 — **PASSOU** sem overflow horizontal. Navegação por teclado, foco visível, `prefers-reduced-motion` e pares de contraste medidos — **PASSOU** (mínimo 6,48:1 nos pares avaliados; não equivale a auditoria WCAG completa).
 - [ ] Publicação dos novos caminhos no domínio GitHub Pages — **NÃO EXECUTADO**: sem push, os arquivos desta branch não estão publicados; não houve alteração da configuração remota.
 - [ ] AAB de produção, validação Android, TalkBack, avaliação pedagógica, revisão jurídica e confirmação da equipe — **NÃO EXECUTADOS**.
+
+## CHG-057 — Portal GitHub Pages para teste fechado
+
+- [x] `docs/index.html` e `docs/portal.css` atualizados com foco mobile-first, destaque para o jogo, mascote Fatinho, 6 capturas oficiais (carrossel horizontal com `scroll-snap` no mobile), botão principal "Quero testar o jogo" e seção "Seja um testador" com as 3 etapas na ordem correta.
+- [x] Regras de gratuidade, uso da mesma conta Google nas 3 etapas, permanência mínima de 14 dias, contato `fatiamaticaoficial@gmail.com` e aviso explícito de que a vinculação do grupo está em processo de revisão documentados sem afirmar liberação confirmada.
+- [x] `docs/README.md` atualizado para apontar para `#seja-testador`; política de privacidade, `src/`, arquitetura MVVM e documentação acadêmica preservadas sem alteração; zero `<script>`, rastreadores ou anúncios.
+- [x] `npm run check` — **PASSOU** (arquitetura, ausência de `ScrollView` e TypeScript).
+- [x] `python3 scripts/check_harness.py` — **PASSOU**.
+- [x] `node scripts/generate-privacy-policy.mjs --check` — **PASSOU**.
+- [x] `git diff --check` — **PASSOU**.
+- [x] Inspeção em Chromium headless via Playwright (`320×568`, `390×844`, `768×1024`, `1440×900`) — **PASSOU**: zero overflow horizontal, 9/9 imagens carregadas, zero erros de console/requisição, landmarks/`alt`/ordem de títulos/foco por teclado/`prefers-reduced-motion` verificados, alvos >= 44 px (botões >= 48 px) e contraste medido >= 7,78:1 nos elementos amostrados.
+- [ ] Verificação remota dos links externos (Google Groups, Google Play Testing, Google Play Details e publicação remota no GitHub Pages) — **NÃO EXECUTADO** (sem acesso de rede externa no sandbox e sem push nesta etapa; links conferidos no DOM e documentados com status de revisão em aberto).
+- [ ] Validação em aparelho Android físico, TalkBack e avaliação pedagógica — **NÃO EXECUTADOS**.
