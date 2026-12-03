@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react-nativ
 import { progressUseCases } from "@/di/container";
 import HomeScreen from "@/view/home";
 import ProgressScreen from "@/view/progress";
+import SettingsScreen from "@/view/settings";
 
 describe("Integração Real: Perfil do Chef, Som e Reset entre View -> ViewModel -> UseCase -> DataSource", () => {
   beforeEach(async () => {
@@ -21,10 +22,7 @@ describe("Integração Real: Perfil do Chef, Som e Reset entre View -> ViewModel
   });
 
   it("edita e persiste o nome do Chef pelas Configurações do Perfil", async () => {
-    const firstMount = await render(<ProgressScreen />);
-    await waitFor(() => expect(screen.getByText("Perfil")).toBeTruthy());
-
-    await fireEvent.press(screen.getByRole("button", { name: "Configurações" }));
+    const firstMount = await render(<SettingsScreen />);
     await fireEvent.press(screen.getByRole("button", { name: "Editar nome" }));
     await fireEvent.changeText(screen.getByLabelText("Nome do Chef"), "Chef Bia");
     await waitFor(() =>
@@ -32,7 +30,7 @@ describe("Integração Real: Perfil do Chef, Som e Reset entre View -> ViewModel
     );
     await fireEvent.press(screen.getByRole("button", { name: "Salvar" }));
 
-    await waitFor(() => expect(screen.getByText(/Chef Bia/)).toBeTruthy());
+    await waitFor(() => expect(screen.getByRole("button", { name: "Editar nome" })).toBeTruthy());
     await firstMount.unmount();
 
     await render(<ProgressScreen />);
@@ -49,14 +47,16 @@ describe("Integração Real: Perfil do Chef, Som e Reset entre View -> ViewModel
     });
     await progressUseCases.awardWorldStars("pizza", 3);
 
-    await render(<ProgressScreen />);
+    const profileView = await render(<ProgressScreen />);
     await waitFor(() => expect(screen.getByLabelText("1 acertos")).toBeTruthy());
     expect(screen.getByText(/3 de 30/)).toBeTruthy();
 
-    await fireEvent.press(screen.getByRole("button", { name: "Configurações" }));
+    await profileView.rerender(<SettingsScreen />);
     await fireEvent.press(screen.getByRole("button", { name: "Zerar progresso" }));
     await fireEvent.press(screen.getByRole("button", { name: "Confirmar" }));
 
+    await waitFor(() => expect(screen.getByRole("button", { name: "Zerar progresso" })).toBeTruthy());
+    await profileView.rerender(<ProgressScreen />);
     await waitFor(() => expect(screen.getByLabelText("0 acertos")).toBeTruthy());
     expect(screen.getByText(/0 de 30/)).toBeTruthy();
 

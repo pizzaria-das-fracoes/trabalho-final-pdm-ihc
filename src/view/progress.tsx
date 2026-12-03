@@ -1,4 +1,4 @@
-import { FlatList, Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
+import { FlatList, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import Svg, { Circle, Path } from "react-native-svg";
 import { ActionButton } from "@/view/components/actionButton";
 import { Pizza } from "@/view/components/pizza";
@@ -20,93 +20,6 @@ const ProgressScreen = () => {
     <View style={styles.page}>
       {state.error && <Text style={styles.errorText}>{state.error}</Text>}
 
-      {state.settingsOpen && (
-        <View style={styles.section}>
-          <Text style={styles.heading}>Configurações</Text>
-          <ActionButton label={state.profile.soundEnabled ? "Desligar sons do jogo" : "Ligar sons do jogo"} variant="outline" onPress={actions.handleToggleSound} />
-          {state.editingName ? (
-            <View style={styles.nameEditBox}>
-              <Text style={styles.metricLabel}>Nome do Chef</Text>
-              <TextInput
-                value={state.draftName}
-                onChangeText={actions.handleDraftNameChange}
-                accessibilityLabel="Nome do Chef"
-                placeholder="Nome do Chef"
-                placeholderTextColor={theme.color.onSurfaceMuted}
-                style={styles.nameInput}
-                maxLength={24}
-                autoCapitalize="words"
-              />
-              <View style={styles.confirmRow}>
-                <View style={styles.confirmBtnWrap}>
-                  <ActionButton label="Salvar" variant="primary" size="sm" onPress={actions.handleSaveName} />
-                </View>
-                <View style={styles.confirmBtnWrap}>
-                  <ActionButton label="Cancelar" variant="outline" size="sm" onPress={actions.handleCancelEditName} />
-                </View>
-              </View>
-            </View>
-          ) : (
-            <ActionButton label="Editar nome" variant="outline" onPress={actions.handleStartEditName} />
-          )}
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Abrir Política de Privacidade"
-            onPress={() => actions.handleNavigate("/privacy-policy")}
-            style={({ pressed }) => [styles.privacyLink, pressed && styles.privacyLinkPressed]}
-          >
-            <View style={styles.privacyIcon}>
-              <Svg width={22} height={22} viewBox="0 0 24 24">
-                <Path
-                  d="M12 3 4.5 6v5.5c0 4.5 3.2 7.8 7.5 9.5 4.3-1.7 7.5-5 7.5-9.5V6L12 3Z"
-                  fill="none"
-                  stroke={theme.color.action}
-                  strokeWidth={1.8}
-                  strokeLinejoin="round"
-                />
-                <Path
-                  d="M9.5 11V9.5a2.5 2.5 0 0 1 5 0V11m-5.8 0h6.6v5h-6.6z"
-                  fill="none"
-                  stroke={theme.color.action}
-                  strokeWidth={1.8}
-                  strokeLinejoin="round"
-                />
-              </Svg>
-            </View>
-            <View style={styles.privacyLinkText}>
-              <Text style={styles.privacyLinkTitle}>Política de Privacidade</Text>
-              <Text style={styles.privacyLinkDescription}>Saiba como os dados são tratados.</Text>
-            </View>
-            <Svg width={18} height={18} viewBox="0 0 24 24">
-              <Path
-                d="m9 5 7 7-7 7"
-                fill="none"
-                stroke={theme.color.onSurfaceMuted}
-                strokeWidth={2}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </Svg>
-          </Pressable>
-          <ActionButton label="Fechar configurações" variant="outline" onPress={actions.handleToggleSettings} />
-
-          {!state.confirmReset ? (
-            <ActionButton label="Zerar progresso" variant="outline" onPress={actions.handleRequestReset} />
-          ) : (
-            <View style={styles.section}>
-              <Text style={styles.metricLabel}>Isso apaga o progresso salvo, incluindo estrelas e conquistas.</Text>
-              <View style={styles.confirmRow}>
-                <View style={styles.confirmBtnWrap}>
-                  <ActionButton label="Confirmar" variant="danger" size="sm" onPress={actions.handleConfirmReset} />
-                </View>
-                <View style={styles.confirmBtnWrap}>
-                  <ActionButton label="Cancelar" variant="outline" size="sm" onPress={actions.handleCancelReset} />
-                </View>
-              </View>
-            </View>
-          )}
-        </View>
-      )}
       <View style={styles.hero}>
         <View style={styles.heroTop}>
           <PizzaAvatar size={72} hat={state.profile.equippedHat} mood="excited" animated />
@@ -257,7 +170,7 @@ const ProgressScreen = () => {
   return (
     <Screen
       title="Perfil"
-      onOpenSettings={actions.handleToggleSettings}
+      onOpenSettings={() => actions.handleNavigate("/settings")}
       navigation
       coins={state.profile.coins}
       equippedTopping={state.profile.equippedTopping}
@@ -442,11 +355,6 @@ const styles = StyleSheet.create({
   levels: { flexDirection: "row", justifyContent: "space-between" },
   track: { height: theme.space.base, borderRadius: theme.shape.full, backgroundColor: theme.color.surfaceHigh, overflow: "hidden" },
   fill: { height: "100%", backgroundColor: theme.color.action },
-  metricLabel: {
-    fontFamily: theme.font.bodyBold,
-    fontSize: 11,
-    color: theme.color.onSurfaceMuted
-  },
   grid: {
     gap: theme.space.base,
     paddingBottom: theme.space.lg
@@ -550,63 +458,6 @@ const styles = StyleSheet.create({
     paddingTop: theme.space.lg
   },
   footerBtnWrap: { width: "100%" },
-  confirmRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: theme.space.md
-  },
-  confirmBtnWrap: {
-    width: 104
-  },
-  nameEditBox: {
-    gap: theme.space.sm
-  },
-  privacyLink: {
-    minHeight: theme.touchTarget,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: theme.space.md,
-    padding: theme.space.md,
-    borderRadius: theme.shape.lg,
-    backgroundColor: theme.color.surface,
-    borderWidth: 1.5,
-    borderColor: theme.color.outlineVariant
-  },
-  privacyLinkPressed: {
-    backgroundColor: theme.color.surfaceLow
-  },
-  privacyIcon: {
-    width: theme.touchTarget,
-    height: theme.touchTarget,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: theme.shape.md,
-    backgroundColor: theme.color.accentSoft
-  },
-  privacyLinkText: {
-    flex: 1,
-    gap: theme.space.xs
-  },
-  privacyLinkTitle: {
-    ...theme.type.label,
-    color: theme.color.onSurface
-  },
-  privacyLinkDescription: {
-    ...theme.type.body,
-    fontSize: 13,
-    color: theme.color.onSurfaceMuted
-  },
-  nameInput: {
-    minHeight: theme.touchTarget,
-    paddingHorizontal: theme.space.md,
-    borderRadius: theme.shape.md,
-    backgroundColor: theme.color.surfaceLow,
-    borderWidth: 1.5,
-    borderColor: theme.color.outlineVariant,
-    fontFamily: theme.font.body,
-    fontSize: 15,
-    color: theme.color.onSurface
-  },
   personalRow: {
     gap: theme.space.base,
     paddingVertical: theme.space.xs

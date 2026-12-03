@@ -11,7 +11,7 @@ const PrivacyPolicyScreen = () => {
     <View style={styles.header}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Voltar ao Perfil"
+        accessibilityLabel="Voltar às configurações"
         onPress={actions.handleBack}
         style={({ pressed }) => [styles.backButton, pressed && styles.backButtonPressed]}
       >
@@ -25,7 +25,7 @@ const PrivacyPolicyScreen = () => {
             strokeLinejoin="round"
           />
         </Svg>
-        <Text style={styles.backLabel}>Voltar ao Perfil</Text>
+        <Text style={styles.backLabel}>Voltar às configurações</Text>
       </Pressable>
       <View style={styles.titleRow}>
         <Svg width={32} height={32} viewBox="0 0 24 24">

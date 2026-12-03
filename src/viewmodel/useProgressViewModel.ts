@@ -25,7 +25,6 @@ export type ProgressState = {
   confirmReset: boolean;
   level: number;
   currentXp: number;
-  settingsOpen: boolean;
   editingName: boolean;
   draftName: string;
   totalStars: number;
@@ -39,7 +38,7 @@ export type ProgressState = {
 export type ProgressActions = {
   handleNavigate: (route: string) => void;
   handleToggleSound: () => void;
-  handleToggleSettings: () => void;
+  handleCloseSettings: () => void;
   handleStartEditName: () => void;
   handleDraftNameChange: (value: string) => void;
   handleSaveName: () => void;
@@ -84,10 +83,15 @@ export function useProgressViewModel(
     });
   }, [load, progUseCases]);
 
-  const [settingsOpen, setSettingsOpen] = useState(false);
   const [editingName, setEditingName] = useState(false);
   const [draftName, setDraftName] = useState(DEFAULT_PROFILE.chefName);
-  const handleToggleSettings = useCallback(() => setSettingsOpen((open) => !open), []);
+  const handleCloseSettings = useCallback(() => {
+    if (router.canGoBack()) {
+      router.back();
+      return;
+    }
+    router.replace("/progress");
+  }, [router]);
 
   const { level, currentXp } = getLevelFromXp(profile.xp);
   const totalStars = GAME_WORLDS.reduce((sum, world) => sum + (profile.worldStars[world.id] ?? 0), 0);
@@ -180,7 +184,6 @@ export function useProgressViewModel(
       confirmReset,
       level,
       currentXp,
-      settingsOpen,
       editingName,
       draftName,
       totalStars,
@@ -193,7 +196,7 @@ export function useProgressViewModel(
     {
       handleNavigate,
       handleToggleSound,
-      handleToggleSettings,
+      handleCloseSettings,
       handleStartEditName,
       handleDraftNameChange,
       handleSaveName,

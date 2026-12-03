@@ -59,7 +59,7 @@ describe("PrivacyPolicyScreen", () => {
     ]);
 
     await render(<PrivacyPolicyScreen />);
-    await fireEvent.press(screen.getByRole("button", { name: "Voltar ao Perfil" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Voltar às configurações" }));
 
     expect(actions.handleBack).toHaveBeenCalledTimes(1);
   });

@@ -221,3 +221,13 @@ O nome de exibição é opcional e local; a auditoria de código não identifico
 - [x] Inspeção em Chromium headless via Playwright (`320×568`, `390×844`, `768×1024`, `1440×900`) — **PASSOU**: zero overflow horizontal, 9/9 imagens carregadas, zero erros de console/requisição, landmarks/`alt`/ordem de títulos/foco por teclado/`prefers-reduced-motion` verificados, alvos >= 44 px (botões >= 48 px) e contraste medido >= 7,78:1 nos elementos amostrados.
 - [ ] Verificação remota dos links externos (Google Groups, Google Play Testing, Google Play Details e publicação remota no GitHub Pages) — **NÃO EXECUTADO** (sem acesso de rede externa no sandbox e sem push nesta etapa; links conferidos no DOM e documentados com status de revisão em aberto).
 - [ ] Validação em aparelho Android físico, TalkBack e avaliação pedagógica — **NÃO EXECUTADOS**.
+
+## CHG-058 — Tela independente de Configurações
+
+- [x] Engrenagem abre a nova rota. Perfil e Configurações têm conteúdo separado.
+- [x] Política de Privacidade usa o mesmo componente e a mesma variante das outras opções principais e oferece retorno para Configurações.
+- [x] `npm run check` — **PASSOU** (arquitetura, ScrollView e TypeScript).
+- [x] `python scripts/check_harness.py` — **FALHOU** no Windows com codificação `cp1252`; `$env:PYTHONUTF8='1'; python scripts/check_harness.py` — **PASSOU**.
+- [x] `git diff --check` — **PASSOU**.
+- [x] `npm test -- --runInBand` — **PASSOU** (93 suítes, 407 testes).
+- [ ] Validação visual em aparelho Android — **NÃO EXECUTADA**.
