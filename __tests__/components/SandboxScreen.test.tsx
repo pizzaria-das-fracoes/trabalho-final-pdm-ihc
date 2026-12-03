@@ -75,7 +75,7 @@ describe("SandboxScreen — renderização, jogabilidade e navegação", () => {
     await render(<SandboxScreen />);
 
     await waitFor(() => {
-      expect(screen.getByText(/42\s*Q/)).toBeTruthy();
+      expect(screen.getByLabelText("42 queijos")).toBeTruthy();
     });
   });
 
@@ -168,7 +168,7 @@ describe("SandboxScreen — renderização, jogabilidade e navegação", () => {
 
     await waitFor(() => {
       expect(screen.getByText("Compare frações nas bandejas ou some duas pizzas de até 100 fatias!")).toBeTruthy();
-      expect(screen.getByText(/42\s+Q/)).toBeTruthy();
+      expect(screen.getByLabelText("42 queijos")).toBeTruthy();
     });
   });
 });

@@ -74,7 +74,7 @@ describe("AdventureScreen com ViewModel mockado", () => {
     expect(screen.queryByText("Preparando sua aventura...")).toBeNull();
     expect(screen.getByText("Trilha da Pizzaria")).toBeTruthy();
     expect(screen.getByText(unit.title)).toBeTruthy();
-    expect(screen.getByText("123 Q")).toBeTruthy();
+    expect(screen.getByLabelText("123 queijos")).toBeTruthy();
 
     const loadError = "Falha ao carregar o progresso.";
     mockedAdventureVm.mockReturnValue([makeState(false, loadError), actions]);

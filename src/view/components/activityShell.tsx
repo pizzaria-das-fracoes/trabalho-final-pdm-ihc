@@ -5,12 +5,13 @@ import { ActionButton } from "@/view/components/actionButton";
 import { ActivityVisual, type ActivityVisualKind } from "@/view/components/activityVisual";
 import { ChoiceList } from "@/view/components/choiceList";
 import { Feedback } from "@/view/components/feedback";
-import { Screen } from "@/view/components/screen";
+import { Screen, type ExitConfirmation } from "@/view/components/screen";
 import { StageHeader, VictoryCard } from "@/view/components/stageProgress";
 import { theme } from "@/view/theme";
 
 type ActivityShellProps = {
   screenTitle: string;
+  exitConfirmation?: ExitConfirmation;
   visual: ActivityVisualKind;
   coins: number;
   streak: number;
@@ -36,6 +37,7 @@ type ActivityShellProps = {
 
 export const ActivityShell = ({
   screenTitle,
+  exitConfirmation,
   visual,
   coins,
   streak,
@@ -64,20 +66,26 @@ export const ActivityShell = ({
   return (
     <Screen
       title={screenTitle}
-      headerless={visual !== "operations"}
+      headerless={!exitConfirmation && visual !== "operations"}
+      match={exitConfirmation ? {
+        active: !completed,
+        exitConfirmation,
+        onExit: onBackToMap,
+        progress: { roundIndex, totalRounds, streak }
+      } : undefined}
       navigation={visual === "operations"}
       coins={coins}
       equippedTopping={equippedTopping}
       activeRoute={activeRoute}
       onNavigate={onNavigate}
     >
-      <StageHeader
+      {!exitConfirmation && <StageHeader
         title={screenTitle}
         roundIndex={roundIndex}
         totalRounds={totalRounds}
         streak={streak}
         onBackToMap={onBackToMap}
-      />
+      />}
 
       {completed ? (
         <VictoryCard

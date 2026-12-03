@@ -9,7 +9,6 @@ const SettingsScreen = () => {
 
   const content = (
     <View style={styles.section}>
-      <Text accessibilityRole="header" style={styles.heading}>Configurações</Text>
       {state.error && <Text accessibilityRole="alert" style={styles.errorText}>{state.error}</Text>}
       <ActionButton label={state.profile.soundEnabled ? "Desligar sons do jogo" : "Ligar sons do jogo"} variant="outline" onPress={actions.handleToggleSound} />
       {state.editingName ? (
@@ -54,13 +53,13 @@ const SettingsScreen = () => {
           </View>
         </View>
       )}
-      <ActionButton label="Voltar ao Perfil" variant="outline" onPress={actions.handleCloseSettings} />
     </View>
   );
 
   return (
     <Screen
-      headerless
+      title="Configurações"
+      onBack={actions.handleCloseSettings}
       navigation={false}
       hideBalance
       coins={state.profile.coins}
@@ -85,7 +84,6 @@ const styles = StyleSheet.create({
     gap: theme.space.md,
     padding: theme.space.lg
   },
-  heading: { ...theme.type.sectionTitle, color: theme.color.onSurface },
   metricLabel: { ...theme.type.body, color: theme.color.onSurfaceMuted },
   errorText: { ...theme.type.body, color: theme.color.error },
   confirmRow: {

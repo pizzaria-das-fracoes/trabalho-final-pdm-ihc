@@ -113,7 +113,7 @@ describe("Views Shop e Progress com ViewModel mockado", () => {
     const { rerender } = await render(<ShopScreen />);
 
     expect(screen.getByText("Saldo insuficiente!")).toBeTruthy();
-    expect(screen.getAllByText("40 Q").length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByLabelText("40 queijos").length).toBeGreaterThanOrEqual(1);
     expect(screen.getByRole("button", { name: "Equipado" }).props.accessibilityState).toEqual({
       disabled: true
     });
@@ -146,15 +146,25 @@ describe("Views Shop e Progress com ViewModel mockado", () => {
 
   it("ProgressScreen mantém as métricas no Perfil e abre Configurações em outra tela", async () => {
     const [, actions] = makeProgressMock();
-    mockedProgressVm.mockReturnValue(makeProgressMock({}, actions));
+    mockedProgressVm.mockReturnValue(makeProgressMock({ activeTitle: "Chef da Casa", currentXp: 73 }, actions));
     await render(<ProgressScreen />);
 
-    expect(screen.getByLabelText("8 acertos")).toBeTruthy();
+    expect(screen.getByText("8 acertos")).toBeTruthy();
     expect(screen.getByText("Conquistas (1 de 6)")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Zerar progresso" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Política de Privacidade" })).toBeNull();
     await fireEvent.press(screen.getByRole("button", { name: "Configurações" }));
     expect(actions.handleNavigate).toHaveBeenCalledWith("/settings");
+    expect(screen.queryByRole("button", { name: "Personalizar avatar" })).toBeNull();
+    expect(screen.getByText("Chef da Casa")).toBeTruthy();
+    expect(screen.getByText("3 de 30 estrelas")).toBeTruthy();
+    expect(screen.getByText("Nível 2")).toBeTruthy();
+    expect(screen.getByText("Nível 3")).toBeTruthy();
+    expect(screen.getByRole("progressbar", { name: "Experiência" }).props.accessibilityValue).toEqual({
+      min: 0,
+      max: 100,
+      now: 73
+    });
   });
 
   it("SettingsScreen controla a confirmação de reset", async () => {
@@ -162,6 +172,7 @@ describe("Views Shop e Progress com ViewModel mockado", () => {
     mockedProgressVm.mockReturnValue(makeProgressMock({}, actions));
     const { rerender } = await render(<SettingsScreen />);
 
+    expect(screen.getByRole("header", { name: "Configurações" })).toBeTruthy();
     expect(screen.queryByText("Personalização")).toBeNull();
     await fireEvent.press(screen.getByRole("button", { name: "Zerar progresso" }));
     expect(actions.handleRequestReset).toHaveBeenCalledTimes(1);

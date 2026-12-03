@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-na
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
 import type { ToppingId } from "@/model/entities/progress";
+import { CheeseBalance } from "@/view/components/cheeseBalance";
 import { Screen } from "@/view/components/screen";
 import { pizzaSvgColors, theme } from "@/view/theme";
 
@@ -39,7 +40,6 @@ export const AdventureShell = ({
 }: AdventureShellProps) => {
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
-  const isWide = width >= 540;
   const isCompact = width < 380 || height < 720;
   const progress = lessonMeta
     ? Math.min(100, Math.round(((lessonMeta.roundIndex + 1) / Math.max(1, lessonMeta.totalRounds)) * 100))
@@ -106,11 +106,7 @@ export const AdventureShell = ({
           </View>
 
           <View style={styles.headerRight}>
-            <View style={styles.coinBadge} accessibilityLabel={`${coins} Queijos`}>
-              <Text style={styles.coinText} selectable={false}>
-                {coins} {isWide ? "Queijos" : "Q"}
-              </Text>
-            </View>
+            <CheeseBalance coins={coins} dark />
 
             <Pressable
               onPress={onToggleSound}
@@ -234,21 +230,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: theme.space.xs
-  },
-  coinBadge: {
-    minHeight: theme.touchTarget,
-    paddingHorizontal: theme.space.sm,
-    paddingVertical: theme.space.xs,
-    borderRadius: theme.shape.md,
-    backgroundColor: theme.color.hudButton,
-    borderWidth: 2,
-    borderColor: theme.color.hudBorder,
-    justifyContent: "center"
-  },
-  coinText: {
-    fontFamily: theme.font.display,
-    fontSize: 12.5,
-    color: theme.color.hudGold
   },
   soundBtn: {
     minWidth: 44,

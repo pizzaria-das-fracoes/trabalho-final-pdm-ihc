@@ -74,7 +74,7 @@ describe("AboutScreen — renderização, navegação e interações", () => {
     await render(<AboutScreen />);
 
     await waitFor(() => {
-      expect(screen.getByText(/42\s*Q/)).toBeTruthy();
+      expect(screen.getByLabelText("42 queijos")).toBeTruthy();
     });
   });
 

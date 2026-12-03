@@ -1,5 +1,6 @@
 import { FlatList, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { ActionButton } from "@/view/components/actionButton";
+import { CheeseBalance } from "@/view/components/cheeseBalance";
 import { Pizza } from "@/view/components/pizza";
 import { PizzaAvatar } from "@/view/components/pizzaAvatar";
 import { Screen } from "@/view/components/screen";
@@ -40,7 +41,7 @@ const ShopScreen = () => {
 
         <View style={styles.vaultCol}>
           <Text style={styles.vaultKicker}>Cofre</Text>
-          <Text style={styles.vaultCoins}>{state.profile.coins} Q</Text>
+          <CheeseBalance coins={state.profile.coins} />
         </View>
       </View>
 
@@ -254,11 +255,6 @@ const styles = StyleSheet.create({
     fontFamily: theme.font.bodyExtraBold,
     fontSize: 11,
     color: theme.color.onSurfaceMuted
-  },
-  vaultCoins: {
-    fontFamily: theme.font.display,
-    fontSize: 16,
-    color: theme.color.goldInk
   },
   errorText: {
     fontFamily: theme.font.bodyBold,

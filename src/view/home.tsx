@@ -6,6 +6,7 @@ import { PizzaAvatar } from "@/view/components/pizzaAvatar";
 import { PizzeriaFacade } from "@/view/components/pizzeriaArt";
 import { Screen } from "@/view/components/screen";
 import { theme } from "@/view/theme";
+import { useBackGuardViewModel } from "@/viewmodel/useBackGuardViewModel";
 import { useHomeViewModel } from "@/viewmodel/useHomeViewModel";
 
 const stationImages = [
@@ -36,6 +37,7 @@ const HomeScreen = () => {
   const { width } = useWindowDimensions();
   const isWide = width >= 720;
   const columns = width >= 920 ? 4 : width >= 560 ? 3 : 2;
+  const [exitState, exitActions] = useBackGuardViewModel(true);
   const [state, actions] = useHomeViewModel();
 
   const renderWorld = ({ item: world }: { item: GameWorld }) => {
@@ -137,7 +139,7 @@ const HomeScreen = () => {
   );
 
   return (
-    <Screen
+    <Screen appExitConfirmation={{ ...exitState, ...exitActions }}
       title="Mapa da Aventura"
       navigation
       coins={state.profile.coins}

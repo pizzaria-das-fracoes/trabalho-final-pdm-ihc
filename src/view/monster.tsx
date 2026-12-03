@@ -7,11 +7,13 @@ import { MonsterSprite } from "@/view/components/monsterSprite";
 import { Pizza } from "@/view/components/pizza";
 import { Screen } from "@/view/components/screen";
 import { PizzaCutControl } from "@/view/components/pizzaCutControl";
-import { StageHeader, VictoryCard } from "@/view/components/stageProgress";
+import { VictoryCard } from "@/view/components/stageProgress";
 import { theme } from "@/view/theme";
+import { useBackGuardViewModel } from "@/viewmodel/useBackGuardViewModel";
 import { useMonsterViewModel } from "@/viewmodel/useMonsterViewModel";
 
 const MonsterScreen = () => {
+  const [exitState, exitActions] = useBackGuardViewModel();
   const { width } = useWindowDimensions();
   const isWide = width >= 680;
   const isNarrow = width < 380;
@@ -21,20 +23,23 @@ const MonsterScreen = () => {
   return (
     <Screen
       title="Monstrinho Faminto"
+      match={{
+        active: !state.completed,
+        exitConfirmation: { ...exitState, ...exitActions },
+        onExit: actions.handleBackToMap,
+        showBalance: true,
+        progress: {
+          roundIndex: state.roundIndex,
+          totalRounds: state.totalRounds,
+          streak: state.profile.streak
+        }
+      }}
       navigation={false}
       coins={state.profile.coins}
       equippedTopping={state.profile.equippedTopping}
       activeRoute={state.activeRoute}
       onNavigate={actions.handleNavigate}
     >
-      <StageHeader onBackToMap={actions.handleBackToMap}
-        title="Monstrinho Faminto"
-        roundIndex={state.roundIndex}
-        totalRounds={state.totalRounds}
-        coins={state.profile.coins}
-        streak={state.profile.streak}
-      />
-
       {state.error && <Text style={styles.errorText}>{state.error}</Text>}
 
       {state.completed ? (

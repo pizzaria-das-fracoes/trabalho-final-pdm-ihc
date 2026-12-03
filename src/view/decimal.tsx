@@ -1,11 +1,14 @@
 import { ActivityShell } from "@/view/components/activityShell";
+import { useBackGuardViewModel } from "@/viewmodel/useBackGuardViewModel";
 import { useQuizActivityViewModel } from "@/viewmodel/useQuizActivityViewModel";
 
 const DecimalScreen = () => {
+  const [exitState, exitActions] = useBackGuardViewModel();
   const [state, actions] = useQuizActivityViewModel("decimal");
 
   return (
     <ActivityShell
+      exitConfirmation={{ ...exitState, ...exitActions }}
       screenTitle="Fábrica de Decimais"
       visual="decimal"
       coins={state.profile.coins}

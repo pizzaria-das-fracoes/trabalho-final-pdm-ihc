@@ -16,51 +16,64 @@ const ProgressScreen = () => {
   const [shopState, shopActions] = useShopViewModel();
   const columns = state.tab === "achievements" ? (isWide ? 3 : 2) : isWide ? 2 : 1;
 
+  const correctAnswers = state.loading ? "Carregando acertos…" : `${state.totalCorrect} acertos`;
+
   const header = (
     <View style={styles.page}>
       {state.error && <Text style={styles.errorText}>{state.error}</Text>}
 
       <View style={styles.hero}>
-        <View style={styles.heroTop}>
-          <PizzaAvatar size={72} hat={state.profile.equippedHat} mood="excited" animated />
-          <View style={styles.heroId}>
-            <Text style={styles.heroName} selectable={false}>{state.profile.chefName}</Text>
-            <Text style={styles.heroTitle} selectable={false}>{state.activeTitle}</Text>
+        <PizzaAvatar size={72} hat={state.profile.equippedHat} mood="excited" animated />
+        <View style={styles.heroId}>
+          <Text style={styles.heroName}>{state.profile.chefName}</Text>
+          <Text style={styles.heroTitle}>{state.activeTitle}</Text>
+        </View>
+      </View>
+
+      <View style={styles.classification}>
+        <Text accessibilityRole="header" style={styles.heading}>Sua classificação</Text>
+        <View style={styles.scoreRow}>
+          <View style={[styles.scoreChip, styles.correctChip]}>
+            <Svg width={theme.space.xxl} height={theme.space.xxl} viewBox="0 0 24 24">
+              <Circle cx={12} cy={12} r={10} fill="none" stroke={theme.color.successInk} strokeWidth={1.8} />
+              <Path d="m7 12 3 3 7-7" fill="none" stroke={theme.color.successInk} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+            </Svg>
+            <Text style={styles.statLabel} accessibilityLabel={correctAnswers}>{correctAnswers}</Text>
+          </View>
+          <View style={[styles.scoreChip, styles.starsChip]}>
+            <Svg width={theme.space.xxl} height={theme.space.xxl} viewBox="0 0 24 24">
+              <Path d="m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill={theme.color.gold} stroke={theme.color.goldInk} strokeWidth={1.6} strokeLinejoin="round" />
+            </Svg>
+            <Text style={styles.statLabel}>{state.totalStars} de {state.maxStars} estrelas</Text>
           </View>
         </View>
-
-        <View style={styles.heroStats}>
-          <View style={styles.statCol}>
-            <Svg width={18} height={18} viewBox="0 0 24 24">
-              <Circle cx={12} cy={12} r={9} fill="none" stroke={theme.color.magicInk} strokeWidth={2} />
+        <View style={styles.xpLabels}>
+          <View style={styles.levelLabel}>
+            <Svg width={theme.space.xxl} height={theme.space.xxl} viewBox="0 0 24 24">
+              <Path d="M2 5a20 20 0 0 1 20 0L12 22Z" fill={theme.color.goldSoft} stroke={theme.color.actionEdge} strokeWidth={1.8} strokeLinejoin="round" />
+              <Path d="M3 7a18 18 0 0 1 18 0" fill="none" stroke={theme.color.actionEdge} strokeWidth={1.6} />
+              <Circle cx={9} cy={9} r={1.4} fill={theme.color.action} />
+              <Circle cx={15} cy={10} r={1.4} fill={theme.color.action} />
+              <Circle cx={12} cy={15} r={1.4} fill={theme.color.action} />
             </Svg>
-            <Text style={styles.statValue}>{state.level}</Text>
-            <Text style={styles.statLabel}>Nível</Text>
+            <Text style={styles.statLabel}>Nível {state.level}</Text>
           </View>
-          <View style={styles.statCol}>
-            <Svg width={18} height={18} viewBox="0 0 24 24">
-              <Path fill={theme.color.gold} d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5L2.6 9.3l6.5-.9z" />
+          <Text style={styles.statLabel}>{state.currentXp}/100 XP</Text>
+          <View style={styles.levelLabel}>
+            <Svg width={theme.space.xxl} height={theme.space.xxl} viewBox="0 0 24 24">
+              <Path d="M4 22V3m0 1c6-5 10 5 16 0v11c-6 5-10-5-16 0" fill="none" stroke={theme.color.goldEdge} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
             </Svg>
-            <Text style={styles.statValue}>{state.totalStars} de {state.maxStars}</Text>
-            <Text style={styles.statLabel}>Estrelas</Text>
-          </View>
-          <View style={styles.statCol} accessibilityLabel={state.loading ? "Carregando acertos" : `${state.totalCorrect} acertos`}>
-            <Svg width={18} height={18} viewBox="0 0 24 24">
-              <Path fill="none" stroke={theme.color.successInk} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" d="M4 12l5 5L20 6" />
-            </Svg>
-            <Text style={styles.statValue}>{state.loading ? "..." : state.totalCorrect}</Text>
-            <Text style={styles.statLabel}>Acertos</Text>
+            <Text style={styles.statLabel}>Nível {state.level + 1}</Text>
           </View>
         </View>
-
-        <View style={styles.heroXp}>
-          <View style={styles.xpLabels}>
-            <Text style={styles.statLabel}>Experiência</Text>
-            <Text style={styles.statLabel}>{state.currentXp}/100 XP</Text>
-          </View>
-          <View style={styles.track} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: state.currentXp }}>
-            <View style={[styles.fill, { width: `${state.currentXp}%` }]} />
-          </View>
+        <View
+          style={styles.track}
+          accessible
+          accessibilityRole="progressbar"
+          accessibilityLabel="Experiência"
+          accessibilityValue={{ min: 0, max: 100, now: state.currentXp }}
+        >
+          <View style={[styles.fill, { width: `${state.currentXp}%` }]} />
         </View>
       </View>
 
@@ -266,15 +279,43 @@ const styles = StyleSheet.create({
   page: {
     gap: theme.space.lg
   },
+  classification: {
+    gap: theme.space.md,
+    paddingHorizontal: theme.space.lg,
+    paddingBottom: theme.space.xl,
+    borderBottomWidth: theme.space.hair,
+    borderBottomColor: theme.color.outlineVariant
+  },
+  scoreRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: theme.space.md
+  },
+  scoreChip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.space.sm,
+    paddingHorizontal: theme.space.md,
+    paddingVertical: theme.space.xs,
+    borderRadius: theme.shape.full
+  },
+  correctChip: { backgroundColor: theme.color.successSoft },
+  starsChip: { backgroundColor: theme.color.goldSoft },
+  levelLabel: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.space.xs
+  },
   hero: {
     flexDirection: "row",
     alignItems: "center",
-    gap: theme.space.lg,
+    gap: theme.space.md,
     padding: theme.space.base
   },
-  heroInfo: {
+  heroId: {
     flex: 1,
-    gap: theme.space.sm
+    minWidth: theme.space.none,
+    gap: theme.space.hair
   },
   heroName: {
     ...theme.type.playerName,
@@ -284,63 +325,16 @@ const styles = StyleSheet.create({
     ...theme.type.subtitle,
     color: theme.color.magicInk
   },
-  heroChips: {
-    flexDirection: "row",
-    gap: theme.space.sm
-  },
-  heroChip: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: theme.space.xs,
-    paddingHorizontal: theme.space.md,
-    paddingVertical: theme.space.xs,
-    borderRadius: theme.shape.full,
-    backgroundColor: theme.color.surfaceLow
-  },
-  heroChipText: {
-    ...theme.type.label,
-    color: theme.color.onSurfaceMuted
-  },
-  heroXpRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: theme.space.md
-  },
-  heroTop: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    alignItems: "center",
-    gap: theme.space.md
-  },
-  heroId: {
-    flex: 1,
-    minWidth: 0,
-    gap: theme.space.hair
-  },
-  heroStats: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    gap: theme.space.sm
-  },
-  statCol: {
-    flex: 1,
-    alignItems: "center",
-    gap: theme.space.hair
-  },
-  statValue: {
-    ...theme.type.indicator,
-    color: theme.color.onSurface
-  },
   statLabel: {
     ...theme.type.label,
-    color: theme.color.onSurfaceMuted
-  },
-  heroXp: {
-    gap: theme.space.sm
+    color: theme.color.onSurface
   },
   xpLabels: {
     flexDirection: "row",
-    justifyContent: "space-between"
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+    alignItems: "center",
+    gap: theme.space.md
   },
   errorText: {
     fontFamily: theme.font.bodyBold,
@@ -352,7 +346,6 @@ const styles = StyleSheet.create({
     gap: theme.space.md
   },
   heading: { ...theme.type.sectionTitle, color: theme.color.onSurface },
-  levels: { flexDirection: "row", justifyContent: "space-between" },
   track: { height: theme.space.base, borderRadius: theme.shape.full, backgroundColor: theme.color.surfaceHigh, overflow: "hidden" },
   fill: { height: "100%", backgroundColor: theme.color.action },
   grid: {
