@@ -381,8 +381,34 @@ O nome de exibição é opcional e local; a auditoria de código não identifico
 - **PASSOU** — Playwright com Chromium local em 412 × 800 px, para sessões de quatro e oito fatias. O contorno e a cobertura selecionada couberam no enquadramento SVG. Os botões mantiveram 62 × 58 px.
 - **NÃO EXECUTADO** — validação em dispositivo físico.
 
+## CHG-079 — Quadriculado padronizado nos fundos de jogo
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent` (94 suítes, 412 testes).
+- **PASSOU** — Playwright com Chromium local a 412 × 800 px em 14 rotas. Foram verificados o fundo compartilhado, os painéis renderizados e as referências SVG distintas por painel. Na Cozinha, foi verificada a estampa do canvas ao redor da bancada.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-080 — Quadriculado no fundo geral do Mapa
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components-mocked/homeAndWelcomeViewMocked.test.tsx __tests__/components/screenAndStage.test.tsx __tests__/integration/chefProfileAndResetFlow.test.tsx` (3 suítes, 10 testes).
+- **PASSOU** — Playwright com Chromium local em 412 × 800 e 1280 × 800 px. O padrão ocupa a área da tela, incluindo o fundo do cabeçalho. Os cartões não têm estampa própria e a estação Monte a Pizza mantém a navegação.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
 ## CHG-081 — Entrega isolada de Monte a Pizza
 
 - **PASSOU** — `npm.cmd run check` e `git diff --check` na cópia isolada do PR.
 - **PASSOU** — `npm.cmd test -- --silent` na cópia isolada do PR (94 suítes, 412 testes).
 - **NÃO EXECUTADO** — teste em dispositivo físico e revisão por outro integrante.
+
+## CHG-082 — Inclusão do Mapa e dos fundos de jogo no PR
+
+- **PASSOU** — `npm.cmd run check` e `git diff --cached --check` na cópia do PR #35.
+- **PASSOU** — `npm.cmd test -- --silent` na cópia do PR #35 (94 suítes, 412 testes).
+- **NÃO EXECUTADO** — teste em dispositivo físico e revisão por outro integrante.
+
+## CHG-083 — Referência de cabeçalho mantida localmente
+
+- **PASSOU** — `npm.cmd run check` e `git diff --cached --check`.
+- **PASSOU** — `git check-ignore` confirma a exclusão da pasta local. A comparação da branch com a base confirma que a pasta está ausente do PR.
+- **NÃO EXECUTADO** — nova rodada de testes de interface. A alteração se limita à exclusão de material de referência e aos registros.

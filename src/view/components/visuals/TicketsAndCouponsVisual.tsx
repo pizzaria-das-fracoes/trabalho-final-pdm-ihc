@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
 import Svg, { Circle, G, Line, Path, Rect, Text as SvgText } from "react-native-svg";
+import { GameSurface } from "@/view/components/screen";
 import type { ToppingId } from "@/model/entities/progress";
 import { Pizza } from "@/view/components/pizza";
 import { pizzaSvgColors, theme, unitThemeColors } from "@/view/theme";
@@ -118,7 +119,7 @@ export const TicketsAndCouponsVisual = (props: TicketsAndCouponsVisualProps) => 
 
     case "measure-tool":
       return (
-        <View style={styles.card}>
+        <GameSurface style={styles.card}>
           <View
             accessible
             accessibilityRole="image"
@@ -257,12 +258,12 @@ export const TicketsAndCouponsVisual = (props: TicketsAndCouponsVisualProps) => 
               <Text style={styles.secondaryMeasureText}>{props.secondaryValue}</Text>
             )}
           </View>
-        </View>
+        </GameSurface>
       );
 
     case "kitchen-flow":
       return (
-        <View style={styles.card}>
+        <GameSurface style={styles.card}>
           <View style={styles.flowRow}>
             {props.steps.map((step, idx) => (
               <View key={`${step}-${idx}`} style={styles.flowCluster}>
@@ -277,7 +278,7 @@ export const TicketsAndCouponsVisual = (props: TicketsAndCouponsVisualProps) => 
           <View style={styles.badgePill}>
             <Text style={styles.badgePillText}>{props.badgeText}</Text>
           </View>
-        </View>
+        </GameSurface>
       );
   }
 };

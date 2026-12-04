@@ -1,4 +1,5 @@
 import { StyleSheet, Text, View } from "react-native";
+import { GameSurface } from "@/view/components/screen";
 import type { LessonVisualSpec } from "@/model/entities/lesson";
 import type { ToppingId } from "@/model/entities/progress";
 import { Pizza } from "@/view/components/pizza";
@@ -89,7 +90,7 @@ export const LessonStageVisual = ({
 
     case "divisibility-pizza":
       return (
-        <View style={styles.rowCard}>
+        <GameSurface style={styles.rowCard}>
           <Pizza
             denominator={Math.min(20, Math.max(2, visual.totalSlices))}
             selected={Array.from(
@@ -104,7 +105,7 @@ export const LessonStageVisual = ({
           <View style={styles.badgePill}>
             <Text style={styles.badgePillText}>{visual.badgeText}</Text>
           </View>
-        </View>
+        </GameSurface>
       );
 
     case "balance-scale":

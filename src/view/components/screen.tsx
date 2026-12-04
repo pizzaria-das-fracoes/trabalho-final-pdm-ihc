@@ -56,11 +56,13 @@ type ScreenProps = PropsWithChildren<{
   onBack?: () => void;
   headerless?: boolean;
   fullWidthContent?: boolean;
+  fullScreenPattern?: boolean;
   hideBalance?: boolean;
   matchExit?: MatchExit;
   match?: MatchExit & {
     progress?: MatchProgress;
     showBalance?: boolean;
+    featuredTitle?: boolean;
   };
   appExitConfirmation?: ExitConfirmation;
   coins: number;
@@ -117,6 +119,7 @@ export const Screen = ({
   onBack,
   headerless = false,
   fullWidthContent = false,
+  fullScreenPattern = false,
   hideBalance = false,
   match,
   matchExit,
@@ -169,16 +172,19 @@ export const Screen = ({
 
   return (
     <View style={styles.root}>
+      {fullScreenPattern && <CanvasPattern id="fullScreenCheck" />}
       {match && title ? (
         <MatchHeader
           title={title}
           coins={match.showBalance ? coins : undefined}
           progress={match.progress}
+          featuredTitle={match.featuredTitle}
           onBack={handleMatchBack}
         />
       ) : customHeader ?? (!headerless && <View
         style={[
           styles.header,
+          fullScreenPattern && styles.transparentBackground,
           isShort && styles.headerCompact,
           onOpenSettings && styles.profileHeader,
           { paddingTop: Math.max(insets.top, theme.space.xs) }
@@ -244,8 +250,8 @@ export const Screen = ({
         </View>}
       </View>)}
 
-      <View style={[styles.canvasWrap, headerless && { paddingTop: insets.top }]}>
-        <CanvasPattern id="pizzeriaCheck" />
+      <View style={[styles.canvasWrap, fullScreenPattern && styles.transparentBackground, headerless && { paddingTop: insets.top }]}>
+        {!fullScreenPattern && <CanvasPattern id="pizzeriaCheck" />}
 
         <View
           style={[
@@ -400,6 +406,9 @@ const styles = StyleSheet.create({
   },
   brandGold: {
     color: theme.color.goldInk
+  },
+  transparentBackground: {
+    backgroundColor: theme.color.transparent
   },
   gamePatternClip: {
     overflow: "hidden"

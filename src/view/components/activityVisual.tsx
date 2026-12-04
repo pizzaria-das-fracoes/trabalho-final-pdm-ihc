@@ -1,4 +1,5 @@
 import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { GameSurface } from "@/view/components/screen";
 import type { QuizChallenge } from "@/model/entities/game";
 import type { ToppingId } from "@/model/entities/progress";
 import { FractionDisplay } from "@/view/components/fractionDisplay";
@@ -60,7 +61,7 @@ export const ActivityVisual = ({
     const n = v.refNumerator ?? 2;
     const d = v.refDenominator ?? 3;
     return (
-      <View style={[styles.panel, isCompact && styles.panelCompact]}>
+      <GameSurface style={[styles.panel, isCompact && styles.panelCompact]}>
         <View style={[styles.eqRow, isCompact && styles.eqRowCompact]}>
           <View style={styles.eqPizzaCol}>
             <Text style={[styles.mutedLabel, isCompact && styles.mutedLabelCompact]}>
@@ -76,7 +77,7 @@ export const ActivityVisual = ({
             />
           </View>
 
-          <View style={[styles.eqCard, isCompact && styles.eqCardCompact]}>
+          <GameSurface style={[styles.eqCard, isCompact && styles.eqCardCompact]}>
             <Text style={[styles.magicLabel, isCompact && styles.magicLabelCompact]}>
               Fração Equivalente
             </Text>
@@ -89,9 +90,9 @@ export const ActivityVisual = ({
                 </Text>
               </View>
             </View>
-          </View>
+          </GameSurface>
         </View>
-      </View>
+      </GameSurface>
     );
   }
 
@@ -101,7 +102,7 @@ export const ActivityVisual = ({
     const pct = Math.min(100, Math.max(0, Math.round((n / d) * 100)));
 
     return (
-      <View style={[styles.panel, isCompact && styles.panelCompact]}>
+      <GameSurface style={[styles.panel, isCompact && styles.panelCompact]}>
         <View style={styles.eqPizzaCol}>
           <Pizza
             denominator={d}
@@ -135,7 +136,7 @@ export const ActivityVisual = ({
             ))}
           </View>
         </View>
-      </View>
+      </GameSurface>
     );
   }
 
@@ -144,7 +145,7 @@ export const ActivityVisual = ({
   const res = v.resultFrac ?? { n: 5, d: 6 };
 
   return (
-    <View style={[styles.panel, isCompact && styles.panelCompact]}>
+    <GameSurface style={[styles.panel, isCompact && styles.panelCompact]}>
       <Text style={[styles.opHint, isCompact && styles.opHintCompact]}>
         Partes do mesmo tamanho:{" "}
         {v.opSign === "-" ? "tire a segunda barra da primeira!" : "junte as duas barras!"}
@@ -172,7 +173,7 @@ export const ActivityVisual = ({
           <SegmentedBar selected={0} total={res.d} mystery />
         )}
       </View>
-    </View>
+    </GameSurface>
   );
 };
 

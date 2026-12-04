@@ -874,8 +874,35 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 - **Componentes:** `src/view/components/pizza.tsx` enquadra cada setor pelo limite da geometria, com espaço para o contorno e a cobertura. `src/view/components/sliceCheckbox.tsx` reduz o preenchimento interno e mantém as dimensões dos botões. Foram usados `touchTarget`, `space.md`, `space.xs` e `space.xxs`.
 - **Rastreabilidade:** ajuste de apresentação. BNCC não aplicável.
 
+### CHG-079 — Quadriculado padronizado nos fundos de jogo
+
+- **Data:** 03/12/2026
+- **Views:** os painéis de fundo de Monte a Pizza, Comparação, Quantidade, Reta Numérica, Memória, Monstro, Bancada Mágica e Duelo Relâmpago usam o mesmo quadriculado do canvas.
+- **Componentes:** `GameSurface` compartilha a estampa de `Screen` e aplica o recorte aos cantos do fundo. Foi adotado em `ActivityShell`, `ActivityVisual`, `ChefGameBoard`, `StageProgress`, `LessonStageVisual`, `AdventureVictoryCard` e nos cartões principais das representações em `src/view/components/visuals/`.
+- **Design System:** reutiliza o padrão que já usa `theme.color.action` sobre a base de cada superfície. O guia de Views registra o uso de `Screen` e `GameSurface` nos fundos de jogo.
+- **Rastreabilidade:** ajuste de apresentação. BNCC não aplicável.
+
+### CHG-080 — Quadriculado no fundo geral do Mapa
+
+- **Data:** 03/12/2026
+- **View:** `src/view/home.tsx` ativa o quadriculado como fundo da tela do Mapa. Os cartões das estações e o painel de boas-vindas conservam os estilos anteriores.
+- **Componente:** `src/view/components/screen.tsx` oferece `fullScreenPattern`, que aplica uma única estampa sob o cabeçalho e a área de conteúdo.
+- **Rastreabilidade:** ajuste de apresentação. BNCC não aplicável.
+
 ### CHG-081 — Entrega isolada de Monte a Pizza
 
 - **Data:** 03/12/2026
 - **Escopo:** branch de revisão baseada em `main`. Inclui a faixa de cozinha, o painel quadriculado, a tábua, as miniaturas e os controles da atividade. O fluxo mantém a comanda dinâmica, a confirmação de saída e o avanço explícito.
 - **Rastreabilidade:** RF03 e UC01 existentes. Ajuste visual e de interação, sem ampliação de escopo BNCC.
+
+### CHG-082 — Inclusão do Mapa e dos fundos de jogo no PR
+
+- **Data:** 03/12/2026
+- **Escopo:** inclui no PR #35 a padronização do quadriculado das telas de jogo e o fundo geral do Mapa, conforme CHG-079 e CHG-080.
+- **Rastreabilidade:** ajuste de apresentação. BNCC não aplicável.
+
+### CHG-083 — Referência de cabeçalho mantida localmente
+
+- **Data:** 03/12/2026
+- **Escopo:** `.gitignore` exclui a pasta de referência `monte-a-pizza-cabecalho/` do versionamento. A tela continua usando os assets de runtime em `assets/`.
+- **Rastreabilidade:** organização de arquivos. BNCC não aplicável.

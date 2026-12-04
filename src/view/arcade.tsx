@@ -4,7 +4,7 @@ import Svg, { Circle, Path } from "react-native-svg";
 import { ActionButton } from "@/view/components/actionButton";
 import { Pizza } from "@/view/components/pizza";
 import { PizzaAvatar } from "@/view/components/pizzaAvatar";
-import { Screen } from "@/view/components/screen";
+import { GameSurface, Screen } from "@/view/components/screen";
 import { SegmentedTabs } from "@/view/components/segmentedTabs";
 import { heartSvgColors, theme } from "@/view/theme";
 import { ARCADE_LEVELS, ARCADE_MAX_LIVES, useArcadeViewModel } from "@/viewmodel/useArcadeViewModel";
@@ -91,7 +91,7 @@ const ArcadeScreen = () => {
       {state.error && <Text style={styles.errorText}>{state.error}</Text>}
 
       {state.phase === "ready" && (
-        <View style={styles.readyCard}>
+        <GameSurface style={styles.readyCard}>
           <PizzaAvatar size={isWide ? 96 : 78} hat={state.profile.equippedHat} mood="excited" animated />
           <View style={styles.readyTexts}>
             <Text style={styles.readyTitle}>Duelo Relâmpago!</Text>
@@ -130,11 +130,11 @@ const ArcadeScreen = () => {
           <View style={styles.startBtnWrap}>
             <ActionButton label="Começar Duelo!" variant="magic" onPress={actions.handleStartGame} />
           </View>
-        </View>
+        </GameSurface>
       )}
 
       {state.phase === "playing" && state.current && (
-        <View
+        <GameSurface
           style={[
             styles.playCard,
             isCompact && styles.playCardCompact,
@@ -262,11 +262,11 @@ const ArcadeScreen = () => {
               ))}
             </View>
           )}
-        </View>
+        </GameSurface>
       )}
 
       {state.phase === "gameover" && (
-        <View style={[styles.endCard, styles.endCardOver]}>
+        <GameSurface style={[styles.endCard, styles.endCardOver]}>
           <PizzaAvatar size={96} hat={state.profile.equippedHat} mood="thinking" animated />
           <Text style={styles.endTitle}>
             {state.level === "training"
@@ -291,7 +291,7 @@ const ArcadeScreen = () => {
           <View style={styles.endBtnWrap}>
             <ActionButton label="Novo Duelo!" variant="magic" onPress={actions.handleStartGame} />
           </View>
-        </View>
+        </GameSurface>
       )}
     </Screen>
   );

@@ -7,7 +7,7 @@ import { ChipButton } from "@/view/components/chipButton";
 import { FractionDisplay } from "@/view/components/fractionDisplay";
 import { Pizza } from "@/view/components/pizza";
 import { PizzaAvatar } from "@/view/components/pizzaAvatar";
-import { Screen } from "@/view/components/screen";
+import { GameSurface, Screen } from "@/view/components/screen";
 import { SegmentedTabs } from "@/view/components/segmentedTabs";
 import { SliceCutControl } from "@/view/components/sliceCutControl";
 import { sandboxBlockPalette, theme } from "@/view/theme";
@@ -34,7 +34,7 @@ const SandboxScreen = () => {
     const pizzaNum = total.denominator === 1 ? (total.numerator === 0 ? 0 : 4) : total.numerator;
 
     return (
-      <View style={[styles.trayBox, isFocused ? styles.trayBoxFocused : styles.trayBoxDefault]}>
+      <GameSurface style={[styles.trayBox, isFocused ? styles.trayBoxFocused : styles.trayBoxDefault]}>
         <View style={styles.trayPizzaCol}>
           <Pizza
             denominator={pizzaDen}
@@ -112,7 +112,7 @@ const SandboxScreen = () => {
             <Text style={styles.rulerMarkText}>1 inteira</Text>
           </View>
         </View>
-      </View>
+      </GameSurface>
     );
   };
 
@@ -220,7 +220,7 @@ const SandboxScreen = () => {
               </View>
             </View>
 
-            <View style={styles.workspaceCard}>
+            <GameSurface style={styles.workspaceCard}>
               <View style={styles.paletteRow}>
                 {sandboxBlockPalette.map((item) => (
                   <Pressable
@@ -260,12 +260,12 @@ const SandboxScreen = () => {
                   {state.compareSummary}
                 </Text>
               </View>
-            </View>
+            </GameSurface>
           </View>
         ) : (
-          <View style={styles.workspaceCard}>
+          <GameSurface style={styles.workspaceCard}>
             <View style={[styles.mixGrid, isWide && styles.mixGridWide]}>
-              <View style={[styles.mixPizzaBox, isWide && styles.mixPizzaCol]}>
+              <GameSurface style={[styles.mixPizzaBox, isWide && styles.mixPizzaCol]}>
                 <View style={styles.mixTopLine}>
                   <Pizza
                     denominator={state.pizzaDenA}
@@ -302,9 +302,9 @@ const SandboxScreen = () => {
                   presets={[2, 4, 8, 12, 20, 100]}
                   onChange={actions.handleSetPizzaDenA}
                 />
-              </View>
+              </GameSurface>
 
-              <View style={[styles.mixPizzaBox, isWide && styles.mixPizzaCol]}>
+              <GameSurface style={[styles.mixPizzaBox, isWide && styles.mixPizzaCol]}>
                 <View style={styles.mixTopLine}>
                   <Pizza
                     denominator={state.pizzaDenB}
@@ -341,7 +341,7 @@ const SandboxScreen = () => {
                   presets={[2, 4, 8, 12, 20, 100]}
                   onChange={actions.handleSetPizzaDenB}
                 />
-              </View>
+              </GameSurface>
             </View>
 
             <View style={styles.resultPlate}>
@@ -393,7 +393,7 @@ const SandboxScreen = () => {
                 />
               </View>
             </View>
-          </View>
+          </GameSurface>
         )}
       </View>
     </Screen>
