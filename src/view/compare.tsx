@@ -43,6 +43,7 @@ const CompareScreen = () => {
       title="Duelo de Pizzas"
       headerless={!state.completed}
       fullWidthContent={!state.completed}
+      woodBackdrop={!state.completed}
       match={state.completed ? { ...matchExit, progress } : undefined}
       matchExit={matchExit}
       navigation={false}
@@ -191,12 +192,16 @@ const CompareScreen = () => {
                         pressed && styles.trayPressed
                       ]}
                     >
-                      <Text
-                        selectable={false}
-                        style={[styles.tieText, state.choice === "tie" && styles.tieTextSelected]}
+                      <Svg
+                        width={theme.space.xxxl + theme.space.xs}
+                        height={theme.space.xxxl + theme.space.xs}
+                        viewBox="0 0 28 28"
+                        aria-hidden={true}
                       >
-                        Empate (=)
-                      </Text>
+                        <Circle cx={14} cy={14} r={12.5} fill="none" stroke={theme.color.woodEdge} strokeWidth={1.5} />
+                        <Path d="M10 11.5h8m-8 5h8" stroke={theme.color.woodEdge} strokeWidth={2.5} strokeLinecap="round" />
+                      </Svg>
+                      <Text selectable={false} style={styles.tieText}>Empate</Text>
                     </Pressable>
                   </View>
 
@@ -364,32 +369,31 @@ const styles = StyleSheet.create({
     backgroundColor: theme.color.woodMid
   },
   tieBtn: {
-    minHeight: 44,
+    width: "76%",
+    maxWidth: theme.pizza.size * 2,
+    minHeight: theme.touchTarget,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: theme.space.md,
     paddingHorizontal: theme.space.lg,
-    paddingVertical: theme.space.md,
-    borderRadius: 14,
-    borderWidth: 2,
-    borderBottomWidth: 4,
-    justifyContent: "center"
+    paddingVertical: theme.space.xs,
+    borderRadius: theme.shape.full,
+    borderWidth: theme.space.xxs,
+    borderBottomWidth: theme.space.xs
   },
   tieDefault: {
-    backgroundColor: theme.color.surface,
-    borderColor: theme.color.outlineVariant
+    backgroundColor: theme.color.goldBorderSoft,
+    borderColor: theme.color.goldEdge
   },
   tieSelected: {
-    backgroundColor: theme.color.magicSoft,
-    borderColor: theme.color.magic,
-    borderBottomWidth: 2,
-    transform: [{ translateY: 2 }]
+    backgroundColor: theme.color.gold,
+    borderColor: theme.color.woodEdge
   },
   tieText: {
-    fontFamily: theme.font.display,
-    fontSize: 13,
-    color: theme.color.onSurface,
+    ...theme.type.sectionTitle,
+    color: theme.color.woodEdge,
     textAlign: "center"
-  },
-  tieTextSelected: {
-    color: theme.color.magicInk
   }
 });
 

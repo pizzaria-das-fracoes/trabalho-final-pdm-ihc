@@ -929,3 +929,41 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 - **View:** `src/view/compare.tsx` arredonda apenas os cantos inferiores do painel.
 - **Componente:** `src/view/components/matchHeader.tsx` arredonda apenas os cantos superiores da variante incorporada. Ambos usam `shape.xl`.
 - **Rastreabilidade:** ajuste de apresentação. BNCC não aplicável.
+
+### CHG-090 — Fundo, espaçamento e botão Empate no Duelo
+
+- **Data:** 04/12/2026
+- **View:** `src/view/compare.tsx` acrescenta `space.md` entre o título e a faixa marrom. Empate recebe formato de cápsula, tons dourados do tema e símbolo de igualdade em círculo à esquerda.
+- **Componente:** `src/view/components/screen.tsx` oferece o fundo opcional em `woodEdge`, aplicado durante o duelo para combinar com a ilustração.
+- **Testes:** `__tests__/components/CompareScreen.test.tsx` acompanha o rótulo visual do botão.
+- **Rastreabilidade:** ajuste de apresentação. BNCC não aplicável.
+
+### CHG-091 — Faixa ilustrada da Fornada Equivalente
+
+- **Data:** 04/12/2026
+- **View:** `src/view/equivalent.tsx` conecta a imagem da fornalha à atividade. `ActivityShell` usa `Screen`, `MatchHeader` incorporado, `GameSurface` e rolagem por `FlatList` durante a partida ilustrada.
+- **Arte:** `assets/faixa-fornada-equivalente.jpeg` guarda a imagem fornecida pelo usuário. O recorte inferior mantém a abertura do forno visível e o título usa o fundo `hudBg`.
+- **Documentação:** `jj.md` foi movido de `src/` para a raiz, onde os caminhos relativos do guia apontam para os arquivos do projeto.
+- **Rastreabilidade:** ajuste de apresentação. BNCC não aplicável.
+
+### CHG-092 — Paleta e seleção de frações na Fornada Equivalente
+
+- **Data:** 04/12/2026
+- **View:** `src/view/equivalent.tsx` informa a posição da base do forno na arte para `ActivityShell` alinhar o topo do card logo abaixo dela.
+- **Componentes:** `Screen` e `MatchHeader` usam a paleta roxa de `unitThemeColors.magic` na atividade. O título tem fundo `color.white`; a bandeja, os contornos das opções e o botão de conferência reutilizam os tokens roxos do tema.
+- **Seleção:** `ActivityVisual` mostra a pizza com a fração de referência sobre a bandeja. `ChoiceList` apresenta as alternativas lado a lado com `FractionDisplay`, numerador acima da linha e denominador abaixo.
+- **Testes:** `EquivalentScreen.test.tsx` localiza as alternativas pelo papel de opção e verifica a pizza de referência ao avançar.
+- **Rastreabilidade:** ajuste de apresentação. BNCC não aplicável.
+
+### CHG-093 — Fundo lilás e ação fixa na Fornada Equivalente
+
+- **Data:** 04/12/2026
+- **Tema e View:** `theme.ts` define `color.ovenBackdrop` com o valor solicitado `#9966CC`, usado pelo fundo da atividade em `Screen`.
+- **Componente:** `ActivityShell` mantém o botão de conferência e a ação seguinte em um rodapé dentro da área segura. A faixa e o card rolam acima do rodapé, com a mesma largura do painel para a área do botão.
+- **Rastreabilidade:** ajuste de apresentação. BNCC não aplicável.
+
+### CHG-094 — Rodapé fixo integrado ao card
+
+- **Data:** 04/12/2026
+- **View:** `ActivityShell` estende o painel até o rodapé e usa `GameSurface`, `color.surface`, `color.outlineVariant` e `shape.xl` para unir os dois visualmente. A faixa ilustrada respeita a altura disponível para manter o painel visível em janelas baixas.
+- **Rastreabilidade:** ajuste de apresentação. BNCC não aplicável.

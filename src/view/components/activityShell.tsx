@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { FlatList, Image, StyleSheet, Text, View, useWindowDimensions, type ImageSourcePropType } from "react-native";
 import { GameSurface } from "@/view/components/screen";
 import type { QuizChallenge } from "@/model/entities/game";
 import type { HatId, ToppingId } from "@/model/entities/progress";
@@ -6,12 +6,14 @@ import { ActionButton } from "@/view/components/actionButton";
 import { ActivityVisual, type ActivityVisualKind } from "@/view/components/activityVisual";
 import { ChoiceList } from "@/view/components/choiceList";
 import { Feedback } from "@/view/components/feedback";
+import { MatchHeader } from "@/view/components/matchHeader";
 import { Screen, type ExitConfirmation } from "@/view/components/screen";
 import { StageHeader, VictoryCard } from "@/view/components/stageProgress";
-import { theme } from "@/view/theme";
+import { theme, unitThemeColors } from "@/view/theme";
 
 type ActivityShellProps = {
   screenTitle: string;
+  banner?: { source: ImageSourcePropType; aspectRatio: number; floorPosition: number };
   exitConfirmation?: ExitConfirmation;
   visual: ActivityVisualKind;
   coins: number;
@@ -38,6 +40,7 @@ type ActivityShellProps = {
 
 export const ActivityShell = ({
   screenTitle,
+  banner,
   exitConfirmation,
   visual,
   coins,
@@ -63,17 +66,88 @@ export const ActivityShell = ({
 }: ActivityShellProps) => {
   const { width, height } = useWindowDimensions();
   const isCompact = width < 480 || height < 740;
+  const illustratedBanner = exitConfirmation && !completed ? banner : undefined;
+  const bannerHeight = Math.min(Math.max(width / 3, theme.pizza.size), height / 2);
+  const artworkHeight = illustratedBanner ? Math.max(bannerHeight, width / illustratedBanner.aspectRatio) : bannerHeight;
+  const floorInset = illustratedBanner ? artworkHeight * (1 - illustratedBanner.floorPosition) : 0;
+  const illustrated = Boolean(illustratedBanner);
+  const progress = { roundIndex, totalRounds, streak };
+  const matchExit = exitConfirmation ? {
+    active: !completed,
+    exitConfirmation,
+    onExit: onBackToMap
+  } : undefined;
+
+  const roundAction = feedback?.correct ? (
+    <ActionButton
+      label={roundIndex + 1 < totalRounds ? "Próximo desafio" : "Pegar estrelas!"}
+      variant="success"
+      style={illustrated ? styles.illustratedAction : undefined}
+      size={isCompact ? "sm" : "md"}
+      onPress={onNextRound}
+    />
+  ) : (
+    <ActionButton
+      label="Conferir resposta"
+      variant={illustrated ? "magic" : "primary"}
+      style={illustrated ? styles.illustratedAction : undefined}
+      size={isCompact ? "sm" : "md"}
+      onPress={onSubmit}
+      disabled={answer === null}
+    />
+  );
+
+  const roundPanel = !completed && (
+    <GameSurface style={[styles.card, isCompact && styles.cardCompact, illustrated && styles.illustratedCard]}>
+      <View style={styles.promptTexts}>
+        <Text style={[styles.promptTitle, isCompact && styles.promptTitleCompact, illustrated && styles.centeredText]}>
+          {illustrated ? "Qual fração é equivalente à da pizza abaixo?" : challenge.prompt}
+        </Text>
+        <Text style={[styles.promptSub, isCompact && styles.promptSubCompact, illustrated && styles.centeredText]} numberOfLines={illustrated ? undefined : 2}>
+          {illustrated ? "Escolha uma opção." : challenge.instruction}
+        </Text>
+      </View>
+
+      <ActivityVisual
+        kind={visual}
+        challenge={challenge}
+        topping={equippedTopping}
+        ovenTray={illustrated}
+        answeredCorrectly={Boolean(feedback?.correct)}
+      />
+
+      <ChoiceList
+        options={challenge.options}
+        showNumbers={visual !== "decimal"}
+        selected={answer}
+        wrongAttempts={wrongAttempts}
+        onSelect={onSelectAnswer}
+        fractionOptions={challenge.fractionOptions}
+        stackedFractions={illustrated}
+        topping={equippedTopping}
+      />
+
+      {feedback && (
+        <Feedback
+          correct={feedback.correct}
+          message={feedback.message}
+          xp={feedback.xp}
+          hat={equippedHat}
+        />
+      )}
+
+      {!illustrated && roundAction}
+    </GameSurface>
+  );
 
   return (
     <Screen
       title={screenTitle}
-      headerless={!exitConfirmation && visual !== "operations"}
-      match={exitConfirmation ? {
-        active: !completed,
-        exitConfirmation,
-        onExit: onBackToMap,
-        progress: { roundIndex, totalRounds, streak }
-      } : undefined}
+      headerless={Boolean(illustratedBanner) || (!exitConfirmation && visual !== "operations")}
+      fullWidthContent={Boolean(illustratedBanner)}
+      magicBackdrop={illustrated}
+      match={!illustratedBanner && matchExit ? { ...matchExit, progress } : undefined}
+      matchExit={illustratedBanner ? matchExit : undefined}
       navigation={visual === "operations"}
       coins={coins}
       equippedTopping={equippedTopping}
@@ -97,66 +171,95 @@ export const ActivityShell = ({
           onReplay={onRestart}
           onMap={onBackToMap}
         />
-      ) : (
-        <GameSurface style={[styles.card, isCompact && styles.cardCompact]}>
-          <View style={styles.promptTexts}>
-            <Text style={[styles.promptTitle, isCompact && styles.promptTitleCompact]}>
-              {challenge.prompt}
-            </Text>
-            <Text style={[styles.promptSub, isCompact && styles.promptSubCompact]} numberOfLines={2}>
-              {challenge.instruction}
-            </Text>
+      ) : illustratedBanner && exitConfirmation ? (
+        <View style={styles.gameLayout}>
+          <FlatList
+            style={styles.scrollArea}
+            data={[]}
+            renderItem={() => null}
+            contentContainerStyle={styles.list}
+            ListHeaderComponentStyle={styles.listHeader}
+            ListHeaderComponent={
+              <View style={styles.listHeader}>
+                <View style={[styles.banner, { minHeight: bannerHeight }]}>
+                  <Image
+                    source={illustratedBanner.source}
+                    style={[styles.artwork, { height: artworkHeight }]}
+                    resizeMode="cover"
+                    accessible={false}
+                  />
+                  <Text accessibilityRole="header" style={styles.bannerTitle}>{screenTitle}</Text>
+                </View>
+                <View style={[styles.frame, styles.growingFrame, { marginTop: theme.space.md - floorInset }]}>
+                  <MatchHeader title={screenTitle} embedded tone="magic" progress={progress} onBack={exitConfirmation.handleRequestExit} />
+                  {roundPanel}
+                </View>
+              </View>
+            }
+          />
+          <View style={styles.frame}>
+            <GameSurface style={styles.cardFooter}>{roundAction}</GameSurface>
           </View>
-
-          <ActivityVisual
-            kind={visual}
-            challenge={challenge}
-            topping={equippedTopping}
-            answeredCorrectly={Boolean(feedback?.correct)}
-          />
-
-          <ChoiceList
-            options={challenge.options}
-            showNumbers={visual !== "decimal"}
-            selected={answer}
-            wrongAttempts={wrongAttempts}
-            onSelect={onSelectAnswer}
-            fractionOptions={challenge.fractionOptions}
-            topping={equippedTopping}
-          />
-
-          {feedback && (
-            <Feedback
-              correct={feedback.correct}
-              message={feedback.message}
-              xp={feedback.xp}
-              hat={equippedHat}
-            />
-          )}
-
-          {feedback?.correct ? (
-            <ActionButton
-              label={roundIndex + 1 < totalRounds ? "Próximo desafio" : "Pegar estrelas!"}
-              variant="success"
-              size={isCompact ? "sm" : "md"}
-              onPress={onNextRound}
-            />
-          ) : (
-            <ActionButton
-              label="Conferir resposta"
-              variant="primary"
-              size={isCompact ? "sm" : "md"}
-              onPress={onSubmit}
-              disabled={answer === null}
-            />
-          )}
-        </GameSurface>
+        </View>
+      ) : (
+        roundPanel
       )}
     </Screen>
   );
 };
 
 const styles = StyleSheet.create({
+  gameLayout: { flex: 1 },
+  scrollArea: { flex: 1 },
+  list: { flexGrow: 1 },
+  listHeader: { flexGrow: 1 },
+  banner: {
+    alignItems: "center",
+    overflow: "hidden",
+    padding: theme.space.md
+  },
+  artwork: {
+    position: "absolute",
+    bottom: theme.space.none,
+    left: theme.space.none,
+    width: "100%"
+  },
+  bannerTitle: {
+    ...theme.type.screenTitle,
+    color: unitThemeColors.magic.ink,
+    backgroundColor: theme.color.white,
+    borderRadius: theme.shape.lg,
+    paddingHorizontal: theme.space.lg,
+    paddingVertical: theme.space.xs,
+    textAlign: "center"
+  },
+  frame: {
+    alignSelf: "center",
+    width: "100%",
+    maxWidth: theme.pizza.size * 5,
+    paddingHorizontal: theme.space.md
+  },
+  growingFrame: { flexGrow: 1 },
+  illustratedCard: {
+    flexBasis: "auto",
+    flexShrink: 0,
+    borderRadius: theme.space.none,
+    borderBottomWidth: theme.space.none
+  },
+  cardFooter: {
+    backgroundColor: theme.color.surface,
+    borderColor: theme.color.outlineVariant,
+    borderWidth: theme.space.xxs,
+    borderTopWidth: theme.space.none,
+    borderBottomWidth: theme.space.xs,
+    borderBottomLeftRadius: theme.shape.xl,
+    borderBottomRightRadius: theme.shape.xl,
+    paddingHorizontal: theme.space.md,
+    paddingBottom: theme.space.md,
+    paddingTop: theme.space.sm
+  },
+  centeredText: { textAlign: "center" },
+  illustratedAction: { borderRadius: theme.shape.full, minHeight: theme.touchTarget },
   card: {
     flex: 1,
     padding: theme.space.lg,

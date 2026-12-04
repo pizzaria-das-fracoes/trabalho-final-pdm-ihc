@@ -2,6 +2,8 @@ import { ActivityShell } from "@/view/components/activityShell";
 import { useBackGuardViewModel } from "@/viewmodel/useBackGuardViewModel";
 import { useQuizActivityViewModel } from "@/viewmodel/useQuizActivityViewModel";
 
+const ovenBanner = require("../../assets/faixa-fornada-equivalente.jpeg");
+
 const EquivalentScreen = () => {
   const [exitState, exitActions] = useBackGuardViewModel();
   const [state, actions] = useQuizActivityViewModel("equivalent");
@@ -10,6 +12,7 @@ const EquivalentScreen = () => {
     <ActivityShell
       exitConfirmation={{ ...exitState, ...exitActions }}
       screenTitle="Fornada Equivalente"
+      banner={{ source: ovenBanner, aspectRatio: 2752 / 1536, floorPosition: 1296 / 1536 }}
       visual="equivalent"
       coins={state.profile.coins}
       streak={state.profile.streak}

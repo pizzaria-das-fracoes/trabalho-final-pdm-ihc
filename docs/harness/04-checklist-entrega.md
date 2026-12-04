@@ -432,3 +432,39 @@ O nome de exibição é opcional e local; a auditoria de código não identifico
 - **PASSOU** — `npm.cmd run check` e `git diff --check`.
 - **PASSOU** — `npm.cmd test -- --silent __tests__/components/CompareScreen.test.tsx __tests__/components/screenAndStage.test.tsx` (2 suítes, 20 testes).
 - **PASSOU** — Playwright a 320 e 1280 px confirmou cantos superiores de 24 px no cabeçalho, cantos inferiores de 24 px no painel e junção reta sem espaço.
+
+## CHG-090 — Fundo, espaçamento e botão Empate no Duelo
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components/CompareScreen.test.tsx __tests__/components/screenAndStage.test.tsx __tests__/components/exitConfirmation.test.tsx` (3 suítes, 25 testes).
+- **PASSOU** — Chromium com Playwright em 320, 412 e 1280 px. Confirmados fundo marrom, 8 px entre a área do título e a faixa marrom, símbolo à esquerda e seleção de Empate com Conferir duelo.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-091 — Faixa ilustrada da Fornada Equivalente
+
+- **FALHOU** — primeira execução de `npm.cmd run check` encontrou `src/jj.md` fora das camadas permitidas.
+- **PASSOU** — `npm.cmd run check` após mover `jj.md` para a raiz.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components/EquivalentScreen.test.tsx __tests__/components/DecimalScreen.test.tsx __tests__/components/OperationsScreen.test.tsx __tests__/components/exitConfirmation.test.tsx __tests__/components/CompareScreen.test.tsx` (5 suítes, 52 testes).
+- **NÃO EXECUTADO** — inspeção visual em navegador ou dispositivo físico.
+
+## CHG-092 — Paleta e seleção de frações na Fornada Equivalente
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **FALHOU** — primeira execução das suítes listadas abaixo ainda esperava o texto da instrução anterior.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components/EquivalentScreen.test.tsx __tests__/components/DecimalScreen.test.tsx __tests__/components/OperationsScreen.test.tsx __tests__/components/exitConfirmation.test.tsx __tests__/components/CompareScreen.test.tsx` (5 suítes, 52 testes).
+- **PASSOU** — teste local com Playwright e Chrome em 320, 412 e 1280 px. Conferiu o posicionamento perto da base do forno, o título roxo sobre branco, as três opções na mesma linha e o avanço após selecionar e conferir a fração equivalente.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-093 — Fundo lilás e ação fixa na Fornada Equivalente
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components/EquivalentScreen.test.tsx __tests__/components/DecimalScreen.test.tsx __tests__/components/OperationsScreen.test.tsx` (3 suítes, 32 testes).
+- **PASSOU** — Playwright e Chrome em 320, 412 e 1280 px, com 500 px de altura. Confirmou o fundo `#9966CC` e a posição do botão antes e depois da rolagem do card.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-094 — Rodapé fixo integrado ao card
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components/EquivalentScreen.test.tsx __tests__/components/DecimalScreen.test.tsx __tests__/components/OperationsScreen.test.tsx` (3 suítes, 32 testes).
+- **PASSOU** — Playwright e Chrome em 320 × 500, 412 × 800 e 1280 × 1000 px. Confirmou a mesma largura, o encaixe entre o painel e o rodapé e a posição fixa do botão.
+- **NÃO EXECUTADO** — validação em dispositivo físico.

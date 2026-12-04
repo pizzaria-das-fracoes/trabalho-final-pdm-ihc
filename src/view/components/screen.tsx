@@ -56,6 +56,8 @@ type ScreenProps = PropsWithChildren<{
   onBack?: () => void;
   headerless?: boolean;
   fullWidthContent?: boolean;
+  woodBackdrop?: boolean;
+  magicBackdrop?: boolean;
   fullScreenPattern?: boolean;
   hideBalance?: boolean;
   matchExit?: MatchExit;
@@ -119,6 +121,8 @@ export const Screen = ({
   onBack,
   headerless = false,
   fullWidthContent = false,
+  woodBackdrop = false,
+  magicBackdrop = false,
   fullScreenPattern = false,
   hideBalance = false,
   match,
@@ -171,7 +175,7 @@ export const Screen = ({
   };
 
   return (
-    <View style={styles.root}>
+    <View style={[styles.root, woodBackdrop && styles.woodBackdrop, magicBackdrop && styles.magicBackdrop]}>
       {fullScreenPattern && <CanvasPattern id="fullScreenCheck" />}
       {match && title ? (
         <MatchHeader
@@ -250,8 +254,8 @@ export const Screen = ({
         </View>}
       </View>)}
 
-      <View style={[styles.canvasWrap, fullScreenPattern && styles.transparentBackground, headerless && { paddingTop: insets.top }]}>
-        {!fullScreenPattern && <CanvasPattern id="pizzeriaCheck" />}
+      <View style={[styles.canvasWrap, woodBackdrop && styles.woodBackdrop, fullScreenPattern && styles.transparentBackground, magicBackdrop && styles.magicBackdrop, headerless && { paddingTop: insets.top }]}>
+        {!fullScreenPattern && !magicBackdrop && <CanvasPattern id="pizzeriaCheck" />}
 
         <View
           style={[
@@ -407,6 +411,8 @@ const styles = StyleSheet.create({
   brandGold: {
     color: theme.color.goldInk
   },
+  woodBackdrop: { backgroundColor: theme.color.woodEdge },
+  magicBackdrop: { backgroundColor: theme.color.ovenBackdrop },
   transparentBackground: {
     backgroundColor: theme.color.transparent
   },

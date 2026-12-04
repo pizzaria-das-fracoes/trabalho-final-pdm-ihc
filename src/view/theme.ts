@@ -192,6 +192,7 @@ export const theme = {
     magicEdge: palette.indigo800,
     magicSoft: palette.indigo100,
     magicSurfaceTint: palette.indigo50,
+    ovenBackdrop: "#9966CC",
     magicBorderTint: palette.indigo200,
     magicBorderSoft: palette.indigo300,
     magicInk: palette.indigo900,

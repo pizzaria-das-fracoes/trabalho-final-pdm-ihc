@@ -104,7 +104,7 @@ describe("CompareScreen — renderização, jogabilidade e navegação", () => {
     expect(screen.getByText("Toque na bandeja campeã ou escolha Empate se forem iguais!")).toBeTruthy();
     expect(screen.getByText("Pizza A")).toBeTruthy();
     expect(screen.getByText("Pizza B")).toBeTruthy();
-    expect(screen.getByText("Empate (=)")).toBeTruthy();
+    expect(screen.getByText("Empate")).toBeTruthy();
     expect(screen.getByText("Pedido 1/4")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Escolher Pizza A" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Escolher Pizza B" })).toBeTruthy();
@@ -362,7 +362,7 @@ describe("CompareScreen — renderização, jogabilidade e navegação", () => {
     expect(progressUseCases.playSound).toHaveBeenCalledWith("success", true);
   });
 
-  it("renderiza layout compacto com pizza menor e 'Empate\n(=)'", async () => {
+  it("renderiza layout compacto com pizza menor e o botão Empate", async () => {
     const { rerender } = await render(<CompareScreen />);
 
     await waitFor(() => {
@@ -380,6 +380,6 @@ describe("CompareScreen — renderização, jogabilidade e navegação", () => {
       expect(screen.getByText("Quem tem mais pizza no prato?")).toBeTruthy();
     });
 
-    expect(screen.getByText("Empate\n(=)")).toBeTruthy();
+    expect(screen.getByText("Empate")).toBeTruthy();
   });
 });
