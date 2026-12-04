@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import Svg, { Circle, Line, Polygon, Rect, Text as SvgText } from "react-native-svg";
+import { GameSurface } from "@/view/components/screen";
 import { pizzaSvgColors, theme } from "@/view/theme";
 
 type NumberLineVisualProps = {
@@ -72,7 +73,7 @@ export const NumberLineVisual = ({
       : markerLabel ?? formatCommaNumber(targetValue, Math.min(3, decimals + 1));
 
   return (
-    <View style={styles.card}>
+    <GameSurface style={styles.card}>
       <View
         accessible
         accessibilityRole="image"
@@ -209,7 +210,7 @@ export const NumberLineVisual = ({
           </View>
         </View>
       )}
-    </View>
+    </GameSurface>
   );
 };
 

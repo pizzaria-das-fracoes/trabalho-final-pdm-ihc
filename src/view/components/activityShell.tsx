@@ -1,4 +1,5 @@
 import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { GameSurface } from "@/view/components/screen";
 import type { QuizChallenge } from "@/model/entities/game";
 import type { HatId, ToppingId } from "@/model/entities/progress";
 import { ActionButton } from "@/view/components/actionButton";
@@ -97,7 +98,7 @@ export const ActivityShell = ({
           onMap={onBackToMap}
         />
       ) : (
-        <View style={[styles.card, isCompact && styles.cardCompact]}>
+        <GameSurface style={[styles.card, isCompact && styles.cardCompact]}>
           <View style={styles.promptTexts}>
             <Text style={[styles.promptTitle, isCompact && styles.promptTitleCompact]}>
               {challenge.prompt}
@@ -149,7 +150,7 @@ export const ActivityShell = ({
               disabled={answer === null}
             />
           )}
-        </View>
+        </GameSurface>
       )}
     </Screen>
   );

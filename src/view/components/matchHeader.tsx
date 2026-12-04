@@ -13,56 +13,74 @@ export type MatchProgress = {
 type MatchHeaderProps = {
   title: string;
   coins?: number;
+  embedded?: boolean;
+  featuredTitle?: boolean;
   progress?: MatchProgress;
   onBack: () => void;
 };
 
-export const MatchHeader = ({ title, coins, progress, onBack }: MatchHeaderProps) => {
+export const MatchHeader = ({ title, coins, embedded = false, featuredTitle = false, progress, onBack }: MatchHeaderProps) => {
   const { top } = useSafeAreaInsets();
   const round = progress ? Math.min(progress.roundIndex + 1, progress.totalRounds) : 0;
   const percent = progress && progress.totalRounds > 0 ? round / progress.totalRounds * 100 : 0;
 
+  const progressBar = progress && (
+    <View style={styles.progress}>
+      <View style={styles.row}>
+        <Text style={styles.counter}>Pedido {round}/{progress.totalRounds}</Text>
+        {progress.streak >= 2 && <Text style={styles.combo}>Combo ×{progress.streak}</Text>}
+      </View>
+      <View
+        style={styles.track}
+        accessible
+        accessibilityRole="progressbar"
+        accessibilityLabel="Progresso da fase"
+        accessibilityValue={{ min: 0, max: progress.totalRounds, now: round }}
+      >
+        <View style={[styles.fill, { width: `${percent}%` }]} />
+      </View>
+    </View>
+  );
+
   return (
-    <View style={[styles.header, { paddingTop: Math.max(top, theme.space.xs) }]}>
-      <View style={styles.inner}>
-        <View style={styles.row}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Voltar para o Mapa"
-            onPress={onBack}
-            style={({ pressed }) => [styles.back, pressed && styles.backPressed]}
-          >
-            <Svg width={theme.space.xxl} height={theme.space.xxl} viewBox="0 0 24 24">
-              <Path d="M19 12H5m7-7-7 7 7 7" stroke={theme.color.hudText} fill="none" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />
-            </Svg>
-          </Pressable>
-          <Text accessibilityRole="header" style={styles.title}>{title}</Text>
-          {coins !== undefined && <CheeseBalance coins={coins} dark />}
-        </View>
-        {progress && (
-          <View style={styles.progress}>
-            <View style={styles.row}>
-              <Text style={styles.counter}>Pedido {round}/{progress.totalRounds}</Text>
-              {progress.streak >= 2 && <Text style={styles.combo}>Combo ×{progress.streak}</Text>}
-            </View>
-            <View
-              style={styles.track}
-              accessible
-              accessibilityRole="progressbar"
-              accessibilityLabel="Progresso da fase"
-              accessibilityValue={{ min: 0, max: progress.totalRounds, now: round }}
+    <View style={[styles.shell, embedded ? styles.embeddedShell : { paddingTop: Math.max(top - theme.space.xs, theme.space.none) }]}>
+      <View style={styles.header}>
+        <View style={styles.inner}>
+          <View style={styles.row}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Voltar para o Mapa"
+              onPress={onBack}
+              style={({ pressed }) => [styles.back, pressed && styles.backPressed]}
             >
-              <View style={[styles.fill, { width: `${percent}%` }]} />
-            </View>
+              <Svg width={theme.space.xxl} height={theme.space.xxl} viewBox="0 0 24 24">
+                <Path d="M19 12H5m7-7-7 7 7 7" stroke={theme.color.hudText} fill="none" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />
+              </Svg>
+            </Pressable>
+            {embedded ? <View style={styles.inlineProgress}>{progressBar}</View> : (
+              <>
+                <Text accessibilityRole="header" style={[styles.title, featuredTitle && styles.featuredTitle]}>{title}</Text>
+                {featuredTitle && coins === undefined && <View style={styles.titleSpacer} />}
+              </>
+            )}
+            {coins !== undefined && <CheeseBalance coins={coins} dark />}
           </View>
-        )}
+          {!embedded && progressBar}
+        </View>
       </View>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
+  shell: { backgroundColor: theme.color.hudBg },
+  embeddedShell: {
+    borderTopLeftRadius: theme.shape.xl,
+    borderTopRightRadius: theme.shape.xl,
+    overflow: "hidden"
+  },
   header: {
+    paddingTop: theme.space.xs,
     paddingHorizontal: theme.space.lg,
     paddingBottom: theme.space.sm,
     backgroundColor: theme.color.hudBg,
@@ -81,6 +99,19 @@ const styles = StyleSheet.create({
   },
   backPressed: { backgroundColor: theme.color.hudBorder },
   title: { ...theme.type.subtitle, flex: 1, minWidth: theme.space.none, color: theme.color.hudText },
+  featuredTitle: {
+    ...theme.type.screenTitle,
+    textAlign: "center",
+    color: theme.color.actionEdge,
+    backgroundColor: theme.color.accentWarmBg,
+    borderColor: theme.color.outlineVariant,
+    borderWidth: theme.space.hair,
+    borderRadius: theme.shape.full,
+    paddingVertical: theme.space.xs,
+    paddingHorizontal: theme.space.sm
+  },
+  titleSpacer: { width: theme.touchTarget },
+  inlineProgress: { flex: 1 },
   progress: { gap: theme.space.xs },
   counter: { ...theme.type.label, flex: 1, color: theme.color.hudText },
   combo: { ...theme.type.label, color: theme.color.hudGold },

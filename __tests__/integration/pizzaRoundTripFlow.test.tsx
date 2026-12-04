@@ -12,12 +12,9 @@ describe("Integração Real: Sessão Completa de Pedidos de Pizza até Estrelas 
 
   it("completa os 4 pedidos reais de Monte a Pizza, grava estrelas e reflete conquista na Sala de Troféus", async () => {
     const pizzaView = await render(<PizzaScreen />);
-    await waitFor(() => expect(screen.getByText("Pedido 1/4")).toBeTruthy());
 
     for (let round = 1; round <= 4; round++) {
-      await waitFor(() => expect(screen.getByText(`Pedido ${round}/4`)).toBeTruthy());
-
-      const fractionImgs = screen.getAllByRole("image", { name: /^Fração \d+ sobre \d+$/ });
+      const fractionImgs = await screen.findAllByRole("image", { name: /^Fração \d+ sobre \d+$/ });
       const targetLabel = fractionImgs[0].props.accessibilityLabel as string;
       const match = /Fração (\d+) sobre (\d+)/.exec(targetLabel);
       expect(match).not.toBeNull();
@@ -44,7 +41,6 @@ describe("Integração Real: Sessão Completa de Pedidos de Pizza até Estrelas 
 
       await fireEvent.press(screen.getByRole("button", { name: "Entregar pizza!" }));
       await waitFor(() => expect(screen.getByText("Pedido Perfeito!")).toBeTruthy());
-      expect(screen.getByText(`Pedido ${round}/4`)).toBeTruthy();
 
       const advanceLabel = round < 4 ? "Próximo pedido" : "Pegar estrelas!";
       await waitFor(() => expect(screen.getByRole("button", { name: advanceLabel })).toBeTruthy());

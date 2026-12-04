@@ -30,6 +30,74 @@ const sectorPath = (index: number, denominator: number, radius = 84): string => 
   return `M ${center} ${center} L ${startX} ${startY} A ${radius} ${radius} 0 ${largeArc} 1 ${endX} ${endY} Z`;
 };
 
+type PizzaSliceProps = {
+  index: number;
+  denominator: number;
+  selected: boolean;
+  topping: ToppingId;
+};
+
+export const PizzaSlice = ({ index, denominator, selected, topping }: PizzaSliceProps) => {
+  const center = 100;
+  const radius = 84;
+  const strokeWidth = 5;
+  const angleStep = (2 * Math.PI) / denominator;
+  const start = index * angleStep - Math.PI / 2;
+  const end = start + angleStep;
+  const middle = start + angleStep / 2;
+  const toppingDistance = denominator === 1 ? 0 : 56;
+  const toppingX = center + Math.cos(middle) * toppingDistance;
+  const toppingY = center + Math.sin(middle) * toppingDistance;
+  const toppingRadius = Math.min(13, 100 / denominator);
+  const quarterTurns = [-1, 0, 1, 2, 3].map(turn => (turn * Math.PI) / 2);
+  const arcAngles = [start, end, ...quarterTurns.filter(angle => angle >= start && angle <= end)];
+  const xs = [center, toppingX - toppingRadius, toppingX + toppingRadius];
+  const ys = [center, toppingY - toppingRadius, toppingY + toppingRadius];
+
+  for (const angle of arcAngles) {
+    xs.push(center + radius * Math.cos(angle));
+    ys.push(center + radius * Math.sin(angle));
+  }
+
+  const left = Math.min(...xs) - strokeWidth;
+  const top = Math.min(...ys) - strokeWidth;
+  const width = Math.max(...xs) + strokeWidth - left;
+  const height = Math.max(...ys) + strokeWidth - top;
+  const colors = pizzaToppingColors[topping];
+  const fill = selected ? (index % 2 ? colors.cheese : colors.sauce) : pizzaSvgColors.crustInner;
+  const stroke = pizzaSvgColors.strokeInk;
+
+  return (
+    <Svg
+      width={theme.touchTarget + theme.space.md}
+      height={theme.touchTarget + theme.space.xs}
+      viewBox={`${left} ${top} ${width} ${height}`}
+    >
+      {denominator === 1 ? (
+        <Circle cx={center} cy={center} r={radius} fill={fill} stroke={stroke} strokeWidth={strokeWidth} />
+      ) : (
+        <Path
+          d={sectorPath(index, denominator, radius)}
+          fill={fill}
+          stroke={stroke}
+          strokeWidth={strokeWidth}
+          strokeLinejoin="round"
+        />
+      )}
+      {selected && (
+        <Circle
+          cx={toppingX}
+          cy={toppingY}
+          r={toppingRadius}
+          fill={topping === "pepperoni" ? pizzaSvgColors.pepperoniRed : colors.sauce}
+          stroke={stroke}
+          strokeWidth={3}
+        />
+      )}
+    </Svg>
+  );
+};
+
 export const getSliceFromCoords = (localX: number, localY: number, size: number, safeDenominator: number): number | null => {
   if (!Number.isFinite(localX) || !Number.isFinite(localY) || !Number.isFinite(size) || size <= 0) {
     return null;

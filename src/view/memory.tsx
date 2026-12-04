@@ -4,7 +4,7 @@ import { ChipButton } from "@/view/components/chipButton";
 import { MemoryCardView } from "@/view/components/memoryCardView";
 import { MemoryDifficultyArtwork } from "@/view/components/minigameArtwork";
 import { FatinhoBubble } from "@/view/components/pizzaAvatar";
-import { Screen } from "@/view/components/screen";
+import { GameSurface, Screen } from "@/view/components/screen";
 import { VictoryCard } from "@/view/components/stageProgress";
 import { theme } from "@/view/theme";
 import { useBackGuardViewModel } from "@/viewmodel/useBackGuardViewModel";
@@ -99,7 +99,7 @@ const MemoryScreen = () => {
         </View>
       ) : (
         <View style={styles.page}>
-          <View style={styles.statsRow}>
+          <GameSurface style={styles.statsRow}>
             <View style={styles.statsInfo}>
               <Text style={styles.statsLevel}>{activeDiffMeta.title}</Text>
               <Text style={styles.statsText}>Pares: {state.matchedPairIds.length}/{totalPairs}</Text>
@@ -121,7 +121,7 @@ const MemoryScreen = () => {
                 style={styles.diffChip}
               />
             </View>
-          </View>
+          </GameSurface>
 
           {state.confirmResetTarget !== null && (
             <View style={styles.confirmBox}>

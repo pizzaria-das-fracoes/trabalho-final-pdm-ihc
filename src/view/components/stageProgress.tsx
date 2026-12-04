@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { Animated, StyleSheet, Text, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
+import { GameSurface } from "@/view/components/screen";
 import type { HatId } from "@/model/entities/progress";
 import { ActionButton } from "@/view/components/actionButton";
 import { ChipButton } from "@/view/components/chipButton";
@@ -26,7 +27,7 @@ export const StageHeader = ({
   const progress = Math.min(100, Math.round(((roundIndex + 1) / totalRounds) * 100));
 
   return (
-    <View style={styles.headerCard}>
+    <GameSurface style={styles.headerCard}>
       <View style={styles.headerRow}>
         <ChipButton
           label="← Mapa"
@@ -52,7 +53,7 @@ export const StageHeader = ({
 
         {streak >= 2 && <Text style={styles.streakText}>Combo ×{streak}</Text>}
       </View>
-    </View>
+    </GameSurface>
   );
 };
 
@@ -93,7 +94,7 @@ export const VictoryCard = ({
   }, [starScales, stars]);
 
   return (
-    <View style={styles.victoryCard}>
+    <GameSurface style={styles.victoryCard}>
       <PizzaAvatar size={116} hat={hat} mood="excited" animated />
 
       <View style={styles.victoryHeading}>
@@ -138,7 +139,7 @@ export const VictoryCard = ({
           <ActionButton label="Voltar ao Mapa" variant="success" onPress={onMap} />
         </View>
       </View>
-    </View>
+    </GameSurface>
   );
 };
 
