@@ -1,5 +1,5 @@
-import { useEffect, type PropsWithChildren, type ReactNode } from "react";
-import { BackHandler, Modal, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { useEffect, useId, type PropsWithChildren, type ReactNode } from "react";
+import { BackHandler, Modal, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions, type ViewProps } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Defs, Path, Pattern, Rect } from "react-native-svg";
 import type { ToppingId } from "@/model/entities/progress";
@@ -55,11 +55,14 @@ type ScreenProps = PropsWithChildren<{
   onOpenSettings?: () => void;
   onBack?: () => void;
   headerless?: boolean;
+  fullWidthContent?: boolean;
+  fullScreenPattern?: boolean;
   hideBalance?: boolean;
   matchExit?: MatchExit;
   match?: MatchExit & {
     progress?: MatchProgress;
     showBalance?: boolean;
+    featuredTitle?: boolean;
   };
   appExitConfirmation?: ExitConfirmation;
   coins: number;
@@ -68,6 +71,46 @@ type ScreenProps = PropsWithChildren<{
   onNavigate: (route: string) => void;
 }>;
 
+const CanvasPattern = ({ id }: { id: string }) => (
+  <Svg width="100%" height="100%" style={StyleSheet.absoluteFill} pointerEvents="none" aria-hidden={true}>
+    <Defs>
+      <Pattern id={id} width={40} height={40} patternUnits="userSpaceOnUse">
+        <Rect x={0} y={0} width={20} height={20} fill={theme.color.action} opacity={0.045} />
+        <Rect x={20} y={20} width={20} height={20} fill={theme.color.action} opacity={0.045} />
+      </Pattern>
+    </Defs>
+    <Rect x="0" y="0" width="100%" height="100%" fill={`url(#${id})`} />
+  </Svg>
+);
+
+export const GameSurface = ({ children, style, ...props }: ViewProps) => {
+  const patternId = `gameCheck-${useId().replace(/[^a-z0-9_-]/gi, "")}`;
+  const {
+    borderRadius,
+    borderTopLeftRadius,
+    borderTopRightRadius,
+    borderBottomLeftRadius,
+    borderBottomRightRadius
+  } = StyleSheet.flatten(style) ?? {};
+
+  return (
+    <View {...props} style={style}>
+      <View
+        pointerEvents="none"
+        accessible={false}
+        style={[
+          StyleSheet.absoluteFill,
+          styles.gamePatternClip,
+          { borderRadius, borderTopLeftRadius, borderTopRightRadius, borderBottomLeftRadius, borderBottomRightRadius }
+        ]}
+      >
+        <CanvasPattern id={patternId} />
+      </View>
+      {children}
+    </View>
+  );
+};
+
 export const Screen = ({
   children,
   customHeader,
@@ -75,6 +118,8 @@ export const Screen = ({
   onOpenSettings,
   onBack,
   headerless = false,
+  fullWidthContent = false,
+  fullScreenPattern = false,
   hideBalance = false,
   match,
   matchExit,
@@ -127,16 +172,19 @@ export const Screen = ({
 
   return (
     <View style={styles.root}>
+      {fullScreenPattern && <CanvasPattern id="fullScreenCheck" />}
       {match && title ? (
         <MatchHeader
           title={title}
           coins={match.showBalance ? coins : undefined}
           progress={match.progress}
+          featuredTitle={match.featuredTitle}
           onBack={handleMatchBack}
         />
       ) : customHeader ?? (!headerless && <View
         style={[
           styles.header,
+          fullScreenPattern && styles.transparentBackground,
           isShort && styles.headerCompact,
           onOpenSettings && styles.profileHeader,
           { paddingTop: Math.max(insets.top, theme.space.xs) }
@@ -202,21 +250,14 @@ export const Screen = ({
         </View>}
       </View>)}
 
-      <View style={[styles.canvasWrap, headerless && { paddingTop: insets.top }]}>
-        <Svg width="100%" height="100%" style={StyleSheet.absoluteFill} pointerEvents="none">
-          <Defs>
-            <Pattern id="pizzeriaCheck" width={40} height={40} patternUnits="userSpaceOnUse">
-              <Rect x={0} y={0} width={20} height={20} fill={theme.color.action} opacity={0.045} />
-              <Rect x={20} y={20} width={20} height={20} fill={theme.color.action} opacity={0.045} />
-            </Pattern>
-          </Defs>
-          <Rect x="0" y="0" width="100%" height="100%" fill="url(#pizzeriaCheck)" />
-        </Svg>
+      <View style={[styles.canvasWrap, fullScreenPattern && styles.transparentBackground, headerless && { paddingTop: insets.top }]}>
+        {!fullScreenPattern && <CanvasPattern id="pizzeriaCheck" />}
 
         <View
           style={[
             styles.contentArea,
             isShort && styles.contentAreaCompact,
+            fullWidthContent && styles.contentAreaFullWidth,
             {
               paddingBottom: navigation
                 ? isShort
@@ -226,7 +267,7 @@ export const Screen = ({
             }
           ]}
         >
-          <View style={[styles.mainInner, isShort && styles.mainInnerCompact]}>{children}</View>
+          <View style={[styles.mainInner, isShort && styles.mainInnerCompact, fullWidthContent && styles.mainInnerFullWidth]}>{children}</View>
         </View>
       </View>
 
@@ -366,6 +407,12 @@ const styles = StyleSheet.create({
   brandGold: {
     color: theme.color.goldInk
   },
+  transparentBackground: {
+    backgroundColor: theme.color.transparent
+  },
+  gamePatternClip: {
+    overflow: "hidden"
+  },
   canvasWrap: {
     flex: 1,
     position: "relative",
@@ -380,12 +427,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: theme.space.md,
     paddingTop: theme.space.sm
   },
+  contentAreaFullWidth: {
+    paddingHorizontal: theme.space.none,
+    paddingTop: theme.space.none
+  },
   mainInner: {
     flex: 1,
     width: "100%",
     maxWidth: 1080,
     alignSelf: "center",
     gap: theme.space.base
+  },
+  mainInnerFullWidth: {
+    maxWidth: "100%"
   },
   mainInnerCompact: {
     gap: theme.space.sm

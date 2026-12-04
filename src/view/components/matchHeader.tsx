@@ -13,11 +13,12 @@ export type MatchProgress = {
 type MatchHeaderProps = {
   title: string;
   coins?: number;
+  featuredTitle?: boolean;
   progress?: MatchProgress;
   onBack: () => void;
 };
 
-export const MatchHeader = ({ title, coins, progress, onBack }: MatchHeaderProps) => {
+export const MatchHeader = ({ title, coins, featuredTitle = false, progress, onBack }: MatchHeaderProps) => {
   const { top } = useSafeAreaInsets();
   const round = progress ? Math.min(progress.roundIndex + 1, progress.totalRounds) : 0;
   const percent = progress && progress.totalRounds > 0 ? round / progress.totalRounds * 100 : 0;
@@ -36,7 +37,8 @@ export const MatchHeader = ({ title, coins, progress, onBack }: MatchHeaderProps
               <Path d="M19 12H5m7-7-7 7 7 7" stroke={theme.color.hudText} fill="none" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />
             </Svg>
           </Pressable>
-          <Text accessibilityRole="header" style={styles.title}>{title}</Text>
+          <Text accessibilityRole="header" style={[styles.title, featuredTitle && styles.featuredTitle]}>{title}</Text>
+          {featuredTitle && coins === undefined && <View style={styles.titleSpacer} />}
           {coins !== undefined && <CheeseBalance coins={coins} dark />}
         </View>
         {progress && (
@@ -81,6 +83,18 @@ const styles = StyleSheet.create({
   },
   backPressed: { backgroundColor: theme.color.hudBorder },
   title: { ...theme.type.subtitle, flex: 1, minWidth: theme.space.none, color: theme.color.hudText },
+  featuredTitle: {
+    ...theme.type.screenTitle,
+    textAlign: "center",
+    color: theme.color.actionEdge,
+    backgroundColor: theme.color.accentWarmBg,
+    borderColor: theme.color.outlineVariant,
+    borderWidth: theme.space.hair,
+    borderRadius: theme.shape.full,
+    paddingVertical: theme.space.xs,
+    paddingHorizontal: theme.space.sm
+  },
+  titleSpacer: { width: theme.touchTarget },
   progress: { gap: theme.space.xs },
   counter: { ...theme.type.label, flex: 1, color: theme.color.hudText },
   combo: { ...theme.type.label, color: theme.color.hudGold },

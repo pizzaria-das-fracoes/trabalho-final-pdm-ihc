@@ -15,3 +15,6 @@ expo-env.d.ts
 
 # Referencia de leitura (nao versionar)
 trabalho-final-pdm-ih - sem node_modules/
+
+# Referencia local do cabecalho de Monte a Pizza
+/monte-a-pizza-cabecalho/

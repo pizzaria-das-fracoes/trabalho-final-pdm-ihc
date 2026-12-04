@@ -3,7 +3,7 @@ import { ActionButton } from "@/view/components/actionButton";
 import { Feedback } from "@/view/components/feedback";
 import { FractionDisplay } from "@/view/components/fractionDisplay";
 import { Pizza } from "@/view/components/pizza";
-import { Screen } from "@/view/components/screen";
+import { GameSurface, Screen } from "@/view/components/screen";
 import { VictoryCard } from "@/view/components/stageProgress";
 import { theme } from "@/view/theme";
 import { useBackGuardViewModel } from "@/viewmodel/useBackGuardViewModel";
@@ -50,7 +50,7 @@ const CompareScreen = () => {
           onMap={actions.handleBackToMap}
         />
       ) : (
-        <View style={[styles.card, isCompact && styles.cardCompact]}>
+        <GameSurface style={[styles.card, isCompact && styles.cardCompact]}>
           <View style={styles.heading}>
             <Text style={[styles.title, isCompact && styles.titleCompact]}>
               Quem tem mais pizza no prato?
@@ -165,7 +165,7 @@ const CompareScreen = () => {
               disabled={state.choice === null}
             />
           )}
-        </View>
+        </GameSurface>
       )}
     </Screen>
   );

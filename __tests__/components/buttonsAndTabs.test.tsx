@@ -95,7 +95,9 @@ describe("Componentes de Botões, Abas e Seleção de Fatias", () => {
 
     const checkbox = screen.getByRole("checkbox", { name: "Fatia 2 de 4" });
     expect(checkbox.props.accessibilityState).toMatchObject({ checked: false });
-    expect(screen.queryByText("✓")).toBeNull();
+    expect(screen.getByTestId("Path")).toBeTruthy();
+    expect(screen.queryByTestId("Circle")).toBeNull();
+    expect(screen.queryByText("Fatia 2")).toBeNull();
 
     await fireEvent.press(checkbox);
     expect(onPress).toHaveBeenCalledTimes(1);
@@ -104,6 +106,6 @@ describe("Componentes de Botões, Abas e Seleção de Fatias", () => {
     expect(
       screen.getByRole("checkbox", { name: "Fatia 2 de 4" }).props.accessibilityState
     ).toMatchObject({ checked: true });
-    expect(screen.getByText("✓")).toBeTruthy();
+    expect(screen.getByTestId("Circle")).toBeTruthy();
   });
 });

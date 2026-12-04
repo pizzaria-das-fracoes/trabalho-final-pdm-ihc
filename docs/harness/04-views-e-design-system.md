@@ -33,6 +33,7 @@ O Design System oficial do **FatiaMática** está em `docs/design-system/`. O ar
 - Consome `const [state, actions] = useXViewModel();`.
 - Considera os estados de tela (`loading`, `error`, conteúdo / feedback) e toque mínimo acessível (`>= 48dp` ou `44dp` conforme componente, `accessibilityLabel`, `accessibilityRole`).
 - Respeita área segura (`SafeAreaView` / `Screen`) e responsividade mobile (320dp+ e fontes ampliadas).
+- Use o quadriculado de `Screen` como fundo de jogo. Painéis, tabuleiros e resultados com fundo creme próprio usam `GameSurface`, de `@/view/components/screen`, para repetir a mesma estampa. Aplique a estampa às superfícies de fundo e preserve os tokens de estado dos controles e das peças.
 - Ao concluir uma alteração visual, liste quais tokens e componentes foram utilizados.
 
 ## Hierarquia textual e IHC (CHG-034)

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { AccessibilityInfo, Animated, Pressable, StyleSheet, Text, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
+import { GameSurface } from "@/view/components/screen";
 import type { HatId } from "@/model/entities/progress";
 import { PizzaAvatar } from "@/view/components/pizzaAvatar";
 import { pizzaSvgColors, theme } from "@/view/theme";
@@ -67,7 +68,7 @@ export const AdventureVictoryCard = ({
   }, [reducedMotion, starScales, stars]);
 
   return (
-    <View style={styles.card}>
+    <GameSurface style={styles.card}>
       <PizzaAvatar
         size={110}
         hat={hat}
@@ -145,7 +146,7 @@ export const AdventureVictoryCard = ({
           </Text>
         </Pressable>
       </View>
-    </View>
+    </GameSurface>
   );
 };
 

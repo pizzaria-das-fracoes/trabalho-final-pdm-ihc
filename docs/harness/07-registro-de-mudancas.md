@@ -776,3 +776,133 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 - **Design:** reutiliza `Screen`, `ActionButton`, `CheeseBalance` e os tokens do CHG-062. Cabeçalhos, regras, recompensas e destinos de saída preservados. BNCC não aplicável.
 - **Testes:** `__tests__/components/exitConfirmation.test.tsx` verifica a marcação do cabeçalho existente, o retorno pela marca e pelo botão do tabuleiro, o evento Android simulado e as respostas “Continuar” e “Sair” nas duas telas.
 - **Harness:** registro e checklist atualizados.
+
+### CHG-065 — Seleção visual de fatias em Monte a Pizza
+
+- **Data:** 03/12/2026
+- **View:** `src/view/pizza.tsx` passa o sabor equipado às opções e permite a quebra do texto ao lado de Limpar. O título “Monte a Pizza” e o progresso seguem no cabeçalho compartilhado.
+- **Componentes:** `src/view/components/pizza.tsx` reutiliza a geometria dos setores para desenhar uma fatia por posição. `src/view/components/sliceCheckbox.tsx` usa o desenho com os tokens do tema e preserva o rótulo, o estado acessível e o tamanho mínimo de toque.
+- **Testes:** `__tests__/components/buttonsAndTabs.test.tsx` verifica o desenho, o estado marcado e o acionamento.
+- **Rastreabilidade:** apresentação e acessibilidade da seleção existente, com mesmas regras e conteúdo BNCC.
+
+### CHG-066 — Tábua de madeira em Monte a Pizza
+
+- **Data:** 03/12/2026
+- **Asset:** `assets/pizza-peel.png` contém a imagem transparente fornecida.
+- **View:** `src/view/pizza.tsx` usa a imagem como fundo decorativo, centraliza o componente Pizza na área redonda e mantém o cabo na área disponível. A comanda e o botão de entrega permanecem, e a fração selecionada aparece junto aos controles.
+- **Componente:** `src/view/components/pizza.tsx` usa o token dourado `crustInner` nas miniaturas desmarcadas. Preserva o desenho da pizza principal.
+- **Rastreabilidade:** apresentação de Monte a Pizza, sem mudança das regras da atividade nem da BNCC.
+
+### CHG-067 — Remoção do resumo de seleção em Monte a Pizza
+
+- **Data:** 03/12/2026
+- **View:** `src/view/pizza.tsx` remove a instrução de deslizar, a contagem e a fração selecionada. A fração da comanda e a ação Limpar permanecem.
+- **Testes:** `__tests__/components-mocked/pizzaViewMocked.test.tsx` verifica a ausência do texto e confirma a seleção pelo estado acessível das miniaturas.
+- **Rastreabilidade:** ajuste de apresentação. BNCC não aplicável.
+
+### CHG-068 — Faixa da cozinha e comanda ilustrada em Monte a Pizza
+
+- **Data:** 03/12/2026
+- **Arquivos:** `src/view/pizza.tsx` e `assets/monte-a-pizza/faixa-cozinha.webp`.
+- **Escopo:** faixa fornecida abaixo do cabeçalho e papel da comanda reproduzido com os caminhos do SVG em `react-native-svg`. O papel usa os tokens `goldSoft`, `woodMid` e `woodLight`, e a fração vertical continua vinculada ao pedido por `FractionDisplay`. Artes decorativas sem interceptar toques.
+- **Rastreabilidade:** ajuste visual da comanda existente. BNCC não aplicável.
+
+### CHG-069 — Título em moldura e alturas de Monte a Pizza
+
+- **Data:** 03/12/2026
+- **View:** `src/view/pizza.tsx` retira o retrato do cliente e a saudação, preserva a instrução do pedido em texto centralizado e organiza tábua, miniaturas e entrega em sequência vertical com rolagem. Limpar ocupa a mesma linha das miniaturas quando disponível.
+- **Componentes:** `src/view/components/matchHeader.tsx` e `src/view/components/screen.tsx` oferecem título centralizado em moldura, ativado em Monte a Pizza. Tokens `screenTitle`, `accentWarmBg`, `actionEdge`, `outlineVariant`, `shape.full` e `touchTarget`.
+- **Testes:** `__tests__/components-mocked/pizzaViewMocked.test.tsx` verifica o título e a remoção da saudação.
+- **Rastreabilidade:** ajuste visual de Monte a Pizza. BNCC não aplicável.
+
+### CHG-070 — Comparação de Monte a Pizza com a referência visual
+
+- **Data:** 03/12/2026
+- **Escopo:** análise da implementação local em relação à imagem fornecida. A faixa de cozinha, a comanda e a pizza interativa já existem. A referência difere na hierarquia do cabeçalho, no enunciado, no acabamento da pizza, nas miniaturas e no botão.
+- **Rastreabilidade:** registro de análise visual. BNCC não aplicável.
+
+### CHG-071 — Faixa da cozinha no topo de Monte a Pizza
+
+- **Data:** 03/12/2026
+- **View:** `src/view/pizza.tsx` substitui o cabeçalho de partida pela faixa da cozinha com seta de voltar e título sobrepostos. O contador e a barra de progresso ficam ocultos. A tela usa `Screen` com `matchExit` para manter a confirmação de saída.
+- **Design System:** reutiliza `screenTitle`, `touchTarget`, `hudText`, `hudButton`, `hudBorder`, `actionEdge`, `accentWarmBg`, `outlineVariant` e tokens de forma e espaçamento.
+- **Testes:** os testes de View e integração verificam a ausência do progresso, a confirmação de saída e o fluxo completo de pedidos.
+- **Rastreabilidade:** ajuste de apresentação. BNCC não aplicável.
+
+### CHG-072 — Faixa responsiva de Monte a Pizza
+
+- **Data:** 03/12/2026
+- **View:** `src/view/pizza.tsx` remove o limite de largura da faixa e mantém a proporção original. A área de jogo conserva margens próprias e o título permanece centralizado sobre a faixa.
+- **Componente:** `src/view/components/screen.tsx` oferece a opção `fullWidthContent`, usada durante a partida para ocupar a largura disponível dentro da área segura.
+- **Rastreabilidade:** ajuste de apresentação. BNCC não aplicável.
+
+### CHG-073 — Cabeçalho responsivo completo em Monte a Pizza
+
+- **Data:** 03/12/2026
+- **View:** `src/view/pizza.tsx` dimensiona a moldura do título e a comanda de acordo com a largura da faixa. A seta permanece à esquerda e mantém o alvo de toque do tema. O limite da comanda é derivado de `theme.pizza.size`.
+- **Rastreabilidade:** ajuste de apresentação. BNCC não aplicável.
+
+### CHG-074 — Painel sobreposto e entrega fixa em Monte a Pizza
+
+- **Data:** 03/12/2026
+- **View:** `src/view/pizza.tsx` usa `surface`, `shape.lg` e `space.lg` para sobrepor o painel arredondado à faixa da cozinha. Duas ou três miniaturas ficam centralizadas, com Limpar na linha de baixo. A partir de quatro fatias, a disposição anterior é mantida.
+- **Interação:** `ActionButton` de entrega e avanço fica no rodapé fora da `FlatList` da partida. O conteúdo rola dentro da área disponível e cada pedido começa no topo.
+- **Rastreabilidade:** ajuste de apresentação. BNCC não aplicável.
+
+### CHG-075 — Fundo quadriculado no painel de Monte a Pizza
+
+- **Data:** 03/12/2026
+- **View:** `src/view/pizza.tsx` aplica a estampa ao painel sobreposto e deixa o quadriculado do canvas aparecer no rodapé. O recorte do fundo usa `shape.lg`.
+- **Componente:** `src/view/components/screen.tsx` compartilha o SVG quadriculado existente usando `CanvasPattern` e os tokens `canvas` e `action`.
+- **Rastreabilidade:** ajuste de apresentação. BNCC não aplicável.
+
+### CHG-076 — Ação Limpar acima das fatias
+
+- **Data:** 03/12/2026
+- **View:** `src/view/pizza.tsx` posiciona Limpar acima das miniaturas, alinhado à direita e sem adicionar espaçamento vertical ao contêiner. A ação aparece após seleção e usa `touchTarget`, `space.xs`, `shape.md` e `type.label`.
+- **Rastreabilidade:** ajuste de apresentação. BNCC não aplicável.
+
+### CHG-077 — Centralização das miniaturas de fatias
+
+- **Data:** 03/12/2026
+- **View:** `src/view/pizza.tsx` centraliza o conteúdo da lista quando há espaço e mantém a rolagem horizontal para listas mais largas. Até quatro fatias ficam abaixo da pizza inclusive em telas largas.
+- **Rastreabilidade:** ajuste de apresentação. BNCC não aplicável.
+
+### CHG-078 — Miniaturas ampliadas nos botões de fatia
+
+- **Data:** 03/12/2026
+- **Componentes:** `src/view/components/pizza.tsx` enquadra cada setor pelo limite da geometria, com espaço para o contorno e a cobertura. `src/view/components/sliceCheckbox.tsx` reduz o preenchimento interno e mantém as dimensões dos botões. Foram usados `touchTarget`, `space.md`, `space.xs` e `space.xxs`.
+- **Rastreabilidade:** ajuste de apresentação. BNCC não aplicável.
+
+### CHG-079 — Quadriculado padronizado nos fundos de jogo
+
+- **Data:** 03/12/2026
+- **Views:** os painéis de fundo de Monte a Pizza, Comparação, Quantidade, Reta Numérica, Memória, Monstro, Bancada Mágica e Duelo Relâmpago usam o mesmo quadriculado do canvas.
+- **Componentes:** `GameSurface` compartilha a estampa de `Screen` e aplica o recorte aos cantos do fundo. Foi adotado em `ActivityShell`, `ActivityVisual`, `ChefGameBoard`, `StageProgress`, `LessonStageVisual`, `AdventureVictoryCard` e nos cartões principais das representações em `src/view/components/visuals/`.
+- **Design System:** reutiliza o padrão que já usa `theme.color.action` sobre a base de cada superfície. O guia de Views registra o uso de `Screen` e `GameSurface` nos fundos de jogo.
+- **Rastreabilidade:** ajuste de apresentação. BNCC não aplicável.
+
+### CHG-080 — Quadriculado no fundo geral do Mapa
+
+- **Data:** 03/12/2026
+- **View:** `src/view/home.tsx` ativa o quadriculado como fundo da tela do Mapa. Os cartões das estações e o painel de boas-vindas conservam os estilos anteriores.
+- **Componente:** `src/view/components/screen.tsx` oferece `fullScreenPattern`, que aplica uma única estampa sob o cabeçalho e a área de conteúdo.
+- **Rastreabilidade:** ajuste de apresentação. BNCC não aplicável.
+
+### CHG-081 — Entrega isolada de Monte a Pizza
+
+- **Data:** 03/12/2026
+- **Escopo:** branch de revisão baseada em `main`. Inclui a faixa de cozinha, o painel quadriculado, a tábua, as miniaturas e os controles da atividade. O fluxo mantém a comanda dinâmica, a confirmação de saída e o avanço explícito.
+- **Rastreabilidade:** RF03 e UC01 existentes. Ajuste visual e de interação, sem ampliação de escopo BNCC.
+
+### CHG-082 — Inclusão do Mapa e dos fundos de jogo no PR
+
+- **Data:** 03/12/2026
+- **Escopo:** inclui no PR #35 a padronização do quadriculado das telas de jogo e o fundo geral do Mapa, conforme CHG-079 e CHG-080.
+- **Rastreabilidade:** ajuste de apresentação. BNCC não aplicável.
+
+### CHG-083 — Referência de cabeçalho mantida localmente
+
+- **Data:** 03/12/2026
+- **Escopo:** `.gitignore` exclui a pasta de referência `monte-a-pizza-cabecalho/` do versionamento. A tela continua usando os assets de runtime em `assets/`.
+- **Rastreabilidade:** organização de arquivos. BNCC não aplicável.

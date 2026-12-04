@@ -5,7 +5,7 @@
  *   visuais da PizzaScreen: comanda ilustrada, controles acessíveis e faixa rolável de fatias,
  *   feedback positivo, transição para VictoryCard e botão de próximo pedido.
  */
-import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
+import { fireEvent, render, screen } from "@testing-library/react-native";
 import { DEFAULT_PROFILE } from "@/model/entities/progress";
 import PizzaScreen from "@/view/pizza";
 import {
@@ -71,10 +71,19 @@ describe("PizzaScreen com ViewModel mockado", () => {
 
     await render(<PizzaScreen />);
 
-    expect(screen.getByText("Vamos preparar!")).toBeTruthy();
+    expect(screen.getByRole("header", { name: "Monte a Pizza" })).toBeTruthy();
+    expect(screen.queryByRole("progressbar")).toBeNull();
+    expect(screen.queryByText("Pedido 1/4")).toBeNull();
+
+    await fireEvent.press(screen.getByRole("button", { name: "Voltar para o Mapa" }));
+    expect(screen.getByText("Sair da partida?")).toBeTruthy();
+    expect(actions.handleBackToMap).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByRole("button", { name: "Continuar" }));
+    expect(screen.queryByText("Vamos preparar!")).toBeNull();
     expect(screen.queryByText(/Comanda #/)).toBeNull();
     expect(screen.getByText("Pedido de Leo: quero 3 quartos da pizza!")).toBeTruthy();
-    expect(screen.getByText("2 de 4 fatias selecionadas")).toBeTruthy();
+    expect(screen.getByRole("checkbox", { name: "Fatia 1 de 4", checked: true })).toBeTruthy();
+    expect(screen.queryByText("2 de 4 fatias selecionadas")).toBeNull();
     expect(screen.getByText("Aviso de teste")).toBeTruthy();
 
     await fireEvent.press(screen.getByRole("button", { name: "Entregar pizza!" }));
@@ -86,20 +95,19 @@ describe("PizzaScreen com ViewModel mockado", () => {
     mockedPizzaVm.mockReturnValue(makePizzaMock({ selected: [0, 1] }, actions));
     await render(<PizzaScreen />);
 
-    await waitFor(() => expect(screen.getByText("2 de 4 fatias selecionadas")).toBeTruthy());
     expect(screen.getByRole("button", { name: "Limpar fatias selecionadas" })).toBeTruthy();
 
     await fireEvent.press(screen.getByRole("button", { name: "Limpar fatias selecionadas" }));
     expect(actions.handleSetSelectedCount).toHaveBeenCalledWith(0);
   });
 
-  it("informa que a lista de fatias pode ser deslizada e não mostra controles de corte", async () => {
+  it("exibe as fatias sem instrução textual nem controles de corte", async () => {
     mockedPizzaVm.mockReturnValue(makePizzaMock());
 
     await render(<PizzaScreen />);
 
     expect(screen.getByRole("checkbox", { name: "Fatia 1 de 4" })).toBeTruthy();
-    expect(screen.getByText("Deslize para o lado e toque nas fatias para selecionar.")).toBeTruthy();
+    expect(screen.queryByText("Deslize para o lado e toque nas fatias para selecionar.")).toBeNull();
     expect(screen.queryByRole("button", { name: "Aumentar cortes" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Diminuir cortes" })).toBeNull();
     expect(screen.queryByRole("button", { name: /Pizza cortada em 4 fatias/ })).toBeNull();

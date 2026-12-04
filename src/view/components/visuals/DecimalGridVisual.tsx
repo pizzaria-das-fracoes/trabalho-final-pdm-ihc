@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
 import Svg, { Line, Rect } from "react-native-svg";
+import { GameSurface } from "@/view/components/screen";
 import type { ToppingId } from "@/model/entities/progress";
 import { Pizza } from "@/view/components/pizza";
 import { pizzaSvgColors, theme } from "@/view/theme";
@@ -122,7 +123,7 @@ export const DecimalGridVisual = ({
   );
 
   return (
-    <View style={styles.card}>
+    <GameSurface style={styles.card}>
       <View style={styles.contentRow}>
         {wholeUnits > 0 && (
           <View style={styles.wholesCluster}>
@@ -168,7 +169,7 @@ export const DecimalGridVisual = ({
           </Text>
         </View>
       )}
-    </View>
+    </GameSurface>
   );
 };
 
