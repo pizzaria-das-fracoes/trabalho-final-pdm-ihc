@@ -1,4 +1,6 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet } from "react-native";
+import type { ToppingId } from "@/model/entities/progress";
+import { PizzaSlice } from "@/view/components/pizza";
 import { theme } from "@/view/theme";
 
 type SliceCheckboxProps = {
@@ -7,6 +9,7 @@ type SliceCheckboxProps = {
   checked: boolean;
   onPress: () => void;
   disabled?: boolean;
+  topping?: ToppingId;
 };
 
 export const SliceCheckbox = ({
@@ -14,7 +17,8 @@ export const SliceCheckbox = ({
   denominator,
   checked,
   onPress,
-  disabled = false
+  disabled = false,
+  topping = "pepperoni"
 }: SliceCheckboxProps) => (
   <Pressable
     onPress={onPress}
@@ -22,6 +26,7 @@ export const SliceCheckbox = ({
     accessibilityRole="checkbox"
     accessibilityLabel={`Fatia ${index + 1} de ${denominator}`}
     accessibilityState={{ checked, disabled }}
+    aria-checked={checked}
     style={({ pressed }) => [
       styles.button,
       checked ? styles.buttonChecked : styles.buttonDefault,
@@ -29,33 +34,19 @@ export const SliceCheckbox = ({
       pressed && styles.buttonPressed
     ]}
   >
-    <View style={[styles.box, checked ? styles.boxChecked : styles.boxDefault]}>
-      {checked && (
-        <Text style={styles.checkmark} selectable={false}>
-          ✓
-        </Text>
-      )}
-    </View>
-    <Text
-      selectable={false}
-      style={[styles.label, checked ? styles.labelChecked : styles.labelDefault]}
-    >
-      Fatia {index + 1}
-    </Text>
+    <PizzaSlice index={index} denominator={denominator} selected={checked} topping={topping} />
   </Pressable>
 );
 
 const styles = StyleSheet.create({
   button: {
     minHeight: theme.touchTarget,
-    paddingHorizontal: theme.space.lgPlus,
-    paddingVertical: theme.space.md,
-    borderRadius: 14,
-    borderWidth: 2,
-    borderBottomWidth: 4,
-    flexDirection: "row",
+    minWidth: theme.touchTarget,
+    padding: theme.space.xxs,
+    borderRadius: theme.shape.md,
+    borderWidth: theme.space.hair,
     alignItems: "center",
-    gap: theme.space.md
+    justifyContent: "center"
   },
   buttonDefault: {
     backgroundColor: theme.color.surface,
@@ -63,9 +54,7 @@ const styles = StyleSheet.create({
   },
   buttonChecked: {
     backgroundColor: theme.color.accentSoft,
-    borderColor: theme.color.action,
-    borderBottomWidth: 2,
-    transform: [{ translateY: 2 }]
+    borderColor: theme.color.action
   },
   buttonPressed: {
     opacity: 0.92
@@ -73,34 +62,5 @@ const styles = StyleSheet.create({
   buttonDisabled: {
     backgroundColor: theme.color.disabledBg,
     borderColor: theme.color.outlineVariant
-  },
-  box: {
-    width: 20,
-    height: 20,
-    borderRadius: 6,
-    alignItems: "center",
-    justifyContent: "center"
-  },
-  boxDefault: {
-    borderWidth: 2,
-    borderColor: theme.color.outline
-  },
-  boxChecked: {
-    backgroundColor: theme.color.action
-  },
-  checkmark: {
-    color: theme.color.onAction,
-    fontFamily: theme.font.bodyExtraBold,
-    fontSize: 12
-  },
-  label: {
-    fontFamily: theme.font.bodyBold,
-    fontSize: 14
-  },
-  labelDefault: {
-    color: theme.color.onSurface
-  },
-  labelChecked: {
-    color: theme.color.onAccentSoft
   }
 });

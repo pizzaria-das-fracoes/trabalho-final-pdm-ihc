@@ -282,3 +282,107 @@ O nome de exibição é opcional e local; a auditoria de código não identifico
 - **PASSOU** — `npm.cmd test -- --silent __tests__/components/exitConfirmation.test.tsx` (5 testes). Inclui as duas opções de saída e o retorno do Android simulado nos dois jogos.
 - **NÃO EXECUTADO** — gesto físico do Android e TalkBack nesta etapa.
 - **PASSOU** — `npm.cmd test -- --silent` (94 suítes, 412 testes).
+
+## CHG-065 — Seleção visual de fatias em Monte a Pizza
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components/buttonsAndTabs.test.tsx __tests__/components-mocked/pizzaViewMocked.test.tsx __tests__/integration/pizzaRoundTripFlow.test.tsx` (3 suítes, 10 testes).
+- **PASSOU** — `$env:EXPO_OFFLINE='1'` e `npm.cmd run dev`, com verificação em Chromium headless via Playwright a 320 × 650 px. Título, barra de progresso, ordem dos desenhos, estado de seleção e largura da página conferidos.
+- **NÃO EXECUTADO** — validação em dispositivo físico e TalkBack.
+
+## CHG-066 — Tábua de madeira em Monte a Pizza
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components/buttonsAndTabs.test.tsx __tests__/components-mocked/pizzaViewMocked.test.tsx __tests__/integration/pizzaRoundTripFlow.test.tsx` (3 suítes, 10 testes).
+- **PASSOU** — `$env:EXPO_OFFLINE='1'` e `npm.cmd run dev`, com Chromium headless via Playwright em 320 × 650 px. Imagem carregada, tábua e cabo dentro da largura, todas as opções acionáveis, seleção sincronizada por toque na pizza e nas miniaturas, botão de entrega localizado.
+- **NÃO EXECUTADO** — validação em dispositivo físico e TalkBack.
+
+## CHG-067 — Remoção do resumo de seleção em Monte a Pizza
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components-mocked/pizzaViewMocked.test.tsx __tests__/integration/pizzaRoundTripFlow.test.tsx` (6 testes).
+- **NÃO EXECUTADO** — conferência em dispositivo físico.
+
+## CHG-068 — Faixa da cozinha e comanda ilustrada em Monte a Pizza
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components-mocked/pizzaViewMocked.test.tsx __tests__/integration/pizzaRoundTripFlow.test.tsx` (2 suítes, 6 testes).
+- **PASSOU** — `$env:EXPO_OFFLINE='1'` e `npm.cmd run dev`, com Chromium headless via Playwright a 320 × 650 px. A faixa carregou na proporção 3:1, a entrega coube na tela e o avanço atualizou número, fração e barra de progresso.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-069 — Título em moldura e alturas de Monte a Pizza
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components-mocked/pizzaViewMocked.test.tsx __tests__/integration/pizzaRoundTripFlow.test.tsx __tests__/components/screenAndStage.test.tsx` (3 suítes, 11 testes).
+- **PASSOU** — `$env:EXPO_OFFLINE='1'` e `npm.cmd run dev`, com Chromium headless via Playwright em 320 × 568 e 412 × 800 px. Confirmados título centralizado com moldura, ausência do retrato, separação entre tábua, fatias e botão após seleção, acesso à última fatia e avanço do pedido.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-070 — Comparação de Monte a Pizza com a referência visual
+
+- **FALHOU** — `npm run check` no PowerShell devido à política de execução de `npm.ps1`.
+- **PASSOU** — `npm.cmd run check` (arquitetura, ScrollView e TypeScript).
+- **NÃO EXECUTADO** — comparação com nova captura renderizada e validação em dispositivo físico.
+
+## CHG-071 — Faixa da cozinha no topo de Monte a Pizza
+
+- **PASSOU** — `npm.cmd run check` (arquitetura, ScrollView e TypeScript) e `git diff --check`.
+- **FALHOU** — primeira execução do teste de integração ainda esperava o contador removido.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components-mocked/pizzaViewMocked.test.tsx __tests__/integration/pizzaRoundTripFlow.test.tsx __tests__/components/exitConfirmation.test.tsx` (3 suítes, 11 testes).
+- **NÃO EXECUTADO** — conferência visual renderizada ou em dispositivo físico.
+
+## CHG-072 — Faixa responsiva de Monte a Pizza
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components-mocked/pizzaViewMocked.test.tsx __tests__/integration/pizzaRoundTripFlow.test.tsx __tests__/components/screenAndStage.test.tsx` (3 suítes, 11 testes).
+- **PASSOU** — `npm.cmd run dev` em modo offline e script Playwright com o Chromium local. A faixa começa em x=0, ocupa 320, 412 e 1280 px, conserva 3:1 e contém a seta e o título. A seta abriu a confirmação de saída.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-073 — Cabeçalho responsivo completo em Monte a Pizza
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components-mocked/pizzaViewMocked.test.tsx __tests__/integration/pizzaRoundTripFlow.test.tsx` (2 suítes, 6 testes).
+- **PASSOU** — Playwright com Chromium local, em 320, 412 e 1280 px. Faixa de ponta a ponta, título e comanda centralizados e redimensionados, seta sobre a faixa e confirmação de saída funcional.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-074 — Painel sobreposto e entrega fixa em Monte a Pizza
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components-mocked/pizzaViewMocked.test.tsx __tests__/integration/pizzaRoundTripFlow.test.tsx __tests__/components/exitConfirmation.test.tsx` (3 suítes, 11 testes).
+- **PASSOU** — Playwright com Chromium local em 320 × 568, 412 × 800 e 1280 × 800 px. Confirmados cantos arredondados e sobreposição do painel, centralização com duas ou três fatias e posição estável do botão com seleção e feedback, inclusive em pedidos com quatro ou mais fatias.
+- **PASSOU** — Playwright em 320 × 480 px. O conteúdo rolou até o feedback sem alterar a posição do botão.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-075 — Fundo quadriculado no painel de Monte a Pizza
+
+- **FALHOU** — a primeira tentativa no navegador encaminhou um atributo inválido ao SVG. Uma tentativa intermediária com valor textual falhou no TypeScript. Corrigido com `aria-hidden` booleano.
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components-mocked/pizzaViewMocked.test.tsx __tests__/components/screenAndStage.test.tsx` (2 suítes, 10 testes).
+- **PASSOU** — Playwright com Chromium local a 412 × 800 px. Confirmados aplicação da estampa na largura do painel, recorte arredondado e botão de entrega acionável.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-076 — Ação Limpar acima das fatias
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components-mocked/pizzaViewMocked.test.tsx __tests__/integration/pizzaRoundTripFlow.test.tsx` (2 suítes, 6 testes).
+- **PASSOU** — Playwright com Chromium local em 320, 412 e 1280 px. Limpar fica acima das miniaturas com 2 px de separação e alvo de toque de pelo menos 48 × 48 px. A posição horizontal das miniaturas e a altura do botão de entrega permanecem estáveis. Limpar desmarca a seleção.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-077 — Centralização das miniaturas de fatias
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components-mocked/pizzaViewMocked.test.tsx __tests__/integration/pizzaRoundTripFlow.test.tsx` (2 suítes, 6 testes).
+- **PASSOU** — Playwright com quatro fatias centralizadas em 520 e 1280 px. Em 320 px, a primeira e a última de oito fatias estavam acessíveis pela lista horizontal.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-078 — Miniaturas ampliadas nos botões de fatia
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components-mocked/pizzaViewMocked.test.tsx __tests__/components/pizzaAndCutControl.test.tsx __tests__/integration/pizzaRoundTripFlow.test.tsx` (3 suítes, 10 testes).
+- **PASSOU** — Playwright com Chromium local em 412 × 800 px, para sessões de quatro e oito fatias. O contorno e a cobertura selecionada couberam no enquadramento SVG. Os botões mantiveram 62 × 58 px.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-081 — Entrega isolada de Monte a Pizza
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check` na cópia isolada do PR.
+- **PASSOU** — `npm.cmd test -- --silent` na cópia isolada do PR (94 suítes, 412 testes).
+- **NÃO EXECUTADO** — teste em dispositivo físico e revisão por outro integrante.
