@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
 import Svg, { Circle, G, Line, Path, Polygon, Rect, Text as SvgText } from "react-native-svg";
+import { GameSurface } from "@/view/components/screen";
 import { pizzaSvgColors, theme } from "@/view/theme";
 
 type GeometryLinesProps = {
@@ -41,7 +42,7 @@ export const GeometryAndMeasureVisual = (props: GeometryAndMeasureVisualProps) =
   switch (props.kind) {
     case "geometry-lines":
       return (
-        <View style={styles.card}>
+        <GameSurface style={styles.card}>
           <View
             accessible
             accessibilityRole="image"
@@ -113,12 +114,12 @@ export const GeometryAndMeasureVisual = (props: GeometryAndMeasureVisualProps) =
             )}
             </Svg>
           </View>
-        </View>
+        </GameSurface>
       );
 
     case "solid-3d":
       return (
-        <View style={styles.card}>
+        <GameSurface style={styles.card}>
           <View
             accessible
             accessibilityRole="image"
@@ -149,7 +150,7 @@ export const GeometryAndMeasureVisual = (props: GeometryAndMeasureVisualProps) =
             )}
             </Svg>
           </View>
-        </View>
+        </GameSurface>
       );
 
     case "shapes-scale": {
@@ -236,7 +237,7 @@ export const GeometryAndMeasureVisual = (props: GeometryAndMeasureVisualProps) =
       const largeArc = props.angleDeg > 180 ? 1 : 0;
 
       return (
-        <View style={styles.card}>
+        <GameSurface style={styles.card}>
           <View
             accessible
             accessibilityRole="image"
@@ -291,14 +292,14 @@ export const GeometryAndMeasureVisual = (props: GeometryAndMeasureVisualProps) =
           <View style={styles.badgePill}>
             <Text style={styles.badgePillText}>Abertura desconhecida (?°)</Text>
           </View>
-        </View>
+        </GameSurface>
       );
     }
 
     case "floorplan": {
       const maxW = Math.max(1, ...props.rooms.map((r) => r.widthM));
       return (
-        <View style={styles.card}>
+        <GameSurface style={styles.card}>
           <View style={styles.floorRow}>
             {props.rooms.map((room, idx) => {
               const boxW = Math.round(92 + (room.widthM / maxW) * 44);
@@ -319,7 +320,7 @@ export const GeometryAndMeasureVisual = (props: GeometryAndMeasureVisualProps) =
               );
             })}
           </View>
-        </View>
+        </GameSurface>
       );
     }
   }

@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
 import Svg, { Circle, Ellipse, G, Line, Path, Rect, Text as SvgText } from "react-native-svg";
+import { GameSurface } from "@/view/components/screen";
 import { pizzaSvgColors, theme } from "@/view/theme";
 
 type PizzaClockVisualProps = {
@@ -24,7 +25,7 @@ export const PizzaClockVisual = ({
   const minRad = (minAngle * Math.PI) / 180;
 
   if (!hasClockHands && romanLabel) return (
-    <View style={styles.card} accessible accessibilityRole="image" accessibilityLabel={`${badgeText}: ${romanLabel}`}>
+    <GameSurface style={styles.card} accessible accessibilityRole="image" accessibilityLabel={`${badgeText}: ${romanLabel}`}>
       <Svg width="100%" height={180} viewBox="0 0 280 180">
         <Path d="M25 65 L173 24 L254 77 L105 121 Z" fill={theme.color.goldSoft} stroke={pizzaSvgColors.strokeInk} strokeWidth={3} strokeLinejoin="round" />
         <Path d="M25 65 V93 L105 151 V121 Z" fill={theme.color.woodLight} stroke={pizzaSvgColors.strokeInk} strokeWidth={3} />
@@ -34,10 +35,10 @@ export const PizzaClockVisual = ({
         <SvgText x={140} y={68} fontSize={10} textAnchor="middle" fill={theme.color.onSurface}>PEDIDO</SvgText>
         <SvgText x={140} y={91} fontSize={23} fontWeight="bold" textAnchor="middle" fill={theme.color.action}>{romanLabel}</SvgText>
       </Svg>
-    </View>
+    </GameSurface>
   );
   return (
-    <View style={styles.card}>
+    <GameSurface style={styles.card}>
       <View
         accessible
         accessibilityRole="image"
@@ -189,7 +190,7 @@ export const PizzaClockVisual = ({
       <View style={styles.badgePill}>
         <Text style={styles.badgePillText}>{badgeText}</Text>
       </View>
-    </View>
+    </GameSurface>
   );
 };
 

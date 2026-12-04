@@ -5,7 +5,7 @@ import { Feedback } from "@/view/components/feedback";
 import { FractionDisplay } from "@/view/components/fractionDisplay";
 import { MonsterSprite } from "@/view/components/monsterSprite";
 import { Pizza } from "@/view/components/pizza";
-import { Screen } from "@/view/components/screen";
+import { GameSurface, Screen } from "@/view/components/screen";
 import { PizzaCutControl } from "@/view/components/pizzaCutControl";
 import { VictoryCard } from "@/view/components/stageProgress";
 import { theme } from "@/view/theme";
@@ -52,7 +52,7 @@ const MonsterScreen = () => {
           onMap={actions.handleBackToMap}
         />
       ) : (
-        <View style={styles.card}>
+        <GameSurface style={styles.card}>
           <View style={styles.monsterBanner}>
             <MonsterSprite
               size={isWide ? 116 : isNarrow ? 92 : 104}
@@ -79,7 +79,7 @@ const MonsterScreen = () => {
           </View>
 
           <View style={[styles.pizzasRow, twoPizzas && styles.pizzasRowDouble]}>
-            <View style={styles.pizzaCard}>
+            <GameSurface style={styles.pizzaCard}>
               <Pizza
                 denominator={state.denominator}
                 selected={state.selectedPizza1}
@@ -104,10 +104,10 @@ const MonsterScreen = () => {
               <Text style={styles.pizzaCardLabel}>
                 Pizza 1: {state.selectedPizza1.length}/{state.denominator}
               </Text>
-            </View>
+            </GameSurface>
 
             {twoPizzas && (
-              <View style={styles.pizzaCard}>
+              <GameSurface style={styles.pizzaCard}>
                 <Pizza
                   denominator={state.denominator}
                   selected={state.selectedPizza2}
@@ -120,7 +120,7 @@ const MonsterScreen = () => {
                 <Text style={styles.pizzaCardLabel}>
                   Pizza 2: {state.selectedPizza2.length}/{state.denominator}
                 </Text>
-              </View>
+              </GameSurface>
             )}
           </View>
 
@@ -170,7 +170,7 @@ const MonsterScreen = () => {
               onPress={actions.handleFeedMonster}
             />
           )}
-        </View>
+        </GameSurface>
       )}
     </Screen>
   );

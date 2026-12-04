@@ -3,7 +3,7 @@ import Svg, { Path } from "react-native-svg";
 import { ActionButton } from "@/view/components/actionButton";
 import { Feedback } from "@/view/components/feedback";
 import { FractionDisplay } from "@/view/components/fractionDisplay";
-import { Screen } from "@/view/components/screen";
+import { GameSurface, Screen } from "@/view/components/screen";
 import { StageHeader, VictoryCard } from "@/view/components/stageProgress";
 import { theme } from "@/view/theme";
 import { useNumberLineViewModel } from "@/viewmodel/useNumberLineViewModel";
@@ -43,7 +43,7 @@ const NumberLineScreen = () => {
           onMap={actions.handleBackToMap}
         />
       ) : (
-        <View style={[styles.card, isCompact && styles.cardCompact]}>
+        <GameSurface style={[styles.card, isCompact && styles.cardCompact]}>
           <View style={[styles.missionBanner, isCompact && styles.missionBannerCompact]}>
             <View style={styles.missionTexts}>
               <Text style={styles.missionKicker}>Missão de Entrega</Text>
@@ -63,7 +63,7 @@ const NumberLineScreen = () => {
             </View>
           </View>
 
-          <View style={styles.trackBox}>
+          <GameSurface style={styles.trackBox}>
             <View style={styles.trackRow}>
               {state.ticks.map((tick) => {
                 const isWhole = tick % state.challenge.stepDenominator === 0;
@@ -113,7 +113,7 @@ const NumberLineScreen = () => {
                 );
               })}
             </View>
-          </View>
+          </GameSurface>
 
           {state.feedback && (
             <Feedback
@@ -140,7 +140,7 @@ const NumberLineScreen = () => {
               disabled={state.selectedTick === null}
             />
           )}
-        </View>
+        </GameSurface>
       )}
     </Screen>
   );

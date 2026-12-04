@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
 import Svg, { Circle, G, Line, Path, Rect, Text as SvgText } from "react-native-svg";
+import { GameSurface } from "@/view/components/screen";
 import { pizzaSvgColors, theme } from "@/view/theme";
 
 type BalanceScaleVisualProps = {
@@ -17,7 +18,7 @@ export const BalanceScaleVisual = ({
 }: BalanceScaleVisualProps) => {
   if (mode === "share") {
     return (
-      <View style={styles.card}>
+      <GameSurface style={styles.card}>
         <View style={styles.shareWrap}>
           <View style={styles.shareHeader}>
             <Text style={styles.shareTotal}>{rightValue}</Text>
@@ -40,12 +41,12 @@ export const BalanceScaleVisual = ({
         <View style={styles.badgePill}>
           <Text style={styles.badgePillText}>{unknownLabel}</Text>
         </View>
-      </View>
+      </GameSurface>
     );
   }
 
   return (
-    <View style={styles.card}>
+    <GameSurface style={styles.card}>
       <View
         accessible
         accessibilityRole="image"
@@ -180,7 +181,7 @@ export const BalanceScaleVisual = ({
       <View style={styles.badgePill}>
         <Text style={styles.badgePillText}>{unknownLabel}</Text>
       </View>
-    </View>
+    </GameSurface>
   );
 };
 

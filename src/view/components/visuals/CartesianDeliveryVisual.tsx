@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import Svg, { Circle, Path, Rect } from "react-native-svg";
+import { GameSurface } from "@/view/components/screen";
 import { pizzaSvgColors, theme } from "@/view/theme";
 
 type CartesianDeliveryVisualProps = {
@@ -24,7 +25,7 @@ export const CartesianDeliveryVisual = ({
   const cellSize = isCompact ? (coords.length >= 6 ? 34 : 38) : 44;
 
   return (
-    <View style={styles.card}>
+    <GameSurface style={styles.card}>
       <View style={styles.mapHeader}>
         <Svg width={20} height={20} viewBox="0 0 24 24">
           <Path
@@ -111,7 +112,7 @@ export const CartesianDeliveryVisual = ({
           {selectedAnswer ? `Selecionado: (${selectedAnswer})` : "Toque no cruzamento (x, y)"}
         </Text>
       )}
-    </View>
+    </GameSurface>
   );
 };
 

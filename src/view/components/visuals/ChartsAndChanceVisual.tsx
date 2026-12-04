@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
 import Svg, { Circle, G, Line, Path, Polygon } from "react-native-svg";
+import { GameSurface } from "@/view/components/screen";
 import { pizzaSvgColors, theme, unitThemeColors } from "@/view/theme";
 
 type BarChartProps = {
@@ -46,7 +47,7 @@ export const ChartsAndChanceVisual = (props: ChartsAndChanceVisualProps) => {
     case "bar-chart": {
       const maxVal = Math.max(1, ...props.bars.map((b) => b.value));
       return (
-        <View style={styles.card}>
+        <GameSurface style={styles.card}>
           <Text style={styles.chartTitle}>{props.title}</Text>
           <View style={styles.barsFrame}>
             <View style={styles.barsRow}>
@@ -68,14 +69,14 @@ export const ChartsAndChanceVisual = (props: ChartsAndChanceVisualProps) => {
               ))}
             </View>
           </View>
-        </View>
+        </GameSurface>
       );
     }
 
     case "pictogram": {
       const iconsToShow = Math.min(8, Math.max(1, props.count));
       return (
-        <View style={styles.card}>
+        <GameSurface style={styles.card}>
           <Text style={styles.chartTitle}>{props.title}</Text>
           <View style={styles.pictoRow}>
             {Array.from({ length: iconsToShow }, (_, idx) => (
@@ -107,7 +108,7 @@ export const ChartsAndChanceVisual = (props: ChartsAndChanceVisualProps) => {
               {props.badgeText} ({props.count} {props.itemLabel} × {props.valuePerIcon})
             </Text>
           </View>
-        </View>
+        </GameSurface>
       );
     }
 
@@ -119,7 +120,7 @@ export const ChartsAndChanceVisual = (props: ChartsAndChanceVisualProps) => {
       let cursor = 0;
 
       return (
-        <View style={styles.card}>
+        <GameSurface style={styles.card}>
           <View
             accessible
             accessibilityRole="image"
@@ -191,7 +192,7 @@ export const ChartsAndChanceVisual = (props: ChartsAndChanceVisualProps) => {
               );
             })}
           </View>
-        </View>
+        </GameSurface>
       );
     }
   }

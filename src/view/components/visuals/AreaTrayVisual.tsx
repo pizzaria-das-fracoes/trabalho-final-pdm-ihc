@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
 import Svg, { Circle, Line, Rect } from "react-native-svg";
+import { GameSurface } from "@/view/components/screen";
 import { pizzaSvgColors, theme } from "@/view/theme";
 
 type AreaTrayVisualProps = {
@@ -23,7 +24,7 @@ export const AreaTrayVisual = ({
   const displayDotsCol = exact ? cols : 0;
 
   return (
-    <View style={styles.card}>
+    <GameSurface style={styles.card}>
       <Text style={styles.topLabel}>{topLabel}</Text>
       <View style={styles.bodyRow}>
         <View style={styles.leftCol}>
@@ -104,7 +105,7 @@ export const AreaTrayVisual = ({
           </Text>
         </View>
       </View>
-    </View>
+    </GameSurface>
   );
 };
 

@@ -3,7 +3,7 @@ import { PartyTray } from "@/view/components/partyTray";
 import { ActionButton } from "@/view/components/actionButton";
 import { Feedback } from "@/view/components/feedback";
 import { FractionDisplay } from "@/view/components/fractionDisplay";
-import { Screen } from "@/view/components/screen";
+import { GameSurface, Screen } from "@/view/components/screen";
 import { VictoryCard } from "@/view/components/stageProgress";
 import { theme } from "@/view/theme";
 import { useBackGuardViewModel } from "@/viewmodel/useBackGuardViewModel";
@@ -52,7 +52,7 @@ const QuantityScreen = () => {
           onMap={actions.handleBackToMap}
         />
       ) : (
-        <View style={[styles.card, isCompact && styles.cardCompact]}>
+        <GameSurface style={[styles.card, isCompact && styles.cardCompact]}>
           <View style={[styles.missionBanner, isCompact && styles.missionBannerCompact]}>
             <View style={styles.missionTexts}>
               <Text style={styles.missionKicker}>Preparar Bandejas</Text>
@@ -117,12 +117,12 @@ const QuantityScreen = () => {
             }}
           />
 
-          <View style={[styles.summaryBar, isCompact && styles.summaryBarCompact]}>
+          <GameSurface style={[styles.summaryBar, isCompact && styles.summaryBarCompact]}>
             <Text style={[styles.summaryText, isCompact && styles.summaryTextCompact]}>
               Total separado: {state.selectedGroups.length} de {state.challenge.denominator} bandejas ={" "}
               {state.selectedTotal} de {state.challenge.totalItems} {state.challenge.itemName}
             </Text>
-          </View>
+          </GameSurface>
 
           {state.feedback && (
             <Feedback
@@ -149,7 +149,7 @@ const QuantityScreen = () => {
               disabled={state.selectedGroups.length === 0}
             />
           )}
-        </View>
+        </GameSurface>
       )}
     </Screen>
   );

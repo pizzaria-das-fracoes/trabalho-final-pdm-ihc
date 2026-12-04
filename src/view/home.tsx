@@ -141,6 +141,7 @@ const HomeScreen = () => {
   return (
     <Screen appExitConfirmation={{ ...exitState, ...exitActions }}
       title="Mapa da Aventura"
+      fullScreenPattern
       navigation
       coins={state.profile.coins}
       equippedTopping={state.profile.equippedTopping}

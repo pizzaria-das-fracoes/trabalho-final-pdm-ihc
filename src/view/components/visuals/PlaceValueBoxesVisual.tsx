@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
 import Svg, { Path, Polygon, Rect, Text as SvgText } from "react-native-svg";
+import { GameSurface } from "@/view/components/screen";
 import { pizzaSvgColors, theme } from "@/view/theme";
 
 type PlaceValueBoxesVisualProps = {
@@ -11,7 +12,7 @@ export const PlaceValueBoxesVisual = ({
   boxes,
   multiplierLabel
 }: PlaceValueBoxesVisualProps) => (
-  <View style={styles.card}>
+  <GameSurface style={styles.card}>
     <View style={styles.boxesRow}>
       {boxes.map((box, idx) => (
         <View
@@ -72,7 +73,7 @@ export const PlaceValueBoxesVisual = ({
         <Text style={styles.badgePillText}>{multiplierLabel}</Text>
       </View>
     )}
-  </View>
+  </GameSurface>
 );
 
 const styles = StyleSheet.create({
