@@ -4,11 +4,13 @@ import { Feedback } from "@/view/components/feedback";
 import { FractionDisplay } from "@/view/components/fractionDisplay";
 import { Pizza } from "@/view/components/pizza";
 import { Screen } from "@/view/components/screen";
-import { StageHeader, VictoryCard } from "@/view/components/stageProgress";
+import { VictoryCard } from "@/view/components/stageProgress";
 import { theme } from "@/view/theme";
+import { useBackGuardViewModel } from "@/viewmodel/useBackGuardViewModel";
 import { useCompareViewModel } from "@/viewmodel/useCompareViewModel";
 
 const CompareScreen = () => {
+  const [exitState, exitActions] = useBackGuardViewModel();
   const { width, height } = useWindowDimensions();
   const isWide = width >= 620;
   const isCompact = width < 480 || height < 740;
@@ -19,20 +21,22 @@ const CompareScreen = () => {
   return (
     <Screen
       title="Duelo de Pizzas"
-      headerless
+      match={{
+        active: !state.completed,
+        exitConfirmation: { ...exitState, ...exitActions },
+        onExit: actions.handleBackToMap,
+        progress: {
+          roundIndex: state.roundIndex,
+          totalRounds: state.totalRounds,
+          streak: state.profile.streak
+        }
+      }}
       navigation={false}
       coins={state.profile.coins}
       equippedTopping={state.profile.equippedTopping}
       activeRoute={state.activeRoute}
       onNavigate={actions.handleNavigate}
     >
-      <StageHeader
-        title="Duelo de Pizzas"
-        roundIndex={state.roundIndex}
-        totalRounds={state.totalRounds}
-        streak={state.profile.streak}
-        onBackToMap={actions.handleBackToMap}
-      />
 
       {state.error && <Text style={styles.errorText}>{state.error}</Text>}
 

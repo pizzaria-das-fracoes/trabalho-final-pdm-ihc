@@ -1,8 +1,11 @@
-import { type PropsWithChildren, type ReactNode } from "react";
-import { Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { useEffect, type PropsWithChildren, type ReactNode } from "react";
+import { BackHandler, Modal, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Defs, Path, Pattern, Rect } from "react-native-svg";
 import type { ToppingId } from "@/model/entities/progress";
+import { ActionButton } from "@/view/components/actionButton";
+import { CheeseBalance } from "@/view/components/cheeseBalance";
+import { MatchHeader, type MatchProgress } from "@/view/components/matchHeader";
 import { Pizza } from "@/view/components/pizza";
 import { theme } from "@/view/theme";
 
@@ -31,13 +34,34 @@ const navItems: NavItem[] = [
   }
 ];
 
+export type ExitConfirmation = {
+  confirmingExit: boolean;
+  handleSystemBack: () => boolean;
+  handleRequestExit: () => void;
+  handleContinue: () => void;
+  handleConfirmExit: (onExit: () => void) => void;
+};
+
+type MatchExit = {
+  active: boolean;
+  exitConfirmation: ExitConfirmation;
+  onExit: () => void;
+};
+
 type ScreenProps = PropsWithChildren<{
   navigation?: boolean;
   customHeader?: ReactNode;
   title?: string;
   onOpenSettings?: () => void;
+  onBack?: () => void;
   headerless?: boolean;
   hideBalance?: boolean;
+  matchExit?: MatchExit;
+  match?: MatchExit & {
+    progress?: MatchProgress;
+    showBalance?: boolean;
+  };
+  appExitConfirmation?: ExitConfirmation;
   coins: number;
   equippedTopping: ToppingId;
   activeRoute: string;
@@ -47,9 +71,14 @@ type ScreenProps = PropsWithChildren<{
 export const Screen = ({
   children,
   customHeader,
+  title,
   onOpenSettings,
+  onBack,
   headerless = false,
   hideBalance = false,
+  match,
+  matchExit,
+  appExitConfirmation,
   navigation = true,
   coins,
   equippedTopping,
@@ -59,6 +88,24 @@ export const Screen = ({
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const isShort = height < 740;
+
+  const gameExit = match ?? matchExit;
+  const exitConfirmation = gameExit?.exitConfirmation ?? appExitConfirmation;
+  const handleSystemBack = gameExit?.active === false ? undefined : exitConfirmation?.handleSystemBack;
+
+  useEffect(() => {
+    if (Platform.OS !== "android" || !handleSystemBack) return;
+    const subscription = BackHandler.addEventListener("hardwareBackPress", handleSystemBack);
+    return () => subscription.remove();
+  }, [handleSystemBack]);
+
+  const handleMatchBack = () => {
+    if (match?.active) {
+      match.exitConfirmation.handleRequestExit();
+    } else {
+      match?.onExit();
+    }
+  };
 
   const isNavActive = (route: string): boolean => {
     if (route === "/home") {
@@ -80,23 +127,54 @@ export const Screen = ({
 
   return (
     <View style={styles.root}>
-      {customHeader ?? (!headerless && <View
+      {match && title ? (
+        <MatchHeader
+          title={title}
+          coins={match.showBalance ? coins : undefined}
+          progress={match.progress}
+          onBack={handleMatchBack}
+        />
+      ) : customHeader ?? (!headerless && <View
         style={[
           styles.header,
           isShort && styles.headerCompact,
+          onOpenSettings && styles.profileHeader,
           { paddingTop: Math.max(insets.top, theme.space.xs) }
         ]}
       >
-        {onOpenSettings ? (
+        {onBack ? (
           <View style={styles.headerInner}>
             <Pressable
-              style={({ pressed }) => [styles.headerIcon, pressed && styles.headerIconPressed]}
+              accessibilityRole="button"
+              accessibilityLabel="Voltar ao Perfil"
+              onPress={onBack}
+              style={({ pressed }) => [styles.backButton, pressed && styles.headerIconPressed]}
+            >
+              <Svg width={24} height={24} viewBox="0 0 24 24">
+                <Path
+                  d="M19 12H5m7-7-7 7 7 7"
+                  fill="none"
+                  stroke={theme.color.onSurface}
+                  strokeWidth={2}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </Svg>
+            </Pressable>
+            <Text accessibilityRole="header" style={styles.centeredTitle}>{title}</Text>
+            <View style={styles.backButton} />
+          </View>
+        ) : onOpenSettings ? (
+          <View style={styles.headerInner}>
+            <View />
+            <Pressable
+              style={({ pressed }) => [styles.headerIcon, pressed && styles.profileIconPressed]}
               accessibilityRole="button"
               accessibilityLabel="Configurações"
               onPress={onOpenSettings}
             >
               <Svg width={22} height={22} viewBox="0 0 24 24">
-                <Path d="M10 3h4l1 3 3-1 2 3-2 3v2l2 3-2 3-3-1-1 3h-4l-1-3-3 1-2-3 2-3v-2L4 8l2-3 3 1z M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" fill="none" stroke={theme.color.goldInk} strokeWidth={1.8} strokeLinejoin="round" />
+                <Path d="M10 3h4l1 3 3-1 2 3-2 3v2l2 3-2 3-3-1-1 3h-4l-1-3-3 1-2-3 2-3v-2L4 8l2-3 3 1z M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" fill="none" stroke={theme.color.hudGold} strokeWidth={1.8} strokeLinejoin="round" />
               </Svg>
             </Pressable>
           </View>
@@ -120,11 +198,7 @@ export const Screen = ({
             </Text>
           </Pressable>
 
-          {!hideBalance && (
-            <View style={styles.coinBadge}>
-              <Text style={styles.coinText} selectable={false}>{coins} Q</Text>
-            </View>
-          )}
+          {!hideBalance && <CheeseBalance coins={coins} />}
         </View>}
       </View>)}
 
@@ -185,11 +259,57 @@ export const Screen = ({
           })}
         </View>
       )}
+      {exitConfirmation?.confirmingExit && (
+        <Modal transparent animationType="fade" onRequestClose={exitConfirmation.handleContinue}>
+          <View style={styles.exitOverlay}>
+            <View style={styles.exitDialog} accessibilityViewIsModal>
+              <Text accessibilityRole="header" style={styles.exitTitle}>
+                {gameExit ? "Sair da partida?" : "Sair do jogo?"}
+              </Text>
+              <ActionButton label="Continuar" onPress={exitConfirmation.handleContinue} />
+              <ActionButton label="Sair" variant="outline" onPress={() => exitConfirmation.handleConfirmExit(gameExit?.onExit ?? BackHandler.exitApp)} />
+            </View>
+          </View>
+        </Modal>
+      )}
     </View>
   );
 };
 
 const styles = StyleSheet.create({
+  exitOverlay: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    padding: theme.space.xl,
+    backgroundColor: theme.color.overlayScrim
+  },
+  exitDialog: {
+    alignSelf: "stretch",
+    gap: theme.space.md,
+    padding: theme.space.xl,
+    borderRadius: theme.shape.lg,
+    backgroundColor: theme.color.surface
+  },
+  exitTitle: { ...theme.type.sectionTitle, color: theme.color.onSurface },
+  profileHeader: {
+    backgroundColor: theme.color.hudBg,
+    borderBottomColor: theme.color.hudBorder
+  },
+  backButton: {
+    width: theme.touchTarget,
+    minHeight: theme.touchTarget,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: theme.shape.full
+  },
+  centeredTitle: {
+    ...theme.type.sectionTitle,
+    flex: 1,
+    textAlign: "center",
+    color: theme.color.onSurface
+  },
+  profileIconPressed: { opacity: 0.75 },
   headerIcon: {
     width: theme.touchTarget,
     height: theme.touchTarget,
@@ -244,21 +364,6 @@ const styles = StyleSheet.create({
     color: theme.color.magicInk
   },
   brandGold: {
-    color: theme.color.goldInk
-  },
-  coinBadge: {
-    minHeight: theme.touchTarget,
-    paddingHorizontal: theme.space.base,
-    paddingVertical: theme.space.xsPlus,
-    borderRadius: theme.shape.md,
-    backgroundColor: theme.color.goldSoft,
-    borderWidth: 2,
-    borderColor: theme.color.goldEdge,
-    justifyContent: "center"
-  },
-  coinText: {
-    fontFamily: theme.font.display,
-    fontSize: 13,
     color: theme.color.goldInk
   },
   canvasWrap: {

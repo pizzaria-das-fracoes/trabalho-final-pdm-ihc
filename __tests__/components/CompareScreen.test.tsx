@@ -317,6 +317,7 @@ describe("CompareScreen — renderização, jogabilidade e navegação", () => {
     });
 
     await fireEvent.press(screen.getByRole("button", { name: "Voltar para o Mapa" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Sair" }));
 
     expect(progressUseCases.playSound).toHaveBeenCalledWith("pop", true);
   });

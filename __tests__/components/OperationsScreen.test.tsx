@@ -151,7 +151,7 @@ describe("OperationsScreen — renderização, jogabilidade e navegação", () =
     await render(<OperationsScreen />);
 
     await waitFor(() => {
-      expect(screen.getByText(/42\s*Q/)).toBeTruthy();
+      expect(screen.getByLabelText("42 queijos")).toBeTruthy();
     });
   });
 

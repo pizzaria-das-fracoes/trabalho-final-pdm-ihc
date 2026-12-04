@@ -1,11 +1,14 @@
 import { ActivityShell } from "@/view/components/activityShell";
+import { useBackGuardViewModel } from "@/viewmodel/useBackGuardViewModel";
 import { useQuizActivityViewModel } from "@/viewmodel/useQuizActivityViewModel";
 
 const EquivalentScreen = () => {
+  const [exitState, exitActions] = useBackGuardViewModel();
   const [state, actions] = useQuizActivityViewModel("equivalent");
 
   return (
     <ActivityShell
+      exitConfirmation={{ ...exitState, ...exitActions }}
       screenTitle="Fornada Equivalente"
       visual="equivalent"
       coins={state.profile.coins}

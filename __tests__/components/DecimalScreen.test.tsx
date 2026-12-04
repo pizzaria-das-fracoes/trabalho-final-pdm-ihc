@@ -244,6 +244,7 @@ describe("DecimalScreen — renderização, jogabilidade e navegação", () => {
 
     await waitFor(() => expect(screen.getByRole("button", { name: "Voltar para o Mapa" })).toBeTruthy());
     await fireEvent.press(screen.getByRole("button", { name: "Voltar para o Mapa" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Sair" }));
     expect(progressUseCases.playSound).toHaveBeenCalledWith("pop", true);
   });
 

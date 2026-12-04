@@ -24,6 +24,7 @@ jest.mock("expo-router", () => ({
     replace: jest.fn(),
     back: jest.fn()
   })),
+  useNavigation: jest.fn(() => ({ isFocused: () => true, canGoBack: () => false })),
   usePathname: jest.fn(() => "/home"),
   useLocalSearchParams: jest.fn(() => ({})),
   Stack: Object.assign(({ children }: { children?: React.ReactNode }) => children ?? null, {

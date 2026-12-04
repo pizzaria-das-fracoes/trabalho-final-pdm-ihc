@@ -33,7 +33,7 @@ describe("usePrivacyPolicyViewModel", () => {
 
     await act(async () => result.current[1].handleBack());
 
-    expect(mockRouter.replace).toHaveBeenCalledWith("/progress");
+    expect(mockRouter.replace).toHaveBeenCalledWith("/settings");
   });
 
   it("expõe dados de contato e conteúdo local", async () => {

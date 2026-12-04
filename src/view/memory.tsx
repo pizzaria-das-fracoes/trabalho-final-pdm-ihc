@@ -5,11 +5,13 @@ import { MemoryCardView } from "@/view/components/memoryCardView";
 import { MemoryDifficultyArtwork } from "@/view/components/minigameArtwork";
 import { FatinhoBubble } from "@/view/components/pizzaAvatar";
 import { Screen } from "@/view/components/screen";
-import { StageHeader, VictoryCard } from "@/view/components/stageProgress";
+import { VictoryCard } from "@/view/components/stageProgress";
 import { theme } from "@/view/theme";
+import { useBackGuardViewModel } from "@/viewmodel/useBackGuardViewModel";
 import { useMemoryViewModel } from "@/viewmodel/useMemoryViewModel";
 
 const MemoryScreen = () => {
+  const [exitState, exitActions] = useBackGuardViewModel();
   const { width, height } = useWindowDimensions();
   const isWide = width >= 620;
   const [state, actions] = useMemoryViewModel();
@@ -27,23 +29,25 @@ const MemoryScreen = () => {
   return (
     <Screen
       title="Memória das Fatias"
+      match={{
+        active: state.hasStarted && !state.completed,
+        exitConfirmation: { ...exitState, ...exitActions },
+        onExit: actions.handleBackToMap,
+        showBalance: true,
+        progress: {
+          roundIndex: state.hasStarted
+            ? Math.min(Math.max(0, totalPairs - 1), state.matchedPairIds.length)
+            : 0,
+          totalRounds: Math.max(1, totalPairs),
+          streak: state.profile.streak
+        }
+      }}
       navigation={false}
       coins={state.profile.coins}
       equippedTopping={state.profile.equippedTopping}
       activeRoute={state.activeRoute}
       onNavigate={actions.handleNavigate}
     >
-      <StageHeader onBackToMap={actions.handleBackToMap}
-        title="Memória das Fatias"
-        roundIndex={
-          state.hasStarted
-            ? Math.min(Math.max(0, totalPairs - 1), state.matchedPairIds.length)
-            : 0
-        }
-        totalRounds={Math.max(1, totalPairs)}
-        coins={state.profile.coins}
-        streak={state.profile.streak}
-      />
 
       {state.error && <Text style={styles.errorText}>{state.error}</Text>}
 

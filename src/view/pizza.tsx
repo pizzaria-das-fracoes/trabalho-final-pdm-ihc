@@ -6,11 +6,13 @@ import { FractionDisplay } from "@/view/components/fractionDisplay";
 import { Pizza } from "@/view/components/pizza";
 import { Screen } from "@/view/components/screen";
 import { SliceCheckbox } from "@/view/components/sliceCheckbox";
-import { StageHeader, VictoryCard } from "@/view/components/stageProgress";
+import { VictoryCard } from "@/view/components/stageProgress";
 import { theme } from "@/view/theme";
+import { useBackGuardViewModel } from "@/viewmodel/useBackGuardViewModel";
 import { usePizzaViewModel } from "@/viewmodel/usePizzaViewModel";
 
 const PizzaScreen = () => {
+  const [exitState, exitActions] = useBackGuardViewModel();
   const { width, height } = useWindowDimensions();
   const isWide = width >= 660;
   const isShort = height < 740;
@@ -22,20 +24,22 @@ const PizzaScreen = () => {
   return (
     <Screen
       title="Monte a Pizza"
-      headerless
+      match={{
+        active: !state.completed,
+        exitConfirmation: { ...exitState, ...exitActions },
+        onExit: actions.handleBackToMap,
+        progress: {
+          roundIndex: state.roundIndex,
+          totalRounds: state.totalRounds,
+          streak: state.profile.streak
+        }
+      }}
       navigation={false}
       coins={state.profile.coins}
       equippedTopping={state.profile.equippedTopping}
       activeRoute={state.activeRoute}
       onNavigate={actions.handleNavigate}
     >
-      <StageHeader
-        title="Monte a Pizza"
-        roundIndex={state.roundIndex}
-        totalRounds={state.totalRounds}
-        streak={state.profile.streak}
-        onBackToMap={actions.handleBackToMap}
-      />
 
       {state.error && <Text style={styles.errorText}>{state.error}</Text>}
 

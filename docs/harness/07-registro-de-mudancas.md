@@ -686,3 +686,93 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 - **Verificações:** `npm run check` — **PASSOU** (arquitetura, ScrollView e TypeScript); `python3 scripts/check_harness.py` — **PASSOU**; `node scripts/generate-privacy-policy.mjs --check` — **PASSOU**; `git diff --check` — **PASSOU**; inspeção em Chromium headless via Playwright nos viewports `320×568`, `390×844`, `768×1024` e `1440×900` — **PASSOU** (zero overflow horizontal, 9/9 imagens carregadas, zero erros de console/página, zero `<script>`, alvos de toque/links >= 44 px e botões >= 48 px, landmarks e `alt` completos, foco via `Tab` na `skip-link`, marca e CTA, `prefers-reduced-motion` respeitado, menor razão de contraste medida entre amostras avaliadas: 7,78:1).
 - **Links e limites:** âncoras internas, `mailto:fatiamaticaoficial@gmail.com`, índices locais e GIF sob demanda responderam OK (200) no servidor estático local; `publicacao/guia-android.html` retornou HTTP 404 no servidor estático local porque a origem em disco é `docs/publicacao/guia-android.md` (convertida para `.html` pelo Jekyll no GitHub Pages). Os 3 links externos de teste fechado (`https://groups.google.com/g/testadores-fatiamtica`, `https://play.google.com/apps/testing/br.edu.ifpi.fatiamatica` e `https://play.google.com/store/apps/details?id=br.edu.ifpi.fatiamatica`) e a URL pública da Política de Privacidade foram validados no DOM (`href`, `target="_blank"`, `rel="noopener noreferrer"`), sem requisição remota externa nesta etapa; a vinculação do grupo permanece registrada como em processo de revisão.
 - **Não executado:** validação remota em produção no GitHub Pages (sem push), verificação HTTP externa dos links do Google Groups/Google Play, testes em aparelho Android físico, TalkBack e avaliação pedagógica.
+
+### CHG-058 — Tela independente de Configurações
+
+- **Data:** 03/12/2026
+- **Escopo:** a engrenagem do Perfil abre `/settings`. Som, edição do nome, Política de Privacidade e reset ficam na nova tela. A página da política retorna às Configurações.
+- **Design:** reutiliza `Screen` e `ActionButton` com variante `outline` nas opções principais. A tela usa tokens existentes de espaçamento, contorno, superfície, forma e tipografia.
+- **Verificações:** `npm run check` — **PASSOU** (arquitetura, ScrollView e TypeScript); `npm test -- --runInBand` — **PASSOU** (93 suítes e 407 testes); `git diff --check` — **PASSOU**. `python scripts/check_harness.py` — **FALHOU** no Windows com codificação `cp1252`; `$env:PYTHONUTF8='1'; python scripts/check_harness.py` — **PASSOU**. Validação em aparelho Android — **NÃO EXECUTADA**.
+
+### CHG-059 — Cabeçalho do Perfil e retorno das Configurações
+
+- **Data:** 03/12/2026
+- **Escopo:** adicionar no cabeçalho do Perfil a ação acessível para personalizar o avatar, mantendo a personalização existente na tela; apresentar Configurações com título e retorno ao Perfil no cabeçalho, removendo título e botão de retorno duplicados no conteúdo. O layout aprovado de métricas do Perfil foi preservado.
+- **Rastreabilidade:** RNF02, RNF03 e RNF05 (responsividade, alvos acessíveis e navegação); BNCC/RF/UC/CA de matemática: N/A, sem alteração curricular ou de regra de negócio.
+- **Arquivos — View:** `src/view/components/screen.tsx`, `src/view/progress.tsx`, `src/view/settings.tsx`.
+- **Arquivos — testes:** `__tests__/components-mocked/shopAndProgressViewMocked.test.tsx`.
+- **Verificações:** `npm run check` — **PASSOU** (arquitetura, ScrollView e TypeScript); `npm test -- --runInBand __tests__/components-mocked/shopAndProgressViewMocked.test.tsx` — **PASSOU** (1 suíte, 7 testes); `npm test -- --runInBand` — **PASSOU** (93 suítes, 407 testes); `$env:PYTHONUTF8='1'; python scripts/check_harness.py` — **PASSOU**; `git diff --check` — **PASSOU**.
+- **Limites:** validação visual em aparelho Android e TalkBack — **NÃO EXECUTADAS**.
+
+### CHG-060 — Mascote e classificação no topo do Perfil
+
+- **Data:** 03/12/2026
+- **Escopo:** mascote à esquerda sobre o fundo xadrez, com nome e título ao lado. O cartão de classificação abaixo reúne acertos, estrelas e barra de XP entre o nível atual e o próximo. O cabeçalho oferece Configurações, e a seção de personalização continua disponível.
+- **Arquivos:** `src/view/progress.tsx` e sua cópia em `fatiamatica-so-arquivos-alterados/`, teste `shopAndProgressViewMocked.test.tsx` e documentação do Harness.
+- **Rastreabilidade:** ajuste visual do Perfil. BNCC não aplicável.
+- **Verificações:** `npm run check` — **FALHOU** porque o PowerShell bloqueou `npm.ps1`; `npm.cmd run check` — **PASSOU**. `npm.cmd test -- --runInBand` — **PASSOU** (93 suítes, 407 testes). `git diff --check` — **PASSOU**. Validação em dispositivo físico — **NÃO EXECUTADO**.
+
+### CHG-061 — Classificação colorida no Perfil
+
+- A classificação usa o fundo da tela e um divisor. Acertos têm selo verde com marca de confirmação, estrelas têm selo dourado, e a barra de XP usa uma fatia e uma bandeira para marcar os níveis. Foram reutilizados tokens do tema e SVGs inline.
+- **PASSOU** — `npm.cmd run check`.
+- **PASSOU** — `npm.cmd test -- --runInBand __tests__/components-mocked/shopAndProgressViewMocked.test.tsx __tests__/integration/chefProfileAndResetFlow.test.tsx __tests__/integration/pizzaRoundTripFlow.test.tsx` (11 testes).
+- **PASSOU** — `git diff --check`.
+- **NÃO EXECUTADO** — conferência visual em dispositivo físico.
+
+### CHG-062 — Cabeçalho de partida, saldo de queijos e confirmação de saída
+
+- **Data:** 03/12/2026
+- **Escopo:** sete jogos recebem cabeçalho com seta, título e progresso. O saldo permanece nas superfícies que já o exibiam. Entre os sete jogos, Memória das Fatias exibia o saldo no cabeçalho; os demais continuam com seta, título e progresso. Os diálogos usam “Sair” e “Continuar”. O Mapa e a entrada confirmam o fechamento somente quando estão na raiz da pilha Android.
+- **Rastreabilidade:** navegação, responsividade e acessibilidade. Regras das partidas, pontuação, economia, recompensas e BNCC permanecem preservadas.
+- **Design:** `Screen`, `ActionButton`, `MatchHeader`, `CheeseBalance` e `react-native-svg`. Tokens `hudBg`, `hudText`, `hudBorder`, `hudButton`, `hudGold`, `goldInk`, `goldEdge`, `goldSoft`, `success`, `overlayScrim`, `surface`, `onSurface` e tokens existentes de tamanho, espaço e tipografia.
+
+| Arquivo | Mudança |
+| --- | --- |
+| `src/view/pizza.tsx` | Liga o cabeçalho e o progresso ao fluxo de saída de Monte a Pizza. |
+| `src/view/compare.tsx` | Liga o cabeçalho e o progresso ao fluxo de saída de Duelo de Pizzas. |
+| `src/view/equivalent.tsx` | Habilita o cabeçalho de partida em Fornada Equivalente via ActivityShell. |
+| `src/view/memory.tsx` | Liga progresso e saldo ao cabeçalho e confirma saída depois de iniciar o baralho. |
+| `src/view/decimal.tsx` | Habilita o cabeçalho de partida em Fábrica de Decimais via ActivityShell. |
+| `src/view/quantity.tsx` | Liga o cabeçalho e o progresso ao fluxo de saída de Festa dos Pedidos. |
+| `src/view/kitchen.tsx` | Liga o cabeçalho aos pedidos e mantém o destino de saída de Pizzaria Maluca. |
+| `src/view/home.tsx` | Habilita a confirmação de fechamento na raiz do Mapa. |
+| `src/view/index.tsx` | Habilita a confirmação de fechamento na raiz da entrada. |
+| `src/view/shop.tsx` | Usa o novo indicador no saldo do Cofre. |
+| `src/view/components/screen.tsx` | Integra cabeçalho de partida, indicador no cabeçalho comum e diálogo compartilhado. |
+| `src/view/components/matchHeader.tsx` | Renderiza cabeçalho de partida, seta acessível, progresso e saldo opcional. |
+| `src/view/components/cheeseBalance.tsx` | Desenha o queijo derretido e anuncia o número real seguido de “queijos”. |
+| `src/view/components/activityShell.tsx` | Adota o novo cabeçalho nas atividades que fornecem as ações de confirmação. |
+| `src/view/components/adventure/AdventureShell.tsx` | Usa o indicador comum sobre o cabeçalho das lições. |
+| `src/viewmodel/useBackGuardViewModel.ts` | Controla confirmação e checa foco e histórico para o retorno do Android. |
+| `jest.setup.ts` | Simula a navegação usada pelo guard de saída. |
+| `__tests__/components/exitConfirmation.test.tsx` | Cobre as duas opções de cada diálogo, o foco, a partida inativa e abertura única com eventos consecutivos. |
+| `__tests__/components/screenAndStage.test.tsx` | Ajusta as verificações de saldo do cabeçalho compartilhado. |
+| `__tests__/components/AboutScreen.test.tsx` | Verifica o saldo pelo rótulo acessível em Sobre. |
+| `__tests__/components/CompareScreen.test.tsx` | Confirma a saída de Duelo de Pizzas antes de verificar a navegação. |
+| `__tests__/components/DecimalScreen.test.tsx` | Confirma a saída de Fábrica de Decimais antes de verificar a navegação. |
+| `__tests__/components/EquivalentScreen.test.tsx` | Confirma a saída de Fornada Equivalente antes de verificar a navegação. |
+| `__tests__/components/NumberLineScreen.test.tsx` | Verifica o saldo pelo rótulo acessível na reta numérica. |
+| `__tests__/components/OperationsScreen.test.tsx` | Verifica o saldo pelo rótulo acessível em Operações. |
+| `__tests__/components/QuantityScreen.test.tsx` | Confirma a saída de Festa dos Pedidos antes de verificar a navegação. |
+| `__tests__/components/SandboxScreen.test.tsx` | Verifica o saldo pelo rótulo acessível no laboratório. |
+| `__tests__/components-mocked/adventureViewMocked.test.tsx` | Ajusta a verificação de saldo no cabeçalho da Aventura. |
+| `__tests__/components-mocked/shopAndProgressViewMocked.test.tsx` | Distingue o saldo acessível dos preços na Loja. |
+| `__tests__/integration/shopPurchaseFlow.test.tsx` | Verifica o saldo antes e após a compra pelo rótulo acessível. |
+| `docs/harness/07-registro-de-mudancas.md` | Registra escopo, decisões e arquivos do CHG-062. |
+| `docs/harness/04-checklist-entrega.md` | Registra as evidências de validação do CHG-062. |
+
+### CHG-063 — Cabeçalho de partida do Monstrinho Faminto
+
+- **Data:** 03/12/2026
+- **View:** `src/view/monster.tsx` adota o cabeçalho compartilhado, com o título existente, saldo real de queijos e barra de progresso. A confirmação usa a ação de saída existente enquanto a partida está ativa.
+- **Design:** reutiliza `Screen`, `MatchHeader`, `CheeseBalance`, `ActionButton` e os tokens do CHG-062.
+- **Rastreabilidade:** navegação e acessibilidade. BNCC não aplicável.
+
+### CHG-064 — Confirmação de saída no Chefão da Fornalha e no Chef de Memória
+
+- **Data:** 03/12/2026
+- **Views:** `src/view/boss.tsx` e `src/view/sequence.tsx` encaminham as ações existentes de retorno para a confirmação enquanto a partida estiver ativa. `src/view/components/screen.tsx` aceita a confirmação independentemente do cabeçalho de partida.
+- **Design:** reutiliza `Screen`, `ActionButton`, `CheeseBalance` e os tokens do CHG-062. Cabeçalhos, regras, recompensas e destinos de saída preservados. BNCC não aplicável.
+- **Testes:** `__tests__/components/exitConfirmation.test.tsx` verifica a marcação do cabeçalho existente, o retorno pela marca e pelo botão do tabuleiro, o evento Android simulado e as respostas “Continuar” e “Sair” nas duas telas.
+- **Harness:** registro e checklist atualizados.

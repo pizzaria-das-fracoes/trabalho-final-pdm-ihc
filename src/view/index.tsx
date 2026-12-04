@@ -4,6 +4,7 @@ import { MinigameArtwork } from "@/view/components/minigameArtwork";
 import { PizzaAvatar } from "@/view/components/pizzaAvatar";
 import { Screen } from "@/view/components/screen";
 import { theme } from "@/view/theme";
+import { useBackGuardViewModel } from "@/viewmodel/useBackGuardViewModel";
 import { useWelcomeViewModel } from "@/viewmodel/useWelcomeViewModel";
 
 const STEPS = [
@@ -14,11 +15,12 @@ const STEPS = [
 ];
 
 const WelcomeScreen = () => {
+  const [exitState, exitActions] = useBackGuardViewModel(true);
   const [state, actions] = useWelcomeViewModel();
 
   if (state.loading || !state.showOnboarding) {
     return (
-      <Screen navigation={false} activeRoute={state.activeRoute} onNavigate={actions.handleNavigate} coins={state.profile.coins} equippedTopping={state.profile.equippedTopping}>
+      <Screen appExitConfirmation={{ ...exitState, ...exitActions }} navigation={false} activeRoute={state.activeRoute} onNavigate={actions.handleNavigate} coins={state.profile.coins} equippedTopping={state.profile.equippedTopping}>
         <View style={styles.center}>
           <PizzaAvatar size={120} hat={state.profile.equippedHat} mood="happy" animated={!state.profile.reducedMotion} reducedMotion={state.profile.reducedMotion} />
           <Text style={styles.subtitle}>Carregando...</Text>
@@ -33,7 +35,7 @@ const WelcomeScreen = () => {
   const tutorial = STEPS[step - 2];
 
   return (
-    <Screen navigation={false} activeRoute={state.activeRoute} onNavigate={actions.handleNavigate} coins={state.profile.coins} equippedTopping={state.profile.equippedTopping}>
+    <Screen appExitConfirmation={{ ...exitState, ...exitActions }} navigation={false} activeRoute={state.activeRoute} onNavigate={actions.handleNavigate} coins={state.profile.coins} equippedTopping={state.profile.equippedTopping}>
       <View style={styles.center}>
         <View style={styles.dots}>
           {[0, 1, 2, 3, 4, 5, 6].map((i) => (

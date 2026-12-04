@@ -25,7 +25,7 @@ export const usePrivacyPolicyViewModel = (): [PrivacyPolicyState, PrivacyPolicyA
       router.back();
       return;
     }
-    router.replace("/progress" as Href);
+    router.replace("/settings" as Href);
   }, [router]);
 
   return [

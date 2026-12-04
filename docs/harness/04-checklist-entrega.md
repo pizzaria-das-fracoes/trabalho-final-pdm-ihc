@@ -221,3 +221,64 @@ O nome de exibição é opcional e local; a auditoria de código não identifico
 - [x] Inspeção em Chromium headless via Playwright (`320×568`, `390×844`, `768×1024`, `1440×900`) — **PASSOU**: zero overflow horizontal, 9/9 imagens carregadas, zero erros de console/requisição, landmarks/`alt`/ordem de títulos/foco por teclado/`prefers-reduced-motion` verificados, alvos >= 44 px (botões >= 48 px) e contraste medido >= 7,78:1 nos elementos amostrados.
 - [ ] Verificação remota dos links externos (Google Groups, Google Play Testing, Google Play Details e publicação remota no GitHub Pages) — **NÃO EXECUTADO** (sem acesso de rede externa no sandbox e sem push nesta etapa; links conferidos no DOM e documentados com status de revisão em aberto).
 - [ ] Validação em aparelho Android físico, TalkBack e avaliação pedagógica — **NÃO EXECUTADOS**.
+
+## CHG-058 — Tela independente de Configurações
+
+- [x] Engrenagem abre a nova rota. Perfil e Configurações têm conteúdo separado.
+- [x] Política de Privacidade usa o mesmo componente e a mesma variante das outras opções principais e oferece retorno para Configurações.
+- [x] `npm run check` — **PASSOU** (arquitetura, ScrollView e TypeScript).
+- [x] `python scripts/check_harness.py` — **FALHOU** no Windows com codificação `cp1252`; `$env:PYTHONUTF8='1'; python scripts/check_harness.py` — **PASSOU**.
+- [x] `git diff --check` — **PASSOU**.
+- [x] `npm test -- --runInBand` — **PASSOU** (93 suítes, 407 testes).
+- [ ] Validação visual em aparelho Android — **NÃO EXECUTADA**.
+
+## CHG-059 — Cabeçalho do Perfil e retorno das Configurações
+
+- [x] A ação acessível “Personalizar avatar” no cabeçalho do Perfil navega para `/shop`; o layout de métricas existente foi preservado.
+- [x] Configurações exibe o título e a ação “Voltar ao Perfil” no cabeçalho, sem duplicação no conteúdo.
+- [x] `npm run check` — **PASSOU** (arquitetura, ScrollView e TypeScript).
+- [x] `npm test -- --runInBand __tests__/components-mocked/shopAndProgressViewMocked.test.tsx` — **PASSOU** (1 suíte, 7 testes).
+- [x] `npm test -- --runInBand` — **PASSOU** (93 suítes, 407 testes).
+- [x] `$env:PYTHONUTF8='1'; python scripts/check_harness.py` — **PASSOU**.
+- [x] `git diff --check` — **PASSOU**.
+- [ ] Validação visual em aparelho Android e TalkBack — **NÃO EXECUTADAS**.
+
+## CHG-060 — Mascote e classificação no topo do Perfil
+
+- [x] Mascote à esquerda, nome e título ao lado, classificação e barra de XP abaixo.
+- [x] `npm run check` — **FALHOU** por bloqueio de `npm.ps1`; `npm.cmd run check` — **PASSOU**.
+- [x] `npm.cmd test -- --runInBand` — **PASSOU** (93 suítes, 407 testes).
+- [x] `git diff --check` — **PASSOU**.
+- [ ] Validação em dispositivo físico — **NÃO EXECUTADO**.
+
+## CHG-061 — Classificação colorida no Perfil
+
+- A classificação usa o fundo da tela e um divisor. Acertos têm selo verde com marca de confirmação, estrelas têm selo dourado, e a barra de XP usa uma fatia e uma bandeira para marcar os níveis. Foram reutilizados tokens do tema e SVGs inline.
+- **PASSOU** — `npm.cmd run check`.
+- **PASSOU** — `npm.cmd test -- --runInBand __tests__/components-mocked/shopAndProgressViewMocked.test.tsx __tests__/integration/chefProfileAndResetFlow.test.tsx __tests__/integration/pizzaRoundTripFlow.test.tsx` (11 testes).
+- **PASSOU** — `git diff --check`.
+- **NÃO EXECUTADO** — conferência visual em dispositivo físico.
+
+## CHG-062 — Cabeçalho de partida, saldo de queijos e confirmação de saída
+
+- **PASSOU** — `npm.cmd run check` (arquitetura, ScrollView e TypeScript).
+- **PASSOU** — `npm.cmd test -- --runInBand __tests__/components/exitConfirmation.test.tsx` (3 testes). Simulação do retorno do Android, foco, prevenção de confirmação duplicada e respostas dos diálogos da partida e da raiz.
+- **PASSOU** — `$env:EXPO_OFFLINE='1'` e `npm.cmd run dev` e verificações em Chromium headless via Playwright. As sete partidas renderizaram título, seta e progresso em 320 × 650. “Continuar” manteve a rodada e “Sair” voltou ao Mapa em cada partida. O saldo de teste (12345 queijos) coube em 320 e 360 px no Mapa e em Memória das Fatias, com contraste de 7,69:1 e 9,72:1, respectivamente. As verificações incluíram o rótulo acessível e a ausência de fundo e borda próprios no indicador.
+- **PASSOU** — `$env:PYTHONUTF8='1'` e `python scripts/check_harness.py` e `git diff --check`.
+- **NÃO EXECUTADO** — gesto físico e TalkBack. `adb devices -l` e `emulator.exe -list-avds` executados e sem aparelho conectado ou AVD listado.
+- **PASSOU** — `npm.cmd test -- --silent` (94 suítes, 410 testes).
+
+## CHG-063 — Cabeçalho de partida do Monstrinho Faminto
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `$env:EXPO_OFFLINE='1'` e `npm.cmd run dev`, com verificação em Chromium headless via Playwright no viewport de 320 × 650. Título e saldo de 12345 queijos couberam no cabeçalho. “Continuar” preservou o progresso e “Sair” voltou ao Mapa.
+- **NÃO EXECUTADO** — conferência do gesto físico do Android e TalkBack nesta etapa.
+- **PASSOU** — `npm.cmd test -- --silent` (94 suítes, 410 testes).
+
+## CHG-064 — Confirmação de saída no Chefão da Fornalha e no Chef de Memória
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `$env:PYTHONUTF8='1'` e `python scripts/check_harness.py`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components/exitConfirmation.test.tsx` (5 testes). Inclui as duas opções de saída e o retorno do Android simulado nos dois jogos.
+- **NÃO EXECUTADO** — gesto físico do Android e TalkBack nesta etapa.
+- **PASSOU** — `npm.cmd test -- --silent` (94 suítes, 412 testes).

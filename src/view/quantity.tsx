@@ -4,11 +4,13 @@ import { ActionButton } from "@/view/components/actionButton";
 import { Feedback } from "@/view/components/feedback";
 import { FractionDisplay } from "@/view/components/fractionDisplay";
 import { Screen } from "@/view/components/screen";
-import { StageHeader, VictoryCard } from "@/view/components/stageProgress";
+import { VictoryCard } from "@/view/components/stageProgress";
 import { theme } from "@/view/theme";
+import { useBackGuardViewModel } from "@/viewmodel/useBackGuardViewModel";
 import { useQuantityViewModel } from "@/viewmodel/useQuantityViewModel";
 
 const QuantityScreen = () => {
+  const [exitState, exitActions] = useBackGuardViewModel();
   const { width, height } = useWindowDimensions();
   const isWide = width >= 540;
   const isCompact = !isWide || height < 740;
@@ -21,20 +23,22 @@ const QuantityScreen = () => {
   return (
     <Screen
       title="Festa dos Pedidos"
-      headerless
+      match={{
+        active: !state.completed,
+        exitConfirmation: { ...exitState, ...exitActions },
+        onExit: actions.handleBackToMap,
+        progress: {
+          roundIndex: state.roundIndex,
+          totalRounds: state.totalRounds,
+          streak: state.profile.streak
+        }
+      }}
       navigation={false}
       coins={state.profile.coins}
       equippedTopping={state.profile.equippedTopping}
       activeRoute={state.activeRoute}
       onNavigate={actions.handleNavigate}
     >
-      <StageHeader
-        title="Festa dos Pedidos"
-        roundIndex={state.roundIndex}
-        totalRounds={state.totalRounds}
-        streak={state.profile.streak}
-        onBackToMap={actions.handleBackToMap}
-      />
 
       {state.error && <Text style={styles.errorText}>{state.error}</Text>}
 

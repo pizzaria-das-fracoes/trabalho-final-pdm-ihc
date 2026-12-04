@@ -52,8 +52,8 @@ describe("Componentes Screen, StageProgress, PizzaAvatar e ActivityShell", () =>
     );
 
     expect(screen.getByText("FatiaMática")).toBeTruthy();
-    expect(screen.getByText(/45\s*Q/)).toBeTruthy();
-    expect(screen.getByText("45 Q").props.style.color).toBe(theme.color.goldInk);
+    expect(screen.getByLabelText("45 queijos")).toBeTruthy();
+    expect(screen.getByText("45").props.style[0].color).toBe(theme.color.goldInk);
     expect(screen.getByRole("tab", { name: "Mapa" }).props.accessibilityState).toEqual({
       selected: true
     });
@@ -83,7 +83,7 @@ describe("Componentes Screen, StageProgress, PizzaAvatar e ActivityShell", () =>
       </Screen>
     );
 
-    expect(screen.getByText("45 Q")).toBeTruthy();
+    expect(screen.getByText("45")).toBeTruthy();
   });
 
   it("Screen oferece o botão claro de configurações com rótulo acessível", async () => {

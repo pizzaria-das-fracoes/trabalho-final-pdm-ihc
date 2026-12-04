@@ -9,6 +9,7 @@ import { FlatList } from "react-native";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { ACHIEVEMENTS, GAME_WORLDS, HAT_SHOP, RARITY_META, TITLE_SHOP, TOPPING_SHOP } from "@/model/entities/game";
 import { DEFAULT_PROFILE } from "@/model/entities/progress";
+import SettingsScreen from "@/view/settings";
 import ProgressScreen from "@/view/progress";
 import ShopScreen from "@/view/shop";
 import {
@@ -74,7 +75,6 @@ const makeProgressMock = (
     confirmReset: false,
     level: 2,
     currentXp: 0,
-    settingsOpen: false,
     editingName: false,
     draftName: DEFAULT_PROFILE.chefName,
     totalStars: 3,
@@ -89,7 +89,7 @@ const makeProgressMock = (
     handleNavigate: jest.fn(),
     handleToggleSound: jest.fn(),
     handleSelectTab: jest.fn(),
-    handleToggleSettings: jest.fn(),
+    handleCloseSettings: jest.fn(),
     handleStartEditName: jest.fn(),
     handleDraftNameChange: jest.fn(),
     handleSaveName: jest.fn(),
@@ -113,7 +113,7 @@ describe("Views Shop e Progress com ViewModel mockado", () => {
     const { rerender } = await render(<ShopScreen />);
 
     expect(screen.getByText("Saldo insuficiente!")).toBeTruthy();
-    expect(screen.getAllByText("40 Q").length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByLabelText("40 queijos").length).toBeGreaterThanOrEqual(1);
     expect(screen.getByRole("button", { name: "Equipado" }).props.accessibilityState).toEqual({
       disabled: true
     });
@@ -144,56 +144,58 @@ describe("Views Shop e Progress com ViewModel mockado", () => {
     expect(actions.handleSelectTitle).toHaveBeenCalledWith("velocista");
   });
 
-  it("ProgressScreen exibe métricas e controla confirmação de reset nas configurações", async () => {
+  it("ProgressScreen mantém as métricas no Perfil e abre Configurações em outra tela", async () => {
     const [, actions] = makeProgressMock();
-    mockedProgressVm.mockReturnValue(makeProgressMock({ loading: true, settingsOpen: true }, actions));
+    mockedProgressVm.mockReturnValue(makeProgressMock({ activeTitle: "Chef da Casa", currentXp: 73 }, actions));
+    await render(<ProgressScreen />);
 
-    const { rerender } = await render(<ProgressScreen />);
-    expect(screen.getByText("...")).toBeTruthy();
-    expect(screen.getAllByLabelText("Conquista desbloqueada").length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText("8 acertos")).toBeTruthy();
+    expect(screen.getByText("Conquistas (1 de 6)")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Zerar progresso" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Política de Privacidade" })).toBeNull();
+    await fireEvent.press(screen.getByRole("button", { name: "Configurações" }));
+    expect(actions.handleNavigate).toHaveBeenCalledWith("/settings");
+    expect(screen.queryByRole("button", { name: "Personalizar avatar" })).toBeNull();
+    expect(screen.getByText("Chef da Casa")).toBeTruthy();
+    expect(screen.getByText("3 de 30 estrelas")).toBeTruthy();
+    expect(screen.getByText("Nível 2")).toBeTruthy();
+    expect(screen.getByText("Nível 3")).toBeTruthy();
+    expect(screen.getByRole("progressbar", { name: "Experiência" }).props.accessibilityValue).toEqual({
+      min: 0,
+      max: 100,
+      now: 73
+    });
+  });
 
+  it("SettingsScreen controla a confirmação de reset", async () => {
+    const [, actions] = makeProgressMock();
+    mockedProgressVm.mockReturnValue(makeProgressMock({}, actions));
+    const { rerender } = await render(<SettingsScreen />);
+
+    expect(screen.getByRole("header", { name: "Configurações" })).toBeTruthy();
+    expect(screen.queryByText("Personalização")).toBeNull();
     await fireEvent.press(screen.getByRole("button", { name: "Zerar progresso" }));
     expect(actions.handleRequestReset).toHaveBeenCalledTimes(1);
 
-    mockedProgressVm.mockReturnValue(
-      makeProgressMock({ loading: false, settingsOpen: true, confirmReset: true, error: "Erro" }, actions)
-    );
-    await rerender(<ProgressScreen />);
-
-    expect(screen.getByLabelText("8 acertos")).toBeTruthy();
-    expect(screen.getByText("Conquistas (1 de 6)")).toBeTruthy();
-
+    mockedProgressVm.mockReturnValue(makeProgressMock({ confirmReset: true }, actions));
+    await rerender(<SettingsScreen />);
     await fireEvent.press(screen.getByRole("button", { name: "Confirmar" }));
     expect(actions.handleConfirmReset).toHaveBeenCalledTimes(1);
-
     await fireEvent.press(screen.getByRole("button", { name: "Cancelar" }));
     expect(actions.handleCancelReset).toHaveBeenCalledTimes(1);
   });
 
-  it("ProgressScreen abre configurações e alterna o som do jogo", async () => {
+  it("SettingsScreen abre a política, alterna o som e volta ao Perfil", async () => {
     const [, actions] = makeProgressMock();
-    mockedProgressVm.mockReturnValue(makeProgressMock({ settingsOpen: true }, actions));
+    mockedProgressVm.mockReturnValue(makeProgressMock({}, actions));
+    await render(<SettingsScreen />);
 
-    await render(<ProgressScreen />);
-
-    await fireEvent.press(screen.getByRole("button", { name: "Configurações" }));
-    expect(actions.handleToggleSettings).toHaveBeenCalledTimes(1);
-
+    await fireEvent.press(screen.getByRole("button", { name: "Política de Privacidade" }));
+    expect(actions.handleNavigate).toHaveBeenCalledWith("/privacy-policy");
     await fireEvent.press(screen.getByRole("button", { name: "Desligar sons do jogo" }));
     expect(actions.handleToggleSound).toHaveBeenCalledTimes(1);
-
-    await fireEvent.press(screen.getByRole("button", { name: "Fechar configurações" }));
-    expect(actions.handleToggleSettings).toHaveBeenCalledTimes(2);
-  });
-
-  it("ProgressScreen abre a política de privacidade nas configurações", async () => {
-    const [, actions] = makeProgressMock();
-    mockedProgressVm.mockReturnValue(makeProgressMock({ settingsOpen: true }, actions));
-
-    await render(<ProgressScreen />);
-    await fireEvent.press(screen.getByRole("button", { name: "Abrir Política de Privacidade" }));
-
-    expect(actions.handleNavigate).toHaveBeenCalledWith("/privacy-policy");
+    await fireEvent.press(screen.getByRole("button", { name: "Voltar ao Perfil" }));
+    expect(actions.handleCloseSettings).toHaveBeenCalledTimes(1);
   });
 
   it("ProgressScreen personaliza itens no proprio Perfil", async () => {

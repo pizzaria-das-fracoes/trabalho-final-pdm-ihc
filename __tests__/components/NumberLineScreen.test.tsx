@@ -108,7 +108,7 @@ describe("NumberLineScreen — renderização, jogabilidade e navegação", () =
     await render(<NumberLineScreen />);
 
     await waitFor(() => {
-      expect(screen.getByText(/42\s*Q/)).toBeTruthy();
+      expect(screen.getByLabelText("42 queijos")).toBeTruthy();
     });
   });
 
@@ -283,7 +283,7 @@ describe("NumberLineScreen — renderização, jogabilidade e navegação", () =
 
     await waitFor(() => {
       expect(screen.getByText("Estacione a motoca em 1/2")).toBeTruthy();
-      expect(screen.getByText(/42\s*Q/)).toBeTruthy();
+      expect(screen.getByLabelText("42 queijos")).toBeTruthy();
     });
   });
 });

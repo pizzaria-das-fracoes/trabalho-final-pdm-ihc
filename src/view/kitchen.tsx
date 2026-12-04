@@ -5,21 +5,39 @@ import { FractionDisplay } from "@/view/components/fractionDisplay";
 import { CustomerPortrait } from "@/view/components/pizzeriaArt";
 import { Pizza } from "@/view/components/pizza";
 import { Screen } from "@/view/components/screen";
-import { StageHeader, VictoryCard } from "@/view/components/stageProgress";
+import { VictoryCard } from "@/view/components/stageProgress";
 import { ingredientVisualColors, theme } from "@/view/theme";
+import { useBackGuardViewModel } from "@/viewmodel/useBackGuardViewModel";
 import { useKitchenViewModel } from "@/viewmodel/useKitchenViewModel";
 
 const labels: Record<Exclude<KitchenSlice, null>, string> = { cheese: "Queijo", tomato: "Tomate", pepperoni: "Pepperoni", mushroom: "Cogumelo", olive: "Azeitona", berry: "Frutas" };
 
 const KitchenScreen = () => {
+  const [exitState, exitActions] = useBackGuardViewModel();
   const [state, actions] = useKitchenViewModel();
   const { width, height } = useWindowDimensions();
   const size = Math.max(48, Math.min(220, width - 80, height * 0.28));
   const selected = state.session.slices.flatMap((ingredient, index) => ingredient ? [index] : []);
   const ingredients = state.order.targets.map(target => target.ingredient);
   return (
-    <Screen title="Pizzaria Maluca" headerless navigation={false} coins={state.profile.coins} equippedTopping={state.profile.equippedTopping} activeRoute="/kitchen" onNavigate={actions.handleBack}>
-      <StageHeader title="Pizzaria Maluca" roundIndex={state.session.index} totalRounds={state.total} streak={0} onBackToMap={actions.handleBack} />
+    <Screen
+      title="Pizzaria Maluca"
+      match={{
+        active: !state.session.finished,
+        exitConfirmation: { ...exitState, ...exitActions },
+        onExit: actions.handleBack,
+        progress: {
+          roundIndex: state.session.index,
+          totalRounds: state.total,
+          streak: 0
+        }
+      }}
+      navigation={false}
+      coins={state.profile.coins}
+      equippedTopping={state.profile.equippedTopping}
+      activeRoute="/kitchen"
+      onNavigate={actions.handleBack}
+    >
       {state.session.finished ? <VictoryCard worldTitle="Pizzaria Maluca" stars={state.stars} chefName={state.profile.chefName} hat={state.profile.equippedHat} onReplay={actions.handleRestart} onMap={actions.handleBack} /> : (
         <View style={styles.game}>
           <View style={styles.orderRow}>
