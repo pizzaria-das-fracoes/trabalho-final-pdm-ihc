@@ -685,3 +685,15 @@ O nome de exibição é opcional e local; a auditoria de código não identifico
 - **PASSOU** — `npm.cmd test -- --silent __tests__/components/adventure __tests__/components/screenAndStage.test.tsx __tests__/components-mocked` (16 suítes, 32 testes).
 - **PASSOU** — Playwright com Chrome a 320, 390 e 1280 px. O deslocamento vertical dos controles acompanhou a foto nas três telas. Verificados o retorno da engrenagem ao subir a lista, a abertura das Configurações, o brilho e o quadriculado.
 - **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-122 — Validação da rejogabilidade (candidata)
+
+- [x] Escopo, causa e alterações registrados na CHG-122.
+- [x] `node scripts/check-arquitetura.mjs` e `node scripts/check-scrollview.mjs` (via `npm run check`) — **PASSOU**.
+- [x] `python3 scripts/check_harness.py` — **PASSOU**.
+- [x] `git diff ca6c2bc --check` — **PASSOU**.
+- [ ] `npm ci --offline --no-audit --no-fund` — **FALHOU** (ENOTCACHED).
+- [ ] `npm run check` — **FALHOU** na etapa TypeScript (dependências ausentes).
+- [ ] `npm test -- --coverage` — **FALHOU** ao iniciar (Jest ausente); cobertura **NÃO EXECUTADA**.
+- [ ] Expo/Android/Web, acessibilidade em dispositivo e revisão humana — **NÃO EXECUTADOS**.
+- [ ] Homologar replay do Mapa e Aventura, inclusive após conclusão total, XP/moedas, estrelas preservadas e fases futuras bloqueadas.

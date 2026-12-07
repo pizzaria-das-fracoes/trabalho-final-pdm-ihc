@@ -39,5 +39,7 @@ describe("AdventureHeroCard", () => {
     );
     expect(getByLabelText("Fase atual 10")).toBeTruthy();
     expect(getByText("Todas as fases com nota máxima!")).toBeTruthy();
+    fireEvent.press(getByLabelText(/Jornada Completa · Rever Fracoes/));
+    expect(onPlay).toHaveBeenCalledTimes(2);
   });
 });

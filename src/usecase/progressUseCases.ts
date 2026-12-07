@@ -1,8 +1,7 @@
 import type { IProgressDataSource } from "@/model/datasources/iProgressDataSource";
 import { ACHIEVEMENTS, getLevelFromXp, PROGRESS_TITLES } from "@/model/entities/game";
-import { isWorldMastered, MAX_WORLD_STARS, type Attempt, type PlayerProfile } from "@/model/entities/progress";
+import { MAX_WORLD_STARS, type Attempt, type PlayerProfile } from "@/model/entities/progress";
 import type { ISoundService, SoundEffect } from "@/model/services/iSoundService";
-import { ValidationError } from "@/model/errors";
 import type { AttemptReward, IProgressUseCases, ProgressSnapshot } from "@/usecase/iProgressUseCases";
 
 export const withProgressTitles = (profile: PlayerProfile): PlayerProfile => {
@@ -43,9 +42,6 @@ export class ProgressUseCases implements IProgressUseCases {
 
   private async saveAttemptReward(attempt: Omit<Attempt, "timestamp">): Promise<AttemptReward> {
     const profile = await this.progressDataSource.getProfile();
-    if (isWorldMastered(profile, attempt.worldId)) {
-      throw new ValidationError("Você já conquistou a pontuação máxima neste jogo.");
-    }
     const fullAttempt: Attempt = { ...attempt, timestamp: new Date().toISOString() };
     await this.progressDataSource.saveAttempt(fullAttempt);
     const attempts = await this.progressDataSource.listAttempts();
@@ -90,7 +86,6 @@ export class ProgressUseCases implements IProgressUseCases {
 
   private async saveWorldStars(worldId: string, stars: number): Promise<PlayerProfile> {
     const profile = await this.progressDataSource.getProfile();
-    if (isWorldMastered(profile, worldId)) return withProgressTitles(profile);
     const previous = profile.worldStars[worldId] ?? 0;
     const bestStars = Math.max(previous, Math.min(MAX_WORLD_STARS, Math.max(0, stars)));
     const bonusCoins = bestStars > previous ? (bestStars - previous) * 15 : 5;

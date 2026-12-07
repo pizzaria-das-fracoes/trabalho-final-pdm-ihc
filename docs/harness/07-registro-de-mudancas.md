@@ -1167,3 +1167,15 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 - **Data:** 07/12/2026
 - **View:** Mapa, Aventura e Perfil usam `renderWithHeader` de `Screen` para colocar a sobreposição dos controles no cabeçalho da lista. O saldo de Queijos e a engrenagem se deslocam com a foto ao rolar. O brilho do Chef e a estampa quadriculada permanecem.
 - **Rastreabilidade:** revisão de apresentação. BNCC não aplicável.
+
+### CHG-122 — Restauração da rejogabilidade e progressão contínua
+
+- **Data:** 07/12/2026. Base Git: `ca6c2bc`.
+- **Causa:** domínio de três estrelas bloqueava cards, ações dos ViewModels, entrada global nas rotas e persistência de tentativas/recompensas.
+- **View/VM/app:** cards dominados continuam acionáveis e identificados; CTA da Aventura permanece disponível; removido redirecionamento exclusivo por domínio e seu ViewModel sem consumidores. Mantido aviso e bloqueio de fases futuras no mapa da Aventura.
+- **Use Case:** removidas as duas guardas de domínio. Mantidas fórmulas existentes (tentativas, combo, bônus de conclusão +25 XP/+5 moedas sem evolução), melhor resultado, limite de três estrelas, fila de persistência e deduplicação de conquistas.
+- **Testes:** regressões de navegação, CTA, nó concluído, fase bloqueada, registro e recompensa após domínio. Sem alteração de configuração de cobertura.
+- **Rastreabilidade:** prática repetida das habilidades existentes; nenhuma nova atividade ou mudança de escopo BNCC.
+- **Limitação:** o contrato de recompensa não identifica sessões individualmente; não se afirma idempotência de chamadas duplicadas. A proteção existente dos ViewModels não foi redesenhada.
+- **Validação:** arquitetura, ScrollView, Harness Python e diff **PASSARAM**. `npm ci --offline` **FALHOU** (cache incompleto); `npm run check` **FALHOU** na etapa TypeScript por dependências/tsconfig Expo ausentes; `npm test -- --coverage` **FALHOU** ao iniciar (Jest ausente). Cobertura, Expo, dispositivo e revisão humana **NÃO EXECUTADOS**. Entrega candidata, não homologada.
+- **Reversão:** manter a branch separada até revisão; se mesclada, reverter os commits desta CHG sem alterar o histórico de outras contribuições.

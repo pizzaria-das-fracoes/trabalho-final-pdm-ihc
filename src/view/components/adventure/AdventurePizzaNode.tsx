@@ -64,7 +64,7 @@ export const AdventurePizzaNode = ({
   const stateHint = isLocked
     ? "bloqueada"
     : isMastered
-      ? "pontuação máxima, 3 estrelas"
+      ? "pontuação máxima, 3 estrelas, jogar novamente"
       : isCompleted
         ? `concluída com ${stars} estrelas`
         : isActive
@@ -81,7 +81,6 @@ export const AdventurePizzaNode = ({
 
       <Pressable
         onPress={onPress}
-        disabled={isMastered}
         accessibilityRole="button"
         accessibilityLabel={`${lesson.title} (${stateHint})`}
         style={({ pressed }) => [
