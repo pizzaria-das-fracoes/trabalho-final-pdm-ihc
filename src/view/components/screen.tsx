@@ -1,7 +1,7 @@
 import { useEffect, useId, type PropsWithChildren, type ReactNode } from "react";
 import { BackHandler, Image, Modal, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions, type ViewProps } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Svg, { Defs, Path, Pattern, Rect } from "react-native-svg";
+import Svg, { Defs, FeDropShadow, Filter, Image as SvgImage, Path, Pattern, Rect } from "react-native-svg";
 import type { ToppingId } from "@/model/entities/progress";
 import { ActionButton } from "@/view/components/actionButton";
 import { CheeseBalance } from "@/view/components/cheeseBalance";
@@ -140,6 +140,8 @@ export const Screen = ({
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const isShort = height < 740;
+  const overlayHeader = balanceOnly || Boolean(onOpenSettings);
+  const settingsGlowId = `settingsGlow-${useId().replace(/[^a-z0-9_-]/gi, "")}`;
 
   const gameExit = match ?? matchExit;
   const exitConfirmation = gameExit?.exitConfirmation ?? appExitConfirmation;
@@ -190,14 +192,13 @@ export const Screen = ({
           onBack={handleMatchBack}
         />
       ) : customHeader ?? (!headerless && <View
-        pointerEvents={balanceOnly ? "box-none" : undefined}
+        pointerEvents={overlayHeader ? "box-none" : undefined}
         style={[
           styles.header,
           fullScreenPattern && styles.transparentBackground,
           isShort && styles.headerCompact,
-          onOpenSettings && styles.profileHeader,
           { paddingTop: Math.max(insets.top, theme.space.xs) },
-          balanceOnly && styles.balanceHeader
+          overlayHeader && styles.overlayHeader
         ]}
       >
         {onBack ? (
@@ -223,20 +224,32 @@ export const Screen = ({
             <View style={styles.backButton} />
           </View>
         ) : onOpenSettings ? (
-          <View style={styles.headerInner}>
-            <View />
+          <View style={[styles.headerInner, styles.rightHeaderInner]} pointerEvents="box-none">
             <Pressable
               style={({ pressed }) => [styles.headerIcon, pressed && styles.profileIconPressed]}
               accessibilityRole="button"
               accessibilityLabel="Configurações"
               onPress={onOpenSettings}
             >
-              <Svg width={22} height={22} viewBox="0 0 24 24">
-                <Path d="M10 3h4l1 3 3-1 2 3-2 3v2l2 3-2 3-3-1-1 3h-4l-1-3-3 1-2-3 2-3v-2L4 8l2-3 3 1z M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" fill="none" stroke={theme.color.hudGold} strokeWidth={1.8} strokeLinejoin="round" />
+              <Svg width="100%" height="100%" viewBox="0 0 56 56" aria-hidden>
+                <Defs>
+                  <Filter id={settingsGlowId}>
+                    <FeDropShadow dx={0} dy={0} stdDeviation={3} floodColor={theme.color.surface} result="softGlow" />
+                    <FeDropShadow in="softGlow" dx={0} dy={0} stdDeviation={3} floodColor={theme.color.surface} />
+                  </Filter>
+                </Defs>
+                <SvgImage
+                  href={require("../../../assets/v3/configuracoes.png")}
+                  x={2}
+                  y={2}
+                  width={52}
+                  height={52}
+                  filter={`url(#${settingsGlowId})`}
+                />
               </Svg>
             </Pressable>
           </View>
-        ) : <View style={[styles.headerInner, balanceOnly && styles.balanceHeaderInner]}>
+        ) : <View style={[styles.headerInner, balanceOnly && styles.rightHeaderInner]}>
           {!balanceOnly && <Pressable
             onPress={() => onNavigate("/home")}
             accessibilityRole="button"
@@ -342,10 +355,6 @@ const styles = StyleSheet.create({
     backgroundColor: theme.color.surface
   },
   exitTitle: { ...theme.type.sectionTitle, color: theme.color.onSurface },
-  profileHeader: {
-    backgroundColor: theme.color.hudBg,
-    borderBottomColor: theme.color.hudBorder
-  },
   backButton: {
     width: theme.touchTarget,
     minHeight: theme.touchTarget,
@@ -361,14 +370,11 @@ const styles = StyleSheet.create({
   },
   profileIconPressed: { opacity: 0.75 },
   headerIcon: {
-    width: theme.touchTarget,
-    height: theme.touchTarget,
+    width: theme.touchTarget + theme.space.md,
+    height: theme.touchTarget + theme.space.md,
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: theme.shape.md,
-    backgroundColor: theme.color.goldSoft,
-    borderWidth: 1,
-    borderColor: theme.color.goldEdge
+    borderRadius: theme.shape.md
   },
   headerIconPressed: {
     backgroundColor: theme.color.surfaceMid
@@ -398,7 +404,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     gap: theme.space.base
   },
-  balanceHeader: {
+  overlayHeader: {
     position: "absolute",
     top: theme.space.none,
     left: theme.space.none,
@@ -408,7 +414,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: theme.space.none,
     paddingBottom: theme.space.xs
   },
-  balanceHeaderInner: {
+  rightHeaderInner: {
     justifyContent: "flex-end"
   },
   headerBalance: {

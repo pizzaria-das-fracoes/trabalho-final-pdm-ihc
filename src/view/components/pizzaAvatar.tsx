@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef } from "react";
 import { AccessibilityInfo, Animated, Easing, Image, Platform, View, Text, StyleSheet } from "react-native";
-import Svg, { Circle, ClipPath, Defs, G, Line, Path, Polygon } from "react-native-svg";
+import Svg, { Circle, ClipPath, Defs, FeDropShadow, Filter, G, Image as SvgImage, Line, Path, Polygon } from "react-native-svg";
 import type { HatId } from "@/model/entities/progress";
 import { avatarSvgColors, pizzaSvgColors, theme } from "@/view/theme";
 
@@ -13,6 +13,7 @@ type PizzaAvatarProps = {
   mood?: FatinhoMood;
   reducedMotion?: boolean;
   animated?: boolean;
+  glow?: boolean;
 };
 
 const pepperoniCenters = [
@@ -27,12 +28,17 @@ export const PizzaAvatar = ({
   label = "Chef Fatia, mascote do jogo",
   hat = "chef",
   animated = false,
+  glow = false,
   reducedMotion = false
 }: PizzaAvatarProps) => {
   const bob = useRef(new Animated.Value(0)).current;
   const cheeseClipId = `avatarCheese-${useId().replace(/[^a-z0-9_-]/gi, "")}`;
+  const glowId = `${cheeseClipId}-glow`;
 
   const wearsChefHat = hat === "chef" || hat === "stars";
+  const artwork = wearsChefHat
+    ? require("../../../assets/v3/fatinho-oficial.png")
+    : require("../../../assets/v3/fatinho-sem-chapeu.png");
 
   useEffect(() => {
     if (!animated || reducedMotion) {
@@ -74,22 +80,24 @@ export const PizzaAvatar = ({
       accessible
       accessibilityRole="image"
       accessibilityLabel={label}
-      style={{ transform: [{ translateY: bob }] }}
+      style={{ width: size, height: size, transform: [{ translateY: bob }] }}
     >
-      <Image
-        source={wearsChefHat
-          ? require("../../../assets/v3/fatinho-oficial.png")
-          : require("../../../assets/v3/fatinho-sem-chapeu.png")}
-        resizeMode="contain"
-        accessible={false}
-        style={{ width: size, height: size }}
-      />
+      {!glow && (
+        <Image source={artwork} resizeMode="contain" accessible={false} style={{ width: size, height: size }} />
+      )}
       <Svg width={size} height={size} viewBox="-41.5 0 396 396" style={StyleSheet.absoluteFill} aria-hidden>
         <Defs>
           <ClipPath id={cheeseClipId}>
             <Path d="M29 155 Q156 95 284 155 L164 384 Q156 396 148 384 Z" />
           </ClipPath>
+          {glow && (
+            <Filter id={glowId}>
+              <FeDropShadow dx={0} dy={0} stdDeviation={10} floodColor={theme.color.goldSoft} result="softGlow" />
+              <FeDropShadow in="softGlow" dx={0} dy={0} stdDeviation={10} floodColor={theme.color.hudGold} />
+            </Filter>
+          )}
         </Defs>
+        {glow && <SvgImage href={artwork} width={313} height={396} filter={`url(#${glowId})`} />}
         <G clipPath={`url(#${cheeseClipId})`}>
           {pepperoniCenters.map(([x, y]) => (
             <G key={x} transform={`translate(${x} ${y})`}>
