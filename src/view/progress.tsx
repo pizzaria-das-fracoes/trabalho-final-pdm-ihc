@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { FlatList, Image, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import Svg, { Circle, Defs, FeColorMatrix, Filter, Image as SvgImage, Path } from "react-native-svg";
 import { ActionButton } from "@/view/components/actionButton";
@@ -53,7 +54,7 @@ const ProgressScreen = () => {
   const personalScale = Math.max(1, fontScale);
   const personalTextHeight = 2 * theme.type.label.lineHeight * personalScale;
 
-  const header = (
+  const renderHeader = (screenHeader: ReactNode) => (
     <View>
       <View style={[styles.hero, { minHeight: Math.min(width, profileContentMaxWidth) / 5.5 }]}>
         <Image
@@ -62,6 +63,7 @@ const ProgressScreen = () => {
           accessible={false}
           style={[StyleSheet.absoluteFill, styles.heroImage]}
         />
+        {screenHeader}
         <PizzaAvatar size={72} hat={state.profile.equippedHat} mood="excited" animated glow reducedMotion={state.profile.reducedMotion} />
         <View style={styles.heroId}>
           <Text style={styles.heroName}>{state.profile.chefName}</Text>
@@ -210,84 +212,85 @@ const ProgressScreen = () => {
       equippedTopping={state.profile.equippedTopping}
       activeRoute={state.activeRoute}
       onNavigate={actions.handleNavigate}
-    >
-      <FlatList
-        key={`progress-${state.tab}-${columns}`}
-        data={(state.tab === "achievements" ? state.achievements : state.worlds) as readonly unknown[]}
-        keyExtractor={(item) => (item as { id: string }).id}
-        numColumns={columns}
-        ListHeaderComponent={header}
-        ListFooterComponent={footer}
-        columnWrapperStyle={columns > 1 ? [styles.gridRow, styles.content] : undefined}
-        style={styles.profileList}
-        contentContainerStyle={styles.grid}
-        showsVerticalScrollIndicator={false}
-        renderItem={({ item }) =>
-          state.tab === "achievements" ? (
-            (() => {
-              const ach = item as unknown as (typeof state.achievements)[number];
-              const unlocked = state.profile.achievements.includes(ach.id);
-              const grayscaleId = `locked-medal-${ach.id}`;
-              return (
-                <View
-                  style={[
-                    styles.achCard,
-                    unlocked ? styles.achUnlocked : styles.achLocked
-                  ]}
-                >
-                  {unlocked ? (
-                    <Image source={achievementArt[ach.id]} resizeMode="contain" accessible={false} style={styles.achImage} />
-                  ) : (
-                    <Svg width="100%" height={styles.achImage.height} viewBox="0 0 64 64" aria-hidden>
-                      <Defs>
-                        <Filter id={grayscaleId}>
-                          <FeColorMatrix type="saturate" values="0" />
-                        </Filter>
-                      </Defs>
-                      <SvgImage
-                        href={achievementArt[ach.id]}
-                        width={64}
-                        height={64}
-                        preserveAspectRatio="xMidYMid meet"
-                        filter={`url(#${grayscaleId})`}
-                      />
-                    </Svg>
-                  )}
-                  <View style={styles.achTexts}>
-                    <Text style={styles.achTitle}>
-                      {ach.title}
-                    </Text>
-                    <Text style={styles.achDesc}>
-                      {ach.description}
-                    </Text>
-                    <Text style={styles.achStatus}>{unlocked ? "Conquistada" : "Bloqueada"}</Text>
+      renderWithHeader={(screenHeader) => (
+        <FlatList
+          key={`progress-${state.tab}-${columns}`}
+          data={(state.tab === "achievements" ? state.achievements : state.worlds) as readonly unknown[]}
+          keyExtractor={(item) => (item as { id: string }).id}
+          numColumns={columns}
+          ListHeaderComponent={renderHeader(screenHeader)}
+          ListFooterComponent={footer}
+          columnWrapperStyle={columns > 1 ? [styles.gridRow, styles.content] : undefined}
+          style={styles.profileList}
+          contentContainerStyle={styles.grid}
+          showsVerticalScrollIndicator={false}
+          renderItem={({ item }) =>
+            state.tab === "achievements" ? (
+              (() => {
+                const ach = item as unknown as (typeof state.achievements)[number];
+                const unlocked = state.profile.achievements.includes(ach.id);
+                const grayscaleId = `locked-medal-${ach.id}`;
+                return (
+                  <View
+                    style={[
+                      styles.achCard,
+                      unlocked ? styles.achUnlocked : styles.achLocked
+                    ]}
+                  >
+                    {unlocked ? (
+                      <Image source={achievementArt[ach.id]} resizeMode="contain" accessible={false} style={styles.achImage} />
+                    ) : (
+                      <Svg width="100%" height={styles.achImage.height} viewBox="0 0 64 64" aria-hidden>
+                        <Defs>
+                          <Filter id={grayscaleId}>
+                            <FeColorMatrix type="saturate" values="0" />
+                          </Filter>
+                        </Defs>
+                        <SvgImage
+                          href={achievementArt[ach.id]}
+                          width={64}
+                          height={64}
+                          preserveAspectRatio="xMidYMid meet"
+                          filter={`url(#${grayscaleId})`}
+                        />
+                      </Svg>
+                    )}
+                    <View style={styles.achTexts}>
+                      <Text style={styles.achTitle}>
+                        {ach.title}
+                      </Text>
+                      <Text style={styles.achDesc}>
+                        {ach.description}
+                      </Text>
+                      <Text style={styles.achStatus}>{unlocked ? "Conquistada" : "Bloqueada"}</Text>
+                    </View>
                   </View>
-                </View>
-              );
-            })()
-          ) : (
-            (() => {
-              const world = item as unknown as (typeof state.worlds)[number];
-              return (
-                <Pressable
-                  onPress={() => actions.handleNavigate(world.route)}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Abrir ${world.title}`}
-                  style={({ pressed }) => [
-                    styles.worldRow,
-                    isWide ? styles.cardHalf : styles.cardFull,
-                    pressed && styles.worldRowPressed
-                  ]}
-                >
-                  <Text style={styles.worldName} selectable={false}>{world.title}</Text>
-                  <Text style={styles.worldArrow} selectable={false} aria-hidden>{String.fromCharCode(8594)}</Text>
-                </Pressable>
-              );
-            })()
-          )
-        }
-      />
-    </Screen>
+                );
+              })()
+            ) : (
+              (() => {
+                const world = item as unknown as (typeof state.worlds)[number];
+                return (
+                  <Pressable
+                    onPress={() => actions.handleNavigate(world.route)}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Abrir ${world.title}`}
+                    style={({ pressed }) => [
+                      styles.worldRow,
+                      isWide ? styles.cardHalf : styles.cardFull,
+                      pressed && styles.worldRowPressed
+                    ]}
+                  >
+                    <Text style={styles.worldName} selectable={false}>{world.title}</Text>
+                    <Text style={styles.worldArrow} selectable={false} aria-hidden>{String.fromCharCode(8594)}</Text>
+                  </Pressable>
+                );
+              })()
+            )
+          }
+        />
+      )}
+    />
   );
 };
 
