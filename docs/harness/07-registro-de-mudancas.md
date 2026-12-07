@@ -1125,3 +1125,45 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 - **Data:** 07/12/2026
 - **View:** `AdventureHeroCard` ancora o conjunto na parte inferior da foto com `theme.space.xl`, aproximando a ponta do Chef da borda superior do painel da Aventura.
 - **Rastreabilidade:** revisão de apresentação. BNCC não aplicável.
+
+### CHG-120 — Controles fixos e saída das fases de Aventura
+
+- **Data:** 07/12/2026
+- **View:** `Screen` exibe o saldo de Queijos no Mapa e na Aventura e a engrenagem no Perfil em uma sobreposição fixa sobre a foto. As superfícies quadriculadas continuam usando a mesma estampa.
+- **View:** `AdventureHeroCard` destaca o Chef Pizza com `color.gold`, `color.goldSoft`, `shape.full` e `space.xxs`. `AdventureShell` deixa de exibir o controle de som e reutiliza a confirmação de saída de `Screen` com `useBackGuardViewModel`.
+- **View e ViewModel:** Pista do Entregador e Receita Secreta usam a mesma confirmação quando abertas pela Aventura. As respectivas ViewModels informam a origem da navegação.
+- **Testes:** a cobertura de `AdventureShell` verifica a ausência do controle de som, o cancelamento sem perder a rodada e a saída após confirmação.
+- **Rastreabilidade:** revisão de apresentação e navegação. BNCC não aplicável.
+
+### CHG-121 — Foto e controles fixos como uma única cena
+
+- **Data:** 07/12/2026
+- **View:** `Screen` abriga a cena fixa e seus controles acima da área de rolagem do Mapa, da Aventura e do Perfil. As listas começam no conteúdo abaixo da foto e o quadriculado permanece nas superfícies existentes.
+- **View:** `AdventureHeroScene` mantém a foto, o Chef e a fala no topo. O resumo de progresso e as fases continuam na lista. A altura da foto da Aventura é limitada em telas baixas para manter espaço para a lista.
+- **Rastreabilidade:** revisão de apresentação. BNCC não aplicável.
+
+### CHG-122 — Cartões rolam sobre a foto fixa
+
+- **Data:** 07/12/2026
+- **View:** `Screen` mede a foto fixa para posicionar o começo das listas do Mapa, da Aventura e do Perfil. O token `space.lg` define a sobreposição inicial. Ao rolar, os cartões passam sobre a foto e os controles continuam fixos e acessíveis. A estampa quadriculada permanece.
+- **Rastreabilidade:** revisão de apresentação. BNCC não aplicável.
+
+### CHG-123 — Brilho no contorno do Chef na Aventura
+
+- **Data:** 07/12/2026
+- **View:** `AdventureHeroScene` reutiliza o brilho de `PizzaAvatar` usado no Perfil. O filtro SVG acompanha a silhueta da imagem com `color.goldSoft` e `color.hudGold`. A moldura circular foi removida.
+- **Rastreabilidade:** revisão de apresentação. BNCC não aplicável.
+
+### CHG-124 — Restauração da rolagem original
+
+- **Data:** 07/12/2026
+- **View:** Mapa, Aventura e Perfil voltaram à estrutura anterior às alterações de rolagem de CHG-120 a CHG-122. As fotos voltaram ao cabeçalho das listas, e `Screen` recuperou a sobreposição original dos controles.
+- **View:** o brilho no contorno do Chef permanece ativo em `AdventureHeroCard` com `PizzaAvatar`. A remoção dos controles de som e a confirmação de saída das fases foram preservadas.
+- **Testes:** o teste de `AdventureHeroCard` voltou a verificar o cabeçalho composto original.
+- **Rastreabilidade:** revisão de apresentação. BNCC não aplicável.
+
+### CHG-125 — Controles acompanham a foto na rolagem
+
+- **Data:** 07/12/2026
+- **View:** Mapa, Aventura e Perfil usam `renderWithHeader` de `Screen` para colocar a sobreposição dos controles no cabeçalho da lista. O saldo de Queijos e a engrenagem se deslocam com a foto ao rolar. O brilho do Chef e a estampa quadriculada permanecem.
+- **Rastreabilidade:** revisão de apresentação. BNCC não aplicável.

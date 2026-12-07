@@ -640,3 +640,48 @@ O nome de exibição é opcional e local; a auditoria de código não identifico
 - **PASSOU** — `npm.cmd test -- --silent __tests__/components/adventure/heroCard.test.tsx` (1 suíte, 1 teste).
 - **PASSOU** — conferência via Playwright com Chrome a 320, 390 e 1280 px. A base da imagem do Chef ficou entre 4 e 5 px acima da borda do painel nas medições. O balão ficou à direita e acima da borda.
 - **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-120 — Controles fixos e saída das fases de Aventura
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent` (94 suítes, 414 testes).
+- **PASSOU** — `npm.cmd run dev` e conferência via Playwright com Chrome a 320, 390 e 1280 px. Verificados os controles sobre as fotos, a posição durante a rolagem, o quadriculado, o acesso às configurações, as cores do destaque do Chef e a confirmação de saída na fase de romanos, na Pista do Entregador e na Receita Secreta.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-121 — Foto e controles fixos como uma única cena
+
+- **FALHOU** — primeira execução de `npm.cmd run check`. O TypeScript rejeitou o uso de `ReactNode` como condição em um estilo. A condição foi convertida para booleano.
+- **PASSOU** — nova execução de `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components/adventure __tests__/components/screenAndStage.test.tsx __tests__/components-mocked` (16 suítes, 33 testes).
+- **PASSOU** — Playwright com Chrome a 320×568, 390×740, 844×390 e 1280×800. Depois de gestos de toque emulados e rolagem com mouse, as listas rolaram e as coordenadas das fotos e controles permaneceram iguais nas três telas. Verificados também o quadriculado e a abertura das Configurações.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-122 — Cartões rolam sobre a foto fixa
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components/adventure __tests__/components/screenAndStage.test.tsx __tests__/components-mocked` (16 suítes, 33 testes).
+- **FALHOU** — a primeira conferência no Chrome mediu a largura do saldo antes de a fonte terminar de carregar. A repetição aguardou as fontes e conferiu a posição da borda direita do controle.
+- **PASSOU** — Playwright com Chrome a 320×568, 390×740, 844×390 e 1280×800. A rolagem por toque emulado e por mouse moveu os cartões sobre a foto nas três telas. Foto e controles continuaram ancorados durante a rolagem. Verificados também o quadriculado e a abertura das Configurações.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-123 — Brilho no contorno do Chef na Aventura
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components/adventure/heroCard.test.tsx __tests__/components-mocked/adventureViewMocked.test.tsx` (2 suítes, 3 testes).
+- **PASSOU** — Playwright com Chrome a 390×740. Verificados o filtro dourado na imagem do Chef e o contêiner sem borda.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-124 — Restauração da rolagem original
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components/adventure __tests__/components/screenAndStage.test.tsx __tests__/components/exitConfirmation.test.tsx __tests__/components-mocked` (17 suítes, 37 testes).
+- **PASSOU** — Playwright com Chrome a 390×740. As fotos rolaram junto com as listas nas três telas e o filtro de brilho permaneceu na imagem do Chef da Aventura.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-125 — Controles acompanham a foto na rolagem
+
+- **FALHOU** — primeira execução de `npm.cmd run check`, por falta da declaração da propriedade `renderWithHeader`. A declaração foi adicionada.
+- **PASSOU** — nova execução de `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components/adventure __tests__/components/screenAndStage.test.tsx __tests__/components-mocked` (16 suítes, 32 testes).
+- **PASSOU** — Playwright com Chrome a 320, 390 e 1280 px. O deslocamento vertical dos controles acompanhou a foto nas três telas. Verificados o retorno da engrenagem ao subir a lista, a abertura das Configurações, o brilho e o quadriculado.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
