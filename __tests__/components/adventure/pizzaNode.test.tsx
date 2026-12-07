@@ -17,6 +17,7 @@ describe("AdventurePizzaNode", () => {
     expect(getByRole("button")).toBeTruthy();
 
     await rerender(<AdventurePizzaNode lesson={lesson} status="completed" stars={3} accent="success" clusterWidth={128} onPress={onPress} />);
-    expect(getByRole("button")).toBeTruthy();
+    fireEvent.press(getByRole("button"));
+    expect(onPress).toHaveBeenCalledTimes(2);
   });
 });

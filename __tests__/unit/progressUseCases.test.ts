@@ -80,18 +80,20 @@ describe("ProgressUseCases — regras de progresso, combo, estrelas e perfil", (
     });
   });
 
-  it("bloqueia novas tentativas e bônus de um jogo com três estrelas", async () => {
+  it("registra replay após três estrelas e preserva o melhor resultado", async () => {
     const { useCases } = createSubject();
-    const [result, duplicate] = await Promise.all([
-      useCases.awardWorldStars("pizza", 3),
-      useCases.awardWorldStars("pizza", 3)
-    ]);
-    expect(duplicate).toEqual(result);
-
-    await expect(useCases.recordAttempt({ questionId: "q1", worldId: "pizza", correct: true, answer: "1" }))
-      .rejects.toThrow("pontuação máxima");
-    await expect(useCases.awardWorldStars("pizza", 3)).resolves.toEqual(result);
-    expect((await useCases.loadProgress()).attempts).toHaveLength(0);
+    const first = await useCases.awardWorldStars("pizza", 3);
+    const attempt = await useCases.recordAttempt({ questionId: "q1", worldId: "pizza", correct: true, answer: "1" });
+    expect(attempt.profile.xp).toBe(first.xp + 20);
+    expect(attempt.profile.coins).toBe(first.coins + 10);
+    const replay = await useCases.awardWorldStars("pizza", 1);
+    expect(replay.worldStars.pizza).toBe(3);
+    expect(replay.xp).toBe(attempt.profile.xp + 25);
+    expect(replay.coins).toBe(attempt.profile.coins + 5);
+    expect(new Set(replay.achievements).size).toBe(replay.achievements.length);
+    const snapshot = await useCases.loadProgress();
+    expect(snapshot.attempts).toHaveLength(1);
+    expect(snapshot.profile).toEqual(replay);
   });
 
   it("sanitiza nome do chef, alterna som, notifica assinantes e zera progresso", async () => {
