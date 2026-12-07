@@ -51,6 +51,7 @@ type MatchExit = {
 type ScreenProps = PropsWithChildren<{
   navigation?: boolean;
   customHeader?: ReactNode;
+  balanceOnly?: boolean;
   title?: string;
   onOpenSettings?: () => void;
   onBack?: () => void;
@@ -117,6 +118,7 @@ export const GameSurface = ({ children, style, ...props }: ViewProps) => {
 export const Screen = ({
   children,
   customHeader,
+  balanceOnly = false,
   title,
   onOpenSettings,
   onBack,
@@ -188,12 +190,14 @@ export const Screen = ({
           onBack={handleMatchBack}
         />
       ) : customHeader ?? (!headerless && <View
+        pointerEvents={balanceOnly ? "box-none" : undefined}
         style={[
           styles.header,
           fullScreenPattern && styles.transparentBackground,
           isShort && styles.headerCompact,
           onOpenSettings && styles.profileHeader,
-          { paddingTop: Math.max(insets.top, theme.space.xs) }
+          { paddingTop: Math.max(insets.top, theme.space.xs) },
+          balanceOnly && styles.balanceHeader
         ]}
       >
         {onBack ? (
@@ -232,8 +236,8 @@ export const Screen = ({
               </Svg>
             </Pressable>
           </View>
-        ) : <View style={styles.headerInner}>
-          <Pressable
+        ) : <View style={[styles.headerInner, balanceOnly && styles.balanceHeaderInner]}>
+          {!balanceOnly && <Pressable
             onPress={() => onNavigate("/home")}
             accessibilityRole="button"
             accessibilityLabel="Ir para o Mapa da Pizzaria"
@@ -250,9 +254,13 @@ export const Screen = ({
             <Text style={styles.brandText} selectable={false}>
               Fatia<Text style={styles.brandGold}>Mática</Text>
             </Text>
-          </Pressable>
+          </Pressable>}
 
-          {!hideBalance && <CheeseBalance coins={coins} />}
+          {!hideBalance && (
+            <View style={balanceOnly ? styles.headerBalance : undefined}>
+              <CheeseBalance coins={coins} />
+            </View>
+          )}
         </View>}
       </View>)}
 
@@ -389,6 +397,25 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     gap: theme.space.base
+  },
+  balanceHeader: {
+    position: "absolute",
+    top: theme.space.none,
+    left: theme.space.none,
+    right: theme.space.none,
+    zIndex: 1,
+    backgroundColor: theme.color.transparent,
+    borderBottomWidth: theme.space.none,
+    paddingBottom: theme.space.xs
+  },
+  balanceHeaderInner: {
+    justifyContent: "flex-end"
+  },
+  headerBalance: {
+    backgroundColor: theme.color.surface,
+    borderRadius: theme.shape.full,
+    paddingHorizontal: theme.space.lg,
+    paddingVertical: theme.space.xs
   },
   brandBtn: {
     flexDirection: "row",

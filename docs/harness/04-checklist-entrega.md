@@ -516,3 +516,39 @@ O nome de exibição é opcional e local; a auditoria de código não identifico
 
 - **PASSOU** — `Get-FileHash` confirmou as 33 imagens integradas antes da remoção. `Test-Path` confirmou a remoção da pasta duplicada.
 - **PASSOU** — `npm.cmd run check` e `git diff --check` após a limpeza.
+
+## CHG-102 — Chef Fatia padronizado e cabeçalho ilustrado do Mapa
+
+- **PASSOU** — `npm.cmd run check` após corrigir a tipagem da variante ilustrada.
+- **PASSOU** — `npm.cmd test -- --silent` (94 suítes, 412 testes). O teste do Mapa também verifica o saldo e a ausência do botão de marca.
+- **PASSOU** — `Get-FileHash` confirmou que a imagem do Mapa coincide com o arquivo fornecido. `git diff --check` passou.
+- **PASSOU** — `npm.cmd run web` e inspeção em Chromium via Playwright a 390 e 1280 px. Foram conferidos o fundo, o contador de queijos e o avatar. O executável padrão do Playwright estava ausente e a conferência usou o Chromium disponível.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-103 — Quatro rodelas no Chef Fatia
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components/screenAndStage.test.tsx __tests__/components-mocked/homeAndWelcomeViewMocked.test.tsx` (2 suítes, 7 testes), após incluir o recorte SVG no mock.
+- **PASSOU** — `npm.cmd run web` e inspeção do avatar no Chromium via Playwright a 390 px. Foram conferidos os quatro círculos com o mesmo raio e os dois recortes visíveis.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-104 — Cena de boas-vindas no Mapa
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components-mocked/homeAndWelcomeViewMocked.test.tsx __tests__/components/screenAndStage.test.tsx` (2 suítes, 7 testes).
+- **PASSOU** — `npm.cmd run web` e conferência em Chromium via Playwright a 320, 390 e 1280 px. Verificados o mascote e a fala sobre a imagem, os dois cantos superiores e a sobreposição do painel, o saldo de queijos e a ausência da marca.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-105 — Foto até o topo e contorno no Mapa
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components-mocked/homeAndWelcomeViewMocked.test.tsx __tests__/components/screenAndStage.test.tsx` (2 suítes, 7 testes).
+- **PASSOU** — `npm.cmd run web` e conferência em Chromium via Playwright a 320, 390 e 1280 px. Verificados a imagem no topo, o saldo sobreposto, as dimensões do balão e os cantos contornados.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-106 — Posição do Chef Fatia no Mapa
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components-mocked/homeAndWelcomeViewMocked.test.tsx __tests__/components/screenAndStage.test.tsx` (2 suítes, 7 testes).
+- **PASSOU** — `npm.cmd run web` e conferência em Chromium via Playwright a 320, 390 e 1280 px. O centro da rodela inferior ficou a cerca de 1 px da divisão nas três larguras.
+- **NÃO EXECUTADO** — validação em dispositivo físico.

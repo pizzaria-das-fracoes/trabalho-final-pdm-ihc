@@ -1014,3 +1014,35 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 - **Data:** 07/12/2026
 - **Limpeza:** removida a pasta `FatiaMatica-V3-CHG070 (2)` após comparar as 33 imagens integradas com os originais. Retiradas as exclusões temporárias do TypeScript e do Jest.
 - **Rastreabilidade:** limpeza de arquivos locais. BNCC não aplicável.
+
+### CHG-102 — Chef Fatia padronizado e cabeçalho ilustrado do Mapa
+
+- **Data:** 07/12/2026
+- **View e arte:** `PizzaAvatar` usa a ilustração do Perfil em todo o jogo, com três rodelas assimétricas nas duas versões do sprite. O mascote mantém os acessórios equipáveis e o movimento reduzido. A expressão da ilustração é compartilhada e as mensagens continuam indicando o estado do jogo.
+- **Mapa:** `Screen` recebe a imagem da pizzaria fornecida pelo usuário para o cabeçalho com `CheeseBalance`. A saudação com o Chef Fatia aparece abaixo. A composição usa `color.surface`, `color.surfaceLow`, `shape.full`, `shape.lg` e a escala `space`.
+- **Rastreabilidade:** alteração visual. BNCC não aplicável.
+
+### CHG-103 — Quatro rodelas no Chef Fatia
+
+- **Data:** 07/12/2026
+- **View e arte:** `PizzaAvatar` desenha quatro rodelas maiores com o mesmo diâmetro sobre as duas bases transparentes. Duas ficam inteiras e duas são recortadas pelo contorno da fatia. Reutiliza `pizzaSvgColors.pepperoniRed`, `pizzaSvgColors.pepperoniHighlight` e `avatarSvgColors.ink`.
+- **Rastreabilidade:** alteração visual do mascote. BNCC não aplicável.
+
+### CHG-104 — Cena de boas-vindas no Mapa
+
+- **Data:** 07/12/2026
+- **View:** `home.tsx` posiciona o mascote e a saudação do `FatinhoBubble` sobre a imagem da pizzaria. A seção de estações avança sobre a imagem com cantos superiores arredondados. `Screen` oferece a faixa superior com apenas `CheeseBalance`.
+- **Design System:** reutilizados `color.surfaceLow`, `color.surface`, `color.goldBorderSoft`, `shape.md`, `shape.xl`, `type.sectionTitle`, `type.label` e a escala de espaçamento.
+- **Rastreabilidade:** alteração visual do Mapa. BNCC não aplicável.
+
+### CHG-105 — Foto até o topo e contorno no Mapa
+
+- **Data:** 07/12/2026
+- **View:** `Screen` sobrepõe o saldo de queijos à foto, respeitando a área segura do contador. `FatinhoBubble` usa um balão menor na cena do Mapa. `home.tsx` usa `color.woodDark`, `shape.xl` e `space.xxs` para contornar a divisão arredondada.
+- **Rastreabilidade:** alteração visual do Mapa. BNCC não aplicável.
+
+### CHG-106 — Posição do Chef Fatia no Mapa
+
+- **Data:** 07/12/2026
+- **View:** o `FatinhoBubble` desloca o mascote da cena em `space.xxxxl`. A composição de `home.tsx` coloca a ponta por cima do painel e alinha a rodela inferior à divisão da foto, preservando a posição do balão.
+- **Rastreabilidade:** alteração visual do Mapa. BNCC não aplicável.

@@ -61,6 +61,7 @@ jest.mock("react-native-svg", () => {
     default: createSvgMock("Svg"),
     Svg: createSvgMock("Svg"),
     Circle: createSvgMock("Circle"),
+    ClipPath: createSvgMock("ClipPath"),
     Defs: createSvgMock("Defs"),
     Ellipse: createSvgMock("Ellipse"),
     G: createSvgMock("G"),

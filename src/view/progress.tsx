@@ -52,7 +52,7 @@ const ProgressScreen = () => {
       {state.error && <Text style={styles.errorText}>{state.error}</Text>}
 
       <ImageBackground source={require("../../assets/v3/pizzaria-perfil.png")} resizeMode="cover" style={styles.hero}>
-        <PizzaAvatar size={72} hat={state.profile.equippedHat} mood="excited" illustrated animated reducedMotion={state.profile.reducedMotion} />
+        <PizzaAvatar size={72} hat={state.profile.equippedHat} mood="excited" animated reducedMotion={state.profile.reducedMotion} />
         <View style={styles.heroId}>
           <Text style={styles.heroName}>{state.profile.chefName}</Text>
           <Text style={styles.heroTitle}>{state.activeTitle}</Text>
