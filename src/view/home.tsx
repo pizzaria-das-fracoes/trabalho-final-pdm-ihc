@@ -50,10 +50,10 @@ const HomeScreen = () => {
     return (
       <Pressable
         onPress={() => actions.handleNavigate(world.route)}
-        disabled={state.loading || isMastered}
+        disabled={state.loading}
         accessibilityRole="button"
-        accessibilityLabel={isMastered ? `${world.title}, pontuação máxima` : `Jogar ${world.title}, ${stars} de 3 estrelas`}
-        accessibilityHint={isMastered ? undefined : "Abre esta atividade"}
+        accessibilityLabel={isMastered ? `Jogar novamente ${world.title}, pontuação máxima, 3 de 3 estrelas` : `Jogar ${world.title}, ${stars} de 3 estrelas`}
+        accessibilityHint={isMastered ? "Permite praticar novamente" : "Abre esta atividade"}
         style={({ pressed }) => [
           styles.worldCard,
           {

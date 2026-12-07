@@ -130,6 +130,15 @@ describe("Hooks ViewModel principais (Welcome, Home, Shop, Progress, About, Redi
     await waitFor(() => expect(homeErr.result.current[0].error).toBe("Erro home"));
   });
 
+  it("useHomeViewModel permite navegar para mundo com três estrelas", async () => {
+    const { progUseCases, actUseCases } = setup();
+    await progUseCases.awardWorldStars("pizza", 3);
+    const { result } = await renderHook(() => useHomeViewModel(progUseCases, actUseCases));
+    await waitFor(() => expect(result.current[0].profile.worldStars.pizza).toBe(3));
+    await act(async () => { result.current[1].handleNavigate("/pizza"); });
+    expect(push).toHaveBeenCalledWith("/pizza");
+  });
+
   it("useProgressViewModel edita e persiste o nome, permite cancelar e captura DomainError", async () => {
     const { progUseCases } = setup();
     const { result } = await renderHook(() => useProgressViewModel(progUseCases));
