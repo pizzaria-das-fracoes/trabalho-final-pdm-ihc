@@ -99,17 +99,17 @@ export const AdventureHeroCard = ({
         {activeLessonMastered ? (
           <Text style={styles.progressTitle}>Todas as fases com nota máxima!</Text>
         ) : null}
-          <Pressable
-            onPress={onPlayActive}
-            accessibilityRole="button"
-            accessibilityLabel={ctaLabel}
-            style={({ pressed }) => [styles.ctaBtn, pressed && styles.ctaBtnPressed]}
-          >
-            <Text style={styles.ctaText} selectable={false}>
-              {allCompleted ? "Rever fase" : "Continuar"}
-            </Text>
-            <Text style={styles.ctaLessonTitle} selectable={false}>{activeLessonTitle}</Text>
-          </Pressable>
+        <Pressable
+          onPress={onPlayActive}
+          accessibilityRole="button"
+          accessibilityLabel={ctaLabel}
+          style={({ pressed }) => [styles.ctaBtn, pressed && styles.ctaBtnPressed]}
+        >
+          <Text style={styles.ctaText} selectable={false}>
+            {allCompleted ? "Rever fase" : "Continuar"}
+          </Text>
+          <Text style={styles.ctaLessonTitle} selectable={false}>{activeLessonTitle}</Text>
+        </Pressable>
       </GameSurface>
     </View>
   );
