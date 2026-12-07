@@ -5,6 +5,7 @@ import { AdventureShell } from "@/view/components/adventure/AdventureShell";
 import { AdventureVictoryCard } from "@/view/components/adventure/AdventureVictoryCard";
 import { LessonStageVisual } from "@/view/components/lessonStageVisual";
 import { theme } from "@/view/theme";
+import { useBackGuardViewModel } from "@/viewmodel/useBackGuardViewModel";
 import { useLessonViewModel } from "@/viewmodel/useLessonViewModel";
 
 type LessonSection = "prompt" | "visual" | "choices" | "feedback";
@@ -15,6 +16,13 @@ const LessonScreen = () => {
   const { width, height } = useWindowDimensions();
   const isCompact = width < 480 || height < 740;
   const [state, actions] = useLessonViewModel();
+  const [exitState, exitActions] = useBackGuardViewModel();
+  const matchExit = {
+    active: true,
+    exitConfirmation: { ...exitState, ...exitActions },
+    onExit: actions.handleBackToMap,
+    title: "Sair da fase?"
+  };
 
   if (state.completed) {
     return (
@@ -23,8 +31,7 @@ const LessonScreen = () => {
         equippedTopping={state.profile.equippedTopping}
         onNavigate={actions.handleNavigate}
         coins={state.profile.coins}
-        soundEnabled={state.profile.soundEnabled}
-        onToggleSound={actions.handleToggleSound}
+        matchExit={matchExit}
         onBack={actions.handleBackToMap}
         backAccessibilityLabel="Voltar para a Trilha"
         lessonMeta={{
@@ -56,8 +63,7 @@ const LessonScreen = () => {
       equippedTopping={state.profile.equippedTopping}
       onNavigate={actions.handleNavigate}
       coins={state.profile.coins}
-      soundEnabled={state.profile.soundEnabled}
-      onToggleSound={actions.handleToggleSound}
+      matchExit={matchExit}
       onBack={actions.handleBackToMap}
       backAccessibilityLabel="Voltar para a Trilha"
       lessonMeta={{

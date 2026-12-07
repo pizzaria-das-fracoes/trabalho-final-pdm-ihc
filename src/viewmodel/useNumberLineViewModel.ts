@@ -10,6 +10,7 @@ import type { IProgressUseCases } from "@/usecase/iProgressUseCases";
 export type NumberLineState = {
   profile: PlayerProfile;
   activeRoute: string;
+  fromAdventure: boolean;
   challenge: NumberLineChallenge;
   roundIndex: number;
   totalRounds: number;
@@ -185,6 +186,7 @@ export function useNumberLineViewModel(
     {
       profile,
       activeRoute: pathname,
+      fromAdventure: origin === "adventure",
       challenge,
       roundIndex,
       totalRounds: challenges.length,

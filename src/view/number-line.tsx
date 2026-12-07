@@ -6,12 +6,14 @@ import { FractionDisplay } from "@/view/components/fractionDisplay";
 import { GameSurface, Screen } from "@/view/components/screen";
 import { StageHeader, VictoryCard } from "@/view/components/stageProgress";
 import { theme } from "@/view/theme";
+import { useBackGuardViewModel } from "@/viewmodel/useBackGuardViewModel";
 import { useNumberLineViewModel } from "@/viewmodel/useNumberLineViewModel";
 
 const NumberLineScreen = () => {
   const { width, height } = useWindowDimensions();
   const isCompact = width < 480 || height < 740;
   const [state, actions] = useNumberLineViewModel();
+  const [exitState, exitActions] = useBackGuardViewModel();
 
   return (
     <Screen
@@ -21,6 +23,12 @@ const NumberLineScreen = () => {
       equippedTopping={state.profile.equippedTopping}
       activeRoute={state.activeRoute}
       onNavigate={actions.handleNavigate}
+      matchExit={state.fromAdventure ? {
+        active: true,
+        exitConfirmation: { ...exitState, ...exitActions },
+        onExit: actions.handleBackToMap,
+        title: "Sair da fase?"
+      } : undefined}
     >
       <StageHeader
         title="Pista do Entregador"
@@ -28,7 +36,7 @@ const NumberLineScreen = () => {
         totalRounds={state.totalRounds}
         coins={state.profile.coins}
         streak={state.profile.streak}
-        onBackToMap={actions.handleBackToMap}
+        onBackToMap={state.fromAdventure ? exitActions.handleRequestExit : actions.handleBackToMap}
       />
 
       {state.error && <Text style={styles.errorText}>{state.error}</Text>}
