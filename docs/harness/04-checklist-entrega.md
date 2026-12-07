@@ -468,3 +468,51 @@ O nome de exibição é opcional e local; a auditoria de código não identifico
 - **PASSOU** — `npm.cmd test -- --silent __tests__/components/EquivalentScreen.test.tsx __tests__/components/DecimalScreen.test.tsx __tests__/components/OperationsScreen.test.tsx` (3 suítes, 32 testes).
 - **PASSOU** — Playwright e Chrome em 320 × 500, 412 × 800 e 1280 × 1000 px. Confirmou a mesma largura, o encaixe entre o painel e o rodapé e a posição fixa do botão.
 - **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-095 — Arte e paleta quente da Fornada Equivalente
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components/EquivalentScreen.test.tsx __tests__/components/DecimalScreen.test.tsx __tests__/components/OperationsScreen.test.tsx __tests__/components/CompareScreen.test.tsx` (4 suítes, 47 testes).
+- **PASSOU** — `Get-FileHash` confirmou que a imagem usada na tela corresponde ao anexo.
+- **FALHOU** — a tentativa com Playwright em `localhost:3000` não chegou à validação da tela. A consulta ao servidor atingiu o limite de tempo.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-096 — Cabeçalho marrom na Fornada Equivalente
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components/EquivalentScreen.test.tsx __tests__/components/CompareScreen.test.tsx` (2 suítes, 25 testes).
+- **NÃO EXECUTADO** — conferência visual em navegador ou dispositivo físico.
+
+## CHG-097 — Integração dos cenários da V3 CHG-071
+
+- **FALHOU** — as chamadas iniciais a `npm run check` e `npm test -- --silent` foram bloqueadas pela política de execução de `npm.ps1` no PowerShell.
+- **PASSOU** — `npm.cmd run check` validou arquitetura, uso de rolagem e TypeScript.
+- **PASSOU** — `npm.cmd test -- --silent` (94 suítes, 412 testes). Na primeira execução, o Jest avisou sobre arquivos duplicados na pasta importada. A segunda execução passou sem esses avisos após o ajuste da configuração.
+- **PASSOU** — `git diff --check` e `Get-FileHash` da arte original e da cópia incorporada.
+- **NÃO EXECUTADO** — conferência visual em navegador ou dispositivo físico.
+
+## CHG-098 — Remoção da cópia duplicada da V3
+
+- **PASSOU** — `Get-FileHash` confirmou a arte integrada antes da remoção. `Test-Path` confirmou a remoção da pasta duplicada e a presença da arte usada pelo app.
+- **PASSOU** — `npm.cmd run check` após retirar as exclusões temporárias.
+- **PASSOU** — `npm.cmd test -- --silent` (94 suítes, 412 testes) e `git diff --check`.
+- **NÃO APLICÁVEL** — inspeção visual. A limpeza não alterou a interface.
+
+## CHG-099 — Perfil ilustrado e galeria da V3 CHG-070
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent` (94 suítes, 412 testes).
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components-mocked/shopAndProgressViewMocked.test.tsx` (7 testes), incluindo os estados das conquistas e a continuidade das métricas e do acesso a Configurações.
+- **PASSOU** — `Get-FileHash` confirmou os 28 PNGs incorporados.
+- **NÃO EXECUTADO** — inspeção visual em navegador ou aparelho físico.
+
+## CHG-100 — Ícones ilustrados na barra inferior
+
+- **PASSOU** — `npm.cmd run check`, `git diff --check` e conferência dos quatro PNGs com `Get-FileHash`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components/screenAndStage.test.tsx __tests__/components-mocked/shopAndProgressViewMocked.test.tsx` (2 suítes, 12 testes).
+- **NÃO EXECUTADO** — conferência visual da barra renderizada em navegador ou aparelho físico.
+
+## CHG-101 — Limpeza da cópia de referência CHG-070
+
+- **PASSOU** — `Get-FileHash` confirmou as 33 imagens integradas antes da remoção. `Test-Path` confirmou a remoção da pasta duplicada.
+- **PASSOU** — `npm.cmd run check` e `git diff --check` após a limpeza.

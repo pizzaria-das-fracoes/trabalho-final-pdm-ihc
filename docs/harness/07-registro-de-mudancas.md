@@ -967,3 +967,50 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 - **Data:** 04/12/2026
 - **View:** `ActivityShell` estende o painel até o rodapé e usa `GameSurface`, `color.surface`, `color.outlineVariant` e `shape.xl` para unir os dois visualmente. A faixa ilustrada respeita a altura disponível para manter o painel visível em janelas baixas.
 - **Rastreabilidade:** ajuste de apresentação. BNCC não aplicável.
+
+### CHG-095 — Arte e paleta quente da Fornada Equivalente
+
+- **Data:** 04/12/2026
+- **Arte:** `assets/faixa-fornada-equivalente.jpeg` recebe a nova ilustração da fornalha enviada pelo usuário, com a mesma proporção da anterior.
+- **View e tema:** `ActivityShell`, `ActivityVisual`, `ChoiceList`, `MatchHeader` e `Screen` usam os tokens existentes de madeira, forno, ação e dourado. O card e o rodapé compartilham `surfaceLow`. O token lilás ficou sem uso e foi removido de `theme.ts`.
+- **Rastreabilidade:** ajuste de apresentação. BNCC não aplicável.
+
+### CHG-096 — Cabeçalho marrom na Fornada Equivalente
+
+- **Data:** 04/12/2026
+- **View:** `ActivityShell` usa a variante incorporada padrão de `MatchHeader`, com os tokens `hudBg`, `hudBorder` e `hudButton`. A configuração de cor específica do forno foi removida do cabeçalho.
+- **Rastreabilidade:** ajuste de apresentação. BNCC não aplicável.
+
+### CHG-097 — Integração dos cenários da V3 CHG-071
+
+- **Data:** 06/12/2026
+- **Arte e View:** `assets/v3/pizzaria-perfil.png` veio da cópia fornecida e ilustra o Mapa, o Perfil, a abertura do Arcade, o cartão da Aventura e os cabeçalhos `MatchHeader` e `StageHeader`. Os textos e indicadores usam superfícies opacas dos tokens `surface`, `surfaceLow`, `goldSoft` e `hudBg`.
+- **Preservação:** a Fornada Equivalente e o Duelo de Pizzas mantêm seus cabeçalhos e artes próprios. O Perfil mantém a composição horizontal. Chefão e Chef de Memória continuam com `ChefGameBoard`.
+- **Verificação:** `tsconfig.json` e `jest.config.js` excluem a pasta de referência da checagem de tipos e da descoberta de módulos dos testes.
+- **Rastreabilidade:** ajuste de apresentação. BNCC não aplicável.
+
+### CHG-098 — Remoção da cópia duplicada da V3
+
+- **Data:** 06/12/2026
+- **Limpeza:** removida a pasta `FatiaMatica-V3-CHG071` após conferir que a arte incorporada correspondia ao original. As exclusões temporárias do TypeScript e do Jest foram retiradas.
+- **Rastreabilidade:** limpeza de arquivos locais. BNCC não aplicável.
+
+### CHG-099 — Perfil ilustrado e galeria da V3 CHG-070
+
+- **Data:** 07/12/2026
+- **Model:** o catálogo recebe 20 conquistas da V3 e mantém as seis já existentes. Os Use Cases atuais continuam verificando desbloqueios com os dados existentes do perfil.
+- **View e arte:** `progress.tsx` usa 26 medalhas PNG em uma galeria de duas ou quatro colunas, com nome, condição e estado textual. `pizzaAvatar.tsx` oferece o mascote PNG com os acessórios atuais no Perfil e usa o driver de animação compatível com a Web.
+- **Integração:** a composição horizontal, as métricas e os atalhos do Perfil foram preservados, assim como os layouts e o modo Arcade da versão atual. A cópia de referência está excluída da checagem de tipos e da descoberta de módulos do Jest.
+- **Rastreabilidade:** apresentação e critérios de conquistas com métricas existentes. BNCC não aplicável.
+
+### CHG-100 — Ícones ilustrados na barra inferior
+
+- **Data:** 07/12/2026
+- **View e arte:** `Screen` usa os quatro PNGs da V3 para Mapa, Arcade, Aventura e Perfil. A barra usa `hudBg`, `woodMid`, `hudButton`, `hudGold`, `hudInactive`, `type.label`, `space.xxxxl` e `touchTarget`. Os destinos mantêm seus rótulos, rotas e estado de seleção acessível.
+- **Rastreabilidade:** ajuste de apresentação. BNCC não aplicável.
+
+### CHG-101 — Limpeza da cópia de referência CHG-070
+
+- **Data:** 07/12/2026
+- **Limpeza:** removida a pasta `FatiaMatica-V3-CHG070 (2)` após comparar as 33 imagens integradas com os originais. Retiradas as exclusões temporárias do TypeScript e do Jest.
+- **Rastreabilidade:** limpeza de arquivos locais. BNCC não aplicável.
