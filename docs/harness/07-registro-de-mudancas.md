@@ -1179,3 +1179,24 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 - **Limitação:** o contrato de recompensa não identifica sessões individualmente; não se afirma idempotência de chamadas duplicadas. A proteção existente dos ViewModels não foi redesenhada.
 - **Validação:** arquitetura, ScrollView, Harness Python e diff **PASSARAM**. `npm ci --offline` **FALHOU** (cache incompleto); `npm run check` **FALHOU** na etapa TypeScript por dependências/tsconfig Expo ausentes; `npm test -- --coverage` **FALHOU** ao iniciar (Jest ausente). Cobertura, Expo, dispositivo e revisão humana **NÃO EXECUTADOS**. Entrega candidata, não homologada.
 - **Reversão:** manter a branch separada até revisão; se mesclada, reverter os commits desta CHG sem alterar o histórico de outras contribuições.
+
+### CHG-126 — Fundo quadriculado no Mapa e no Perfil
+
+- **Data:** 07/12/2026
+- **View:** `GameSurface` aplica a estampa ao fundo das listas em Mapa e Perfil com `color.canvas` e `color.surfaceLow`. Os cabeçalhos deixam o fundo aparecer ao redor de “Escolha sua aventura” e “Suas conquistas”. Os cartões mantêm seus próprios estilos.
+- **Rastreabilidade:** revisão de apresentação. BNCC não aplicável.
+
+### CHG-127 — Painéis opacos sobre as fotos do Mapa e do Perfil
+
+- **Data:** 07/12/2026
+- **View:** os painéis voltam a usar `GameSurface` com `color.surfaceLow` e cantos superiores `shape.xl`, como na Aventura. O quadriculado permanece nos painéis e no fundo das listas.
+- **Rastreabilidade:** revisão de apresentação. BNCC não aplicável.
+
+### CHG-128 — Pontuação por novas estrelas e marcos do Arcade
+
+- **Data:** 07/12/2026. A mesclagem `8ef537c` trouxe a CHG-122 de rejogabilidade para `feat/ajustes-telas`. Os registros locais e os ajustes pendentes do Mapa e do Perfil foram preservados.
+- **Use Case:** paga 30, 35 e 45 XP pela primeira conquista da 1ª, 2ª e 3ª estrela da fase, respectivamente, e 15 Queijos por estrela nova. As tentativas alimentam o histórico e os combos. Repetir ou obter uma marca inferior preserva o melhor resultado sem gerar XP ou Queijos.
+- **Arcade:** os marcos de 100, 250, 500 e 1.000 pontos pagam 20 XP e 10 Queijos uma vez cada. O recorde salvo define os marcos já alcançados.
+- **Model, ViewModel e View:** meta final de XP ajustada para 4.500 com o ID da conquista preservado. O resultado da fase e as mensagens de recompensa refletem a nova regra. O histórico e o recorde também contam como progresso existente na detecção do onboarding.
+- **Compatibilidade:** saldos, estrelas, títulos e itens existentes são preservados. As recompensas passam a valer para novas marcas. A rejogabilidade das fases concluídas e os pré-requisitos da Aventura seguem a CHG-122 da main.
+- **Rastreabilidade:** ajuste na economia do jogo. BNCC não aplicável.

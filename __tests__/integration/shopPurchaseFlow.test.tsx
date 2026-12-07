@@ -18,13 +18,17 @@ describe("Integração Real: Loja e Economia entre View -> ViewModel -> ShopUseC
     await fireEvent.press(screen.getByRole("tab", { name: "Títulos" }));
     expect(screen.getByText("Nível 6")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "25 Q" })).toBeNull();
-    await act(async () => { await progressUseCases.recordArcadeScore(2500); });
+    await act(async () => {
+      for (const worldId of ["pizza", "compare", "equivalent", "memory", "decimal"]) {
+        await progressUseCases.awardWorldStars(worldId, 3);
+      }
+    });
     await waitFor(() => expect(screen.getAllByText("Entregador Relâmpago")).toHaveLength(2));
 
     await view.unmount();
 
     const snapshot = await progressUseCases.loadProgress();
-    expect(snapshot.profile.coins).toBe(280);
+    expect(snapshot.profile.coins).toBe(255);
     expect(snapshot.profile.unlockedTitles).toContain("velocista");
     expect(snapshot.profile.equippedTitle).toBe("velocista");
   });

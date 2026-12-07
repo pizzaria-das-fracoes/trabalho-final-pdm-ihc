@@ -950,7 +950,7 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: "xp-500", title: "Chef experiente 500", description: "Acumule 500 XP.", check: (p) => p.xp >= 500 },
   { id: "xp-1500", title: "Chef experiente 1500", description: "Acumule 1500 XP.", check: (p) => p.xp >= 1500 },
   { id: "xp-3000", title: "Chef experiente 3000", description: "Acumule 3000 XP.", check: (p) => p.xp >= 3000 },
-  { id: "xp-6000", title: "Chef experiente 6000", description: "Acumule 6000 XP.", check: (p) => p.xp >= 6000 },
+  { id: "xp-6000", title: "Chef experiente 4500", description: "Acumule 4500 XP.", check: (p) => p.xp >= 4500 },
   { id: "coins-250", title: "Tesouro de queijo 250", description: "Tenha 250 Queijos no saldo.", check: (p) => p.coins >= 250 },
   { id: "coins-500", title: "Tesouro de queijo 500", description: "Tenha 500 Queijos no saldo.", check: (p) => p.coins >= 500 },
   { id: "coins-1000", title: "Tesouro de queijo 1000", description: "Tenha 1000 Queijos no saldo.", check: (p) => p.coins >= 1000 },

@@ -288,7 +288,7 @@ const ArcadeScreen = () => {
           <Text style={styles.endSub}>
             {state.level === "training"
               ? "O Modo Treino não pontua na economia."
-              : `Você marcou ${state.score} pontos e ganhou +${Math.max(5, Math.floor(state.score / 10))} Queijos.`}
+              : "Ganhe XP e Queijos ao alcançar novos marcos de recorde."}
           </Text>
           <View style={styles.endBtnWrap}>
             <ActionButton label="Novo Duelo!" variant="magic" onPress={actions.handleStartGame} />

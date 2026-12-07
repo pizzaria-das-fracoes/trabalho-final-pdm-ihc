@@ -55,10 +55,9 @@ export const Feedback = ({ correct, message, xp, hat = "chef" }: FeedbackProps) 
             {correct ? "Pedido Perfeito!" : "Quase lá — tente outro caminho!"}
           </Text>
 
-          {correct && xp !== undefined && (
+          {correct && xp !== undefined && xp > 0 && (
             <View style={styles.rewardsRow}>
               <Text style={styles.xp}>+{xp} XP</Text>
-              <Text style={styles.xp}>+10 Q</Text>
             </View>
           )}
         </View>

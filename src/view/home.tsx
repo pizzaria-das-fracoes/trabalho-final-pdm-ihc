@@ -110,7 +110,7 @@ const HomeScreen = () => {
   };
 
   const renderHeader = (screenHeader: ReactNode) => (
-    <View style={styles.welcomeScene}>
+    <View>
       <View pointerEvents="none" style={styles.welcomeBackdrop}>
         <Image
           source={require("../../assets/mapa-pizzaria.jpeg")}
@@ -155,18 +155,20 @@ const HomeScreen = () => {
       activeRoute={state.activeRoute}
       onNavigate={actions.handleNavigate}
       renderWithHeader={(screenHeader) => (
-        <FlatList
-          key={`home-${columns}`}
-          data={state.worlds}
-          renderItem={renderWorld}
-          keyExtractor={(item) => item.id}
-          numColumns={columns}
-          ListHeaderComponent={renderHeader(screenHeader)}
-          columnWrapperStyle={columns > 1 ? styles.worldRow : undefined}
-          style={styles.mapList}
-          contentContainerStyle={styles.listContent}
-          showsVerticalScrollIndicator={false}
-        />
+        <GameSurface style={styles.listBackdrop}>
+          <FlatList
+            key={`home-${columns}`}
+            data={state.worlds}
+            renderItem={renderWorld}
+            keyExtractor={(item) => item.id}
+            numColumns={columns}
+            ListHeaderComponent={renderHeader(screenHeader)}
+            columnWrapperStyle={columns > 1 ? styles.worldRow : undefined}
+            style={styles.mapList}
+            contentContainerStyle={styles.listContent}
+            showsVerticalScrollIndicator={false}
+          />
+        </GameSurface>
       )}
     />
   );
@@ -183,8 +185,9 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: theme.color.error
   },
-  welcomeScene: {
-    backgroundColor: theme.color.surfaceLow
+  listBackdrop: {
+    flex: 1,
+    backgroundColor: theme.color.canvas
   },
   welcomeBackdrop: {
     ...StyleSheet.absoluteFill,

@@ -198,7 +198,9 @@ describe("Hooks ViewModel principais (Welcome, Home, Shop, Progress, About, Redi
     await waitFor(() => expect(result.current[0].profile.equippedTopping).toBe("olive"));
 
     await act(async () => {
-      await progUseCases.recordArcadeScore(2500);
+      for (const worldId of ["pizza", "compare", "equivalent", "memory", "decimal"]) {
+        await progUseCases.awardWorldStars(worldId, 3);
+      }
     });
     await waitFor(() => expect(result.current[0].profile.equippedTitle).toBe("velocista"));
 

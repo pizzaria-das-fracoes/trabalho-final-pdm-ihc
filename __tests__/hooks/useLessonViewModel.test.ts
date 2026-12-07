@@ -66,8 +66,8 @@ describe("Hook useLessonViewModel", () => {
     await waitFor(() => expect(result.current[0].feedback?.correct).toBe(true));
 
     await waitFor(() => expect(result.current[0].feedback?.message).toContain(question.explanation));
-    expect(result.current[0].sessionXpEarned).toBeGreaterThan(0);
-    expect(result.current[0].sessionCoinsEarned).toBeGreaterThan(0);
+    expect(result.current[0].sessionXpEarned).toBe(0);
+    expect(result.current[0].sessionCoinsEarned).toBe(0);
 
     await act(async () => {
       result.current[1].handleNextRound();
@@ -167,6 +167,8 @@ describe("Hook useLessonViewModel", () => {
     await waitFor(() => expect(result.current[0].completed).toBe(true));
     expect(result.current[0].earnedStars).toBeGreaterThan(0);
     expect(result.current[0].isFirstClear).toBe(true);
+    expect(result.current[0].sessionXpEarned).toBe(110);
+    expect(result.current[0].sessionCoinsEarned).toBe(45);
   });
 
   it("reinicia sessão corretamente", async () => {

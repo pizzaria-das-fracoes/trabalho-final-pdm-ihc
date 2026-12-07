@@ -48,7 +48,7 @@ describe("Integração Real: Perfil do Chef, Som e Reset entre View -> ViewModel
     await progressUseCases.awardWorldStars("pizza", 3);
 
     const profileView = await render(<ProgressScreen />);
-    await waitFor(() => expect(screen.getByText("45/100 XP")).toBeTruthy());
+    await waitFor(() => expect(screen.getByText("10/100 XP")).toBeTruthy());
     expect((await progressUseCases.loadProgress()).profile.worldStars.pizza).toBe(3);
 
     await profileView.rerender(<SettingsScreen />);

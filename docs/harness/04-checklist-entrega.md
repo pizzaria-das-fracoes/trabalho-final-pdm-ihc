@@ -697,3 +697,26 @@ O nome de exibição é opcional e local; a auditoria de código não identifico
 - [ ] `npm test -- --coverage` — **FALHOU** ao iniciar (Jest ausente); cobertura **NÃO EXECUTADA**.
 - [ ] Expo/Android/Web, acessibilidade em dispositivo e revisão humana — **NÃO EXECUTADOS**.
 - [ ] Homologar replay do Mapa e Aventura, inclusive após conclusão total, XP/moedas, estrelas preservadas e fases futuras bloqueadas.
+
+## CHG-126 — Fundo quadriculado no Mapa e no Perfil
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **FALHOU** — primeira execução dos testes selecionados, por timeout em um teste da Oficina. Na repetição, passaram as 6 suítes e os 22 testes de `npm.cmd test -- --silent __tests__/components/screenAndStage.test.tsx __tests__/components-mocked`.
+- **PASSOU** — após o servidor iniciado com `npm.cmd run dev` ficar disponível, o Playwright conferiu capturas do Chrome a 390 e 1280 px. A amostragem de pixels confirmou a alternância do quadriculado na região dos dois títulos.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-127 — Painéis opacos sobre as fotos do Mapa e do Perfil
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components/screenAndStage.test.tsx __tests__/components-mocked` (6 suítes, 22 testes).
+- **PASSOU** — Playwright com Chrome a 390×800. Verificadas a sobreposição das fotos, a mesma cor opaca e o mesmo raio da Aventura e a presença do quadriculado nos painéis e nas listas.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-128 — Validação da pontuação por novas marcas
+
+- **PASSOU** — `git fetch origin main` e `git merge-base --is-ancestor origin/main HEAD`. A branch atual contém a atualização de rejogabilidade.
+- **FALHOU** — primeira execução de `npm.cmd test -- --silent` após alterar a pontuação. Foram identificadas expectativas da economia anterior e uma dependência do XP na identificação de jogadores existentes.
+- **PASSOU** — nova execução de `npm.cmd test -- --silent` após as correções (94 suítes, 415 testes).
+- **PASSOU** — `npm.cmd test -- --silent arcade` após atualizar a mensagem de recompensa do Arcade (3 suítes, 15 testes).
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **NÃO EXECUTADO** — validação em dispositivo físico.

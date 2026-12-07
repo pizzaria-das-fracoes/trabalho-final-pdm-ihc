@@ -119,8 +119,10 @@ export const AdventureVictoryCard = ({
 
       <Text style={styles.bonusNote}>
         {isFirstClear
-          ? "Bônus de 1ª conclusão (+25 XP) e estrelas salvos na trilha!"
-          : "Recompensa da rodada e melhor marca salvos na trilha!"}
+          ? "Primeira conclusão! Suas estrelas foram salvas na trilha."
+          : sessionXpEarned > 0
+            ? "Nova melhor marca! Suas recompensas foram salvas."
+            : "Sua melhor marca continua salva na trilha."}
       </Text>
 
       <View style={styles.actionsRow}>
