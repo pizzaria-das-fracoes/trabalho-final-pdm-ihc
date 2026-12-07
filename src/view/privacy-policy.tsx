@@ -1,6 +1,6 @@
 import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
-import { Screen } from "@/view/components/screen";
+import { GameSurface, Screen } from "@/view/components/screen";
 import { theme } from "@/view/theme";
 import { usePrivacyPolicyViewModel } from "@/viewmodel/usePrivacyPolicyViewModel";
 
@@ -79,7 +79,7 @@ const PrivacyPolicyScreen = () => {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
         renderItem={({ item }) => (
-          <View style={styles.section}>
+          <GameSurface style={styles.section}>
             <Text accessibilityRole="header" style={styles.sectionTitle}>
               {item.title}
             </Text>
@@ -97,7 +97,7 @@ const PrivacyPolicyScreen = () => {
                 {state.contactEmail}
               </Text>
             ) : null}
-          </View>
+          </GameSurface>
         )}
       />
     </Screen>

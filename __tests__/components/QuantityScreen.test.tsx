@@ -227,6 +227,7 @@ describe("QuantityScreen — renderização, jogabilidade e navegação", () => 
   });
 
   it("reinicia sessão com Novo Turno", async () => {
+    jest.spyOn(activityUseCases, "computeStars").mockReturnValueOnce(2);
     await render(<QuantityScreen />);
 
     await waitFor(() => expect(screen.getByText("Separe 3/4 de 20 mini-pizzas!")).toBeTruthy());

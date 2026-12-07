@@ -132,9 +132,9 @@ export const VictoryCard = ({
       <Text style={styles.victoryBonusNote}>Estrelas salvas no seu mapa</Text>
 
       <View style={styles.victoryActions}>
-        <View style={styles.victoryBtnWrap}>
+        {stars < 3 && <View style={styles.victoryBtnWrap}>
           <ActionButton label="Novo Turno" variant="outline" onPress={onReplay} />
-        </View>
+        </View>}
         <View style={styles.victoryBtnWrap}>
           <ActionButton label="Voltar ao Mapa" variant="success" onPress={onMap} />
         </View>

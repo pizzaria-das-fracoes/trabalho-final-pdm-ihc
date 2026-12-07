@@ -191,6 +191,7 @@ export class ActivityUseCases implements IActivityUseCases {
     const allCompleted = totalLessonsCount > 0 && completedLessonsCount === totalLessonsCount;
     const activeEntry =
       lessonsWithStatus.find((item) => item.status === "active") ??
+      lessonsWithStatus.find((item) => item.stars < 3) ??
       lessonsWithStatus[Math.max(0, lessonsWithStatus.length - 1)];
 
     const units = CURRICULUM_UNITS.map((unit) => {

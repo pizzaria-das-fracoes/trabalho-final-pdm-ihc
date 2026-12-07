@@ -4,7 +4,7 @@ import { ActionButton } from "@/view/components/actionButton";
 import { FractionDisplay } from "@/view/components/fractionDisplay";
 import { CustomerPortrait } from "@/view/components/pizzeriaArt";
 import { Pizza } from "@/view/components/pizza";
-import { Screen } from "@/view/components/screen";
+import { GameSurface, Screen } from "@/view/components/screen";
 import { VictoryCard } from "@/view/components/stageProgress";
 import { ingredientVisualColors, theme } from "@/view/theme";
 import { useBackGuardViewModel } from "@/viewmodel/useBackGuardViewModel";
@@ -51,11 +51,11 @@ const KitchenScreen = () => {
             {state.order.targets.map(target => <View key={target.ingredient} style={styles.orderRow}><FractionDisplay numerator={target.count} denominator={state.order.parts} compact /><Text style={styles.body}>{labels[target.ingredient]}</Text></View>)}
           </View>
           <Text style={styles.body}>Deixe as demais fatias sem cobertura.</Text>
-          <View style={styles.bench}>
+          <GameSurface style={styles.bench}>
             <View pointerEvents="none" style={styles.benchGrain} />
             <View pointerEvents="none" style={styles.benchLip} />
             <Pizza denominator={state.order.parts} selected={selected} sliceIngredients={state.session.slices} label={`Pizza com ${state.order.parts} fatias`} size={size} showSummary={false} hasAccessibleSliceControls testID="kitchen-pizza-touch-area" onToggleSlice={state.session.served ? undefined : actions.handlePaint} />
-          </View>
+          </GameSurface>
           <Text style={styles.title}>Escolha o ingrediente</Text>
           <View style={styles.controls}>
             <FlatList horizontal data={ingredients} keyExtractor={item => item} extraData={state.ingredient} renderItem={({ item }) => <ActionButton label={labels[item]} size="sm" style={[

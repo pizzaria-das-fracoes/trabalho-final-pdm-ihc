@@ -5,7 +5,7 @@ import {
   type WindingAlign
 } from "@/view/components/adventure/AdventureTrailRoad";
 import { AdventurePizzaNode } from "@/view/components/adventure/AdventurePizzaNode";
-import { Screen } from "@/view/components/screen";
+import { GameSurface, Screen } from "@/view/components/screen";
 import { AdventureUnitBanner } from "@/view/components/adventure/AdventureUnitBanner";
 import { theme } from "@/view/theme";
 import { useAdventureViewModel } from "@/viewmodel/useAdventureViewModel";
@@ -26,11 +26,11 @@ const AdventureScreen = () => {
         chefName={state.profile.chefName}
         hat={state.profile.equippedHat}
         totalCoursePercent={state.totalCoursePercent}
-        totalStars={state.totalStars}
-        completedLessonsCount={state.completedLessonsCount}
+        activeLessonNumber={state.activeLesson.order}
         totalLessonsCount={state.totalLessonsCount}
         activeLessonTitle={state.activeLesson.title}
         allCompleted={state.allCompleted}
+        activeLessonMastered={state.activeLessonMastered}
         reducedMotion={state.profile.reducedMotion}
         onPlayActive={actions.handlePlayActiveLesson}
       />
@@ -54,7 +54,7 @@ const AdventureScreen = () => {
   const renderUnit = ({ item: unitProgress }: { item: UnitProgress }) => {
     const { unit, masteryPercent, completedCount, totalCount, lessons } = unitProgress;
     return (
-      <View style={styles.unitSection}>
+      <GameSurface style={styles.unitSection}>
         <AdventureUnitBanner
           unitNumber={unit.number}
           unitId={unit.id}
@@ -112,17 +112,18 @@ const AdventureScreen = () => {
             );
           })}
         </View>
-      </View>
+      </GameSurface>
     );
   };
 
   return (
     <Screen
+      balanceOnly
+      fullWidthContent
       headerless={state.loading || Boolean(state.error)}
       equippedTopping={state.profile.equippedTopping}
       activeRoute={state.activeRoute}
       onNavigate={actions.handleNavigate}
-      title="FatiaMática · Aventura"
       coins={state.profile.coins}
     >
       {state.loading ? (
@@ -175,6 +176,7 @@ const styles = StyleSheet.create({
     color: theme.color.error
   },
   lockedBanner: {
+    marginHorizontal: theme.space.lg,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
@@ -212,10 +214,12 @@ const styles = StyleSheet.create({
     color: theme.color.onSurface
   },
   listContent: {
-    gap: theme.space.xl,
-    paddingBottom: theme.space.lg
+    backgroundColor: theme.color.surfaceLow
   },
   unitSection: {
+    paddingTop: theme.space.xl,
+    paddingBottom: theme.space.lg,
+    paddingHorizontal: theme.space.lg,
     gap: theme.space.md
   },
   nodesTrack: {

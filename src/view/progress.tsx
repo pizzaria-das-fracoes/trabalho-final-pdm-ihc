@@ -3,7 +3,7 @@ import Svg, { Circle, Defs, FeColorMatrix, Filter, Image as SvgImage, Path } fro
 import { ActionButton } from "@/view/components/actionButton";
 import { Pizza } from "@/view/components/pizza";
 import { PizzaAvatar } from "@/view/components/pizzaAvatar";
-import { Screen } from "@/view/components/screen";
+import { GameSurface, Screen } from "@/view/components/screen";
 import { SegmentedTabs } from "@/view/components/segmentedTabs";
 import { rarityColors, theme } from "@/view/theme";
 import { useProgressViewModel } from "@/viewmodel/useProgressViewModel";
@@ -69,7 +69,7 @@ const ProgressScreen = () => {
         </View>
       </View>
 
-      <View style={styles.profilePanel}>
+      <GameSurface style={styles.profilePanel}>
         <View pointerEvents="none" aria-hidden style={styles.panelOutline} />
         <View style={[styles.page, styles.content]}>
           {state.error && <Text style={styles.errorText}>{state.error}</Text>}
@@ -183,7 +183,7 @@ const ProgressScreen = () => {
           </View>
           <Text accessibilityRole="header" style={styles.heading}>Suas conquistas</Text>
         </View>
-      </View>
+      </GameSurface>
     </View>
   );
 

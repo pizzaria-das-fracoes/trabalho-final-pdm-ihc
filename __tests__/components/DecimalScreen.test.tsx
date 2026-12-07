@@ -207,6 +207,7 @@ describe("DecimalScreen — renderização, jogabilidade e navegação", () => {
   });
 
   it("reinicia sessão com Novo Turno", async () => {
+    jest.spyOn(activityUseCases, "computeStars").mockReturnValueOnce(2);
     await render(<DecimalScreen />);
 
     await waitFor(() => expect(screen.getAllByRole("radio")).toHaveLength(3));

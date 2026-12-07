@@ -171,6 +171,7 @@ export function useNumberLineViewModel(
   }, [actUseCases, challenges.length, mistakes, profile.soundEnabled, progUseCases, roundIndex]);
 
   const handleRestart = useCallback(() => {
+    if (earnedStars >= 3) return;
     setChallenges(actUseCases.createNumberLineSession(4));
     setRoundIndex(0);
     setSelectedTick(null);
@@ -178,7 +179,7 @@ export function useNumberLineViewModel(
     setMistakes(0);
     setCompleted(false);
     setEarnedStars(0);
-  }, [actUseCases]);
+  }, [actUseCases, earnedStars]);
 
   return [
     {

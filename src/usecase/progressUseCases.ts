@@ -1,7 +1,8 @@
 import type { IProgressDataSource } from "@/model/datasources/iProgressDataSource";
 import { ACHIEVEMENTS, getLevelFromXp, PROGRESS_TITLES } from "@/model/entities/game";
-import type { Attempt, PlayerProfile } from "@/model/entities/progress";
+import { isWorldMastered, MAX_WORLD_STARS, type Attempt, type PlayerProfile } from "@/model/entities/progress";
 import type { ISoundService, SoundEffect } from "@/model/services/iSoundService";
+import { ValidationError } from "@/model/errors";
 import type { AttemptReward, IProgressUseCases, ProgressSnapshot } from "@/usecase/iProgressUseCases";
 
 export const withProgressTitles = (profile: PlayerProfile): PlayerProfile => {
@@ -11,6 +12,8 @@ export const withProgressTitles = (profile: PlayerProfile): PlayerProfile => {
 };
 
 export class ProgressUseCases implements IProgressUseCases {
+  private pendingProgressUpdate = Promise.resolve();
+
   constructor(
     private readonly progressDataSource: IProgressDataSource,
     private readonly soundService: ISoundService
@@ -28,14 +31,24 @@ export class ProgressUseCases implements IProgressUseCases {
     return this.progressDataSource.onProgressChanged(callback);
   }
 
-  async recordAttempt(attempt: Omit<Attempt, "timestamp">): Promise<AttemptReward> {
+  private updateProgress<T>(update: () => Promise<T>): Promise<T> {
+    const result = this.pendingProgressUpdate.then(update);
+    this.pendingProgressUpdate = result.then(() => undefined, () => undefined);
+    return result;
+  }
+
+  recordAttempt(attempt: Omit<Attempt, "timestamp">): Promise<AttemptReward> {
+    return this.updateProgress(() => this.saveAttemptReward(attempt));
+  }
+
+  private async saveAttemptReward(attempt: Omit<Attempt, "timestamp">): Promise<AttemptReward> {
+    const profile = await this.progressDataSource.getProfile();
+    if (isWorldMastered(profile, attempt.worldId)) {
+      throw new ValidationError("Você já conquistou a pontuação máxima neste jogo.");
+    }
     const fullAttempt: Attempt = { ...attempt, timestamp: new Date().toISOString() };
     await this.progressDataSource.saveAttempt(fullAttempt);
-
-    const [profile, attempts] = await Promise.all([
-      this.progressDataSource.getProfile(),
-      this.progressDataSource.listAttempts()
-    ]);
+    const attempts = await this.progressDataSource.listAttempts();
 
     const newStreak = attempt.correct ? profile.streak + 1 : 0;
     const bestStreak = Math.max(profile.bestStreak, newStreak);
@@ -71,10 +84,15 @@ export class ProgressUseCases implements IProgressUseCases {
     };
   }
 
-  async awardWorldStars(worldId: string, stars: number): Promise<PlayerProfile> {
+  awardWorldStars(worldId: string, stars: number): Promise<PlayerProfile> {
+    return this.updateProgress(() => this.saveWorldStars(worldId, stars));
+  }
+
+  private async saveWorldStars(worldId: string, stars: number): Promise<PlayerProfile> {
     const profile = await this.progressDataSource.getProfile();
+    if (isWorldMastered(profile, worldId)) return withProgressTitles(profile);
     const previous = profile.worldStars[worldId] ?? 0;
-    const bestStars = Math.max(previous, Math.min(3, Math.max(0, stars)));
+    const bestStars = Math.max(previous, Math.min(MAX_WORLD_STARS, Math.max(0, stars)));
     const bonusCoins = bestStars > previous ? (bestStars - previous) * 15 : 5;
 
     const updated = withProgressTitles({
@@ -96,7 +114,11 @@ export class ProgressUseCases implements IProgressUseCases {
     return updated;
   }
 
-  async recordArcadeScore(score: number): Promise<PlayerProfile> {
+  recordArcadeScore(score: number): Promise<PlayerProfile> {
+    return this.updateProgress(() => this.saveArcadeScore(score));
+  }
+
+  private async saveArcadeScore(score: number): Promise<PlayerProfile> {
     const profile = await this.progressDataSource.getProfile();
     const coinsEarned = Math.max(5, Math.floor(score / 10));
     const updated = withProgressTitles({
@@ -116,31 +138,39 @@ export class ProgressUseCases implements IProgressUseCases {
     return updated;
   }
 
-  async toggleSound(): Promise<PlayerProfile> {
-    const profile = await this.progressDataSource.getProfile();
-    const updated = withProgressTitles({ ...profile, soundEnabled: !profile.soundEnabled });
-    await this.progressDataSource.saveProfile(updated);
-    return updated;
+  toggleSound(): Promise<PlayerProfile> {
+    return this.updateProgress(async () => {
+      const profile = await this.progressDataSource.getProfile();
+      const updated = withProgressTitles({ ...profile, soundEnabled: !profile.soundEnabled });
+      await this.progressDataSource.saveProfile(updated);
+      return updated;
+    });
   }
 
-  async updateChefName(rawName: string): Promise<PlayerProfile> {
-    const profile = await this.progressDataSource.getProfile();
-    const clean = rawName.trim().slice(0, 18) || "Chef";
-    const updated = withProgressTitles({ ...profile, chefName: clean });
-    await this.progressDataSource.saveProfile(updated);
-    return updated;
+  updateChefName(rawName: string): Promise<PlayerProfile> {
+    return this.updateProgress(async () => {
+      const profile = await this.progressDataSource.getProfile();
+      const clean = rawName.trim().slice(0, 18) || "Chef";
+      const updated = withProgressTitles({ ...profile, chefName: clean });
+      await this.progressDataSource.saveProfile(updated);
+      return updated;
+    });
   }
 
-  async completeOnboarding(): Promise<PlayerProfile> {
-    const profile = await this.progressDataSource.getProfile();
-    const updated = withProgressTitles({ ...profile, onboardingCompleted: true });
-    await this.progressDataSource.saveProfile(updated);
-    return updated;
+  completeOnboarding(): Promise<PlayerProfile> {
+    return this.updateProgress(async () => {
+      const profile = await this.progressDataSource.getProfile();
+      const updated = withProgressTitles({ ...profile, onboardingCompleted: true });
+      await this.progressDataSource.saveProfile(updated);
+      return updated;
+    });
   }
 
-  async resetProgress(): Promise<PlayerProfile> {
-    await this.progressDataSource.resetAll();
-    return this.progressDataSource.getProfile();
+  resetProgress(): Promise<PlayerProfile> {
+    return this.updateProgress(async () => {
+      await this.progressDataSource.resetAll();
+      return this.progressDataSource.getProfile();
+    });
   }
 
   playSound(effect: SoundEffect, enabled: boolean): void {

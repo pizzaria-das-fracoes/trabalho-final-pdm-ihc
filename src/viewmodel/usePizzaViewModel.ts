@@ -210,6 +210,7 @@ export function usePizzaViewModel(
   }, [actUseCases, challenges, mistakes, profile.soundEnabled, progUseCases, roundIndex]);
 
   const handleRestart = useCallback(() => {
+    if (earnedStars >= 3) return;
     const fresh = actUseCases.createPizzaSession(4);
     setChallenges(fresh);
     setRoundIndex(0);
@@ -219,7 +220,7 @@ export function usePizzaViewModel(
     setMistakes(0);
     setCompleted(false);
     setEarnedStars(0);
-  }, [actUseCases]);
+  }, [actUseCases, earnedStars]);
 
   return [
     {

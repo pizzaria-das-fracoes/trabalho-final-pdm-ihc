@@ -1073,3 +1073,55 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 - **Model e Use Cases:** títulos passam de compra para progressão nos níveis 1, 6, 16, 31 e 61, equivalentes a 0, 500, 1.500, 3.000 e 6.000 XP. O jogo acumula XP em partidas repetidas, então a Lenda do Queijo Dourado usa o maior marco de XP existente em conquistas. O maior título disponível é equipado automaticamente. Perfis antigos são interpretados pelo XP salvo, com o saldo de queijos preservado.
 - **ViewModel e View:** removida a ação de comprar ou equipar títulos. Perfil e Oficina exibem o nível exigido. As três abas do Perfil usam os mesmos espaços para arte, nome e estado, com a tipografia `type.label` e a escala de espaçamento do tema.
 - **Rastreabilidade:** ajuste de progressão e apresentação. BNCC não aplicável.
+
+### CHG-112 — Cabeçalho ilustrado da Aventura
+
+- **Data:** 07/12/2026
+- **View:** `adventure.tsx` usa a opção `balanceOnly` do componente `Screen` e exibe a ilustração fornecida no início da lista, acima do resumo da trilha. O banner acompanha a largura do conteúdo e mantém a proporção da imagem. O espaçamento do cabeçalho usa `theme.space.lg`.
+- **Asset:** `assets/caminhoDourado.png`, cópia do PNG fornecido.
+- **Rastreabilidade:** alteração visual da Aventura. BNCC não aplicável.
+
+### CHG-113 — Foto de ponta a ponta e progresso da Aventura
+
+- **Data:** 07/12/2026
+- **View:** o `Screen` exibe apenas o saldo sobre a foto de ponta a ponta. O `AdventureHeroCard` usa `PizzaAvatar` ao lado de um quadro compacto com a saudação e o título da fase ativa. O cartão «Seu progresso» mostra a fase ativa à esquerda, o total à direita e a barra de conclusão abaixo dos números. A fase ativa vem da ordem já calculada pela trilha.
+- **Tokens:** escala `space`, tipografia `type`, `touchTarget`, `shape.lg`, `shape.full` e cores `woodDark`, `woodEdge`, `surface`, `surfaceLow`, `surfaceMid`, `onSurface`, `success`, `action`, `actionEdge` e `onAction`.
+- **Rastreabilidade:** alteração visual da Aventura. BNCC não aplicável.
+
+### CHG-114 — Junção da foto e apresentação das fases da Aventura
+
+- **Data:** 07/12/2026
+- **Model:** cada uma das 43 fases da trilha recebe um resumo breve das atividades existentes.
+- **View:** a foto mantém a proporção original para mostrar a pizzaria e o castelo. O painel de rolagem segue a referência da classificação do Perfil com cantos superiores em `shape.xl`, contorno em `color.woodDark` e fundo `color.surfaceLow`. O quadro do `PizzaAvatar` apresenta a fase ativa logo após a saudação. O nome da fase aparece na segunda linha do botão e «Seu progresso» integra o painel.
+- **Rastreabilidade:** revisão de apresentação. BNCC não aplicável.
+
+### CHG-115 — Chef sobre a foto e ícones de progresso da Aventura
+
+- **Data:** 07/12/2026
+- **View:** `AdventureHeroCard` centraliza `PizzaAvatar` sobre a foto. O balão recebe a frase fornecida, seguida do resumo da fase. Os números de progresso ganham um marcador de localização à esquerda e um castelo à direita, desenhados em SVG com `theme.space.xxl`, `color.goldSoft` e `color.woodDark`.
+- **Rastreabilidade:** revisão de apresentação. BNCC não aplicável.
+
+### CHG-116 — Balão à direita do Chef na Aventura
+
+- **Data:** 07/12/2026
+- **View:** `AdventureHeroCard` posiciona o balão à direita do `PizzaAvatar`, sobre a foto, com a saudação fornecida como único texto. Usa os tokens de espaçamento, tipografia e contorno do tema.
+- **Model:** retirada a propriedade de resumo da fase após a remoção da sua exibição.
+- **Rastreabilidade:** revisão de apresentação. BNCC não aplicável.
+
+### CHG-117 — Chef e balão centralizados na foto
+
+- **Data:** 07/12/2026
+- **View:** `AdventureHeroCard` centraliza o conjunto de Chef e balão entre as construções. O balão permanece à direita, com «Olá chef!» em uma linha própria. O espaçamento do conjunto usa `theme.space.xs`.
+- **Rastreabilidade:** revisão de apresentação. BNCC não aplicável.
+
+### CHG-118 — Balão ajustado à largura da fala
+
+- **Data:** 07/12/2026
+- **View:** `AdventureHeroCard` apresenta a fala em um bloco com quebra de linha explícita e acompanha a largura do trecho mais longo. Usa `space.tiny` e `space.xxs` para a margem interna e `shape.md` para os cantos.
+- **Rastreabilidade:** revisão de apresentação. BNCC não aplicável.
+
+### CHG-119 — Chef e balão próximos à borda do painel
+
+- **Data:** 07/12/2026
+- **View:** `AdventureHeroCard` ancora o conjunto na parte inferior da foto com `theme.space.xl`, aproximando a ponta do Chef da borda superior do painel da Aventura.
+- **Rastreabilidade:** revisão de apresentação. BNCC não aplicável.

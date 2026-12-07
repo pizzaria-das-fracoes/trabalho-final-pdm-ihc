@@ -258,11 +258,14 @@ export function useMemoryViewModel(
         setFeedbackText(`Par encontrado! ${firstCard.label} combina com ${secondCard.label}!`);
         progUseCases.playSound("success", profile.soundEnabled);
 
-        void progUseCases.recordAttempt({
+        const savedAttempt = progUseCases.recordAttempt({
           questionId: `${difficulty}-${firstCard.pairId}`,
           worldId: "memory",
           correct: true,
           answer: `${firstCard.label}=${secondCard.label}`
+        });
+        void savedAttempt.catch((err: unknown) => {
+          if (err instanceof DomainError) setError(err.message);
         });
 
         const totalPairs = currentCards.length / 2;
@@ -272,6 +275,7 @@ export function useMemoryViewModel(
           setEarnedStars(stars);
           void (async () => {
             try {
+              await savedAttempt;
               await progUseCases.awardWorldStars("memory", stars);
               progUseCases.playSound("fanfare", profile.soundEnabled);
               setCompleted(true);
@@ -307,9 +311,10 @@ export function useMemoryViewModel(
   );
 
   const handleRestart = useCallback(() => {
+    if (earnedStars >= 3) return;
     progUseCases.playSound("pop", profile.soundEnabled);
     startDeck(difficulty);
-  }, [difficulty, profile.soundEnabled, progUseCases, startDeck]);
+  }, [difficulty, profile.soundEnabled, progUseCases, startDeck, earnedStars]);
 
   return [
     {

@@ -99,7 +99,7 @@ export const ActivityVisual = ({
             />
           </View>
 
-          <GameSurface style={[styles.eqCard, isCompact && styles.eqCardCompact]}>
+          <View style={[styles.eqCard, isCompact && styles.eqCardCompact]}>
             <Text style={[styles.magicLabel, isCompact && styles.magicLabelCompact]}>
               Fração Equivalente
             </Text>
@@ -112,7 +112,7 @@ export const ActivityVisual = ({
                 </Text>
               </View>
             </View>
-          </GameSurface>
+          </View>
         </View>
       </GameSurface>
     );

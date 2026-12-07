@@ -139,7 +139,7 @@ describe("Views Shop e Progress com ViewModel mockado", () => {
     );
     await rerender(<ShopScreen />);
     expect(screen.getByText("Nível 6")).toBeTruthy();
-    expect(screen.getByText("Nível 61")).toBeTruthy();
+    expect(screen.getByText("Nível 46")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "25 Q" })).toBeNull();
   });
 

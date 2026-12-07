@@ -3,7 +3,7 @@ import Svg, { Path } from "react-native-svg";
 import type { GameWorld } from "@/model/entities/game";
 import { MinigameArtwork } from "@/view/components/minigameArtwork";
 import { FatinhoBubble } from "@/view/components/pizzaAvatar";
-import { Screen } from "@/view/components/screen";
+import { GameSurface, Screen } from "@/view/components/screen";
 import { theme } from "@/view/theme";
 import { useBackGuardViewModel } from "@/viewmodel/useBackGuardViewModel";
 import { useHomeViewModel } from "@/viewmodel/useHomeViewModel";
@@ -43,15 +43,17 @@ const HomeScreen = () => {
 
   const renderWorld = ({ item: world }: { item: GameWorld }) => {
     const stars = state.profile.worldStars[world.id] ?? 0;
-    const isFrontier = world.id === state.nextWorld.id;
+    const isMastered = stars >= 3;
+    const isFrontier = world.id === state.nextWorld?.id;
     const artSize = columns >= 4 ? 104 : columns === 3 ? 88 : width < 360 ? 72 : 84;
 
     return (
       <Pressable
         onPress={() => actions.handleNavigate(world.route)}
+        disabled={state.loading || isMastered}
         accessibilityRole="button"
-        accessibilityLabel={`Jogar ${world.title}, ${stars} de 3 estrelas`}
-        accessibilityHint="Abre esta atividade"
+        accessibilityLabel={isMastered ? `${world.title}, pontuação máxima` : `Jogar ${world.title}, ${stars} de 3 estrelas`}
+        accessibilityHint={isMastered ? undefined : "Abre esta atividade"}
         style={({ pressed }) => [
           styles.worldCard,
           {
@@ -95,6 +97,7 @@ const HomeScreen = () => {
               <Text style={styles.starCountText}>{stars}/3</Text>
             </View>
           )}
+          {isMastered && <Text style={styles.startBadge}>NOTA MÁXIMA</Text>}
           {isFrontier && (
             <Text style={styles.startBadge}>
               {stars === 0 ? "COMECE AQUI" : "CONTINUE"}
@@ -130,12 +133,12 @@ const HomeScreen = () => {
         </View>
       </View>
 
-      <View style={styles.trailHeading}>
+      <GameSurface style={styles.trailHeading}>
         <View pointerEvents="none" aria-hidden style={styles.trailOutline} />
         {state.error && <Text style={styles.errorText}>{state.error}</Text>}
         <Text accessibilityRole="header" style={styles.trailTitle}>Escolha sua aventura</Text>
         {state.loading && <Text style={styles.loadingText}>Carregando...</Text>}
-      </View>
+      </GameSurface>
     </View>
   );
 
@@ -283,8 +286,7 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: theme.space.base,
     paddingHorizontal: theme.space.lg,
-    paddingBottom: theme.space.base,
-    backgroundColor: theme.color.surfaceLow
+    paddingBottom: theme.space.base
   },
   worldCard: {
     alignItems: "center",

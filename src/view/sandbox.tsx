@@ -150,7 +150,7 @@ const SandboxScreen = () => {
 
         {state.mode === "compare" ? (
           <View style={styles.tabContent}>
-            <View
+            <GameSurface
               style={[
                 styles.missionCard,
                 state.missionSolvedNow ? styles.missionCardSolved : styles.missionCardDark
@@ -218,7 +218,7 @@ const SandboxScreen = () => {
                   />
                 </View>
               </View>
-            </View>
+            </GameSurface>
 
             <GameSurface style={styles.workspaceCard}>
               <View style={styles.paletteRow}>

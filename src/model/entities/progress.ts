@@ -37,6 +37,11 @@ export type PlayerProfile = {
   onboardingCompleted: boolean;
 };
 
+export const MAX_WORLD_STARS = 3;
+
+export const isWorldMastered = (profile: PlayerProfile, worldId: string): boolean =>
+  (profile.worldStars[worldId] ?? 0) >= MAX_WORLD_STARS;
+
 export const DEFAULT_PROFILE: PlayerProfile = {
   chefName: "Chef",
   xp: 0,

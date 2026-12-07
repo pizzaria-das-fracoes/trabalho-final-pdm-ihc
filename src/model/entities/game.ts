@@ -1,3 +1,4 @@
+import { TRAIL_LESSONS } from "@/model/entities/curriculum";
 import type {
   DecorId,
   HatId,
@@ -723,6 +724,13 @@ export const TOPPING_SHOP: ShopItem<ToppingId>[] = [
   { id: "berry", name: "Frutinhas Doces", description: "Pizza sobremesa colorida!", price: 85, rarity: "lendario" }
 ];
 
+const scoredActivityKeys = new Map([
+  ...GAME_WORLDS.map((world) => [world.route, world.id] as const),
+  ...TRAIL_LESSONS.map((lesson) => [lesson.route, lesson.progressKey] as const)
+]);
+export const getScoredActivityKey = (route: string): string | undefined =>
+  scoredActivityKeys.get(route.split("?")[0]);
+
 export type ProgressTitle = Omit<ShopItem<TitleId>, "price"> & { requiredLevel: number };
 
 export const PROGRESS_TITLES: readonly ProgressTitle[] = [
@@ -730,7 +738,7 @@ export const PROGRESS_TITLES: readonly ProgressTitle[] = [
   { id: "velocista", name: "Entregador Relâmpago", description: "Para quem manda bem na velocidade.", requiredLevel: 6, rarity: "raro" },
   { id: "cortador", name: "Cortador Preciso", description: "Domina metades, terços e oitavos.", requiredLevel: 16, rarity: "raro" },
   { id: "mestre", name: "Mestre das Frações", description: "Respeitado em toda a pizzaria!", requiredLevel: 31, rarity: "epico" },
-  { id: "lenda", name: "Lenda do Queijo Dourado", description: "Título máximo da Pizzaria FatiaMática.", requiredLevel: 61, rarity: "lendario" }
+  { id: "lenda", name: "Lenda do Queijo Dourado", description: "Título máximo da Pizzaria FatiaMática.", requiredLevel: 46, rarity: "lendario" }
 ];
 
 export type PizzeriaLevelInfo = {

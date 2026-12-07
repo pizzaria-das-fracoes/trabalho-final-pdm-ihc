@@ -581,3 +581,62 @@ O nome de exibição é opcional e local; a auditoria de código não identifico
 - **PASSOU** — `npm.cmd run check`, `git diff --check` e a reexecução das 7 suítes afetadas após normalizar os títulos nas demais atualizações de perfil (28 testes).
 - **PASSOU** — `npm.cmd run web` e conferência em Chromium via Playwright a 320, 390 e 1280 px. Os cartões medidos nas três abas tinham 132 × 160 px na escala de texto padrão. A aba Títulos exibia o nível exigido e os cartões eram informativos.
 - **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-112 — Cabeçalho ilustrado da Aventura
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent --runInBand __tests__/components-mocked/adventureViewMocked.test.tsx __tests__/components/screenAndStage.test.tsx` (2 suítes, 6 testes).
+- **PASSOU** — `Get-FileHash` confirmou o mesmo SHA-256 para o PNG fornecido e a cópia incluída no app.
+- **NÃO EXECUTADO** — conferência visual em execução e validação em dispositivo físico.
+
+## CHG-113 — Foto de ponta a ponta e progresso da Aventura
+
+- **FALHOU** — primeira execução de `npm.cmd run check` por incompatibilidade de tipo de `StyleSheet.absoluteFillObject`.
+- **PASSOU** — `npm.cmd run check` com `StyleSheet.absoluteFill` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components-mocked/adventureViewMocked.test.tsx __tests__/components/adventure __tests__/components/screenAndStage.test.tsx` (12 suítes, 16 testes).
+- **FALHOU** — primeira tentativa de Playwright por ausência do executável Chromium esperado. A execução seguinte pelo Chrome passou após corrigir a busca pela saudação no script.
+- **PASSOU** — `npm.cmd run web` e conferência via Playwright com Chrome a 320, 390 e 1280 px. Verificados o banner no topo e nas duas bordas, a sobreposição do saldo, a posição da saudação, a ausência da marca e os números inicial e total de fases.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-114 — Junção da foto e apresentação das fases da Aventura
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components-mocked/adventureViewMocked.test.tsx __tests__/components/adventure __tests__/components/screenAndStage.test.tsx` (12 suítes, 16 testes).
+- **FALHOU** — primeira conferência no Chrome detectou que a imagem assumia a altura do arquivo original no layout web.
+- **PASSOU** — conferência via Playwright com Chrome a 320, 390 e 1280 px após ajustar a proporção no contêiner da imagem. Verificados a proporção e o alinhamento da foto, a posição do contorno superior do painel, o resumo e as duas linhas do botão.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-115 — Chef sobre a foto e ícones de progresso da Aventura
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components-mocked/adventureViewMocked.test.tsx __tests__/components/adventure __tests__/components/screenAndStage.test.tsx` (12 suítes, 16 testes).
+- **PASSOU** — conferência via Playwright com Chrome a 320, 390 e 1280 px. Verificados o Chef centralizado sobre a foto, a frase e um ícone junto a cada número.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-116 — Balão à direita do Chef na Aventura
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components-mocked/adventureViewMocked.test.tsx __tests__/components/adventure/heroCard.test.tsx` (2 suítes, 2 testes).
+- **PASSOU** — conferência via Playwright com Chrome a 320, 390 e 1280 px. Verificados o balão à direita do Chef, a nova frase e a retirada dos textos anteriores.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-117 — Chef e balão centralizados na foto
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components-mocked/adventureViewMocked.test.tsx __tests__/components/adventure/heroCard.test.tsx` (2 suítes, 2 testes).
+- **PASSOU** — conferência via Playwright com Chrome a 320, 390 e 1280 px. Verificados o centro horizontal e vertical do conjunto e a quebra de linha entre a saudação e a pergunta.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-118 — Balão ajustado à largura da fala
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components/adventure/heroCard.test.tsx` (1 suíte, 1 teste).
+- **PASSOU** — conferência via Playwright com Chrome a 320, 390 e 1280 px. A fala ocupou duas linhas e a largura externa do balão excedeu a linha mais longa em 10 px, incluindo as bordas.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-119 — Chef e balão próximos à borda do painel
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components/adventure/heroCard.test.tsx` (1 suíte, 1 teste).
+- **PASSOU** — conferência via Playwright com Chrome a 320, 390 e 1280 px. A base da imagem do Chef ficou entre 4 e 5 px acima da borda do painel nas medições. O balão ficou à direita e acima da borda.
+- **NÃO EXECUTADO** — validação em dispositivo físico.

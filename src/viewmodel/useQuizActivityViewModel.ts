@@ -175,6 +175,7 @@ export function useQuizActivityViewModel(
   }, [actUseCases, challenges.length, mistakes, profile.soundEnabled, progUseCases, roundIndex, worldId]);
 
   const handleRestart = useCallback(() => {
+    if (earnedStars >= 3) return;
     setChallenges(createSessionForWorld(worldId, actUseCases));
     setRoundIndex(0);
     setAnswer(null);
@@ -183,7 +184,7 @@ export function useQuizActivityViewModel(
     setMistakes(0);
     setCompleted(false);
     setEarnedStars(0);
-  }, [actUseCases, worldId]);
+  }, [actUseCases, worldId, earnedStars]);
 
   return [
     {

@@ -275,6 +275,7 @@ describe("CompareScreen — renderização, jogabilidade e navegação", () => {
   });
 
   it("reinicia a sessão com botão Novo Turno", async () => {
+    jest.spyOn(activityUseCases, "computeStars").mockReturnValueOnce(2);
     await render(<CompareScreen />);
 
     // Complete all rounds

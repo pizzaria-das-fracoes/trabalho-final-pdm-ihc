@@ -218,6 +218,7 @@ describe("NumberLineScreen — renderização, jogabilidade e navegação", () =
   });
 
   it("reinicia sessão com botão Novo Turno", async () => {
+    jest.spyOn(activityUseCases, "computeStars").mockReturnValueOnce(2);
     await render(<NumberLineScreen />);
 
     await waitFor(() => expect(screen.getByText("Estacione a motoca em 1/2")).toBeTruthy());

@@ -156,8 +156,8 @@ describe("PizzaScreen com ViewModel mockado", () => {
     mockedPizzaVm.mockReturnValue(makePizzaMock({ completed: true, earnedStars: 3 }, actions));
     await rerender(<PizzaScreen />);
     expect(screen.getByText("Fornada Completa!")).toBeTruthy();
-    await fireEvent.press(screen.getByRole("button", { name: "Novo Turno" }));
-    expect(actions.handleRestart).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("button", { name: "Novo Turno" })).toBeNull();
+    expect(actions.handleRestart).not.toHaveBeenCalled();
   });
 
 });

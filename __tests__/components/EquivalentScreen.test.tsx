@@ -255,6 +255,7 @@ describe("EquivalentScreen — renderização, jogabilidade e navegação", () =
   });
 
   it("reinicia a sessão com botão Novo Turno", async () => {
+    jest.spyOn(activityUseCases, "computeStars").mockReturnValueOnce(2);
     await render(<EquivalentScreen />);
 
     // Complete all rounds

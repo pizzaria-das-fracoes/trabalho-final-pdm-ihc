@@ -117,12 +117,12 @@ const QuantityScreen = () => {
             }}
           />
 
-          <GameSurface style={[styles.summaryBar, isCompact && styles.summaryBarCompact]}>
+          <View style={[styles.summaryBar, isCompact && styles.summaryBarCompact]}>
             <Text style={[styles.summaryText, isCompact && styles.summaryTextCompact]}>
               Total separado: {state.selectedGroups.length} de {state.challenge.denominator} bandejas ={" "}
               {state.selectedTotal} de {state.challenge.totalItems} {state.challenge.itemName}
             </Text>
-          </GameSurface>
+          </View>
 
           {state.feedback && (
             <Feedback

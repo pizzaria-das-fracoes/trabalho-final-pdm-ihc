@@ -232,6 +232,7 @@ export function useLessonViewModel(
   ]);
 
   const handleRestart = useCallback(() => {
+    if (earnedStars >= 3) return;
     setSession(actUseCases.createLessonSession(lessonId));
     setRoundIndex(0);
     setSelectedAnswer(null);
@@ -243,7 +244,7 @@ export function useLessonViewModel(
     setIsFirstClear(false);
     setSessionXpEarned(0);
     setSessionCoinsEarned(0);
-  }, [actUseCases, lessonId]);
+  }, [actUseCases, lessonId, earnedStars]);
 
   return [
     {

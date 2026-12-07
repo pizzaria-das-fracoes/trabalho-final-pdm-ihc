@@ -3,7 +3,7 @@ import { ActionButton } from "@/view/components/actionButton";
 import { CheeseBalance } from "@/view/components/cheeseBalance";
 import { Pizza } from "@/view/components/pizza";
 import { PizzaAvatar } from "@/view/components/pizzaAvatar";
-import { Screen } from "@/view/components/screen";
+import { GameSurface, Screen } from "@/view/components/screen";
 import { SegmentedTabs } from "@/view/components/segmentedTabs";
 import { rarityColors, theme } from "@/view/theme";
 import { useShopViewModel } from "@/viewmodel/useShopViewModel";
@@ -18,7 +18,7 @@ const ShopScreen = () => {
     <View style={styles.page}>
       {state.error && <Text style={styles.errorText}>{state.error}</Text>}
 
-      <View style={styles.previewBanner}>
+      <GameSurface style={styles.previewBanner}>
         <View style={styles.previewLeft}>
           <PizzaAvatar size={isWide ? 70 : 54} hat={state.profile.equippedHat} mood="excited" animated />
           <Pizza
@@ -43,7 +43,7 @@ const ShopScreen = () => {
           <Text style={styles.vaultKicker}>Cofre</Text>
           <CheeseBalance coins={state.profile.coins} />
         </View>
-      </View>
+      </GameSurface>
 
       <SegmentedTabs
         value={state.tab}

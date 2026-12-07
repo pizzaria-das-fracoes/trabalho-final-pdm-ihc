@@ -3,11 +3,12 @@ import { useCallback, useEffect, useState } from "react";
 import { activityUseCases, progressUseCases } from "@/di/container";
 import {
   GAME_WORLDS,
+  getScoredActivityKey,
   PROGRESS_TITLES,
   getLevelFromXp,
   type GameWorld
 } from "@/model/entities/game";
-import { DEFAULT_PROFILE, type PlayerProfile } from "@/model/entities/progress";
+import { DEFAULT_PROFILE, isWorldMastered, type PlayerProfile } from "@/model/entities/progress";
 import { DomainError } from "@/model/errors";
 import type { IActivityUseCases } from "@/usecase/iActivityUseCases";
 import type { IProgressUseCases } from "@/usecase/iProgressUseCases";
@@ -22,7 +23,7 @@ export type HomeState = {
   totalStars: number;
   maxStars: number;
   activeTitle: string;
-  nextWorld: GameWorld;
+  nextWorld: GameWorld | undefined;
   worlds: readonly GameWorld[];
 };
 
@@ -67,14 +68,16 @@ export function useHomeViewModel(
   const activeTitle =
     PROGRESS_TITLES.find((t) => t.id === profile.equippedTitle)?.name ?? "Aprendiz do Forno";
   const nextWorld =
-    GAME_WORLDS.find((w) => (profile.worldStars[w.id] ?? 0) < 3) ?? GAME_WORLDS[0];
+    GAME_WORLDS.find((world) => !isWorldMastered(profile, world.id));
 
   const handleNavigate = useCallback(
     (route: string) => {
+      const worldId = getScoredActivityKey(route);
+      if (worldId && isWorldMastered(profile, worldId)) return;
       progUseCases.playSound("pop", profile.soundEnabled);
       router.push(route as Href);
     },
-    [profile.soundEnabled, progUseCases, router]
+    [profile, progUseCases, router]
   );
 
   const handleToggleSound = useCallback(() => {

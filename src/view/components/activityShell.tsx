@@ -198,7 +198,7 @@ export const ActivityShell = ({
             }
           />
           <View style={styles.frame}>
-            <GameSurface style={styles.cardFooter}>{roundAction}</GameSurface>
+            <View style={styles.cardFooter}>{roundAction}</View>
           </View>
         </View>
       ) : (
