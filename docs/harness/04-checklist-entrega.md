@@ -640,3 +640,15 @@ O nome de exibição é opcional e local; a auditoria de código não identifico
 - **PASSOU** — `npm.cmd test -- --silent __tests__/components/adventure/heroCard.test.tsx` (1 suíte, 1 teste).
 - **PASSOU** — conferência via Playwright com Chrome a 320, 390 e 1280 px. A base da imagem do Chef ficou entre 4 e 5 px acima da borda do painel nas medições. O balão ficou à direita e acima da borda.
 - **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-122 — Validação da rejogabilidade (candidata)
+
+- [x] Escopo, causa e alterações registrados na CHG-122.
+- [x] `node scripts/check-arquitetura.mjs` e `node scripts/check-scrollview.mjs` (via `npm run check`) — **PASSOU**.
+- [x] `python3 scripts/check_harness.py` — **PASSOU**.
+- [x] `git diff ca6c2bc --check` — **PASSOU**.
+- [ ] `npm ci --offline --no-audit --no-fund` — **FALHOU** (ENOTCACHED).
+- [ ] `npm run check` — **FALHOU** na etapa TypeScript (dependências ausentes).
+- [ ] `npm test -- --coverage` — **FALHOU** ao iniciar (Jest ausente); cobertura **NÃO EXECUTADA**.
+- [ ] Expo/Android/Web, acessibilidade em dispositivo e revisão humana — **NÃO EXECUTADOS**.
+- [ ] Homologar replay do Mapa e Aventura, inclusive após conclusão total, XP/moedas, estrelas preservadas e fases futuras bloqueadas.
