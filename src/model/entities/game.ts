@@ -723,12 +723,14 @@ export const TOPPING_SHOP: ShopItem<ToppingId>[] = [
   { id: "berry", name: "Frutinhas Doces", description: "Pizza sobremesa colorida!", price: 85, rarity: "lendario" }
 ];
 
-export const TITLE_SHOP: ShopItem<TitleId>[] = [
-  { id: "aprendiz", name: "Aprendiz do Forno", description: "Todo grande pizzaiolo começa aqui.", price: 0, rarity: "comum" },
-  { id: "velocista", name: "Entregador Relâmpago", description: "Para quem manda bem na velocidade.", price: 25, rarity: "raro" },
-  { id: "cortador", name: "Cortador Preciso", description: "Domina metades, terços e oitavos.", price: 50, rarity: "raro" },
-  { id: "mestre", name: "Mestre das Frações", description: "Respeitado em toda a pizzaria!", price: 80, rarity: "epico" },
-  { id: "lenda", name: "Lenda do Queijo Dourado", description: "Título máximo da Pizzaria FatiaMática.", price: 130, rarity: "lendario" }
+export type ProgressTitle = Omit<ShopItem<TitleId>, "price"> & { requiredLevel: number };
+
+export const PROGRESS_TITLES: readonly ProgressTitle[] = [
+  { id: "aprendiz", name: "Aprendiz do Forno", description: "Todo grande pizzaiolo começa aqui.", requiredLevel: 1, rarity: "comum" },
+  { id: "velocista", name: "Entregador Relâmpago", description: "Para quem manda bem na velocidade.", requiredLevel: 6, rarity: "raro" },
+  { id: "cortador", name: "Cortador Preciso", description: "Domina metades, terços e oitavos.", requiredLevel: 16, rarity: "raro" },
+  { id: "mestre", name: "Mestre das Frações", description: "Respeitado em toda a pizzaria!", requiredLevel: 31, rarity: "epico" },
+  { id: "lenda", name: "Lenda do Queijo Dourado", description: "Título máximo da Pizzaria FatiaMática.", requiredLevel: 61, rarity: "lendario" }
 ];
 
 export type PizzeriaLevelInfo = {

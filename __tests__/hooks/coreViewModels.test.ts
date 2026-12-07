@@ -189,15 +189,9 @@ describe("Hooks ViewModel principais (Welcome, Home, Shop, Progress, About, Redi
     await waitFor(() => expect(result.current[0].profile.equippedTopping).toBe("olive"));
 
     await act(async () => {
-      result.current[1].handleSelectTitle("velocista");
+      await progUseCases.recordArcadeScore(2500);
     });
     await waitFor(() => expect(result.current[0].profile.equippedTitle).toBe("velocista"));
-
-    // Com 85 Q restantes, título "lenda" (130 Q) não é comprado e perfil equipado é preservado
-    await act(async () => {
-      result.current[1].handleSelectTitle("lenda");
-    });
-    expect(result.current[0].profile.equippedTitle).toBe("velocista");
 
     // Erro de domínio vindo dos Use Cases é capturado em state.error
     jest.spyOn(shUseCases, "buyOrEquipHat").mockRejectedValueOnce(new DomainError("Erro chapéu"));
@@ -211,12 +205,6 @@ describe("Hooks ViewModel principais (Welcome, Home, Shop, Progress, About, Redi
       result.current[1].handleSelectTopping("berry");
     });
     await waitFor(() => expect(result.current[0].error).toBe("Erro sabor"));
-
-    jest.spyOn(shUseCases, "buyOrEquipTitle").mockRejectedValueOnce(new DomainError("Falha ao gravar compra"));
-    await act(async () => {
-      result.current[1].handleSelectTitle("mestre");
-    });
-    await waitFor(() => expect(result.current[0].error).toBe("Falha ao gravar compra"));
 
     await act(async () => {
       result.current[1].handleNavigate("/home");

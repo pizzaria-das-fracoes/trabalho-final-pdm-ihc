@@ -1,6 +1,6 @@
 import { MemoryProgressDataSource } from "@/infra/datasources/memoryProgressDataSource";
 import { MemorySoundService } from "@/infra/services/memorySoundService";
-import type { HatId, TitleId, ToppingId } from "@/model/entities/progress";
+import type { HatId, ToppingId } from "@/model/entities/progress";
 import { ShopUseCases } from "@/usecase/shopUseCases";
 
 describe("ShopUseCases — compra, equipamento e validação de saldo", () => {
@@ -34,12 +34,10 @@ describe("ShopUseCases — compra, equipamento e validação de saldo", () => {
 
     const hatResult = await useCases.buyOrEquipHat("crown");
     const toppingResult = await useCases.buyOrEquipTopping("berry");
-    const titleResult = await useCases.buyOrEquipTitle("lenda");
 
     expect(hatResult.coins).toBe(10);
     expect(hatResult.equippedHat).toBe("chef");
     expect(toppingResult.equippedTopping).toBe("pepperoni");
-    expect(titleResult.equippedTitle).toBe("aprendiz");
     expect(soundService.played).toEqual([]);
   });
 
@@ -55,17 +53,9 @@ describe("ShopUseCases — compra, equipamento e validação de saldo", () => {
     expect(reEquippedTopping.coins).toBe(60);
     expect(reEquippedTopping.equippedTopping).toBe("pepperoni");
 
-    const withTitle = await useCases.buyOrEquipTitle("velocista");
-    expect(withTitle.coins).toBe(35);
-    expect(withTitle.equippedTitle).toBe("velocista");
-
-    const reEquippedTitle = await useCases.buyOrEquipTitle("aprendiz");
-    expect(reEquippedTitle.equippedTitle).toBe("aprendiz");
-
     const persisted = await dataSource.getProfile();
     expect(persisted.unlockedToppings).toContain("mushroom");
-    expect(persisted.unlockedTitles).toContain("velocista");
-    expect(soundService.played).toEqual(["coin", "pop", "coin", "pop"]);
+    expect(soundService.played).toEqual(["coin", "pop"]);
   });
 
   it("ignora IDs inexistentes sem alterar o perfil nem lançar exceção inesperada", async () => {
@@ -73,11 +63,9 @@ describe("ShopUseCases — compra, equipamento e validação de saldo", () => {
 
     const p1 = await useCases.buyOrEquipHat("inexistente" as HatId);
     const p2 = await useCases.buyOrEquipTopping("inexistente" as ToppingId);
-    const p3 = await useCases.buyOrEquipTitle("inexistente" as TitleId);
 
     expect(p1.coins).toBe(100);
     expect(p2.coins).toBe(100);
-    expect(p3.coins).toBe(100);
     expect(soundService.played).toEqual([]);
   });
 });

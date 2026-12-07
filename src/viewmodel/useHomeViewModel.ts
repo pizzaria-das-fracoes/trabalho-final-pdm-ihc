@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { activityUseCases, progressUseCases } from "@/di/container";
 import {
   GAME_WORLDS,
-  TITLE_SHOP,
+  PROGRESS_TITLES,
   getLevelFromXp,
   type GameWorld
 } from "@/model/entities/game";
@@ -65,7 +65,7 @@ export function useHomeViewModel(
   const { level, currentXp } = getLevelFromXp(profile.xp);
   const summary = actUseCases.getHomeWorldsSummary(profile);
   const activeTitle =
-    TITLE_SHOP.find((t) => t.id === profile.equippedTitle)?.name ?? "Aprendiz do Forno";
+    PROGRESS_TITLES.find((t) => t.id === profile.equippedTitle)?.name ?? "Aprendiz do Forno";
   const nextWorld =
     GAME_WORLDS.find((w) => (profile.worldStars[w.id] ?? 0) < 3) ?? GAME_WORLDS[0];
 

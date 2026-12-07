@@ -552,3 +552,32 @@ O nome de exibição é opcional e local; a auditoria de código não identifico
 - **PASSOU** — `npm.cmd test -- --silent __tests__/components-mocked/homeAndWelcomeViewMocked.test.tsx __tests__/components/screenAndStage.test.tsx` (2 suítes, 7 testes).
 - **PASSOU** — `npm.cmd run web` e conferência em Chromium via Playwright a 320, 390 e 1280 px. O centro da rodela inferior ficou a cerca de 1 px da divisão nas três larguras.
 - **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-108 — Foto e estado das medalhas do Perfil
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components-mocked/shopAndProgressViewMocked.test.tsx __tests__/components/screenAndStage.test.tsx` (2 suítes, 12 testes), incluindo a retirada do filtro ao desbloquear uma conquista.
+- **PASSOU** — `npm.cmd run web` e conferência em Chromium via Playwright a 320, 390 e 1280 px. Verificados o topo preenchido, a engrenagem sobre a imagem, a navegação para Configurações e a arte bloqueada em cinza.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-109 — Cabeçalho compacto e painel do Perfil
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components-mocked/shopAndProgressViewMocked.test.tsx __tests__/components/screenAndStage.test.tsx` (2 suítes, 12 testes).
+- **PASSOU** — `npm.cmd run web` e conferência em Chromium via Playwright a 320, 390 e 1280 px. Verificados o alinhamento do mascote e do nome, a engrenagem e seu destino, o contorno sobre a foto e a ausência dos contadores e do botão de conquistas.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-110 — Brilho do Chef Fatia e da engrenagem no Perfil
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components-mocked/shopAndProgressViewMocked.test.tsx __tests__/components/screenAndStage.test.tsx` (2 suítes, 12 testes).
+- **PASSOU** — `npm.cmd run web` e conferência em Chromium via Playwright a 390 e 1280 px. Verificados o brilho dourado do mascote, o brilho branco da engrenagem sobre fundo transparente e a navegação para Configurações.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-111 — Títulos por nível e cartões de personalização
+
+- **FALHOU** — primeira execução de `npm.cmd test -- --silent`. Dois testes de integração ainda procuravam os contadores retirados do Perfil na CHG-109.
+- **PASSOU** — `npm.cmd test -- --silent` após atualizar as verificações de XP, estrelas e tentativas (94 suítes, 413 testes).
+- **PASSOU** — `npm.cmd run check`, `git diff --check` e a reexecução das 7 suítes afetadas após normalizar os títulos nas demais atualizações de perfil (28 testes).
+- **PASSOU** — `npm.cmd run web` e conferência em Chromium via Playwright a 320, 390 e 1280 px. Os cartões medidos nas três abas tinham 132 × 160 px na escala de texto padrão. A aba Títulos exibia o nível exigido e os cartões eram informativos.
+- **NÃO EXECUTADO** — validação em dispositivo físico.

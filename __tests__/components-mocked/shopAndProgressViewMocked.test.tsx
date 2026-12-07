@@ -7,7 +7,7 @@
  */
 import { FlatList } from "react-native";
 import { fireEvent, render, screen } from "@testing-library/react-native";
-import { ACHIEVEMENTS, GAME_WORLDS, HAT_SHOP, RARITY_META, TITLE_SHOP, TOPPING_SHOP } from "@/model/entities/game";
+import { ACHIEVEMENTS, GAME_WORLDS, HAT_SHOP, RARITY_META, PROGRESS_TITLES, TOPPING_SHOP } from "@/model/entities/game";
 import { DEFAULT_PROFILE } from "@/model/entities/progress";
 import SettingsScreen from "@/view/settings";
 import ProgressScreen from "@/view/progress";
@@ -45,7 +45,7 @@ const makeShopMock = (
     activeTitle: "Aprendiz do Forno",
     hats: HAT_SHOP,
     toppings: TOPPING_SHOP,
-    titles: TITLE_SHOP,
+    titles: PROGRESS_TITLES,
     rarityMeta: RARITY_META,
     error: null,
     ...stateOverrides
@@ -56,7 +56,6 @@ const makeShopMock = (
     handleSelectTab: jest.fn(),
     handleSelectHat: jest.fn(),
     handleSelectTopping: jest.fn(),
-    handleSelectTitle: jest.fn(),
     ...actionOverrides
   }
 ];
@@ -139,18 +138,19 @@ describe("Views Shop e Progress com ViewModel mockado", () => {
       makeShopMock({ tab: "titles", profile: { ...DEFAULT_PROFILE, coins: 100 } }, actions)
     );
     await rerender(<ShopScreen />);
-    expect(screen.getByText("Ativo")).toBeTruthy();
-    await fireEvent.press(screen.getByRole("button", { name: "25 Q" }));
-    expect(actions.handleSelectTitle).toHaveBeenCalledWith("velocista");
+    expect(screen.getByText("Nível 6")).toBeTruthy();
+    expect(screen.getByText("Nível 61")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "25 Q" })).toBeNull();
   });
 
-  it("ProgressScreen mantém as métricas no Perfil e abre Configurações em outra tela", async () => {
+  it("ProgressScreen mostra nível, XP e conquistas e abre Configurações", async () => {
     const [, actions] = makeProgressMock();
     mockedProgressVm.mockReturnValue(makeProgressMock({ activeTitle: "Chef da Casa", currentXp: 73 }, actions));
-    await render(<ProgressScreen />);
+    const { rerender } = await render(<ProgressScreen />);
 
-    expect(screen.getByText("8 acertos")).toBeTruthy();
-    expect(screen.getByText("Conquistas (1 de 26)")).toBeTruthy();
+    expect(screen.queryByText("8 acertos")).toBeNull();
+    expect(screen.queryByRole("tab", { name: /Conquistas/ })).toBeNull();
+    expect(screen.getByRole("header", { name: "Suas conquistas" })).toBeTruthy();
     expect(screen.getByText("Conquistada")).toBeTruthy();
     expect(screen.getAllByText("Bloqueada").length).toBeGreaterThan(0);
     expect(screen.queryByRole("button", { name: "Zerar progresso" })).toBeNull();
@@ -159,7 +159,7 @@ describe("Views Shop e Progress com ViewModel mockado", () => {
     expect(actions.handleNavigate).toHaveBeenCalledWith("/settings");
     expect(screen.queryByRole("button", { name: "Personalizar avatar" })).toBeNull();
     expect(screen.getByText("Chef da Casa")).toBeTruthy();
-    expect(screen.getByText("3 de 30 estrelas")).toBeTruthy();
+    expect(screen.queryByText("3 de 30 estrelas")).toBeNull();
     expect(screen.getByText("Nível 2")).toBeTruthy();
     expect(screen.getByText("Nível 3")).toBeTruthy();
     expect(screen.getByRole("progressbar", { name: "Experiência" }).props.accessibilityValue).toEqual({
@@ -167,6 +167,13 @@ describe("Views Shop e Progress com ViewModel mockado", () => {
       max: 100,
       now: 73
     });
+    const lockedMedals = screen.getAllByTestId("FeColorMatrix", { includeHiddenElements: true }).length;
+    expect(lockedMedals).toBeGreaterThan(0);
+    mockedProgressVm.mockReturnValue(makeProgressMock({
+      profile: { ...DEFAULT_PROFILE, achievements: ["first-slice", "combo-3"] }
+    }, actions));
+    await rerender(<ProgressScreen />);
+    expect(screen.getAllByTestId("FeColorMatrix", { includeHiddenElements: true })).toHaveLength(lockedMedals - 1);
   });
 
   it("SettingsScreen controla a confirmação de reset", async () => {
@@ -221,8 +228,8 @@ describe("Views Shop e Progress com ViewModel mockado", () => {
 
     mockedShopVm.mockReturnValue(makeShopMock({ tab: "titles" }, shopActions));
     await rerender(<ProgressScreen />);
-    await fireEvent.press(screen.getByRole("button", { name: "Aprendiz do Forno" }));
-    expect(shopActions.handleSelectTitle).toHaveBeenCalledWith("aprendiz");
+    expect(screen.getByText("Nível 1")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Aprendiz do Forno" })).toBeNull();
   });
 
   it("ProgressScreen nao exibe botoes redundantes Oficina e Bancada", async () => {
@@ -252,7 +259,7 @@ describe("Views Shop e Progress com ViewModel mockado", () => {
 
     await render(<ProgressScreen />);
 
-    expect(screen.getByText("Conquistas (0 de 26)")).toBeTruthy();
+    expect(screen.getByRole("header", { name: "Suas conquistas" })).toBeTruthy();
     expect(screen.queryByText("3/3 ★ →")).toBeNull();
   });
 

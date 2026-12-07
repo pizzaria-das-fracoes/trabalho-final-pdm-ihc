@@ -52,8 +52,10 @@ describe("Integração Real: Sessão Completa de Pedidos de Pizza até Estrelas 
 
     await pizzaView.unmount();
 
+    const snapshot = await progressUseCases.loadProgress();
+    expect(snapshot.attempts.filter((attempt) => attempt.correct)).toHaveLength(4);
+    expect(snapshot.profile.worldStars.pizza).toBe(2);
     await render(<ProgressScreen />);
-    await waitFor(() => expect(screen.getByLabelText("4 acertos")).toBeTruthy());
-    expect(screen.getByText(/2 de 30/)).toBeTruthy();
+    await waitFor(() => expect(screen.getByText(`${snapshot.profile.xp % 100}/100 XP`)).toBeTruthy());
   });
 });

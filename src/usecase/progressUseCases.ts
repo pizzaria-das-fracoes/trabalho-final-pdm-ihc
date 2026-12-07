@@ -1,8 +1,14 @@
 import type { IProgressDataSource } from "@/model/datasources/iProgressDataSource";
-import { ACHIEVEMENTS } from "@/model/entities/game";
+import { ACHIEVEMENTS, getLevelFromXp, PROGRESS_TITLES } from "@/model/entities/game";
 import type { Attempt, PlayerProfile } from "@/model/entities/progress";
 import type { ISoundService, SoundEffect } from "@/model/services/iSoundService";
 import type { AttemptReward, IProgressUseCases, ProgressSnapshot } from "@/usecase/iProgressUseCases";
+
+export const withProgressTitles = (profile: PlayerProfile): PlayerProfile => {
+  const { level } = getLevelFromXp(profile.xp);
+  const unlockedTitles = PROGRESS_TITLES.filter((title) => level >= title.requiredLevel).map((title) => title.id);
+  return { ...profile, unlockedTitles, equippedTitle: unlockedTitles.at(-1) ?? "aprendiz" };
+};
 
 export class ProgressUseCases implements IProgressUseCases {
   constructor(
@@ -15,7 +21,7 @@ export class ProgressUseCases implements IProgressUseCases {
       this.progressDataSource.getProfile(),
       this.progressDataSource.listAttempts()
     ]);
-    return { profile, attempts };
+    return { profile: withProgressTitles(profile), attempts };
   }
 
   onProgressChanged(callback: () => void): () => void {
@@ -37,13 +43,13 @@ export class ProgressUseCases implements IProgressUseCases {
     const xpEarned = attempt.correct ? 20 + comboBonus : 5;
     const coinsEarned = attempt.correct ? 10 + (newStreak >= 3 ? 5 : 0) : 0;
 
-    const updated: PlayerProfile = {
+    const updated = withProgressTitles({
       ...profile,
       xp: profile.xp + xpEarned,
       coins: profile.coins + coinsEarned,
       streak: newStreak,
       bestStreak
-    };
+    });
 
     const totalCorrect = attempts.filter((a) => a.correct).length;
     const newlyUnlockedAchievements: string[] = [];
@@ -71,12 +77,12 @@ export class ProgressUseCases implements IProgressUseCases {
     const bestStars = Math.max(previous, Math.min(3, Math.max(0, stars)));
     const bonusCoins = bestStars > previous ? (bestStars - previous) * 15 : 5;
 
-    const updated: PlayerProfile = {
+    const updated = withProgressTitles({
       ...profile,
       coins: profile.coins + bonusCoins,
       xp: profile.xp + 25,
       worldStars: { ...profile.worldStars, [worldId]: bestStars }
-    };
+    });
 
     const attempts = await this.progressDataSource.listAttempts();
     const totalCorrect = attempts.filter((a) => a.correct).length;
@@ -93,12 +99,12 @@ export class ProgressUseCases implements IProgressUseCases {
   async recordArcadeScore(score: number): Promise<PlayerProfile> {
     const profile = await this.progressDataSource.getProfile();
     const coinsEarned = Math.max(5, Math.floor(score / 10));
-    const updated: PlayerProfile = {
+    const updated = withProgressTitles({
       ...profile,
       coins: profile.coins + coinsEarned,
       xp: profile.xp + Math.max(15, Math.floor(score / 5)),
       arcadeHighScore: Math.max(profile.arcadeHighScore, score)
-    };
+    });
     const attempts = await this.progressDataSource.listAttempts();
     const totalCorrect = attempts.filter((a) => a.correct).length;
     for (const achievement of ACHIEVEMENTS) {
@@ -112,7 +118,7 @@ export class ProgressUseCases implements IProgressUseCases {
 
   async toggleSound(): Promise<PlayerProfile> {
     const profile = await this.progressDataSource.getProfile();
-    const updated: PlayerProfile = { ...profile, soundEnabled: !profile.soundEnabled };
+    const updated = withProgressTitles({ ...profile, soundEnabled: !profile.soundEnabled });
     await this.progressDataSource.saveProfile(updated);
     return updated;
   }
@@ -120,14 +126,14 @@ export class ProgressUseCases implements IProgressUseCases {
   async updateChefName(rawName: string): Promise<PlayerProfile> {
     const profile = await this.progressDataSource.getProfile();
     const clean = rawName.trim().slice(0, 18) || "Chef";
-    const updated: PlayerProfile = { ...profile, chefName: clean };
+    const updated = withProgressTitles({ ...profile, chefName: clean });
     await this.progressDataSource.saveProfile(updated);
     return updated;
   }
 
   async completeOnboarding(): Promise<PlayerProfile> {
     const profile = await this.progressDataSource.getProfile();
-    const updated = { ...profile, onboardingCompleted: true };
+    const updated = withProgressTitles({ ...profile, onboardingCompleted: true });
     await this.progressDataSource.saveProfile(updated);
     return updated;
   }

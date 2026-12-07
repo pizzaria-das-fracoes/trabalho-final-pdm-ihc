@@ -57,6 +57,34 @@ describe("ProgressUseCases — regras de progresso, combo, estrelas e perfil", (
     expect(lower.coins).toBe(47);
   });
 
+  it("recalcula títulos antigos pelo XP e equipa o maior marco ao ganhar XP", async () => {
+    const { dataSource, useCases } = createSubject();
+    const initial = await dataSource.getProfile();
+    await dataSource.saveProfile({ ...initial, xp: 495, equippedTitle: "lenda", unlockedTitles: ["aprendiz", "lenda"] });
+    expect((await useCases.loadProgress()).profile).toMatchObject({
+      equippedTitle: "aprendiz",
+      unlockedTitles: ["aprendiz"],
+      coins: initial.coins
+    });
+
+    const result = await useCases.recordAttempt({ questionId: "q1", worldId: "pizza", correct: false, answer: "" });
+    expect(result.profile).toMatchObject({ xp: 500, equippedTitle: "velocista", coins: initial.coins });
+
+    await dataSource.saveProfile({ ...result.profile, xp: 1475 });
+    expect(await useCases.awardWorldStars("pizza", 1)).toMatchObject({ xp: 1500, equippedTitle: "cortador" });
+
+    await dataSource.saveProfile({ ...(await dataSource.getProfile()), xp: 2975 });
+    expect(await useCases.awardWorldStars("pizza", 1)).toMatchObject({ xp: 3000, equippedTitle: "mestre" });
+
+    await dataSource.saveProfile({ ...(await dataSource.getProfile()), xp: 5985 });
+    await useCases.recordArcadeScore(0);
+    expect(await dataSource.getProfile()).toMatchObject({
+      xp: 6000,
+      equippedTitle: "lenda",
+      unlockedTitles: ["aprendiz", "velocista", "cortador", "mestre", "lenda"]
+    });
+  });
+
   it("sanitiza nome do chef, alterna som, notifica assinantes e zera progresso", async () => {
     const { useCases, soundService } = createSubject();
     const listener = jest.fn();

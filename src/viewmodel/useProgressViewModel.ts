@@ -4,7 +4,7 @@ import { progressUseCases } from "@/di/container";
 import {
   ACHIEVEMENTS,
   GAME_WORLDS,
-  TITLE_SHOP,
+  PROGRESS_TITLES,
   getLevelFromXp,
   type Achievement,
   type GameWorld
@@ -97,7 +97,7 @@ export function useProgressViewModel(
   const totalStars = GAME_WORLDS.reduce((sum, world) => sum + (profile.worldStars[world.id] ?? 0), 0);
   const totalCorrect = attempts.filter((a) => a.correct).length;
   const activeTitle =
-    TITLE_SHOP.find((t) => t.id === profile.equippedTitle)?.name ?? "Aprendiz do Forno";
+    PROGRESS_TITLES.find((t) => t.id === profile.equippedTitle)?.name ?? "Aprendiz do Forno";
 
   const handleNavigate = useCallback(
     (route: string) => {

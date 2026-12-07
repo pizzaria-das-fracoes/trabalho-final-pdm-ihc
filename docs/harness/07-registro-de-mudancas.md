@@ -1046,3 +1046,30 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 - **Data:** 07/12/2026
 - **View:** o `FatinhoBubble` desloca o mascote da cena em `space.xxxxl`. A composição de `home.tsx` coloca a ponta por cima do painel e alinha a rodela inferior à divisão da foto, preservando a posição do balão.
 - **Rastreabilidade:** alteração visual do Mapa. BNCC não aplicável.
+
+### CHG-108 — Foto e estado das medalhas do Perfil
+
+- **Data:** 07/12/2026
+- **View:** `progress.tsx` exibe a foto centralizada, preenchendo a largura do topo, com o avatar e a identificação. `Screen` sobrepõe a engrenagem na área segura. A composição usa `touchTarget`, `color.surfaceLow` e a escala `space`.
+- **Conquistas:** as medalhas bloqueadas usam filtro SVG de saturação zero e mantêm o estado textual. Ao desbloquear, a arte é exibida com suas cores originais.
+- **Rastreabilidade:** alteração visual do Perfil. BNCC não aplicável.
+
+### CHG-109 — Cabeçalho compacto e painel do Perfil
+
+- **Data:** 07/12/2026
+- **View e arte:** `progress.tsx` põe o Chef Fatia à esquerda do nome e do título, junto à foto de fundo. O painel usa `shape.xl`, `color.woodDark`, `color.surfaceLow` e a escala de espaçamento para repetir o contorno do Mapa. `Screen` exibe a engrenagem cinza ilustrada `assets/v3/configuracoes.png` sobre a foto.
+- **Perfil:** nível e XP permanecem na classificação. A galeria de conquistas abre diretamente sob seu título, com medalhas bloqueadas em cinza.
+- **Rastreabilidade:** alteração visual do Perfil. BNCC não aplicável.
+
+### CHG-110 — Brilho do Chef Fatia e da engrenagem no Perfil
+
+- **Data:** 07/12/2026
+- **View:** `progress.tsx` ativa o brilho opcional de `PizzaAvatar`. Sombras SVG com `color.goldSoft` e `color.hudGold` acompanham o mascote. O `Screen` usa o PNG da engrenagem diretamente sobre a foto, com sombra clara em `color.surface`.
+- **Rastreabilidade:** alteração visual do Perfil. BNCC não aplicável.
+
+### CHG-111 — Títulos por nível e cartões de personalização
+
+- **Data:** 07/12/2026
+- **Model e Use Cases:** títulos passam de compra para progressão nos níveis 1, 6, 16, 31 e 61, equivalentes a 0, 500, 1.500, 3.000 e 6.000 XP. O jogo acumula XP em partidas repetidas, então a Lenda do Queijo Dourado usa o maior marco de XP existente em conquistas. O maior título disponível é equipado automaticamente. Perfis antigos são interpretados pelo XP salvo, com o saldo de queijos preservado.
+- **ViewModel e View:** removida a ação de comprar ou equipar títulos. Perfil e Oficina exibem o nível exigido. As três abas do Perfil usam os mesmos espaços para arte, nome e estado, com a tipografia `type.label` e a escala de espaçamento do tema.
+- **Rastreabilidade:** ajuste de progressão e apresentação. BNCC não aplicável.
