@@ -3,7 +3,6 @@ import { useCallback, useEffect, useState } from "react";
 import { activityUseCases, progressUseCases } from "@/di/container";
 import {
   GAME_WORLDS,
-  getScoredActivityKey,
   PROGRESS_TITLES,
   getLevelFromXp,
   type GameWorld
@@ -72,8 +71,6 @@ export function useHomeViewModel(
 
   const handleNavigate = useCallback(
     (route: string) => {
-      const worldId = getScoredActivityKey(route);
-      if (worldId && isWorldMastered(profile, worldId)) return;
       progUseCases.playSound("pop", profile.soundEnabled);
       router.push(route as Href);
     },

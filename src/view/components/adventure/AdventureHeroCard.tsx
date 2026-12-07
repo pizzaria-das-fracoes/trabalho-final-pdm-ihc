@@ -98,7 +98,7 @@ export const AdventureHeroCard = ({
 
         {activeLessonMastered ? (
           <Text style={styles.progressTitle}>Todas as fases com nota máxima!</Text>
-        ) : (
+        ) : null}
           <Pressable
             onPress={onPlayActive}
             accessibilityRole="button"
@@ -110,7 +110,6 @@ export const AdventureHeroCard = ({
             </Text>
             <Text style={styles.ctaLessonTitle} selectable={false}>{activeLessonTitle}</Text>
           </Pressable>
-        )}
       </GameSurface>
     </View>
   );

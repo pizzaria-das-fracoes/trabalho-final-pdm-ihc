@@ -92,7 +92,6 @@ export function useAdventureViewModel(
 
   const handleOpenLesson = useCallback(
     (lesson: TrailLesson, status: TrailNodeStatus) => {
-      if (isWorldMastered(profile, lesson.progressKey)) return;
       if (status === "locked") {
         progUseCases.playSound("oops", profile.soundEnabled);
         setLockedHint(`Complete a fase anterior para abrir ${lesson.title}.`);
@@ -106,12 +105,10 @@ export function useAdventureViewModel(
   );
 
   const handlePlayActiveLesson = useCallback(() => {
-    if (activeLessonMastered) return;
     setLockedHint(null);
     progUseCases.playSound("pop", profile.soundEnabled);
     router.push(withAdventureOrigin(curriculum.activeLesson.route) as Href);
   }, [
-    activeLessonMastered,
     curriculum.activeLesson.route,
     profile.soundEnabled,
     progUseCases,
