@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { ActionButton } from "@/view/components/actionButton";
 import { PizzaAvatar } from "@/view/components/pizzaAvatar";
-import { Screen } from "@/view/components/screen";
+import { GameSurface, Screen } from "@/view/components/screen";
 import { theme } from "@/view/theme";
 import { useAboutViewModel } from "@/viewmodel/useAboutViewModel";
 
@@ -22,7 +22,7 @@ const AboutScreen = () => {
       <View style={styles.page}>
         {state.error && <Text style={styles.errorText}>{state.error}</Text>}
 
-        <View style={styles.heroCard}>
+        <GameSurface style={styles.heroCard}>
           <PizzaAvatar size={64} hat={state.profile.equippedHat} mood="happy" />
           <View style={styles.heroText}>
             <Text style={styles.kicker}>Guia do Chef</Text>
@@ -31,7 +31,7 @@ const AboutScreen = () => {
               Um jogo divertido para explorar frações, fatia por fatia!
             </Text>
           </View>
-        </View>
+        </GameSurface>
 
         <View style={[styles.grid, isWide && styles.gridWide]}>
           <View style={[styles.infoCard, isWide && styles.infoCardWide]}>
@@ -62,12 +62,12 @@ const AboutScreen = () => {
           </View>
         </View>
 
-        <View style={styles.privacyBanner}>
+        <GameSurface style={styles.privacyBanner}>
           <Text style={styles.privacyTitle}>Privacidade em 1º lugar</Text>
           <Text style={styles.privacyBody}>
             Não precisa criar conta nem informar e-mail. O nome de exibição e o progresso ficam salvos localmente. Consulte a Política de Privacidade nas Configurações do Perfil.
           </Text>
-        </View>
+        </GameSurface>
 
         <View style={styles.actionsRow}>
           <View style={styles.btnWrap}>

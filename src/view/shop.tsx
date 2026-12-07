@@ -3,7 +3,7 @@ import { ActionButton } from "@/view/components/actionButton";
 import { CheeseBalance } from "@/view/components/cheeseBalance";
 import { Pizza } from "@/view/components/pizza";
 import { PizzaAvatar } from "@/view/components/pizzaAvatar";
-import { Screen } from "@/view/components/screen";
+import { GameSurface, Screen } from "@/view/components/screen";
 import { SegmentedTabs } from "@/view/components/segmentedTabs";
 import { rarityColors, theme } from "@/view/theme";
 import { useShopViewModel } from "@/viewmodel/useShopViewModel";
@@ -18,7 +18,7 @@ const ShopScreen = () => {
     <View style={styles.page}>
       {state.error && <Text style={styles.errorText}>{state.error}</Text>}
 
-      <View style={styles.previewBanner}>
+      <GameSurface style={styles.previewBanner}>
         <View style={styles.previewLeft}>
           <PizzaAvatar size={isWide ? 70 : 54} hat={state.profile.equippedHat} mood="excited" animated />
           <Pizza
@@ -43,7 +43,7 @@ const ShopScreen = () => {
           <Text style={styles.vaultKicker}>Cofre</Text>
           <CheeseBalance coins={state.profile.coins} />
         </View>
-      </View>
+      </GameSurface>
 
       <SegmentedTabs
         value={state.tab}
@@ -170,7 +170,6 @@ const ShopScreen = () => {
           const title = item as unknown as (typeof state.titles)[number];
           const unlocked = state.profile.unlockedTitles.includes(title.id);
           const equipped = state.profile.equippedTitle === title.id;
-          const canAfford = state.profile.coins >= title.price;
           const rarity = state.rarityMeta[title.rarity];
           const rarityPalette = rarityColors[title.rarity];
           return (
@@ -187,22 +186,19 @@ const ShopScreen = () => {
                 <Text style={[styles.rarityText, { color: rarityPalette.ink }]}>
                   {rarity.label}
                 </Text>
-                <Text style={styles.itemName} numberOfLines={1}>
+                <Text style={styles.itemName}>
                   {title.name}
+                </Text>
+                <Text style={[styles.rarityText, { color: rarityPalette.ink }]}>
+                  Nível {title.requiredLevel}
                 </Text>
                 <Text style={styles.itemDesc} numberOfLines={1}>
                   {title.description}
                 </Text>
               </View>
-              <View style={styles.actionWrap}>
-                <ActionButton
-                  label={equipped ? "Ativo" : unlocked ? "Equipar" : `${title.price} Q`}
-                  variant={equipped ? "magic" : unlocked ? "outline" : "gold"}
-                  size="sm"
-                  disabled={equipped || (!unlocked && !canAfford)}
-                  onPress={() => actions.handleSelectTitle(title.id)}
-                />
-              </View>
+              <Text style={[styles.rarityText, { color: rarityPalette.ink }]}>
+                {equipped ? "Em uso" : unlocked ? "Desbloqueado" : "Bloqueado"}
+              </Text>
             </View>
           );
         }}

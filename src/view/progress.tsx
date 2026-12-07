@@ -1,174 +1,194 @@
-import { FlatList, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
-import Svg, { Circle, Path } from "react-native-svg";
+import { FlatList, Image, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import Svg, { Circle, Defs, FeColorMatrix, Filter, Image as SvgImage, Path } from "react-native-svg";
 import { ActionButton } from "@/view/components/actionButton";
 import { Pizza } from "@/view/components/pizza";
 import { PizzaAvatar } from "@/view/components/pizzaAvatar";
-import { Screen } from "@/view/components/screen";
+import { GameSurface, Screen } from "@/view/components/screen";
 import { SegmentedTabs } from "@/view/components/segmentedTabs";
 import { rarityColors, theme } from "@/view/theme";
 import { useProgressViewModel } from "@/viewmodel/useProgressViewModel";
-import { useShopViewModel } from "@/viewmodel/useShopViewModel";
+import { useShopViewModel, type ShopState } from "@/viewmodel/useShopViewModel";
+
+const profileContentMaxWidth = 1080;
+const personalArtworkSize = theme.touchTarget + theme.space.sm;
+
+type PersonalItem = ShopState["hats"][number] | ShopState["toppings"][number] | ShopState["titles"][number];
+
+const achievementArt: Record<string, number> = {
+  "first-slice": require("../../assets/achievements/medalha-01.png"),
+  "combo-3": require("../../assets/achievements/medalha-02.png"),
+  "combo-7": require("../../assets/achievements/medalha-03.png"),
+  "star-collector": require("../../assets/achievements/medalha-26.png"),
+  "fashion-chef": require("../../assets/achievements/medalha-18.png"),
+  "arcade-hero": require("../../assets/achievements/medalha-07.png"),
+  "correct-10": require("../../assets/achievements/medalha-05.png"),
+  "correct-25": require("../../assets/achievements/medalha-06.png"),
+  "correct-50": require("../../assets/achievements/medalha-25.png"),
+  "correct-100": require("../../assets/achievements/medalha-13.png"),
+  "correct-250": require("../../assets/achievements/medalha-20.png"),
+  "streak-10": require("../../assets/achievements/medalha-09.png"),
+  "streak-20": require("../../assets/achievements/medalha-08.png"),
+  "streak-30": require("../../assets/achievements/medalha-23.png"),
+  "xp-500": require("../../assets/achievements/medalha-11.png"),
+  "xp-1500": require("../../assets/achievements/medalha-12.png"),
+  "xp-3000": require("../../assets/achievements/medalha-17.png"),
+  "xp-6000": require("../../assets/achievements/medalha-19.png"),
+  "coins-250": require("../../assets/achievements/medalha-22.png"),
+  "coins-500": require("../../assets/achievements/medalha-16.png"),
+  "coins-1000": require("../../assets/achievements/medalha-04.png"),
+  "arcade-250": require("../../assets/achievements/medalha-10.png"),
+  "arcade-500": require("../../assets/achievements/medalha-14.png"),
+  "arcade-1000": require("../../assets/achievements/medalha-15.png"),
+  "items-8": require("../../assets/achievements/medalha-21.png"),
+  "items-12": require("../../assets/achievements/medalha-24.png"),
+};
 
 const ProgressScreen = () => {
-  const { width } = useWindowDimensions();
+  const { width, fontScale } = useWindowDimensions();
   const isWide = width >= 620;
   const [state, actions] = useProgressViewModel();
   const [shopState, shopActions] = useShopViewModel();
-  const columns = state.tab === "achievements" ? (isWide ? 3 : 2) : isWide ? 2 : 1;
+  const columns = state.tab === "achievements" ? (isWide ? 4 : 2) : isWide ? 2 : 1;
 
-  const correctAnswers = state.loading ? "Carregando acertos…" : `${state.totalCorrect} acertos`;
+  const personalScale = Math.max(1, fontScale);
+  const personalTextHeight = 2 * theme.type.label.lineHeight * personalScale;
 
   const header = (
-    <View style={styles.page}>
-      {state.error && <Text style={styles.errorText}>{state.error}</Text>}
-
-      <View style={styles.hero}>
-        <PizzaAvatar size={72} hat={state.profile.equippedHat} mood="excited" animated />
+    <View>
+      <View style={[styles.hero, { minHeight: Math.min(width, profileContentMaxWidth) / 5.5 }]}>
+        <Image
+          source={require("../../assets/v3/pizzaria-perfil.png")}
+          resizeMode="cover"
+          accessible={false}
+          style={[StyleSheet.absoluteFill, styles.heroImage]}
+        />
+        <PizzaAvatar size={72} hat={state.profile.equippedHat} mood="excited" animated glow reducedMotion={state.profile.reducedMotion} />
         <View style={styles.heroId}>
           <Text style={styles.heroName}>{state.profile.chefName}</Text>
           <Text style={styles.heroTitle}>{state.activeTitle}</Text>
         </View>
       </View>
 
-      <View style={styles.classification}>
-        <Text accessibilityRole="header" style={styles.heading}>Sua classificação</Text>
-        <View style={styles.scoreRow}>
-          <View style={[styles.scoreChip, styles.correctChip]}>
-            <Svg width={theme.space.xxl} height={theme.space.xxl} viewBox="0 0 24 24">
-              <Circle cx={12} cy={12} r={10} fill="none" stroke={theme.color.successInk} strokeWidth={1.8} />
-              <Path d="m7 12 3 3 7-7" fill="none" stroke={theme.color.successInk} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
-            </Svg>
-            <Text style={styles.statLabel} accessibilityLabel={correctAnswers}>{correctAnswers}</Text>
+      <GameSurface style={styles.profilePanel}>
+        <View pointerEvents="none" aria-hidden style={styles.panelOutline} />
+        <View style={[styles.page, styles.content]}>
+          {state.error && <Text style={styles.errorText}>{state.error}</Text>}
+          <View style={styles.classification}>
+            <Text accessibilityRole="header" style={styles.heading}>Sua classificação</Text>
+            <View style={styles.xpLabels}>
+              <View style={styles.levelLabel}>
+                <Svg width={theme.space.xxl} height={theme.space.xxl} viewBox="0 0 24 24">
+                  <Path d="M2 5a20 20 0 0 1 20 0L12 22Z" fill={theme.color.goldSoft} stroke={theme.color.actionEdge} strokeWidth={1.8} strokeLinejoin="round" />
+                  <Path d="M3 7a18 18 0 0 1 18 0" fill="none" stroke={theme.color.actionEdge} strokeWidth={1.6} />
+                  <Circle cx={9} cy={9} r={1.4} fill={theme.color.action} />
+                  <Circle cx={15} cy={10} r={1.4} fill={theme.color.action} />
+                  <Circle cx={12} cy={15} r={1.4} fill={theme.color.action} />
+                </Svg>
+                <Text style={styles.statLabel}>Nível {state.level}</Text>
+              </View>
+              <Text style={styles.statLabel}>{state.currentXp}/100 XP</Text>
+              <View style={styles.levelLabel}>
+                <Svg width={theme.space.xxl} height={theme.space.xxl} viewBox="0 0 24 24">
+                  <Path d="M4 22V3m0 1c6-5 10 5 16 0v11c-6 5-10-5-16 0" fill="none" stroke={theme.color.goldEdge} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
+                </Svg>
+                <Text style={styles.statLabel}>Nível {state.level + 1}</Text>
+              </View>
+            </View>
+            <View
+              style={styles.track}
+              accessible
+              accessibilityRole="progressbar"
+              accessibilityLabel="Experiência"
+              accessibilityValue={{ min: 0, max: 100, now: state.currentXp }}
+            >
+              <View style={[styles.fill, { width: `${state.currentXp}%` }]} />
+            </View>
           </View>
-          <View style={[styles.scoreChip, styles.starsChip]}>
-            <Svg width={theme.space.xxl} height={theme.space.xxl} viewBox="0 0 24 24">
-              <Path d="m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill={theme.color.gold} stroke={theme.color.goldInk} strokeWidth={1.6} strokeLinejoin="round" />
-            </Svg>
-            <Text style={styles.statLabel}>{state.totalStars} de {state.maxStars} estrelas</Text>
-          </View>
-        </View>
-        <View style={styles.xpLabels}>
-          <View style={styles.levelLabel}>
-            <Svg width={theme.space.xxl} height={theme.space.xxl} viewBox="0 0 24 24">
-              <Path d="M2 5a20 20 0 0 1 20 0L12 22Z" fill={theme.color.goldSoft} stroke={theme.color.actionEdge} strokeWidth={1.8} strokeLinejoin="round" />
-              <Path d="M3 7a18 18 0 0 1 18 0" fill="none" stroke={theme.color.actionEdge} strokeWidth={1.6} />
-              <Circle cx={9} cy={9} r={1.4} fill={theme.color.action} />
-              <Circle cx={15} cy={10} r={1.4} fill={theme.color.action} />
-              <Circle cx={12} cy={15} r={1.4} fill={theme.color.action} />
-            </Svg>
-            <Text style={styles.statLabel}>Nível {state.level}</Text>
-          </View>
-          <Text style={styles.statLabel}>{state.currentXp}/100 XP</Text>
-          <View style={styles.levelLabel}>
-            <Svg width={theme.space.xxl} height={theme.space.xxl} viewBox="0 0 24 24">
-              <Path d="M4 22V3m0 1c6-5 10 5 16 0v11c-6 5-10-5-16 0" fill="none" stroke={theme.color.goldEdge} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
-            </Svg>
-            <Text style={styles.statLabel}>Nível {state.level + 1}</Text>
-          </View>
-        </View>
-        <View
-          style={styles.track}
-          accessible
-          accessibilityRole="progressbar"
-          accessibilityLabel="Experiência"
-          accessibilityValue={{ min: 0, max: 100, now: state.currentXp }}
-        >
-          <View style={[styles.fill, { width: `${state.currentXp}%` }]} />
-        </View>
-      </View>
 
-      <View style={styles.section}>
-        <Text style={styles.heading}>Personalização</Text>
-        <SegmentedTabs
-          value={shopState.tab}
-          onChange={shopActions.handleSelectTab}
-          items={[
-            { id: "hats", label: "Acessórios", activeColor: theme.color.action },
-            { id: "toppings", label: "Sabores", activeColor: theme.color.success },
-            { id: "titles", label: "Títulos", activeColor: theme.color.magic }
-          ]}
-        />
-        <FlatList
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          data={
-            (shopState.tab === "hats"
-              ? shopState.hats
-              : shopState.tab === "toppings"
-                ? shopState.toppings
-                : shopState.titles) as readonly unknown[]
-          }
-          keyExtractor={(item) => (item as { id: string }).id}
-          contentContainerStyle={styles.personalRow}
-          renderItem={({ item }) => {
-            const raw = item as unknown as {
-              id: string;
-              name: string;
-              price: number;
-              rarity: keyof typeof rarityColors;
-            };
-            const rarityPalette = rarityColors[raw.rarity];
-            const unlocked =
-              shopState.tab === "hats"
-                ? shopState.profile.unlockedHats.includes(raw.id as never)
-                : shopState.tab === "toppings"
-                  ? shopState.profile.unlockedToppings.includes(raw.id as never)
-                  : shopState.profile.unlockedTitles.includes(raw.id as never);
-            const equipped =
-              shopState.tab === "hats"
-                ? shopState.profile.equippedHat === (raw.id as never)
-                : shopState.tab === "toppings"
-                  ? shopState.profile.equippedTopping === (raw.id as never)
-                  : shopState.profile.equippedTitle === (raw.id as never);
-            const canAfford = shopState.profile.coins >= raw.price;
-            const onPress = () => {
-              if (shopState.tab === "hats") shopActions.handleSelectHat(raw.id as never);
-              else if (shopState.tab === "toppings") shopActions.handleSelectTopping(raw.id as never);
-              else shopActions.handleSelectTitle(raw.id as never);
-            };
-            return (
-              <Pressable
-                onPress={onPress}
-                accessibilityRole="button"
-                accessibilityLabel={raw.name}
-                style={({ pressed }) => [
+          <View style={styles.section}>
+            <Text style={styles.heading}>Personalização</Text>
+            <SegmentedTabs
+              value={shopState.tab}
+              onChange={shopActions.handleSelectTab}
+              items={[
+                { id: "hats", label: "Acessórios", activeColor: theme.color.action },
+                { id: "toppings", label: "Sabores", activeColor: theme.color.success },
+                { id: "titles", label: "Títulos", activeColor: theme.color.magic }
+              ]}
+            />
+            <FlatList<PersonalItem>
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              data={shopState.tab === "hats" ? shopState.hats : shopState.tab === "toppings" ? shopState.toppings : shopState.titles}
+              keyExtractor={(item) => item.id}
+              contentContainerStyle={styles.personalRow}
+              renderItem={({ item }) => {
+                const { profile } = shopState;
+                const rarityPalette = rarityColors[item.rarity];
+                const title = "requiredLevel" in item ? item : undefined;
+                const hat = shopState.tab === "hats" ? item as ShopState["hats"][number] : undefined;
+                const topping = shopState.tab === "toppings" ? item as ShopState["toppings"][number] : undefined;
+                const unlocked = title
+                  ? profile.unlockedTitles.includes(title.id)
+                  : hat ? profile.unlockedHats.includes(hat.id) : Boolean(topping && profile.unlockedToppings.includes(topping.id));
+                const equipped = title
+                  ? profile.equippedTitle === title.id
+                  : hat ? profile.equippedHat === hat.id : profile.equippedTopping === topping?.id;
+                const price = hat?.price ?? topping?.price ?? 0;
+                const cardStyle = [
                   styles.personalCard,
-                  { borderColor: equipped ? rarityPalette.border : theme.color.outlineVariant },
-                  pressed && styles.personalCardPressed
-                ]}
-              >
-                {shopState.tab === "toppings" ? (
-                  <Pizza denominator={4} selected={[0, 1, 2, 3]} label={raw.name} size={54} showSummary={false} topping={raw.id as never} />
-                ) : (
-                  <PizzaAvatar size={54} hat={shopState.tab === "hats" ? (raw.id as never) : shopState.profile.equippedHat} mood="happy" />
-                )}
-                <Text style={styles.personalName}>{raw.name}</Text>
-                <Text style={[styles.personalPrice, { color: rarityPalette.ink }]}>
-                  {equipped ? "Em uso" : unlocked ? "Equipar" : `${raw.price} Q`}
-                </Text>
-                {!unlocked && !canAfford ? <Text style={styles.personalLock}>Sem saldo</Text> : null}
-              </Pressable>
-            );
-          }}
-        />
-      </View>
-      <Text style={styles.heading}>Suas conquistas</Text>
-      <SegmentedTabs
-        value="achievements"
-        onChange={actions.handleSelectTab}
-        items={[
-          {
-            id: "achievements",
-            label: `Conquistas (${state.profile.achievements.length} de ${state.achievements.length})`,
-            activeColor: theme.color.magic
-          }
-        ]}
-      />
+                  { width: styles.personalCard.width * personalScale, borderColor: equipped ? rarityPalette.border : theme.color.outlineVariant }
+                ];
+                const content = (
+                  <>
+                    <View style={styles.personalArtwork}>
+                      {topping ? (
+                        <Pizza denominator={4} selected={[0, 1, 2, 3]} label={item.name} size={personalArtworkSize} showSummary={false} topping={topping.id} />
+                      ) : (
+                        <PizzaAvatar size={personalArtworkSize} hat={hat?.id ?? profile.equippedHat} />
+                      )}
+                    </View>
+                    <View style={[styles.personalTextSlot, { minHeight: personalTextHeight }]}>
+                      <Text style={styles.personalName}>{item.name}</Text>
+                    </View>
+                    <View style={[styles.personalTextSlot, { minHeight: personalTextHeight }]}>
+                      <Text style={[styles.personalPrice, { color: rarityPalette.ink }]}>
+                        {title ? `Nível ${title.requiredLevel}` : equipped ? "Em uso" : unlocked ? "Equipar" : `${price} Q`}
+                      </Text>
+                      {title && unlocked && (
+                        <Text style={styles.personalStatus}>{equipped ? "Em uso" : "Desbloqueado"}</Text>
+                      )}
+                      {!title && !unlocked && profile.coins < price && <Text style={styles.personalLock}>Sem saldo</Text>}
+                    </View>
+                  </>
+                );
+
+                if (title) return <View style={cardStyle}>{content}</View>;
+
+                return (
+                  <Pressable
+                    onPress={() => {
+                      if (hat) shopActions.handleSelectHat(hat.id);
+                      if (topping) shopActions.handleSelectTopping(topping.id);
+                    }}
+                    accessibilityRole="button"
+                    accessibilityLabel={item.name}
+                    style={({ pressed }) => [cardStyle, pressed && styles.personalCardPressed]}
+                  >
+                    {content}
+                  </Pressable>
+                );
+              }}
+            />
+          </View>
+          <Text accessibilityRole="header" style={styles.heading}>Suas conquistas</Text>
+        </View>
+      </GameSurface>
     </View>
   );
 
   const footer = (
-    <View style={styles.footerRow}>
+    <View style={[styles.footerRow, styles.content]}>
       <View style={styles.footerBtnWrap}>
         <ActionButton
           label="Como jogar?"
@@ -184,6 +204,7 @@ const ProgressScreen = () => {
     <Screen
       title="Perfil"
       onOpenSettings={() => actions.handleNavigate("/settings")}
+      fullWidthContent
       navigation
       coins={state.profile.coins}
       equippedTopping={state.profile.equippedTopping}
@@ -197,7 +218,8 @@ const ProgressScreen = () => {
         numColumns={columns}
         ListHeaderComponent={header}
         ListFooterComponent={footer}
-        columnWrapperStyle={columns > 1 ? styles.gridRow : undefined}
+        columnWrapperStyle={columns > 1 ? [styles.gridRow, styles.content] : undefined}
+        style={styles.profileList}
         contentContainerStyle={styles.grid}
         showsVerticalScrollIndicator={false}
         renderItem={({ item }) =>
@@ -205,6 +227,7 @@ const ProgressScreen = () => {
             (() => {
               const ach = item as unknown as (typeof state.achievements)[number];
               const unlocked = state.profile.achievements.includes(ach.id);
+              const grayscaleId = `locked-medal-${ach.id}`;
               return (
                 <View
                   style={[
@@ -212,30 +235,24 @@ const ProgressScreen = () => {
                     unlocked ? styles.achUnlocked : styles.achLocked
                   ]}
                 >
-                  <View
-                    accessibilityLabel={unlocked ? "Conquista desbloqueada" : "Conquista bloqueada"}
-                    style={[styles.achIcon, unlocked ? styles.achIconOn : styles.achIconOff]}
-                  >
-                    <Svg width={16} height={16} viewBox="0 0 24 24">
-                      {unlocked ? (
-                        <Path
-                          fill={theme.color.onSurface}
-                          d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5L2.6 9.3l6.5-.9z"
-                        />
-                      ) : (
-                        <>
-                          <Path
-                            fill="none"
-                            stroke={theme.color.onSurfaceMuted}
-                            strokeWidth={2.2}
-                            strokeLinecap="round"
-                            d="M8 8a4 4 0 1 1 6 3.5c-1.2.8-2 1.5-2 3"
-                          />
-                          <Circle cx={12} cy={18} r={1.3} fill={theme.color.onSurfaceMuted} />
-                        </>
-                      )}
+                  {unlocked ? (
+                    <Image source={achievementArt[ach.id]} resizeMode="contain" accessible={false} style={styles.achImage} />
+                  ) : (
+                    <Svg width="100%" height={styles.achImage.height} viewBox="0 0 64 64" aria-hidden>
+                      <Defs>
+                        <Filter id={grayscaleId}>
+                          <FeColorMatrix type="saturate" values="0" />
+                        </Filter>
+                      </Defs>
+                      <SvgImage
+                        href={achievementArt[ach.id]}
+                        width={64}
+                        height={64}
+                        preserveAspectRatio="xMidYMid meet"
+                        filter={`url(#${grayscaleId})`}
+                      />
                     </Svg>
-                  </View>
+                  )}
                   <View style={styles.achTexts}>
                     <Text style={styles.achTitle}>
                       {ach.title}
@@ -243,6 +260,7 @@ const ProgressScreen = () => {
                     <Text style={styles.achDesc}>
                       {ach.description}
                     </Text>
+                    <Text style={styles.achStatus}>{unlocked ? "Conquistada" : "Bloqueada"}</Text>
                   </View>
                 </View>
               );
@@ -250,8 +268,6 @@ const ProgressScreen = () => {
           ) : (
             (() => {
               const world = item as unknown as (typeof state.worlds)[number];
-              const rawStars = state.profile.worldStars?.[world.id];
-              const stars = typeof rawStars === "number" && rawStars >= 0 ? rawStars : 0;
               return (
                 <Pressable
                   onPress={() => actions.handleNavigate(world.route)}
@@ -264,7 +280,7 @@ const ProgressScreen = () => {
                   ]}
                 >
                   <Text style={styles.worldName} selectable={false}>{world.title}</Text>
-                  <Text style={styles.worldStars} selectable={false}>{stars}/3 ★ →</Text>
+                  <Text style={styles.worldArrow} selectable={false} aria-hidden>{String.fromCharCode(8594)}</Text>
                 </Pressable>
               );
             })()
@@ -279,6 +295,33 @@ const styles = StyleSheet.create({
   page: {
     gap: theme.space.lg
   },
+  content: {
+    width: "96%",
+    maxWidth: profileContentMaxWidth,
+    alignSelf: "center"
+  },
+  profileList: {
+    backgroundColor: theme.color.surfaceLow
+  },
+  profilePanel: {
+    marginTop: -theme.space.lg,
+    borderTopLeftRadius: theme.shape.xl,
+    borderTopRightRadius: theme.shape.xl,
+    backgroundColor: theme.color.surfaceLow,
+    paddingTop: theme.space.xl
+  },
+  panelOutline: {
+    position: "absolute",
+    top: theme.space.none,
+    left: theme.space.none,
+    right: theme.space.none,
+    height: theme.shape.xl,
+    borderTopLeftRadius: theme.shape.xl,
+    borderTopRightRadius: theme.shape.xl,
+    borderWidth: theme.space.xxs,
+    borderBottomWidth: theme.space.none,
+    borderColor: theme.color.woodDark
+  },
   classification: {
     gap: theme.space.md,
     paddingHorizontal: theme.space.lg,
@@ -286,21 +329,6 @@ const styles = StyleSheet.create({
     borderBottomWidth: theme.space.hair,
     borderBottomColor: theme.color.outlineVariant
   },
-  scoreRow: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: theme.space.md
-  },
-  scoreChip: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: theme.space.sm,
-    paddingHorizontal: theme.space.md,
-    paddingVertical: theme.space.xs,
-    borderRadius: theme.shape.full
-  },
-  correctChip: { backgroundColor: theme.color.successSoft },
-  starsChip: { backgroundColor: theme.color.goldSoft },
   levelLabel: {
     flexDirection: "row",
     alignItems: "center",
@@ -309,11 +337,22 @@ const styles = StyleSheet.create({
   hero: {
     flexDirection: "row",
     alignItems: "center",
+    justifyContent: "center",
     gap: theme.space.md,
-    padding: theme.space.base
+    paddingHorizontal: theme.space.lg,
+    paddingTop: theme.touchTarget + theme.space.xs,
+    paddingBottom: theme.space.xl,
+    backgroundColor: theme.color.surfaceLow
+  },
+  heroImage: {
+    width: "100%",
+    height: "100%"
   },
   heroId: {
-    flex: 1,
+    flexShrink: 1,
+    backgroundColor: theme.color.goldSoft,
+    borderRadius: theme.shape.md,
+    padding: theme.space.sm,
     minWidth: theme.space.none,
     gap: theme.space.hair
   },
@@ -357,7 +396,8 @@ const styles = StyleSheet.create({
     gap: theme.space.base
   },
   cardFull: {
-    width: "100%"
+    width: "96%",
+    alignSelf: "center"
   },
   cardHalf: {
     flex: 1
@@ -376,34 +416,10 @@ const styles = StyleSheet.create({
   },
   achLocked: {
     backgroundColor: theme.color.surfaceLow,
-    borderColor: theme.color.outlineVariant,
-    opacity: 0.78
+    borderColor: theme.color.outlineVariant
   },
-  achIcon: {
-    width: 30,
-    height: 30,
-    borderRadius: 9,
-    alignItems: "center",
-    justifyContent: "center"
-  },
-  achIconOn: {
-    backgroundColor: theme.color.gold
-  },
-  achIconOff: {
-    backgroundColor: theme.color.surfaceHigh
-  },
-  achIconText: {
-    fontFamily: theme.font.display,
-    fontSize: 14,
-    lineHeight: 16,
-    textAlign: "center",
-    textAlignVertical: "center",
-    includeFontPadding: false,
-    color: theme.color.onSurfaceMuted
-  },
-  achIconTextOn: {
-    color: theme.color.onSurface
-  },
+  achImage: { width: "100%", height: theme.touchTarget + theme.space.xl },
+  achStatus: { ...theme.type.label, color: theme.color.onSurface },
   achTexts: {
     alignItems: "center",
     gap: theme.space.hair
@@ -441,7 +457,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: theme.color.onSurface
   },
-  worldStars: {
+  worldArrow: {
     fontFamily: theme.font.bodyExtraBold,
     fontSize: 13,
     color: theme.color.goldInk
@@ -453,7 +469,8 @@ const styles = StyleSheet.create({
   footerBtnWrap: { width: "100%" },
   personalRow: {
     gap: theme.space.base,
-    paddingVertical: theme.space.xs
+    paddingVertical: theme.space.xs,
+    alignItems: "stretch"
   },
   personalCard: {
     width: 132,
@@ -469,15 +486,31 @@ const styles = StyleSheet.create({
     borderBottomWidth: 2,
     transform: [{ translateY: 2 }]
   },
+  personalArtwork: {
+    width: personalArtworkSize,
+    height: personalArtworkSize,
+    alignItems: "center",
+    justifyContent: "center"
+  },
+  personalTextSlot: {
+    width: "100%",
+    alignItems: "center",
+    justifyContent: "center"
+  },
   personalName: {
-    fontFamily: theme.font.bodyBold,
-    fontSize: 12.5,
+    ...theme.type.label,
     color: theme.color.onSurface,
     textAlign: "center"
   },
   personalPrice: {
+    ...theme.type.label,
     fontFamily: theme.font.bodyExtraBold,
-    fontSize: 12
+    textAlign: "center"
+  },
+  personalStatus: {
+    ...theme.type.label,
+    color: theme.color.onSurfaceMuted,
+    textAlign: "center"
   },
   personalLock: {
     fontFamily: theme.font.body,

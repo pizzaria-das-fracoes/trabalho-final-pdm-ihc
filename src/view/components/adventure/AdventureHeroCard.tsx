@@ -1,18 +1,19 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import type { HatId } from "@/model/entities/progress";
 import { PizzaAvatar } from "@/view/components/pizzaAvatar";
+import { GameSurface } from "@/view/components/screen";
 import { theme } from "@/view/theme";
 
 type AdventureHeroCardProps = {
   chefName: string;
   hat: HatId;
   totalCoursePercent: number;
-  totalStars: number;
-  completedLessonsCount: number;
+  activeLessonNumber: number;
   totalLessonsCount: number;
   activeLessonTitle: string;
   allCompleted: boolean;
+  activeLessonMastered: boolean;
   reducedMotion?: boolean;
   onPlayActive: () => void;
 };
@@ -21,11 +22,11 @@ export const AdventureHeroCard = ({
   chefName,
   hat,
   totalCoursePercent,
-  totalStars,
-  completedLessonsCount,
+  activeLessonNumber,
   totalLessonsCount,
   activeLessonTitle,
   allCompleted,
+  activeLessonMastered,
   reducedMotion = false,
   onPlayActive
 }: AdventureHeroCardProps) => {
@@ -34,132 +35,165 @@ export const AdventureHeroCard = ({
     : `Continuar: ${activeLessonTitle}`;
 
   return (
-    <View style={styles.card}>
-      <View style={styles.topRow}>
-        <PizzaAvatar
-          size={58}
-          hat={hat}
-          mood={allCompleted ? "excited" : "happy"}
-          animated={!reducedMotion}
-          reducedMotion={reducedMotion}
-          label={`Chef ${chefName} na Aventura`}
+    <View>
+      <View style={styles.scene}>
+        <Image
+          source={require("../../../../assets/caminhoDourado.png")}
+          resizeMode="contain"
+          accessible={false}
+          aria-hidden
+          style={styles.sceneImage}
         />
-
-        <View style={styles.titlesCol}>
-          <Text style={styles.kicker}>Olá, {chefName}!</Text>
-          <Text style={styles.title}>Trilha da Pizzaria</Text>
-
-          <View style={styles.statsRow}>
-            <View style={styles.statCol}>
-              <Text style={styles.statLabel}>Fases</Text>
-              <Text style={styles.statText} accessibilityLabel={`${completedLessonsCount} de ${totalLessonsCount} fases concluídas`}>
-                {completedLessonsCount} de {totalLessonsCount}
-              </Text>
+        <View pointerEvents="none" style={styles.sceneOverlay}>
+          <View style={styles.dialogue}>
+            <View aria-hidden>
+              <PizzaAvatar
+                size={theme.touchTarget}
+                hat={hat}
+                mood={allCompleted ? "excited" : "happy"}
+                animated={!reducedMotion}
+                reducedMotion={reducedMotion}
+              />
             </View>
-            <View style={styles.statCol}>
-              <Text style={styles.statLabel}>Estrelas</Text>
-              <View style={styles.statValueRow}>
-                <Svg width={12} height={12} viewBox="0 0 24 24">
-                  <Path
-                    fill={theme.color.gold}
-                    d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5L2.6 9.3l6.5-.9z"
-                  />
-                </Svg>
-                <Text style={styles.statText}>{totalStars}</Text>
-              </View>
-            </View>
-            <View style={styles.statCol}>
-              <Text style={styles.statLabel}>Progresso</Text>
-              <Text style={styles.statText}>{totalCoursePercent}%</Text>
+            <View style={styles.speech}>
+              <Text style={styles.greeting}>{`Olá ${chefName}!\nBora desbravar essa aventura?`}</Text>
             </View>
           </View>
         </View>
       </View>
+      <GameSurface style={styles.summary}>
+        <View pointerEvents="none" aria-hidden style={styles.panelOutline} />
+        <View style={styles.progressCard}>
+          <Text accessibilityRole="header" style={styles.progressTitle}>Seu progresso</Text>
+          <View style={styles.phaseNumbers}>
+            <View style={styles.phaseMarker}>
+              <Svg aria-hidden width={theme.space.xxl} height={theme.space.xxl} viewBox="0 0 24 24">
+                <Path d="M12 22s7-6 7-12a7 7 0 1 0-14 0c0 6 7 12 7 12Z" fill={theme.color.goldSoft} stroke={theme.color.woodDark} strokeWidth={2} />
+                <Path d="M14 10a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z" fill={theme.color.woodDark} />
+              </Svg>
+              <Text style={styles.phaseNumber} accessibilityLabel={`Fase atual ${activeLessonNumber}`}>
+                {activeLessonNumber}
+              </Text>
+            </View>
+            <View style={styles.phaseMarker}>
+              <Svg aria-hidden width={theme.space.xxl} height={theme.space.xxl} viewBox="0 0 24 24">
+                <Path d="M3 21V5h4v4h3V5h4v4h3V5h4v16H3Z" fill={theme.color.goldSoft} stroke={theme.color.woodDark} strokeWidth={2} strokeLinejoin="round" />
+                <Path d="M9 21v-4a3 3 0 0 1 6 0v4" fill="none" stroke={theme.color.woodDark} strokeWidth={2} />
+              </Svg>
+              <Text style={styles.phaseNumber} accessibilityLabel={`${totalLessonsCount} fases no total`}>
+                {totalLessonsCount}
+              </Text>
+            </View>
+          </View>
+          <View
+            accessible
+            accessibilityRole="progressbar"
+            accessibilityLabel="Progresso total da aventura"
+            accessibilityValue={{ min: 0, max: 100, now: totalCoursePercent }}
+            style={styles.track}
+          >
+            <View style={[styles.fill, { width: `${totalCoursePercent}%` }]} />
+          </View>
+        </View>
 
-      <View style={styles.track} accessibilityLabel={`Progresso total da aventura: ${totalCoursePercent}%`}>
-        <View
-          style={[
-            styles.fill,
-            { width: `${Math.min(100, Math.max(0, totalCoursePercent))}%` }
-          ]}
-        />
-      </View>
-
-      <Pressable
-        onPress={onPlayActive}
-        accessibilityRole="button"
-        accessibilityLabel={ctaLabel}
-        style={({ pressed }) => [styles.ctaBtn, pressed && styles.ctaBtnPressed]}
-      >
-        <Text style={styles.ctaKicker} selectable={false}>
-          {allCompleted ? "Jornada Completa" : "Continuar"}
-        </Text>
-        <Text style={styles.ctaText} selectable={false}>
-          {allCompleted ? `Rever ${activeLessonTitle}` : activeLessonTitle}
-        </Text>
-      </Pressable>
+        {activeLessonMastered ? (
+          <Text style={styles.progressTitle}>Todas as fases com nota máxima!</Text>
+        ) : (
+          <Pressable
+            onPress={onPlayActive}
+            accessibilityRole="button"
+            accessibilityLabel={ctaLabel}
+            style={({ pressed }) => [styles.ctaBtn, pressed && styles.ctaBtnPressed]}
+          >
+            <Text style={styles.ctaText} selectable={false}>
+              {allCompleted ? "Rever fase" : "Continuar"}
+            </Text>
+            <Text style={styles.ctaLessonTitle} selectable={false}>{activeLessonTitle}</Text>
+          </Pressable>
+        )}
+      </GameSurface>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  card: {
-    padding: theme.space.lg,
-    gap: theme.space.md
+  scene: {
+    width: "100%",
+    aspectRatio: 2172 / 724
   },
-  topRow: {
+  sceneImage: {
+    width: "100%",
+    height: "100%"
+  },
+  sceneOverlay: {
+    ...StyleSheet.absoluteFill,
+    alignItems: "center",
+    justifyContent: "flex-end",
+    paddingBottom: theme.space.xl
+  },
+  dialogue: {
     flexDirection: "row",
     alignItems: "center",
+    gap: theme.space.xs,
+    maxWidth: "80%"
+  },
+  speech: {
+    flexShrink: 1,
+    paddingHorizontal: theme.space.tiny,
+    paddingVertical: theme.space.xxs,
+    backgroundColor: theme.color.surface,
+    borderRadius: theme.shape.md,
+    borderWidth: theme.space.xxs,
+    borderColor: theme.color.woodDark
+  },
+  greeting: {
+    ...theme.type.label,
+    color: theme.color.woodEdge
+  },
+  summary: {
+    marginTop: -theme.space.lg,
+    borderTopLeftRadius: theme.shape.xl,
+    borderTopRightRadius: theme.shape.xl,
+    backgroundColor: theme.color.surfaceLow,
+    paddingTop: theme.space.xl,
+    paddingHorizontal: theme.space.lg,
     gap: theme.space.md
   },
-  titlesCol: {
-    flex: 1,
+  panelOutline: {
+    position: "absolute",
+    top: theme.space.none,
+    left: theme.space.none,
+    right: theme.space.none,
+    height: theme.shape.xl,
+    borderTopLeftRadius: theme.shape.xl,
+    borderTopRightRadius: theme.shape.xl,
+    borderWidth: theme.space.xxs,
+    borderBottomWidth: theme.space.none,
+    borderColor: theme.color.woodDark
+  },
+  progressCard: {
     gap: theme.space.xs
   },
-  kicker: {
-    fontFamily: theme.font.bodyExtraBold,
-    fontSize: 12.5,
-    color: theme.color.magicInk
-  },
-  title: {
-    fontFamily: theme.font.display,
-    fontSize: 19,
-    lineHeight: 23,
-    color: theme.color.onSurface
-  },
-  statsRow: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    gap: theme.space.md
-  },
-  statCol: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "flex-start",
-    gap: theme.space.hair
-  },
-  statLabel: {
-    fontFamily: theme.font.body,
-    fontSize: 10.5,
-    color: theme.color.onSurfaceMuted,
-    textAlign: "center",
-    minHeight: 14
-  },
-  statValueRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: theme.space.xs,
-    minHeight: 16
-  },
-  statText: {
-    fontFamily: theme.font.bodyExtraBold,
-    fontSize: 12,
-    color: theme.color.onSurface,
+  progressTitle: {
+    ...theme.type.sectionTitle,
+    color: theme.color.woodEdge,
     textAlign: "center"
   },
+  phaseNumbers: {
+    flexDirection: "row",
+    justifyContent: "space-between"
+  },
+  phaseMarker: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.space.xs
+  },
+  phaseNumber: {
+    ...theme.type.label,
+    color: theme.color.woodEdge
+  },
   track: {
-    height: 10,
+    height: theme.space.base,
     borderRadius: theme.shape.full,
     backgroundColor: theme.color.surfaceMid,
     overflow: "hidden"
@@ -175,26 +209,23 @@ const styles = StyleSheet.create({
     paddingVertical: theme.space.sm,
     borderRadius: theme.shape.lg,
     backgroundColor: theme.color.action,
-    borderWidth: 2,
-    borderBottomWidth: 5,
+    borderWidth: theme.space.xxs,
+    borderBottomWidth: theme.space.xsPlus,
     borderColor: theme.color.actionEdge,
     alignItems: "center",
     justifyContent: "center"
   },
   ctaBtnPressed: {
-    borderBottomWidth: 2,
-    transform: [{ translateY: 2 }]
-  },
-  ctaKicker: {
-    fontFamily: theme.font.bodyBold,
-    fontSize: 12,
-    lineHeight: 16,
-    color: theme.color.onAction
+    borderBottomWidth: theme.space.xxs,
+    transform: [{ translateY: theme.space.xxs }]
   },
   ctaText: {
-    fontFamily: theme.font.display,
-    fontSize: 15,
-    lineHeight: 20,
+    ...theme.type.subtitle,
+    color: theme.color.onAction,
+    textAlign: "center"
+  },
+  ctaLessonTitle: {
+    ...theme.type.label,
     color: theme.color.onAction,
     textAlign: "center"
   }

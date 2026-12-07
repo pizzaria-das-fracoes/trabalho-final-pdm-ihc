@@ -929,3 +929,199 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 - **View:** `src/view/compare.tsx` arredonda apenas os cantos inferiores do painel.
 - **Componente:** `src/view/components/matchHeader.tsx` arredonda apenas os cantos superiores da variante incorporada. Ambos usam `shape.xl`.
 - **Rastreabilidade:** ajuste de apresentação. BNCC não aplicável.
+
+### CHG-090 — Fundo, espaçamento e botão Empate no Duelo
+
+- **Data:** 04/12/2026
+- **View:** `src/view/compare.tsx` acrescenta `space.md` entre o título e a faixa marrom. Empate recebe formato de cápsula, tons dourados do tema e símbolo de igualdade em círculo à esquerda.
+- **Componente:** `src/view/components/screen.tsx` oferece o fundo opcional em `woodEdge`, aplicado durante o duelo para combinar com a ilustração.
+- **Testes:** `__tests__/components/CompareScreen.test.tsx` acompanha o rótulo visual do botão.
+- **Rastreabilidade:** ajuste de apresentação. BNCC não aplicável.
+
+### CHG-091 — Faixa ilustrada da Fornada Equivalente
+
+- **Data:** 04/12/2026
+- **View:** `src/view/equivalent.tsx` conecta a imagem da fornalha à atividade. `ActivityShell` usa `Screen`, `MatchHeader` incorporado, `GameSurface` e rolagem por `FlatList` durante a partida ilustrada.
+- **Arte:** `assets/faixa-fornada-equivalente.jpeg` guarda a imagem fornecida pelo usuário. O recorte inferior mantém a abertura do forno visível e o título usa o fundo `hudBg`.
+- **Documentação:** `jj.md` foi movido de `src/` para a raiz, onde os caminhos relativos do guia apontam para os arquivos do projeto.
+- **Rastreabilidade:** ajuste de apresentação. BNCC não aplicável.
+
+### CHG-092 — Paleta e seleção de frações na Fornada Equivalente
+
+- **Data:** 04/12/2026
+- **View:** `src/view/equivalent.tsx` informa a posição da base do forno na arte para `ActivityShell` alinhar o topo do card logo abaixo dela.
+- **Componentes:** `Screen` e `MatchHeader` usam a paleta roxa de `unitThemeColors.magic` na atividade. O título tem fundo `color.white`; a bandeja, os contornos das opções e o botão de conferência reutilizam os tokens roxos do tema.
+- **Seleção:** `ActivityVisual` mostra a pizza com a fração de referência sobre a bandeja. `ChoiceList` apresenta as alternativas lado a lado com `FractionDisplay`, numerador acima da linha e denominador abaixo.
+- **Testes:** `EquivalentScreen.test.tsx` localiza as alternativas pelo papel de opção e verifica a pizza de referência ao avançar.
+- **Rastreabilidade:** ajuste de apresentação. BNCC não aplicável.
+
+### CHG-093 — Fundo lilás e ação fixa na Fornada Equivalente
+
+- **Data:** 04/12/2026
+- **Tema e View:** `theme.ts` define `color.ovenBackdrop` com o valor solicitado `#9966CC`, usado pelo fundo da atividade em `Screen`.
+- **Componente:** `ActivityShell` mantém o botão de conferência e a ação seguinte em um rodapé dentro da área segura. A faixa e o card rolam acima do rodapé, com a mesma largura do painel para a área do botão.
+- **Rastreabilidade:** ajuste de apresentação. BNCC não aplicável.
+
+### CHG-094 — Rodapé fixo integrado ao card
+
+- **Data:** 04/12/2026
+- **View:** `ActivityShell` estende o painel até o rodapé e usa `GameSurface`, `color.surface`, `color.outlineVariant` e `shape.xl` para unir os dois visualmente. A faixa ilustrada respeita a altura disponível para manter o painel visível em janelas baixas.
+- **Rastreabilidade:** ajuste de apresentação. BNCC não aplicável.
+
+### CHG-095 — Arte e paleta quente da Fornada Equivalente
+
+- **Data:** 04/12/2026
+- **Arte:** `assets/faixa-fornada-equivalente.jpeg` recebe a nova ilustração da fornalha enviada pelo usuário, com a mesma proporção da anterior.
+- **View e tema:** `ActivityShell`, `ActivityVisual`, `ChoiceList`, `MatchHeader` e `Screen` usam os tokens existentes de madeira, forno, ação e dourado. O card e o rodapé compartilham `surfaceLow`. O token lilás ficou sem uso e foi removido de `theme.ts`.
+- **Rastreabilidade:** ajuste de apresentação. BNCC não aplicável.
+
+### CHG-096 — Cabeçalho marrom na Fornada Equivalente
+
+- **Data:** 04/12/2026
+- **View:** `ActivityShell` usa a variante incorporada padrão de `MatchHeader`, com os tokens `hudBg`, `hudBorder` e `hudButton`. A configuração de cor específica do forno foi removida do cabeçalho.
+- **Rastreabilidade:** ajuste de apresentação. BNCC não aplicável.
+
+### CHG-097 — Integração dos cenários da V3 CHG-071
+
+- **Data:** 06/12/2026
+- **Arte e View:** `assets/v3/pizzaria-perfil.png` veio da cópia fornecida e ilustra o Mapa, o Perfil, a abertura do Arcade, o cartão da Aventura e os cabeçalhos `MatchHeader` e `StageHeader`. Os textos e indicadores usam superfícies opacas dos tokens `surface`, `surfaceLow`, `goldSoft` e `hudBg`.
+- **Preservação:** a Fornada Equivalente e o Duelo de Pizzas mantêm seus cabeçalhos e artes próprios. O Perfil mantém a composição horizontal. Chefão e Chef de Memória continuam com `ChefGameBoard`.
+- **Verificação:** `tsconfig.json` e `jest.config.js` excluem a pasta de referência da checagem de tipos e da descoberta de módulos dos testes.
+- **Rastreabilidade:** ajuste de apresentação. BNCC não aplicável.
+
+### CHG-098 — Remoção da cópia duplicada da V3
+
+- **Data:** 06/12/2026
+- **Limpeza:** removida a pasta `FatiaMatica-V3-CHG071` após conferir que a arte incorporada correspondia ao original. As exclusões temporárias do TypeScript e do Jest foram retiradas.
+- **Rastreabilidade:** limpeza de arquivos locais. BNCC não aplicável.
+
+### CHG-099 — Perfil ilustrado e galeria da V3 CHG-070
+
+- **Data:** 07/12/2026
+- **Model:** o catálogo recebe 20 conquistas da V3 e mantém as seis já existentes. Os Use Cases atuais continuam verificando desbloqueios com os dados existentes do perfil.
+- **View e arte:** `progress.tsx` usa 26 medalhas PNG em uma galeria de duas ou quatro colunas, com nome, condição e estado textual. `pizzaAvatar.tsx` oferece o mascote PNG com os acessórios atuais no Perfil e usa o driver de animação compatível com a Web.
+- **Integração:** a composição horizontal, as métricas e os atalhos do Perfil foram preservados, assim como os layouts e o modo Arcade da versão atual. A cópia de referência está excluída da checagem de tipos e da descoberta de módulos do Jest.
+- **Rastreabilidade:** apresentação e critérios de conquistas com métricas existentes. BNCC não aplicável.
+
+### CHG-100 — Ícones ilustrados na barra inferior
+
+- **Data:** 07/12/2026
+- **View e arte:** `Screen` usa os quatro PNGs da V3 para Mapa, Arcade, Aventura e Perfil. A barra usa `hudBg`, `woodMid`, `hudButton`, `hudGold`, `hudInactive`, `type.label`, `space.xxxxl` e `touchTarget`. Os destinos mantêm seus rótulos, rotas e estado de seleção acessível.
+- **Rastreabilidade:** ajuste de apresentação. BNCC não aplicável.
+
+### CHG-101 — Limpeza da cópia de referência CHG-070
+
+- **Data:** 07/12/2026
+- **Limpeza:** removida a pasta `FatiaMatica-V3-CHG070 (2)` após comparar as 33 imagens integradas com os originais. Retiradas as exclusões temporárias do TypeScript e do Jest.
+- **Rastreabilidade:** limpeza de arquivos locais. BNCC não aplicável.
+
+### CHG-102 — Chef Fatia padronizado e cabeçalho ilustrado do Mapa
+
+- **Data:** 07/12/2026
+- **View e arte:** `PizzaAvatar` usa a ilustração do Perfil em todo o jogo, com três rodelas assimétricas nas duas versões do sprite. O mascote mantém os acessórios equipáveis e o movimento reduzido. A expressão da ilustração é compartilhada e as mensagens continuam indicando o estado do jogo.
+- **Mapa:** `Screen` recebe a imagem da pizzaria fornecida pelo usuário para o cabeçalho com `CheeseBalance`. A saudação com o Chef Fatia aparece abaixo. A composição usa `color.surface`, `color.surfaceLow`, `shape.full`, `shape.lg` e a escala `space`.
+- **Rastreabilidade:** alteração visual. BNCC não aplicável.
+
+### CHG-103 — Quatro rodelas no Chef Fatia
+
+- **Data:** 07/12/2026
+- **View e arte:** `PizzaAvatar` desenha quatro rodelas maiores com o mesmo diâmetro sobre as duas bases transparentes. Duas ficam inteiras e duas são recortadas pelo contorno da fatia. Reutiliza `pizzaSvgColors.pepperoniRed`, `pizzaSvgColors.pepperoniHighlight` e `avatarSvgColors.ink`.
+- **Rastreabilidade:** alteração visual do mascote. BNCC não aplicável.
+
+### CHG-104 — Cena de boas-vindas no Mapa
+
+- **Data:** 07/12/2026
+- **View:** `home.tsx` posiciona o mascote e a saudação do `FatinhoBubble` sobre a imagem da pizzaria. A seção de estações avança sobre a imagem com cantos superiores arredondados. `Screen` oferece a faixa superior com apenas `CheeseBalance`.
+- **Design System:** reutilizados `color.surfaceLow`, `color.surface`, `color.goldBorderSoft`, `shape.md`, `shape.xl`, `type.sectionTitle`, `type.label` e a escala de espaçamento.
+- **Rastreabilidade:** alteração visual do Mapa. BNCC não aplicável.
+
+### CHG-105 — Foto até o topo e contorno no Mapa
+
+- **Data:** 07/12/2026
+- **View:** `Screen` sobrepõe o saldo de queijos à foto, respeitando a área segura do contador. `FatinhoBubble` usa um balão menor na cena do Mapa. `home.tsx` usa `color.woodDark`, `shape.xl` e `space.xxs` para contornar a divisão arredondada.
+- **Rastreabilidade:** alteração visual do Mapa. BNCC não aplicável.
+
+### CHG-106 — Posição do Chef Fatia no Mapa
+
+- **Data:** 07/12/2026
+- **View:** o `FatinhoBubble` desloca o mascote da cena em `space.xxxxl`. A composição de `home.tsx` coloca a ponta por cima do painel e alinha a rodela inferior à divisão da foto, preservando a posição do balão.
+- **Rastreabilidade:** alteração visual do Mapa. BNCC não aplicável.
+
+### CHG-108 — Foto e estado das medalhas do Perfil
+
+- **Data:** 07/12/2026
+- **View:** `progress.tsx` exibe a foto centralizada, preenchendo a largura do topo, com o avatar e a identificação. `Screen` sobrepõe a engrenagem na área segura. A composição usa `touchTarget`, `color.surfaceLow` e a escala `space`.
+- **Conquistas:** as medalhas bloqueadas usam filtro SVG de saturação zero e mantêm o estado textual. Ao desbloquear, a arte é exibida com suas cores originais.
+- **Rastreabilidade:** alteração visual do Perfil. BNCC não aplicável.
+
+### CHG-109 — Cabeçalho compacto e painel do Perfil
+
+- **Data:** 07/12/2026
+- **View e arte:** `progress.tsx` põe o Chef Fatia à esquerda do nome e do título, junto à foto de fundo. O painel usa `shape.xl`, `color.woodDark`, `color.surfaceLow` e a escala de espaçamento para repetir o contorno do Mapa. `Screen` exibe a engrenagem cinza ilustrada `assets/v3/configuracoes.png` sobre a foto.
+- **Perfil:** nível e XP permanecem na classificação. A galeria de conquistas abre diretamente sob seu título, com medalhas bloqueadas em cinza.
+- **Rastreabilidade:** alteração visual do Perfil. BNCC não aplicável.
+
+### CHG-110 — Brilho do Chef Fatia e da engrenagem no Perfil
+
+- **Data:** 07/12/2026
+- **View:** `progress.tsx` ativa o brilho opcional de `PizzaAvatar`. Sombras SVG com `color.goldSoft` e `color.hudGold` acompanham o mascote. O `Screen` usa o PNG da engrenagem diretamente sobre a foto, com sombra clara em `color.surface`.
+- **Rastreabilidade:** alteração visual do Perfil. BNCC não aplicável.
+
+### CHG-111 — Títulos por nível e cartões de personalização
+
+- **Data:** 07/12/2026
+- **Model e Use Cases:** títulos passam de compra para progressão nos níveis 1, 6, 16, 31 e 61, equivalentes a 0, 500, 1.500, 3.000 e 6.000 XP. O jogo acumula XP em partidas repetidas, então a Lenda do Queijo Dourado usa o maior marco de XP existente em conquistas. O maior título disponível é equipado automaticamente. Perfis antigos são interpretados pelo XP salvo, com o saldo de queijos preservado.
+- **ViewModel e View:** removida a ação de comprar ou equipar títulos. Perfil e Oficina exibem o nível exigido. As três abas do Perfil usam os mesmos espaços para arte, nome e estado, com a tipografia `type.label` e a escala de espaçamento do tema.
+- **Rastreabilidade:** ajuste de progressão e apresentação. BNCC não aplicável.
+
+### CHG-112 — Cabeçalho ilustrado da Aventura
+
+- **Data:** 07/12/2026
+- **View:** `adventure.tsx` usa a opção `balanceOnly` do componente `Screen` e exibe a ilustração fornecida no início da lista, acima do resumo da trilha. O banner acompanha a largura do conteúdo e mantém a proporção da imagem. O espaçamento do cabeçalho usa `theme.space.lg`.
+- **Asset:** `assets/caminhoDourado.png`, cópia do PNG fornecido.
+- **Rastreabilidade:** alteração visual da Aventura. BNCC não aplicável.
+
+### CHG-113 — Foto de ponta a ponta e progresso da Aventura
+
+- **Data:** 07/12/2026
+- **View:** o `Screen` exibe apenas o saldo sobre a foto de ponta a ponta. O `AdventureHeroCard` usa `PizzaAvatar` ao lado de um quadro compacto com a saudação e o título da fase ativa. O cartão «Seu progresso» mostra a fase ativa à esquerda, o total à direita e a barra de conclusão abaixo dos números. A fase ativa vem da ordem já calculada pela trilha.
+- **Tokens:** escala `space`, tipografia `type`, `touchTarget`, `shape.lg`, `shape.full` e cores `woodDark`, `woodEdge`, `surface`, `surfaceLow`, `surfaceMid`, `onSurface`, `success`, `action`, `actionEdge` e `onAction`.
+- **Rastreabilidade:** alteração visual da Aventura. BNCC não aplicável.
+
+### CHG-114 — Junção da foto e apresentação das fases da Aventura
+
+- **Data:** 07/12/2026
+- **Model:** cada uma das 43 fases da trilha recebe um resumo breve das atividades existentes.
+- **View:** a foto mantém a proporção original para mostrar a pizzaria e o castelo. O painel de rolagem segue a referência da classificação do Perfil com cantos superiores em `shape.xl`, contorno em `color.woodDark` e fundo `color.surfaceLow`. O quadro do `PizzaAvatar` apresenta a fase ativa logo após a saudação. O nome da fase aparece na segunda linha do botão e «Seu progresso» integra o painel.
+- **Rastreabilidade:** revisão de apresentação. BNCC não aplicável.
+
+### CHG-115 — Chef sobre a foto e ícones de progresso da Aventura
+
+- **Data:** 07/12/2026
+- **View:** `AdventureHeroCard` centraliza `PizzaAvatar` sobre a foto. O balão recebe a frase fornecida, seguida do resumo da fase. Os números de progresso ganham um marcador de localização à esquerda e um castelo à direita, desenhados em SVG com `theme.space.xxl`, `color.goldSoft` e `color.woodDark`.
+- **Rastreabilidade:** revisão de apresentação. BNCC não aplicável.
+
+### CHG-116 — Balão à direita do Chef na Aventura
+
+- **Data:** 07/12/2026
+- **View:** `AdventureHeroCard` posiciona o balão à direita do `PizzaAvatar`, sobre a foto, com a saudação fornecida como único texto. Usa os tokens de espaçamento, tipografia e contorno do tema.
+- **Model:** retirada a propriedade de resumo da fase após a remoção da sua exibição.
+- **Rastreabilidade:** revisão de apresentação. BNCC não aplicável.
+
+### CHG-117 — Chef e balão centralizados na foto
+
+- **Data:** 07/12/2026
+- **View:** `AdventureHeroCard` centraliza o conjunto de Chef e balão entre as construções. O balão permanece à direita, com «Olá chef!» em uma linha própria. O espaçamento do conjunto usa `theme.space.xs`.
+- **Rastreabilidade:** revisão de apresentação. BNCC não aplicável.
+
+### CHG-118 — Balão ajustado à largura da fala
+
+- **Data:** 07/12/2026
+- **View:** `AdventureHeroCard` apresenta a fala em um bloco com quebra de linha explícita e acompanha a largura do trecho mais longo. Usa `space.tiny` e `space.xxs` para a margem interna e `shape.md` para os cantos.
+- **Rastreabilidade:** revisão de apresentação. BNCC não aplicável.
+
+### CHG-119 — Chef e balão próximos à borda do painel
+
+- **Data:** 07/12/2026
+- **View:** `AdventureHeroCard` ancora o conjunto na parte inferior da foto com `theme.space.xl`, aproximando a ponta do Chef da borda superior do painel da Aventura.
+- **Rastreabilidade:** revisão de apresentação. BNCC não aplicável.

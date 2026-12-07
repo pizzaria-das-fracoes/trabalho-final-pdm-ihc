@@ -12,7 +12,7 @@ export const ADVENTURE_ROUTES = {
 export const withAdventureOrigin = (route: string, origin = "adventure"): string =>
   route.includes("?") ? `${route}&origin=${origin}` : `${route}?origin=${origin}`;
 
-export const resolveMapReturnRoute = (origin?: string | string[]): string => {
+export const resolveMapReturnRoute = (origin?: string | string[]): "/adventure" | "/home" => {
   const raw = Array.isArray(origin) ? origin[0] : origin;
   return raw === "adventure" ? ADVENTURE_ROUTES.adventureMap : ADVENTURE_ROUTES.homeMap;
 };

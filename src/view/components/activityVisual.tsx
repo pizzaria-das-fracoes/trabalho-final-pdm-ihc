@@ -45,13 +45,15 @@ type ActivityVisualProps = {
   challenge: QuizChallenge;
   topping: ToppingId;
   answeredCorrectly?: boolean;
+  ovenTray?: boolean;
 };
 
 export const ActivityVisual = ({
   kind,
   challenge,
   topping,
-  answeredCorrectly = false
+  answeredCorrectly = false,
+  ovenTray = false
 }: ActivityVisualProps) => {
   const { width, height } = useWindowDimensions();
   const isCompact = width < 480 || height < 740;
@@ -60,6 +62,26 @@ export const ActivityVisual = ({
   if (kind === "equivalent") {
     const n = v.refNumerator ?? 2;
     const d = v.refDenominator ?? 3;
+    if (ovenTray) {
+      return (
+        <View style={styles.ovenVisual}>
+          <View style={styles.ovenFraction}>
+            <FractionDisplay numerator={n} denominator={d} compact />
+          </View>
+          <View style={styles.ovenTray}>
+            <Pizza
+              denominator={d}
+              selected={Array.from({ length: n }, (_, index) => index)}
+              label={`Pizza de referência ${n}/${d}`}
+              size={Math.min(width / 2, theme.pizza.size)}
+              showSummary={false}
+              topping={topping}
+            />
+          </View>
+        </View>
+      );
+    }
+
     return (
       <GameSurface style={[styles.panel, isCompact && styles.panelCompact]}>
         <View style={[styles.eqRow, isCompact && styles.eqRowCompact]}>
@@ -77,7 +99,7 @@ export const ActivityVisual = ({
             />
           </View>
 
-          <GameSurface style={[styles.eqCard, isCompact && styles.eqCardCompact]}>
+          <View style={[styles.eqCard, isCompact && styles.eqCardCompact]}>
             <Text style={[styles.magicLabel, isCompact && styles.magicLabelCompact]}>
               Fração Equivalente
             </Text>
@@ -90,7 +112,7 @@ export const ActivityVisual = ({
                 </Text>
               </View>
             </View>
-          </GameSurface>
+          </View>
         </View>
       </GameSurface>
     );
@@ -178,6 +200,26 @@ export const ActivityVisual = ({
 };
 
 const styles = StyleSheet.create({
+  ovenVisual: { alignItems: "center" },
+  ovenFraction: {
+    zIndex: 1,
+    backgroundColor: theme.color.surfaceLow,
+    borderColor: theme.color.woodEdge,
+    borderWidth: theme.space.hair,
+    borderRadius: theme.shape.sm,
+    paddingHorizontal: theme.space.xl,
+    paddingVertical: theme.space.xs
+  },
+  ovenTray: {
+    marginTop: -theme.space.lg,
+    paddingTop: theme.space.lg,
+    paddingHorizontal: theme.space.md,
+    paddingBottom: theme.space.sm,
+    borderRadius: theme.shape.lg,
+    borderWidth: theme.space.xs,
+    borderColor: theme.color.woodEdge,
+    backgroundColor: theme.color.ovenBrick
+  },
   panel: {
     width: "100%",
     padding: theme.space.base,

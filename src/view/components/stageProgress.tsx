@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { Animated, StyleSheet, Text, View } from "react-native";
+import { Animated, ImageBackground, StyleSheet, Text, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import { GameSurface } from "@/view/components/screen";
 import type { HatId } from "@/model/entities/progress";
@@ -27,7 +27,7 @@ export const StageHeader = ({
   const progress = Math.min(100, Math.round(((roundIndex + 1) / totalRounds) * 100));
 
   return (
-    <GameSurface style={styles.headerCard}>
+    <ImageBackground source={require("../../../assets/v3/pizzaria-perfil.png")} resizeMode="cover" style={styles.headerCard}>
       <View style={styles.headerRow}>
         <ChipButton
           label="← Mapa"
@@ -53,7 +53,7 @@ export const StageHeader = ({
 
         {streak >= 2 && <Text style={styles.streakText}>Combo ×{streak}</Text>}
       </View>
-    </GameSurface>
+    </ImageBackground>
   );
 };
 
@@ -132,9 +132,9 @@ export const VictoryCard = ({
       <Text style={styles.victoryBonusNote}>Estrelas salvas no seu mapa</Text>
 
       <View style={styles.victoryActions}>
-        <View style={styles.victoryBtnWrap}>
+        {stars < 3 && <View style={styles.victoryBtnWrap}>
           <ActionButton label="Novo Turno" variant="outline" onPress={onReplay} />
-        </View>
+        </View>}
         <View style={styles.victoryBtnWrap}>
           <ActionButton label="Voltar ao Mapa" variant="success" onPress={onMap} />
         </View>
@@ -145,14 +145,19 @@ export const VictoryCard = ({
 
 const styles = StyleSheet.create({
   headerCard: {
+    paddingTop: theme.space.xxxxl,
+    overflow: "hidden",
     paddingHorizontal: theme.space.mdPlus,
-    paddingVertical: theme.space.sm,
+    paddingBottom: theme.space.sm,
     borderRadius: 15,
     backgroundColor: theme.color.surface,
     borderWidth: 2,
     borderColor: theme.color.outlineVariant
   },
   headerRow: {
+    backgroundColor: theme.color.surface,
+    borderRadius: theme.shape.md,
+    paddingHorizontal: theme.space.xs,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",

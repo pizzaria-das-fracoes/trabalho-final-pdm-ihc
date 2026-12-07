@@ -237,6 +237,7 @@ export function useMonsterViewModel(
   }, [actUseCases, challenges, mistakes, profile.soundEnabled, progUseCases, roundIndex]);
 
   const handleRestart = useCallback(() => {
+    if (earnedStars >= 3) return;
     const fresh = actUseCases.createMonsterSession(5);
     setChallenges(fresh);
     setRoundIndex(0);
@@ -248,7 +249,7 @@ export function useMonsterViewModel(
     setMistakes(0);
     setCompleted(false);
     setEarnedStars(0);
-  }, [actUseCases]);
+  }, [actUseCases, earnedStars]);
 
   return [
     {

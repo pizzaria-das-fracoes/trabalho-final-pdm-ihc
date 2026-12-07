@@ -57,6 +57,43 @@ describe("ProgressUseCases — regras de progresso, combo, estrelas e perfil", (
     expect(lower.coins).toBe(47);
   });
 
+  it("recalcula títulos pelo nível e libera a Lenda ao alcançar 4.500 XP", async () => {
+    const { dataSource, useCases } = createSubject();
+    const initial = await dataSource.getProfile();
+    await dataSource.saveProfile({ ...initial, xp: 495, worldStars: { compare: 3 }, equippedTitle: "lenda", unlockedTitles: ["aprendiz", "lenda"] });
+    expect((await useCases.loadProgress()).profile).toMatchObject({
+      equippedTitle: "aprendiz",
+      unlockedTitles: ["aprendiz"],
+      coins: initial.coins
+    });
+
+    const result = await useCases.recordAttempt({ questionId: "q1", worldId: "pizza", correct: false, answer: "" });
+    expect(result.profile).toMatchObject({ xp: 500, equippedTitle: "velocista", coins: initial.coins });
+    await dataSource.saveProfile({ ...result.profile, xp: 4499 });
+    expect((await useCases.loadProgress()).profile.equippedTitle).toBe("mestre");
+    await dataSource.saveProfile({ ...result.profile, xp: 4485 });
+    await useCases.recordArcadeScore(0);
+    expect(await dataSource.getProfile()).toMatchObject({
+      xp: 4500,
+      equippedTitle: "lenda",
+      unlockedTitles: ["aprendiz", "velocista", "cortador", "mestre", "lenda"]
+    });
+  });
+
+  it("bloqueia novas tentativas e bônus de um jogo com três estrelas", async () => {
+    const { useCases } = createSubject();
+    const [result, duplicate] = await Promise.all([
+      useCases.awardWorldStars("pizza", 3),
+      useCases.awardWorldStars("pizza", 3)
+    ]);
+    expect(duplicate).toEqual(result);
+
+    await expect(useCases.recordAttempt({ questionId: "q1", worldId: "pizza", correct: true, answer: "1" }))
+      .rejects.toThrow("pontuação máxima");
+    await expect(useCases.awardWorldStars("pizza", 3)).resolves.toEqual(result);
+    expect((await useCases.loadProgress()).attempts).toHaveLength(0);
+  });
+
   it("sanitiza nome do chef, alterna som, notifica assinantes e zera progresso", async () => {
     const { useCases, soundService } = createSubject();
     const listener = jest.fn();

@@ -22,8 +22,10 @@ const setup = () => {
 };
 
 describe("useAdventureViewModel (progressao completa)", () => {
-  it("marca todas as licoes como concluidas e habilita replay", async () => {
+  it("marca todas as lições como concluídas e bloqueia replay após a nota máxima", async () => {
     const { progUseCases, actUseCases } = setup();
+    const push = jest.fn();
+    jest.mocked(useRouter).mockReturnValue({ ...useRouter(), push });
     for (const lesson of TRAIL_LESSONS) {
       await progUseCases.awardWorldStars(lesson.id, 3);
     }
@@ -31,7 +33,7 @@ describe("useAdventureViewModel (progressao completa)", () => {
     const { result } = await renderHook(() => useAdventureViewModel(progUseCases, actUseCases));
     await waitFor(() => expect(result.current[0].loading).toBe(false));
 
-    expect(result.current[0].allCompleted).toBe(true);
+    expect(result.current[0].activeLessonMastered).toBe(true);
     expect(result.current[0].completedLessonsCount).toBe(TRAIL_LESSONS.length);
     expect(result.current[0].totalCoursePercent).toBe(100);
 
@@ -39,6 +41,7 @@ describe("useAdventureViewModel (progressao completa)", () => {
       result.current[1].handlePlayActiveLesson();
     });
     expect(result.current[0].allCompleted).toBe(true);
+    expect(push).not.toHaveBeenCalled();
   });
 
   it("abre licao bloqueada, dispensa aviso e navega", async () => {

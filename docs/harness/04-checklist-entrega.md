@@ -432,3 +432,211 @@ O nome de exibição é opcional e local; a auditoria de código não identifico
 - **PASSOU** — `npm.cmd run check` e `git diff --check`.
 - **PASSOU** — `npm.cmd test -- --silent __tests__/components/CompareScreen.test.tsx __tests__/components/screenAndStage.test.tsx` (2 suítes, 20 testes).
 - **PASSOU** — Playwright a 320 e 1280 px confirmou cantos superiores de 24 px no cabeçalho, cantos inferiores de 24 px no painel e junção reta sem espaço.
+
+## CHG-090 — Fundo, espaçamento e botão Empate no Duelo
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components/CompareScreen.test.tsx __tests__/components/screenAndStage.test.tsx __tests__/components/exitConfirmation.test.tsx` (3 suítes, 25 testes).
+- **PASSOU** — Chromium com Playwright em 320, 412 e 1280 px. Confirmados fundo marrom, 8 px entre a área do título e a faixa marrom, símbolo à esquerda e seleção de Empate com Conferir duelo.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-091 — Faixa ilustrada da Fornada Equivalente
+
+- **FALHOU** — primeira execução de `npm.cmd run check` encontrou `src/jj.md` fora das camadas permitidas.
+- **PASSOU** — `npm.cmd run check` após mover `jj.md` para a raiz.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components/EquivalentScreen.test.tsx __tests__/components/DecimalScreen.test.tsx __tests__/components/OperationsScreen.test.tsx __tests__/components/exitConfirmation.test.tsx __tests__/components/CompareScreen.test.tsx` (5 suítes, 52 testes).
+- **NÃO EXECUTADO** — inspeção visual em navegador ou dispositivo físico.
+
+## CHG-092 — Paleta e seleção de frações na Fornada Equivalente
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **FALHOU** — primeira execução das suítes listadas abaixo ainda esperava o texto da instrução anterior.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components/EquivalentScreen.test.tsx __tests__/components/DecimalScreen.test.tsx __tests__/components/OperationsScreen.test.tsx __tests__/components/exitConfirmation.test.tsx __tests__/components/CompareScreen.test.tsx` (5 suítes, 52 testes).
+- **PASSOU** — teste local com Playwright e Chrome em 320, 412 e 1280 px. Conferiu o posicionamento perto da base do forno, o título roxo sobre branco, as três opções na mesma linha e o avanço após selecionar e conferir a fração equivalente.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-093 — Fundo lilás e ação fixa na Fornada Equivalente
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components/EquivalentScreen.test.tsx __tests__/components/DecimalScreen.test.tsx __tests__/components/OperationsScreen.test.tsx` (3 suítes, 32 testes).
+- **PASSOU** — Playwright e Chrome em 320, 412 e 1280 px, com 500 px de altura. Confirmou o fundo `#9966CC` e a posição do botão antes e depois da rolagem do card.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-094 — Rodapé fixo integrado ao card
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components/EquivalentScreen.test.tsx __tests__/components/DecimalScreen.test.tsx __tests__/components/OperationsScreen.test.tsx` (3 suítes, 32 testes).
+- **PASSOU** — Playwright e Chrome em 320 × 500, 412 × 800 e 1280 × 1000 px. Confirmou a mesma largura, o encaixe entre o painel e o rodapé e a posição fixa do botão.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-095 — Arte e paleta quente da Fornada Equivalente
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components/EquivalentScreen.test.tsx __tests__/components/DecimalScreen.test.tsx __tests__/components/OperationsScreen.test.tsx __tests__/components/CompareScreen.test.tsx` (4 suítes, 47 testes).
+- **PASSOU** — `Get-FileHash` confirmou que a imagem usada na tela corresponde ao anexo.
+- **FALHOU** — a tentativa com Playwright em `localhost:3000` não chegou à validação da tela. A consulta ao servidor atingiu o limite de tempo.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-096 — Cabeçalho marrom na Fornada Equivalente
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components/EquivalentScreen.test.tsx __tests__/components/CompareScreen.test.tsx` (2 suítes, 25 testes).
+- **NÃO EXECUTADO** — conferência visual em navegador ou dispositivo físico.
+
+## CHG-097 — Integração dos cenários da V3 CHG-071
+
+- **FALHOU** — as chamadas iniciais a `npm run check` e `npm test -- --silent` foram bloqueadas pela política de execução de `npm.ps1` no PowerShell.
+- **PASSOU** — `npm.cmd run check` validou arquitetura, uso de rolagem e TypeScript.
+- **PASSOU** — `npm.cmd test -- --silent` (94 suítes, 412 testes). Na primeira execução, o Jest avisou sobre arquivos duplicados na pasta importada. A segunda execução passou sem esses avisos após o ajuste da configuração.
+- **PASSOU** — `git diff --check` e `Get-FileHash` da arte original e da cópia incorporada.
+- **NÃO EXECUTADO** — conferência visual em navegador ou dispositivo físico.
+
+## CHG-098 — Remoção da cópia duplicada da V3
+
+- **PASSOU** — `Get-FileHash` confirmou a arte integrada antes da remoção. `Test-Path` confirmou a remoção da pasta duplicada e a presença da arte usada pelo app.
+- **PASSOU** — `npm.cmd run check` após retirar as exclusões temporárias.
+- **PASSOU** — `npm.cmd test -- --silent` (94 suítes, 412 testes) e `git diff --check`.
+- **NÃO APLICÁVEL** — inspeção visual. A limpeza não alterou a interface.
+
+## CHG-099 — Perfil ilustrado e galeria da V3 CHG-070
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent` (94 suítes, 412 testes).
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components-mocked/shopAndProgressViewMocked.test.tsx` (7 testes), incluindo os estados das conquistas e a continuidade das métricas e do acesso a Configurações.
+- **PASSOU** — `Get-FileHash` confirmou os 28 PNGs incorporados.
+- **NÃO EXECUTADO** — inspeção visual em navegador ou aparelho físico.
+
+## CHG-100 — Ícones ilustrados na barra inferior
+
+- **PASSOU** — `npm.cmd run check`, `git diff --check` e conferência dos quatro PNGs com `Get-FileHash`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components/screenAndStage.test.tsx __tests__/components-mocked/shopAndProgressViewMocked.test.tsx` (2 suítes, 12 testes).
+- **NÃO EXECUTADO** — conferência visual da barra renderizada em navegador ou aparelho físico.
+
+## CHG-101 — Limpeza da cópia de referência CHG-070
+
+- **PASSOU** — `Get-FileHash` confirmou as 33 imagens integradas antes da remoção. `Test-Path` confirmou a remoção da pasta duplicada.
+- **PASSOU** — `npm.cmd run check` e `git diff --check` após a limpeza.
+
+## CHG-102 — Chef Fatia padronizado e cabeçalho ilustrado do Mapa
+
+- **PASSOU** — `npm.cmd run check` após corrigir a tipagem da variante ilustrada.
+- **PASSOU** — `npm.cmd test -- --silent` (94 suítes, 412 testes). O teste do Mapa também verifica o saldo e a ausência do botão de marca.
+- **PASSOU** — `Get-FileHash` confirmou que a imagem do Mapa coincide com o arquivo fornecido. `git diff --check` passou.
+- **PASSOU** — `npm.cmd run web` e inspeção em Chromium via Playwright a 390 e 1280 px. Foram conferidos o fundo, o contador de queijos e o avatar. O executável padrão do Playwright estava ausente e a conferência usou o Chromium disponível.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-103 — Quatro rodelas no Chef Fatia
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components/screenAndStage.test.tsx __tests__/components-mocked/homeAndWelcomeViewMocked.test.tsx` (2 suítes, 7 testes), após incluir o recorte SVG no mock.
+- **PASSOU** — `npm.cmd run web` e inspeção do avatar no Chromium via Playwright a 390 px. Foram conferidos os quatro círculos com o mesmo raio e os dois recortes visíveis.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-104 — Cena de boas-vindas no Mapa
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components-mocked/homeAndWelcomeViewMocked.test.tsx __tests__/components/screenAndStage.test.tsx` (2 suítes, 7 testes).
+- **PASSOU** — `npm.cmd run web` e conferência em Chromium via Playwright a 320, 390 e 1280 px. Verificados o mascote e a fala sobre a imagem, os dois cantos superiores e a sobreposição do painel, o saldo de queijos e a ausência da marca.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-105 — Foto até o topo e contorno no Mapa
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components-mocked/homeAndWelcomeViewMocked.test.tsx __tests__/components/screenAndStage.test.tsx` (2 suítes, 7 testes).
+- **PASSOU** — `npm.cmd run web` e conferência em Chromium via Playwright a 320, 390 e 1280 px. Verificados a imagem no topo, o saldo sobreposto, as dimensões do balão e os cantos contornados.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-106 — Posição do Chef Fatia no Mapa
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components-mocked/homeAndWelcomeViewMocked.test.tsx __tests__/components/screenAndStage.test.tsx` (2 suítes, 7 testes).
+- **PASSOU** — `npm.cmd run web` e conferência em Chromium via Playwright a 320, 390 e 1280 px. O centro da rodela inferior ficou a cerca de 1 px da divisão nas três larguras.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-108 — Foto e estado das medalhas do Perfil
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components-mocked/shopAndProgressViewMocked.test.tsx __tests__/components/screenAndStage.test.tsx` (2 suítes, 12 testes), incluindo a retirada do filtro ao desbloquear uma conquista.
+- **PASSOU** — `npm.cmd run web` e conferência em Chromium via Playwright a 320, 390 e 1280 px. Verificados o topo preenchido, a engrenagem sobre a imagem, a navegação para Configurações e a arte bloqueada em cinza.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-109 — Cabeçalho compacto e painel do Perfil
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components-mocked/shopAndProgressViewMocked.test.tsx __tests__/components/screenAndStage.test.tsx` (2 suítes, 12 testes).
+- **PASSOU** — `npm.cmd run web` e conferência em Chromium via Playwright a 320, 390 e 1280 px. Verificados o alinhamento do mascote e do nome, a engrenagem e seu destino, o contorno sobre a foto e a ausência dos contadores e do botão de conquistas.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-110 — Brilho do Chef Fatia e da engrenagem no Perfil
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components-mocked/shopAndProgressViewMocked.test.tsx __tests__/components/screenAndStage.test.tsx` (2 suítes, 12 testes).
+- **PASSOU** — `npm.cmd run web` e conferência em Chromium via Playwright a 390 e 1280 px. Verificados o brilho dourado do mascote, o brilho branco da engrenagem sobre fundo transparente e a navegação para Configurações.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-111 — Títulos por nível e cartões de personalização
+
+- **FALHOU** — primeira execução de `npm.cmd test -- --silent`. Dois testes de integração ainda procuravam os contadores retirados do Perfil na CHG-109.
+- **PASSOU** — `npm.cmd test -- --silent` após atualizar as verificações de XP, estrelas e tentativas (94 suítes, 413 testes).
+- **PASSOU** — `npm.cmd run check`, `git diff --check` e a reexecução das 7 suítes afetadas após normalizar os títulos nas demais atualizações de perfil (28 testes).
+- **PASSOU** — `npm.cmd run web` e conferência em Chromium via Playwright a 320, 390 e 1280 px. Os cartões medidos nas três abas tinham 132 × 160 px na escala de texto padrão. A aba Títulos exibia o nível exigido e os cartões eram informativos.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-112 — Cabeçalho ilustrado da Aventura
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent --runInBand __tests__/components-mocked/adventureViewMocked.test.tsx __tests__/components/screenAndStage.test.tsx` (2 suítes, 6 testes).
+- **PASSOU** — `Get-FileHash` confirmou o mesmo SHA-256 para o PNG fornecido e a cópia incluída no app.
+- **NÃO EXECUTADO** — conferência visual em execução e validação em dispositivo físico.
+
+## CHG-113 — Foto de ponta a ponta e progresso da Aventura
+
+- **FALHOU** — primeira execução de `npm.cmd run check` por incompatibilidade de tipo de `StyleSheet.absoluteFillObject`.
+- **PASSOU** — `npm.cmd run check` com `StyleSheet.absoluteFill` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components-mocked/adventureViewMocked.test.tsx __tests__/components/adventure __tests__/components/screenAndStage.test.tsx` (12 suítes, 16 testes).
+- **FALHOU** — primeira tentativa de Playwright por ausência do executável Chromium esperado. A execução seguinte pelo Chrome passou após corrigir a busca pela saudação no script.
+- **PASSOU** — `npm.cmd run web` e conferência via Playwright com Chrome a 320, 390 e 1280 px. Verificados o banner no topo e nas duas bordas, a sobreposição do saldo, a posição da saudação, a ausência da marca e os números inicial e total de fases.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-114 — Junção da foto e apresentação das fases da Aventura
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components-mocked/adventureViewMocked.test.tsx __tests__/components/adventure __tests__/components/screenAndStage.test.tsx` (12 suítes, 16 testes).
+- **FALHOU** — primeira conferência no Chrome detectou que a imagem assumia a altura do arquivo original no layout web.
+- **PASSOU** — conferência via Playwright com Chrome a 320, 390 e 1280 px após ajustar a proporção no contêiner da imagem. Verificados a proporção e o alinhamento da foto, a posição do contorno superior do painel, o resumo e as duas linhas do botão.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-115 — Chef sobre a foto e ícones de progresso da Aventura
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components-mocked/adventureViewMocked.test.tsx __tests__/components/adventure __tests__/components/screenAndStage.test.tsx` (12 suítes, 16 testes).
+- **PASSOU** — conferência via Playwright com Chrome a 320, 390 e 1280 px. Verificados o Chef centralizado sobre a foto, a frase e um ícone junto a cada número.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-116 — Balão à direita do Chef na Aventura
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components-mocked/adventureViewMocked.test.tsx __tests__/components/adventure/heroCard.test.tsx` (2 suítes, 2 testes).
+- **PASSOU** — conferência via Playwright com Chrome a 320, 390 e 1280 px. Verificados o balão à direita do Chef, a nova frase e a retirada dos textos anteriores.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-117 — Chef e balão centralizados na foto
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components-mocked/adventureViewMocked.test.tsx __tests__/components/adventure/heroCard.test.tsx` (2 suítes, 2 testes).
+- **PASSOU** — conferência via Playwright com Chrome a 320, 390 e 1280 px. Verificados o centro horizontal e vertical do conjunto e a quebra de linha entre a saudação e a pergunta.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-118 — Balão ajustado à largura da fala
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components/adventure/heroCard.test.tsx` (1 suíte, 1 teste).
+- **PASSOU** — conferência via Playwright com Chrome a 320, 390 e 1280 px. A fala ocupou duas linhas e a largura externa do balão excedeu a linha mais longa em 10 px, incluindo as bordas.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-119 — Chef e balão próximos à borda do painel
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components/adventure/heroCard.test.tsx` (1 suíte, 1 teste).
+- **PASSOU** — conferência via Playwright com Chrome a 320, 390 e 1280 px. A base da imagem do Chef ficou entre 4 e 5 px acima da borda do painel nas medições. O balão ficou à direita e acima da borda.
+- **NÃO EXECUTADO** — validação em dispositivo físico.

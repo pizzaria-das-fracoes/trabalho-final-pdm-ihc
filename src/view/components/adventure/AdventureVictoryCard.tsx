@@ -124,7 +124,7 @@ export const AdventureVictoryCard = ({
       </Text>
 
       <View style={styles.actionsRow}>
-        <Pressable
+        {stars < 3 && <Pressable
           onPress={onReplay}
           accessibilityRole="button"
           accessibilityLabel="Jogar de novo"
@@ -133,7 +133,7 @@ export const AdventureVictoryCard = ({
           <Text style={styles.outlineBtnText} selectable={false}>
             Jogar de novo
           </Text>
-        </Pressable>
+        </Pressable>}
 
         <Pressable
           onPress={onMap}

@@ -2,12 +2,13 @@ import { FlatList, Image, Platform, Pressable, StyleSheet, Text, View, useWindow
 import Svg, { Path } from "react-native-svg";
 import type { GameWorld } from "@/model/entities/game";
 import { MinigameArtwork } from "@/view/components/minigameArtwork";
-import { PizzaAvatar } from "@/view/components/pizzaAvatar";
-import { PizzeriaFacade } from "@/view/components/pizzeriaArt";
-import { Screen } from "@/view/components/screen";
+import { FatinhoBubble } from "@/view/components/pizzaAvatar";
+import { GameSurface, Screen } from "@/view/components/screen";
 import { theme } from "@/view/theme";
 import { useBackGuardViewModel } from "@/viewmodel/useBackGuardViewModel";
 import { useHomeViewModel } from "@/viewmodel/useHomeViewModel";
+
+const mapMaxWidth = 1080;
 
 const stationImages = [
   require("../../assets/stations/1.png"),
@@ -42,15 +43,17 @@ const HomeScreen = () => {
 
   const renderWorld = ({ item: world }: { item: GameWorld }) => {
     const stars = state.profile.worldStars[world.id] ?? 0;
-    const isFrontier = world.id === state.nextWorld.id;
+    const isMastered = stars >= 3;
+    const isFrontier = world.id === state.nextWorld?.id;
     const artSize = columns >= 4 ? 104 : columns === 3 ? 88 : width < 360 ? 72 : 84;
 
     return (
       <Pressable
         onPress={() => actions.handleNavigate(world.route)}
+        disabled={state.loading || isMastered}
         accessibilityRole="button"
-        accessibilityLabel={`Jogar ${world.title}, ${stars} de 3 estrelas`}
-        accessibilityHint="Abre esta atividade"
+        accessibilityLabel={isMastered ? `${world.title}, pontuação máxima` : `Jogar ${world.title}, ${stars} de 3 estrelas`}
+        accessibilityHint={isMastered ? undefined : "Abre esta atividade"}
         style={({ pressed }) => [
           styles.worldCard,
           {
@@ -94,6 +97,7 @@ const HomeScreen = () => {
               <Text style={styles.starCountText}>{stars}/3</Text>
             </View>
           )}
+          {isMastered && <Text style={styles.startBadge}>NOTA MÁXIMA</Text>}
           {isFrontier && (
             <Text style={styles.startBadge}>
               {stars === 0 ? "COMECE AQUI" : "CONTINUE"}
@@ -105,43 +109,44 @@ const HomeScreen = () => {
   };
 
   const header = (
-    <View style={styles.page}>
-      {state.error && <Text style={styles.errorText}>{state.error}</Text>}
-
-      <View style={[styles.welcomeScene, isWide && styles.welcomeSceneWide]}>
-        <View style={styles.sceneArt}>
-          <PizzeriaFacade
-            tier="small"
-            size={isWide ? 148 : 116}
+    <View style={styles.welcomeScene}>
+      <View pointerEvents="none" style={styles.welcomeBackdrop}>
+        <Image
+          source={require("../../assets/mapa-pizzaria.jpeg")}
+          resizeMode="cover"
+          accessible={false}
+          style={[StyleSheet.absoluteFill, styles.welcomeImage]}
+        />
+      </View>
+      <View
+        style={[styles.welcomeStage, { minHeight: Math.min(width, mapMaxWidth) / (isWide ? 3.6 : 2.25) }]}
+      >
+        <View style={[styles.welcomeDialogue, isWide && styles.welcomeDialogueWide]}>
+          <FatinhoBubble
+            scene
+            hat={state.profile.equippedHat}
+            speaker={`Olá, ${state.profile.chefName}!`}
+            subtitle="A cozinha está aberta."
+            message="Escolha uma estação e prepare a próxima fornada."
+            reducedMotion={state.profile.reducedMotion}
           />
-          <View style={styles.sceneMascot}>
-            <PizzaAvatar
-              size={isWide ? 52 : 42}
-              hat={state.profile.equippedHat}
-              mood="happy"
-              animated={!state.profile.reducedMotion}
-              reducedMotion={state.profile.reducedMotion}
-            />
-          </View>
-        </View>
-        <View style={styles.welcomeCopy}>
-          <Text style={styles.helloTitle}>Olá, {state.profile.chefName}!</Text>
-          <Text style={styles.welcomeSubtitle}>A cozinha está aberta.</Text>
-          <Text style={styles.welcomeHint}>Escolha uma estação e prepare a próxima fornada.</Text>
         </View>
       </View>
 
-      <View style={styles.trailHeader}>
-        <Text style={styles.trailTitle}>Escolha sua aventura</Text>
+      <GameSurface style={styles.trailHeading}>
+        <View pointerEvents="none" aria-hidden style={styles.trailOutline} />
+        {state.error && <Text style={styles.errorText}>{state.error}</Text>}
+        <Text accessibilityRole="header" style={styles.trailTitle}>Escolha sua aventura</Text>
         {state.loading && <Text style={styles.loadingText}>Carregando...</Text>}
-      </View>
+      </GameSurface>
     </View>
   );
 
   return (
     <Screen appExitConfirmation={{ ...exitState, ...exitActions }}
-      title="Mapa da Aventura"
+      balanceOnly
       fullScreenPattern
+      fullWidthContent
       navigation
       coins={state.profile.coins}
       equippedTopping={state.profile.equippedTopping}
@@ -156,6 +161,7 @@ const HomeScreen = () => {
         numColumns={columns}
         ListHeaderComponent={header}
         columnWrapperStyle={columns > 1 ? styles.worldRow : undefined}
+        style={styles.mapList}
         contentContainerStyle={styles.listContent}
         showsVerticalScrollIndicator={false}
       />
@@ -164,8 +170,10 @@ const HomeScreen = () => {
 };
 
 const styles = StyleSheet.create({
-  page: {
-    gap: theme.space.xl
+  mapList: {
+    width: "100%",
+    maxWidth: mapMaxWidth,
+    alignSelf: "center"
   },
   errorText: {
     fontFamily: theme.font.bodyBold,
@@ -173,54 +181,29 @@ const styles = StyleSheet.create({
     color: theme.color.error
   },
   welcomeScene: {
-    minHeight: 140,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: theme.space.md,
-    paddingHorizontal: theme.space.md,
-    paddingVertical: theme.space.xs,
-    borderRadius: theme.shape.lg,
-    backgroundColor: theme.color.surfaceLow,
-    borderBottomWidth: 5,
-    borderBottomColor: theme.color.woodDark,
-    overflow: "hidden"
+    backgroundColor: theme.color.surfaceLow
   },
-  welcomeSceneWide: {
-    minHeight: 168,
-    justifyContent: "center",
-    gap: theme.space.xl,
-    paddingHorizontal: theme.space.xl
+  welcomeBackdrop: {
+    ...StyleSheet.absoluteFill,
+    bottom: theme.space.xxxxl
   },
-  sceneArt: {
-    width: 124,
-    height: 128,
-    alignItems: "center",
-    justifyContent: "center",
-    position: "relative"
+  welcomeStage: {
+    zIndex: 1,
+    justifyContent: "flex-end",
+    paddingHorizontal: theme.space.lg,
+    paddingTop: theme.touchTarget,
+    paddingBottom: theme.space.xxxxl
   },
-  sceneMascot: {
-    position: "absolute",
-    bottom: theme.space.xs,
-    right: theme.space.xs
+  welcomeDialogue: {
+    width: "100%"
   },
-  welcomeCopy: {
-    flex: 1,
-    gap: theme.space.xs
+  welcomeImage: {
+    width: "100%",
+    height: "100%"
   },
-  helloTitle: {
-    ...theme.type.sectionTitle,
-    color: theme.color.onSurface
-  },
-  welcomeSubtitle: {
-    fontFamily: theme.font.displaySemi,
-    fontSize: 15,
-    color: theme.color.actionEdge
-  },
-  welcomeHint: {
-    fontFamily: theme.font.body,
-    fontSize: 13,
-    lineHeight: 18,
-    color: theme.color.onSurfaceMuted
+  welcomeDialogueWide: {
+    width: "58%",
+    alignSelf: "center"
   },
   startBadge: {
     color: theme.color.onAction,
@@ -264,14 +247,32 @@ const styles = StyleSheet.create({
   cardPressed: {
     transform: [{ translateY: 2 }]
   },
-  trailHeader: {
-    flexDirection: "row",
+  trailHeading: {
+    marginTop: -theme.space.lg,
+    borderTopLeftRadius: theme.shape.xl,
+    borderTopRightRadius: theme.shape.xl,
+    backgroundColor: theme.color.surfaceLow,
     alignItems: "center",
-    justifyContent: "space-between"
+    paddingHorizontal: theme.space.lg,
+    paddingVertical: theme.space.xl,
+    gap: theme.space.xs
+  },
+  trailOutline: {
+    position: "absolute",
+    top: theme.space.none,
+    left: theme.space.none,
+    right: theme.space.none,
+    height: theme.shape.xl,
+    borderTopLeftRadius: theme.shape.xl,
+    borderTopRightRadius: theme.shape.xl,
+    borderWidth: theme.space.xxs,
+    borderBottomWidth: theme.space.none,
+    borderColor: theme.color.woodDark
   },
   trailTitle: {
     ...theme.type.sectionTitle,
-    color: theme.color.onSurface
+    color: theme.color.onSurface,
+    textAlign: "center"
   },
   loadingText: {
     fontFamily: theme.font.body,
@@ -279,12 +280,13 @@ const styles = StyleSheet.create({
     color: theme.color.onSurfaceMuted
   },
   listContent: {
-    gap: theme.space.base,
     paddingBottom: theme.space.xl
   },
   worldRow: {
     flex: 1,
-    gap: theme.space.base
+    gap: theme.space.base,
+    paddingHorizontal: theme.space.lg,
+    paddingBottom: theme.space.base
   },
   worldCard: {
     alignItems: "center",

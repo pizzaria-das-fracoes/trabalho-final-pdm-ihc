@@ -128,14 +128,13 @@ describe("EquivalentScreen — renderização, jogabilidade e navegação", () =
       expect(screen.getByText("Fornada Equivalente")).toBeTruthy();
     });
 
-    expect(screen.getByText("Qual pizza tem a mesma quantidade que 2/3?")).toBeTruthy();
-    expect(screen.getByText("Encontre a fatia disfarçada com outro corte.")).toBeTruthy();
-    expect(screen.getByText("3/5")).toBeTruthy();
-    expect(screen.getByText("4/6")).toBeTruthy();
-    expect(screen.getByText("2/5")).toBeTruthy();
+    expect(screen.getByText("Qual fração é equivalente à da pizza abaixo?")).toBeTruthy();
+    expect(screen.getByText("Escolha uma opção.")).toBeTruthy();
+    expect(screen.getByRole("radio", { name: "3/5" })).toBeTruthy();
+    expect(screen.getByRole("radio", { name: "4/6" })).toBeTruthy();
+    expect(screen.getByRole("radio", { name: "2/5" })).toBeTruthy();
     expect(screen.getByText("Pedido 1/4")).toBeTruthy();
-    expect(screen.getByText("Fração Equivalente")).toBeTruthy();
-    expect(screen.getByText("?")).toBeTruthy();
+    expect(screen.getByLabelText("Pizza de referência 2/3")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Conferir resposta" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Conferir resposta" }).props.accessibilityState).toEqual({ disabled: true });
   });
@@ -147,7 +146,7 @@ describe("EquivalentScreen — renderização, jogabilidade e navegação", () =
       expect(screen.getByRole("button", { name: "Conferir resposta" }).props.accessibilityState).toEqual({ disabled: true });
     });
 
-    await fireEvent.press(screen.getByText("4/6"));
+    await fireEvent.press(screen.getByRole("radio", { name: "4/6" }));
 
     await waitFor(() => {
       expect(screen.getByRole("button", { name: "Conferir resposta" }).props.accessibilityState).toEqual({ disabled: false });
@@ -158,10 +157,10 @@ describe("EquivalentScreen — renderização, jogabilidade e navegação", () =
     await render(<EquivalentScreen />);
 
     await waitFor(() => {
-      expect(screen.getByText("4/6")).toBeTruthy();
+      expect(screen.getByRole("radio", { name: "4/6" })).toBeTruthy();
     });
 
-    await fireEvent.press(screen.getByText("4/6"));
+    await fireEvent.press(screen.getByRole("radio", { name: "4/6" }));
     await fireEvent.press(screen.getByRole("button", { name: "Conferir resposta" }));
 
     await waitFor(() => {
@@ -176,10 +175,10 @@ describe("EquivalentScreen — renderização, jogabilidade e navegação", () =
     await render(<EquivalentScreen />);
 
     await waitFor(() => {
-      expect(screen.getByText("3/5")).toBeTruthy();
+      expect(screen.getByRole("radio", { name: "3/5" })).toBeTruthy();
     });
 
-    await fireEvent.press(screen.getByText("3/5"));
+    await fireEvent.press(screen.getByRole("radio", { name: "3/5" }));
     await fireEvent.press(screen.getByRole("button", { name: "Conferir resposta" }));
 
     await waitFor(() => {
@@ -195,10 +194,10 @@ describe("EquivalentScreen — renderização, jogabilidade e navegação", () =
     await render(<EquivalentScreen />);
 
     await waitFor(() => {
-      expect(screen.getByText("4/6")).toBeTruthy();
+      expect(screen.getByRole("radio", { name: "4/6" })).toBeTruthy();
     });
 
-    await fireEvent.press(screen.getByText("4/6"));
+    await fireEvent.press(screen.getByRole("radio", { name: "4/6" }));
     await fireEvent.press(screen.getByRole("button", { name: "Conferir resposta" }));
 
     await waitFor(() => {
@@ -208,8 +207,9 @@ describe("EquivalentScreen — renderização, jogabilidade e navegação", () =
     await fireEvent.press(screen.getByRole("button", { name: "Próximo desafio" }));
 
     await waitFor(() => {
-      expect(screen.getByText("Qual opção mostra exatamente metade da pizza?")).toBeTruthy();
+      expect(screen.getByText("Qual fração é equivalente à da pizza abaixo?")).toBeTruthy();
       expect(screen.getByText("Pedido 2/4")).toBeTruthy();
+      expect(screen.getByLabelText("Pizza de referência 1/2")).toBeTruthy();
       expect(screen.getByRole("button", { name: "Conferir resposta" })).toBeTruthy();
     });
   });
@@ -218,29 +218,29 @@ describe("EquivalentScreen — renderização, jogabilidade e navegação", () =
     await render(<EquivalentScreen />);
 
     // Round 1
-    await waitFor(() => expect(screen.getByText("4/6")).toBeTruthy());
-    await fireEvent.press(screen.getByText("4/6"));
+    await waitFor(() => expect(screen.getByRole("radio", { name: "4/6" })).toBeTruthy());
+    await fireEvent.press(screen.getByRole("radio", { name: "4/6" }));
     await fireEvent.press(screen.getByRole("button", { name: "Conferir resposta" }));
     await waitFor(() => expect(screen.getByRole("button", { name: "Próximo desafio" })).toBeTruthy());
     await fireEvent.press(screen.getByRole("button", { name: "Próximo desafio" }));
 
     // Round 2
-    await waitFor(() => expect(screen.getByText("3/6")).toBeTruthy());
-    await fireEvent.press(screen.getByText("3/6"));
+    await waitFor(() => expect(screen.getByRole("radio", { name: "3/6" })).toBeTruthy());
+    await fireEvent.press(screen.getByRole("radio", { name: "3/6" }));
     await fireEvent.press(screen.getByRole("button", { name: "Conferir resposta" }));
     await waitFor(() => expect(screen.getByRole("button", { name: "Próximo desafio" })).toBeTruthy());
     await fireEvent.press(screen.getByRole("button", { name: "Próximo desafio" }));
 
     // Round 3
-    await waitFor(() => expect(screen.getByText("6/8")).toBeTruthy());
-    await fireEvent.press(screen.getByText("6/8"));
+    await waitFor(() => expect(screen.getByRole("radio", { name: "6/8" })).toBeTruthy());
+    await fireEvent.press(screen.getByRole("radio", { name: "6/8" }));
     await fireEvent.press(screen.getByRole("button", { name: "Conferir resposta" }));
     await waitFor(() => expect(screen.getByRole("button", { name: "Próximo desafio" })).toBeTruthy());
     await fireEvent.press(screen.getByRole("button", { name: "Próximo desafio" }));
 
     // Round 4 (last)
-    await waitFor(() => expect(screen.getByText("2/4")).toBeTruthy());
-    await fireEvent.press(screen.getByText("2/4"));
+    await waitFor(() => expect(screen.getByRole("radio", { name: "2/4" })).toBeTruthy());
+    await fireEvent.press(screen.getByRole("radio", { name: "2/4" }));
     await fireEvent.press(screen.getByRole("button", { name: "Conferir resposta" }));
     await waitFor(() => expect(screen.getByRole("button", { name: "Pegar estrelas!" })).toBeTruthy());
     await fireEvent.press(screen.getByRole("button", { name: "Pegar estrelas!" }));
@@ -255,26 +255,27 @@ describe("EquivalentScreen — renderização, jogabilidade e navegação", () =
   });
 
   it("reinicia a sessão com botão Novo Turno", async () => {
+    jest.spyOn(activityUseCases, "computeStars").mockReturnValueOnce(2);
     await render(<EquivalentScreen />);
 
     // Complete all rounds
-    await waitFor(() => expect(screen.getByText("4/6")).toBeTruthy());
-    await fireEvent.press(screen.getByText("4/6"));
+    await waitFor(() => expect(screen.getByRole("radio", { name: "4/6" })).toBeTruthy());
+    await fireEvent.press(screen.getByRole("radio", { name: "4/6" }));
     await fireEvent.press(screen.getByRole("button", { name: "Conferir resposta" }));
     await waitFor(() => expect(screen.getByRole("button", { name: "Próximo desafio" })).toBeTruthy());
     await fireEvent.press(screen.getByRole("button", { name: "Próximo desafio" }));
-    await waitFor(() => expect(screen.getByText("3/6")).toBeTruthy());
-    await fireEvent.press(screen.getByText("3/6"));
+    await waitFor(() => expect(screen.getByRole("radio", { name: "3/6" })).toBeTruthy());
+    await fireEvent.press(screen.getByRole("radio", { name: "3/6" }));
     await fireEvent.press(screen.getByRole("button", { name: "Conferir resposta" }));
     await waitFor(() => expect(screen.getByRole("button", { name: "Próximo desafio" })).toBeTruthy());
     await fireEvent.press(screen.getByRole("button", { name: "Próximo desafio" }));
-    await waitFor(() => expect(screen.getByText("6/8")).toBeTruthy());
-    await fireEvent.press(screen.getByText("6/8"));
+    await waitFor(() => expect(screen.getByRole("radio", { name: "6/8" })).toBeTruthy());
+    await fireEvent.press(screen.getByRole("radio", { name: "6/8" }));
     await fireEvent.press(screen.getByRole("button", { name: "Conferir resposta" }));
     await waitFor(() => expect(screen.getByRole("button", { name: "Próximo desafio" })).toBeTruthy());
     await fireEvent.press(screen.getByRole("button", { name: "Próximo desafio" }));
-    await waitFor(() => expect(screen.getByText("2/4")).toBeTruthy());
-    await fireEvent.press(screen.getByText("2/4"));
+    await waitFor(() => expect(screen.getByRole("radio", { name: "2/4" })).toBeTruthy());
+    await fireEvent.press(screen.getByRole("radio", { name: "2/4" }));
     await fireEvent.press(screen.getByRole("button", { name: "Conferir resposta" }));
     await waitFor(() => expect(screen.getByRole("button", { name: "Pegar estrelas!" })).toBeTruthy());
     await fireEvent.press(screen.getByRole("button", { name: "Pegar estrelas!" }));
@@ -284,7 +285,7 @@ describe("EquivalentScreen — renderização, jogabilidade e navegação", () =
     await fireEvent.press(screen.getByRole("button", { name: "Novo Turno" }));
 
     await waitFor(() => {
-      expect(screen.getByText("Qual pizza tem a mesma quantidade que 2/3?")).toBeTruthy();
+      expect(screen.getByText("Qual fração é equivalente à da pizza abaixo?")).toBeTruthy();
       expect(screen.getByText("Pedido 1/4")).toBeTruthy();
     });
   });
@@ -316,10 +317,10 @@ describe("EquivalentScreen — renderização, jogabilidade e navegação", () =
     await render(<EquivalentScreen />);
 
     await waitFor(() => {
-      expect(screen.getByText("4/6")).toBeTruthy();
+      expect(screen.getByRole("radio", { name: "4/6" })).toBeTruthy();
     });
 
-    await fireEvent.press(screen.getByText("4/6"));
+    await fireEvent.press(screen.getByRole("radio", { name: "4/6" }));
     await fireEvent.press(screen.getByRole("button", { name: "Conferir resposta" }));
 
     await waitFor(() => {

@@ -21,7 +21,7 @@ export function useChefGamesViewModel(mode: ChefGameId, rules: IChefGamesUseCase
   const [message, setMessage] = useState('');
   useEffect(() => { let active = true; void progress.loadProgress().then(value => { if (active) setProfile(value.profile); }).catch(() => { if (active) setMessage('Não foi possível carregar o progresso.'); }); return () => { active = false; }; }, [progress]);
   const handlePlay = (choice: number) => {
-    if (showing || current.current.finished || lock.current) return;
+    if (showing || current.current.finished || lock.current || (profile.worldStars[mode] ?? 0) >= 3) return;
     const before = current.current;
     const next = rules.play(before, choice);
     current.current = next; setGame(next);
@@ -35,5 +35,13 @@ export function useChefGamesViewModel(mode: ChefGameId, rules: IChefGamesUseCase
     lock.current = true; setBusy(true);
     void progress.awardWorldStars(mode, Math.max(1, 3 - current.current.mistakes)).then(value => { if (!mounted.current) return; setProfile(value); setSaved(true); setMessage('Estrelas guardadas!'); }).catch(() => { if (mounted.current) setMessage('Falha ao salvar. Tente novamente.'); }).finally(() => { lock.current = false; if (mounted.current) setBusy(false); });
   };
-  return [{ game, profile, challenge: rules.challenge(game.round), sequence: rules.sequence(game.round), showing, busy, saved, message }, { handlePlay, handleSave, handleHide: () => setShowing(false), handleRestart: () => { if (lock.current) return; current.current = rules.start(mode); setGame(current.current); setShowing(mode === 'sequence'); setSaved(false); setMessage(''); }, handleBack: () => { if (!lock.current) router.replace('/home'); } }];
+  const handleRestart = () => {
+    if (lock.current || (current.current.won && current.current.mistakes === 0) || (profile.worldStars[mode] ?? 0) >= 3) return;
+    current.current = rules.start(mode);
+    setGame(current.current);
+    setShowing(mode === 'sequence');
+    setSaved(false);
+    setMessage('');
+  };
+  return [{ game, profile, challenge: rules.challenge(game.round), sequence: rules.sequence(game.round), showing, busy, saved, message }, { handlePlay, handleSave, handleHide: () => setShowing(false), handleRestart, handleBack: () => { if (!lock.current) router.replace('/home'); } }];
 }

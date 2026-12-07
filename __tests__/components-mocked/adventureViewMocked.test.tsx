@@ -44,6 +44,7 @@ const makeState = (loading: boolean, error: string | null = null): AdventureStat
     }
   ],
   activeLesson: lesson,
+  activeLessonMastered: false,
   lockedHint: null
 });
 
@@ -65,14 +66,17 @@ describe("AdventureScreen com ViewModel mockado", () => {
     ).toBeTruthy();
     expect(screen.getByText("Preparando sua aventura...")).toBeTruthy();
     expect(screen.queryByText("123 Q")).toBeNull();
-    expect(screen.queryByText("Trilha da Pizzaria")).toBeNull();
+    expect(screen.queryByText("Seu progresso")).toBeNull();
     expect(screen.queryByText(unit.title)).toBeNull();
 
     mockedAdventureVm.mockReturnValue([makeState(false), actions]);
     await rerender(<AdventureScreen />);
 
     expect(screen.queryByText("Preparando sua aventura...")).toBeNull();
-    expect(screen.getByText("Trilha da Pizzaria")).toBeTruthy();
+    expect(screen.queryByText("Trilha da Pizzaria")).toBeNull();
+    expect(screen.queryByLabelText("Ir para o Mapa da Pizzaria")).toBeNull();
+    expect(screen.getByText("Seu progresso")).toBeTruthy();
+    expect(screen.getByLabelText("Fase atual 1")).toBeTruthy();
     expect(screen.getByText(unit.title)).toBeTruthy();
     expect(screen.getByLabelText("123 queijos")).toBeTruthy();
 
@@ -81,7 +85,7 @@ describe("AdventureScreen com ViewModel mockado", () => {
     await rerender(<AdventureScreen />);
 
     expect(screen.getByText(loadError)).toBeTruthy();
-    expect(screen.queryByText("Trilha da Pizzaria")).toBeNull();
+    expect(screen.queryByText("Seu progresso")).toBeNull();
     expect(screen.queryByText(unit.title)).toBeNull();
   });
 });

@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import type { ToppingId } from "@/model/entities/progress";
+import { FractionDisplay } from "@/view/components/fractionDisplay";
 import { Pizza } from "@/view/components/pizza";
 import { theme } from "@/view/theme";
 
@@ -11,6 +12,7 @@ type ChoiceListProps = {
   fractionOptions?: Record<string, { numerator: number; denominator: number }>;
   topping?: ToppingId;
   showNumbers?: boolean;
+  stackedFractions?: boolean;
 };
 
 export const ChoiceList = ({
@@ -20,10 +22,11 @@ export const ChoiceList = ({
   onSelect,
   fractionOptions,
   topping,
-  showNumbers = true
+  showNumbers = true,
+  stackedFractions = false
 }: ChoiceListProps) => {
   const { width, height } = useWindowDimensions();
-  const horizontalGrid = width >= 340;
+  const horizontalGrid = stackedFractions || width >= 340;
   const isCompact = width < 480 || height < 740;
   const miniPizzaSize = width >= 540 ? 64 : isCompact ? 40 : 48;
 
@@ -43,6 +46,7 @@ export const ChoiceList = ({
             disabled={isTriedWrong}
             onPress={() => onSelect(option)}
             accessibilityRole="radio"
+            accessibilityLabel={stackedFractions ? option : undefined}
             accessibilityState={{ selected: isSelected, disabled: isTriedWrong }}
             style={({ pressed }) => [
               styles.card,
@@ -54,10 +58,12 @@ export const ChoiceList = ({
                 : isSelected
                   ? styles.cardSelected
                   : styles.cardDefault,
+              stackedFractions && styles.fractionCard,
+              stackedFractions && !isTriedWrong && (isSelected ? styles.fractionSelected : styles.fractionDefault),
               pressed && !isTriedWrong && styles.cardPressed
             ]}
           >
-            {frac && (
+            {frac && !stackedFractions && (
               <Pizza
                 denominator={frac.denominator}
                 selected={Array.from({ length: frac.numerator }, (_, index) => index)}
@@ -67,8 +73,8 @@ export const ChoiceList = ({
                 topping={topping}
               />
             )}
-            <View style={[styles.labelRow, isCompact && styles.labelRowCompact]}>
-              {(showNumbers || isTriedWrong) && <View
+            <View style={[styles.labelRow, isCompact && styles.labelRowCompact, stackedFractions && styles.fractionLabel]}>
+              {((showNumbers && !stackedFractions) || isTriedWrong) && <View
                 style={[
                   styles.badge,
                   isCompact && styles.badgeCompact,
@@ -90,7 +96,9 @@ export const ChoiceList = ({
                   {isTriedWrong ? "✕" : String(idx + 1)}
                 </Text>
               </View>}
-              <Text
+              {stackedFractions && frac ? (
+                <FractionDisplay numerator={frac.numerator} denominator={frac.denominator} compact />
+              ) : <Text
                 selectable={false}
                 style={[
                   styles.optionText,
@@ -99,7 +107,7 @@ export const ChoiceList = ({
                 ]}
               >
                 {option}
-              </Text>
+              </Text>}
             </View>
           </Pressable>
         );
@@ -158,6 +166,15 @@ const styles = StyleSheet.create({
   cardPressed: {
     opacity: 0.92
   },
+  fractionCard: {
+    minHeight: theme.touchTarget,
+    flexDirection: "column",
+    paddingHorizontal: theme.space.xs,
+    borderRadius: theme.shape.md
+  },
+  fractionDefault: { backgroundColor: theme.color.surfaceLow, borderColor: theme.color.woodDark },
+  fractionSelected: { backgroundColor: theme.color.goldSoft, borderColor: theme.color.woodDark },
+  fractionLabel: { flexDirection: "column" },
   labelRow: {
     flexDirection: "row",
     alignItems: "center",

@@ -4,7 +4,7 @@ import { activityUseCases, progressUseCases } from "@/di/container";
 import { withAdventureOrigin } from "@/model/entities/adventureConfig";
 import type { TrailLesson } from "@/model/entities/curriculum";
 import { getLevelFromXp } from "@/model/entities/game";
-import { DEFAULT_PROFILE, type PlayerProfile } from "@/model/entities/progress";
+import { DEFAULT_PROFILE, isWorldMastered, type PlayerProfile } from "@/model/entities/progress";
 import { DomainError } from "@/model/errors";
 import type {
   CurriculumUnitProgress,
@@ -26,6 +26,7 @@ export type AdventureState = {
   allCompleted: boolean;
   units: CurriculumUnitProgress[];
   activeLesson: TrailLesson;
+  activeLessonMastered: boolean;
   lockedHint: string | null;
 };
 
@@ -71,6 +72,7 @@ export function useAdventureViewModel(
 
   const { level } = getLevelFromXp(profile.xp);
   const curriculum = actUseCases.getCurriculumProgress(profile);
+  const activeLessonMastered = isWorldMastered(profile, curriculum.activeLesson.progressKey);
 
   const handleNavigate = useCallback(
     (route: string) => {
@@ -90,6 +92,7 @@ export function useAdventureViewModel(
 
   const handleOpenLesson = useCallback(
     (lesson: TrailLesson, status: TrailNodeStatus) => {
+      if (isWorldMastered(profile, lesson.progressKey)) return;
       if (status === "locked") {
         progUseCases.playSound("oops", profile.soundEnabled);
         setLockedHint(`Complete a fase anterior para abrir ${lesson.title}.`);
@@ -99,14 +102,16 @@ export function useAdventureViewModel(
       progUseCases.playSound("pop", profile.soundEnabled);
       router.push(withAdventureOrigin(lesson.route) as Href);
     },
-    [profile.soundEnabled, progUseCases, router]
+    [profile, progUseCases, router]
   );
 
   const handlePlayActiveLesson = useCallback(() => {
+    if (activeLessonMastered) return;
     setLockedHint(null);
     progUseCases.playSound("pop", profile.soundEnabled);
     router.push(withAdventureOrigin(curriculum.activeLesson.route) as Href);
   }, [
+    activeLessonMastered,
     curriculum.activeLesson.route,
     profile.soundEnabled,
     progUseCases,
@@ -131,6 +136,7 @@ export function useAdventureViewModel(
       allCompleted: curriculum.allCompleted,
       units: curriculum.units,
       activeLesson: curriculum.activeLesson,
+      activeLessonMastered,
       lockedHint
     },
     {

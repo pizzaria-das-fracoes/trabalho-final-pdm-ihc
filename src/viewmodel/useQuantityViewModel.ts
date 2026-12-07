@@ -169,6 +169,7 @@ export function useQuantityViewModel(
   }, [actUseCases, challenges.length, mistakes, profile.soundEnabled, progUseCases, roundIndex]);
 
   const handleRestart = useCallback(() => {
+    if (earnedStars >= 3) return;
     setChallenges(actUseCases.createQuantitySession(4));
     setRoundIndex(0);
     setSelectedGroups([]);
@@ -176,7 +177,7 @@ export function useQuantityViewModel(
     setMistakes(0);
     setCompleted(false);
     setEarnedStars(0);
-  }, [actUseCases]);
+  }, [actUseCases, earnedStars]);
 
   return [
     {

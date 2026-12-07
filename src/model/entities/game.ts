@@ -1,3 +1,4 @@
+import { TRAIL_LESSONS } from "@/model/entities/curriculum";
 import type {
   DecorId,
   HatId,
@@ -723,12 +724,21 @@ export const TOPPING_SHOP: ShopItem<ToppingId>[] = [
   { id: "berry", name: "Frutinhas Doces", description: "Pizza sobremesa colorida!", price: 85, rarity: "lendario" }
 ];
 
-export const TITLE_SHOP: ShopItem<TitleId>[] = [
-  { id: "aprendiz", name: "Aprendiz do Forno", description: "Todo grande pizzaiolo começa aqui.", price: 0, rarity: "comum" },
-  { id: "velocista", name: "Entregador Relâmpago", description: "Para quem manda bem na velocidade.", price: 25, rarity: "raro" },
-  { id: "cortador", name: "Cortador Preciso", description: "Domina metades, terços e oitavos.", price: 50, rarity: "raro" },
-  { id: "mestre", name: "Mestre das Frações", description: "Respeitado em toda a pizzaria!", price: 80, rarity: "epico" },
-  { id: "lenda", name: "Lenda do Queijo Dourado", description: "Título máximo da Pizzaria FatiaMática.", price: 130, rarity: "lendario" }
+const scoredActivityKeys = new Map([
+  ...GAME_WORLDS.map((world) => [world.route, world.id] as const),
+  ...TRAIL_LESSONS.map((lesson) => [lesson.route, lesson.progressKey] as const)
+]);
+export const getScoredActivityKey = (route: string): string | undefined =>
+  scoredActivityKeys.get(route.split("?")[0]);
+
+export type ProgressTitle = Omit<ShopItem<TitleId>, "price"> & { requiredLevel: number };
+
+export const PROGRESS_TITLES: readonly ProgressTitle[] = [
+  { id: "aprendiz", name: "Aprendiz do Forno", description: "Todo grande pizzaiolo começa aqui.", requiredLevel: 1, rarity: "comum" },
+  { id: "velocista", name: "Entregador Relâmpago", description: "Para quem manda bem na velocidade.", requiredLevel: 6, rarity: "raro" },
+  { id: "cortador", name: "Cortador Preciso", description: "Domina metades, terços e oitavos.", requiredLevel: 16, rarity: "raro" },
+  { id: "mestre", name: "Mestre das Frações", description: "Respeitado em toda a pizzaria!", requiredLevel: 31, rarity: "epico" },
+  { id: "lenda", name: "Lenda do Queijo Dourado", description: "Título máximo da Pizzaria FatiaMática.", requiredLevel: 46, rarity: "lendario" }
 ];
 
 export type PizzeriaLevelInfo = {
@@ -928,7 +938,27 @@ export const ACHIEVEMENTS: Achievement[] = [
     title: "Raio da Pizzaria",
     description: "Marque 100 pontos no Duelo Relâmpago.",
     check: (p) => p.arcadeHighScore >= 100
-  }
+  },
+  { id: "correct-10", title: "Pedidos certos 10", description: "Acerte 10 desafios.", check: (_p, totalCorrect) => totalCorrect >= 10 },
+  { id: "correct-25", title: "Pedidos certos 25", description: "Acerte 25 desafios.", check: (_p, totalCorrect) => totalCorrect >= 25 },
+  { id: "correct-50", title: "Pedidos certos 50", description: "Acerte 50 desafios.", check: (_p, totalCorrect) => totalCorrect >= 50 },
+  { id: "correct-100", title: "Pedidos certos 100", description: "Acerte 100 desafios.", check: (_p, totalCorrect) => totalCorrect >= 100 },
+  { id: "correct-250", title: "Pedidos certos 250", description: "Acerte 250 desafios.", check: (_p, totalCorrect) => totalCorrect >= 250 },
+  { id: "streak-10", title: "Forno em chamas 10", description: "Acerte 10 desafios consecutivos.", check: (p) => p.bestStreak >= 10 },
+  { id: "streak-20", title: "Forno em chamas 20", description: "Acerte 20 desafios consecutivos.", check: (p) => p.bestStreak >= 20 },
+  { id: "streak-30", title: "Forno em chamas 30", description: "Acerte 30 desafios consecutivos.", check: (p) => p.bestStreak >= 30 },
+  { id: "xp-500", title: "Chef experiente 500", description: "Acumule 500 XP.", check: (p) => p.xp >= 500 },
+  { id: "xp-1500", title: "Chef experiente 1500", description: "Acumule 1500 XP.", check: (p) => p.xp >= 1500 },
+  { id: "xp-3000", title: "Chef experiente 3000", description: "Acumule 3000 XP.", check: (p) => p.xp >= 3000 },
+  { id: "xp-6000", title: "Chef experiente 6000", description: "Acumule 6000 XP.", check: (p) => p.xp >= 6000 },
+  { id: "coins-250", title: "Tesouro de queijo 250", description: "Tenha 250 Queijos no saldo.", check: (p) => p.coins >= 250 },
+  { id: "coins-500", title: "Tesouro de queijo 500", description: "Tenha 500 Queijos no saldo.", check: (p) => p.coins >= 500 },
+  { id: "coins-1000", title: "Tesouro de queijo 1000", description: "Tenha 1000 Queijos no saldo.", check: (p) => p.coins >= 1000 },
+  { id: "arcade-250", title: "Mestre Arcade 250", description: "Alcance 250 pontos no Arcade.", check: (p) => p.arcadeHighScore >= 250 },
+  { id: "arcade-500", title: "Mestre Arcade 500", description: "Alcance 500 pontos no Arcade.", check: (p) => p.arcadeHighScore >= 500 },
+  { id: "arcade-1000", title: "Mestre Arcade 1000", description: "Alcance 1000 pontos no Arcade.", check: (p) => p.arcadeHighScore >= 1000 },
+  { id: "items-8", title: "Coleção do Chef 8", description: "Desbloqueie 8 itens entre acessórios, sabores e títulos.", check: (p) => p.unlockedHats.length + p.unlockedToppings.length + p.unlockedTitles.length >= 8 },
+  { id: "items-12", title: "Coleção do Chef 12", description: "Desbloqueie 12 itens entre acessórios, sabores e títulos.", check: (p) => p.unlockedHats.length + p.unlockedToppings.length + p.unlockedTitles.length >= 12 }
 ];
 
 export type SandboxStripSpec = {

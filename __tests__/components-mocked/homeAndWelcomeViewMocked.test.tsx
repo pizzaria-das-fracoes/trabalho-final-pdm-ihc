@@ -113,5 +113,7 @@ describe("Views Welcome e Home com ViewModel mockado", () => {
     expect(screen.getByText("Carregando...")).toBeTruthy();
     expect(screen.getByText("Erro temporário de leitura")).toBeTruthy();
     expect(screen.getByText("Olá, Ana!")).toBeTruthy();
+    expect(screen.getByLabelText(`${DEFAULT_PROFILE.coins} queijos`)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Ir para o Mapa da Pizzaria" })).toBeNull();
   });
 });

@@ -1,7 +1,7 @@
 import { useEffect, useId, type PropsWithChildren, type ReactNode } from "react";
-import { BackHandler, Modal, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions, type ViewProps } from "react-native";
+import { BackHandler, Image, Modal, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions, type ViewProps } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Svg, { Defs, Path, Pattern, Rect } from "react-native-svg";
+import Svg, { Defs, FeDropShadow, Filter, Image as SvgImage, Path, Pattern, Rect } from "react-native-svg";
 import type { ToppingId } from "@/model/entities/progress";
 import { ActionButton } from "@/view/components/actionButton";
 import { CheeseBalance } from "@/view/components/cheeseBalance";
@@ -12,25 +12,25 @@ import { theme } from "@/view/theme";
 type NavItem = {
   route: string;
   label: string;
-  path: string;
+  icon: number;
 };
 
 const navItems: NavItem[] = [
   {
     route: "/home",
     label: "Mapa",
-    path: "M12 2L4 7v10l8 5 8-5V7l-8-5zm0 2.3L17.5 7.7 12 11 6.5 7.7 12 4.3z"
+    icon: require("../../../assets/v3/mapa.png")
   },
   {
     route: "/arcade",
     label: "Arcade",
-    path: "M13 2L4 14h6l-1 8 9-12h-6l1-8z"
+    icon: require("../../../assets/v3/arcade.png")
   },
-  { route: "/adventure", label: "Aventura", path: "M3 4Q12 0 21 4L12 22Z" },
+  { route: "/adventure", label: "Aventura", icon: require("../../../assets/v3/aventura.png") },
   {
     route: "/progress",
     label: "Perfil",
-    path: "M12 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 2a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM12 14c-5 0-8 2.5-8 6v2h16v-2c0-3.5-3-6-8-6zm-6 6c0-2.3 2.4-4 6-4s6 1.7 6 4z"
+    icon: require("../../../assets/v3/perfil.png")
   }
 ];
 
@@ -51,11 +51,14 @@ type MatchExit = {
 type ScreenProps = PropsWithChildren<{
   navigation?: boolean;
   customHeader?: ReactNode;
+  balanceOnly?: boolean;
   title?: string;
   onOpenSettings?: () => void;
   onBack?: () => void;
   headerless?: boolean;
   fullWidthContent?: boolean;
+  woodBackdrop?: boolean;
+  ovenBackdrop?: boolean;
   fullScreenPattern?: boolean;
   hideBalance?: boolean;
   matchExit?: MatchExit;
@@ -63,6 +66,7 @@ type ScreenProps = PropsWithChildren<{
     progress?: MatchProgress;
     showBalance?: boolean;
     featuredTitle?: boolean;
+    showScene?: boolean;
   };
   appExitConfirmation?: ExitConfirmation;
   coins: number;
@@ -114,11 +118,14 @@ export const GameSurface = ({ children, style, ...props }: ViewProps) => {
 export const Screen = ({
   children,
   customHeader,
+  balanceOnly = false,
   title,
   onOpenSettings,
   onBack,
   headerless = false,
   fullWidthContent = false,
+  woodBackdrop = false,
+  ovenBackdrop = false,
   fullScreenPattern = false,
   hideBalance = false,
   match,
@@ -133,6 +140,8 @@ export const Screen = ({
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const isShort = height < 740;
+  const overlayHeader = balanceOnly || Boolean(onOpenSettings);
+  const settingsGlowId = `settingsGlow-${useId().replace(/[^a-z0-9_-]/gi, "")}`;
 
   const gameExit = match ?? matchExit;
   const exitConfirmation = gameExit?.exitConfirmation ?? appExitConfirmation;
@@ -171,7 +180,7 @@ export const Screen = ({
   };
 
   return (
-    <View style={styles.root}>
+    <View style={[styles.root, (woodBackdrop || ovenBackdrop) && styles.woodBackdrop]}>
       {fullScreenPattern && <CanvasPattern id="fullScreenCheck" />}
       {match && title ? (
         <MatchHeader
@@ -179,15 +188,17 @@ export const Screen = ({
           coins={match.showBalance ? coins : undefined}
           progress={match.progress}
           featuredTitle={match.featuredTitle}
+          showScene={match.showScene}
           onBack={handleMatchBack}
         />
       ) : customHeader ?? (!headerless && <View
+        pointerEvents={overlayHeader ? "box-none" : undefined}
         style={[
           styles.header,
           fullScreenPattern && styles.transparentBackground,
           isShort && styles.headerCompact,
-          onOpenSettings && styles.profileHeader,
-          { paddingTop: Math.max(insets.top, theme.space.xs) }
+          { paddingTop: Math.max(insets.top, theme.space.xs) },
+          overlayHeader && styles.overlayHeader
         ]}
       >
         {onBack ? (
@@ -213,21 +224,33 @@ export const Screen = ({
             <View style={styles.backButton} />
           </View>
         ) : onOpenSettings ? (
-          <View style={styles.headerInner}>
-            <View />
+          <View style={[styles.headerInner, styles.rightHeaderInner]} pointerEvents="box-none">
             <Pressable
               style={({ pressed }) => [styles.headerIcon, pressed && styles.profileIconPressed]}
               accessibilityRole="button"
               accessibilityLabel="Configurações"
               onPress={onOpenSettings}
             >
-              <Svg width={22} height={22} viewBox="0 0 24 24">
-                <Path d="M10 3h4l1 3 3-1 2 3-2 3v2l2 3-2 3-3-1-1 3h-4l-1-3-3 1-2-3 2-3v-2L4 8l2-3 3 1z M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" fill="none" stroke={theme.color.hudGold} strokeWidth={1.8} strokeLinejoin="round" />
+              <Svg width="100%" height="100%" viewBox="0 0 56 56" aria-hidden>
+                <Defs>
+                  <Filter id={settingsGlowId}>
+                    <FeDropShadow dx={0} dy={0} stdDeviation={3} floodColor={theme.color.surface} result="softGlow" />
+                    <FeDropShadow in="softGlow" dx={0} dy={0} stdDeviation={3} floodColor={theme.color.surface} />
+                  </Filter>
+                </Defs>
+                <SvgImage
+                  href={require("../../../assets/v3/configuracoes.png")}
+                  x={2}
+                  y={2}
+                  width={52}
+                  height={52}
+                  filter={`url(#${settingsGlowId})`}
+                />
               </Svg>
             </Pressable>
           </View>
-        ) : <View style={styles.headerInner}>
-          <Pressable
+        ) : <View style={[styles.headerInner, balanceOnly && styles.rightHeaderInner]}>
+          {!balanceOnly && <Pressable
             onPress={() => onNavigate("/home")}
             accessibilityRole="button"
             accessibilityLabel="Ir para o Mapa da Pizzaria"
@@ -244,14 +267,18 @@ export const Screen = ({
             <Text style={styles.brandText} selectable={false}>
               Fatia<Text style={styles.brandGold}>Mática</Text>
             </Text>
-          </Pressable>
+          </Pressable>}
 
-          {!hideBalance && <CheeseBalance coins={coins} />}
+          {!hideBalance && (
+            <View style={balanceOnly ? styles.headerBalance : undefined}>
+              <CheeseBalance coins={coins} />
+            </View>
+          )}
         </View>}
       </View>)}
 
-      <View style={[styles.canvasWrap, fullScreenPattern && styles.transparentBackground, headerless && { paddingTop: insets.top }]}>
-        {!fullScreenPattern && <CanvasPattern id="pizzeriaCheck" />}
+      <View style={[styles.canvasWrap, (woodBackdrop || ovenBackdrop) && styles.woodBackdrop, fullScreenPattern && styles.transparentBackground, headerless && { paddingTop: insets.top }]}>
+        {!fullScreenPattern && !ovenBackdrop && <CanvasPattern id="pizzeriaCheck" />}
 
         <View
           style={[
@@ -285,12 +312,7 @@ export const Screen = ({
                 style={styles.navTab}
               >
                 <View style={[styles.navPill, active && styles.navPillActive]}>
-                  <Svg width={18} height={18} viewBox="0 0 24 24">
-                    <Path
-                      d={item.path}
-                      fill={active ? theme.color.hudGold : theme.color.hudInactive}
-                    />
-                  </Svg>
+                  <Image source={item.icon} style={styles.navIcon} resizeMode="contain" accessible={false} />
                 </View>
                 <Text style={[styles.navLabel, active && styles.navLabelActive]} selectable={false}>
                   {item.label}
@@ -333,10 +355,6 @@ const styles = StyleSheet.create({
     backgroundColor: theme.color.surface
   },
   exitTitle: { ...theme.type.sectionTitle, color: theme.color.onSurface },
-  profileHeader: {
-    backgroundColor: theme.color.hudBg,
-    borderBottomColor: theme.color.hudBorder
-  },
   backButton: {
     width: theme.touchTarget,
     minHeight: theme.touchTarget,
@@ -352,14 +370,11 @@ const styles = StyleSheet.create({
   },
   profileIconPressed: { opacity: 0.75 },
   headerIcon: {
-    width: theme.touchTarget,
-    height: theme.touchTarget,
+    width: theme.touchTarget + theme.space.md,
+    height: theme.touchTarget + theme.space.md,
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: theme.shape.md,
-    backgroundColor: theme.color.goldSoft,
-    borderWidth: 1,
-    borderColor: theme.color.goldEdge
+    borderRadius: theme.shape.md
   },
   headerIconPressed: {
     backgroundColor: theme.color.surfaceMid
@@ -389,6 +404,25 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     gap: theme.space.base
   },
+  overlayHeader: {
+    position: "absolute",
+    top: theme.space.none,
+    left: theme.space.none,
+    right: theme.space.none,
+    zIndex: 1,
+    backgroundColor: theme.color.transparent,
+    borderBottomWidth: theme.space.none,
+    paddingBottom: theme.space.xs
+  },
+  rightHeaderInner: {
+    justifyContent: "flex-end"
+  },
+  headerBalance: {
+    backgroundColor: theme.color.surface,
+    borderRadius: theme.shape.full,
+    paddingHorizontal: theme.space.lg,
+    paddingVertical: theme.space.xs
+  },
   brandBtn: {
     flexDirection: "row",
     alignItems: "center",
@@ -407,6 +441,7 @@ const styles = StyleSheet.create({
   brandGold: {
     color: theme.color.goldInk
   },
+  woodBackdrop: { backgroundColor: theme.color.woodEdge },
   transparentBackground: {
     backgroundColor: theme.color.transparent
   },
@@ -464,8 +499,8 @@ const styles = StyleSheet.create({
   },
   bottomNav: {
     backgroundColor: theme.color.hudBg,
-    borderTopWidth: 2,
-    borderTopColor: theme.color.hudBorder,
+    borderTopWidth: theme.space.xxs,
+    borderTopColor: theme.color.woodMid,
     paddingHorizontal: theme.space.sm,
     paddingTop: theme.space.xs,
     flexDirection: "row",
@@ -474,7 +509,7 @@ const styles = StyleSheet.create({
   },
   navTab: {
     flex: 1,
-    minHeight: 44,
+    minHeight: theme.touchTarget,
     alignItems: "center",
     justifyContent: "center",
     gap: theme.space.xxs
@@ -487,9 +522,10 @@ const styles = StyleSheet.create({
   navPillActive: {
     backgroundColor: theme.color.hudButton
   },
+  navIcon: { width: theme.space.xxxxl, height: theme.space.xxxxl },
   navLabel: {
+    ...theme.type.label,
     fontFamily: theme.font.bodyBold,
-    fontSize: 11,
     width: "100%",
     textAlign: "center",
     paddingHorizontal: theme.space.xs,

@@ -32,6 +32,7 @@ export const AdventurePizzaNode = ({
   const palette = unitThemeColors[accent];
   const isLocked = status === "locked";
   const isCompleted = status === "completed";
+  const isMastered = isCompleted && stars >= 3;
   const isActive = status === "active";
   const isFinal = lesson.nodeKind === "final";
   const isSpecial = lesson.nodeKind === "special";
@@ -62,11 +63,13 @@ export const AdventurePizzaNode = ({
 
   const stateHint = isLocked
     ? "bloqueada"
-    : isCompleted
-      ? `concluída com ${stars} estrelas`
-      : isActive
-        ? "fase atual"
-        : "disponível";
+    : isMastered
+      ? "pontuação máxima, 3 estrelas"
+      : isCompleted
+        ? `concluída com ${stars} estrelas`
+        : isActive
+          ? "fase atual"
+          : "disponível";
 
   return (
     <View style={[styles.cluster, { width: clusterWidth }]}>
@@ -78,6 +81,7 @@ export const AdventurePizzaNode = ({
 
       <Pressable
         onPress={onPress}
+        disabled={isMastered}
         accessibilityRole="button"
         accessibilityLabel={`${lesson.title} (${stateHint})`}
         style={({ pressed }) => [

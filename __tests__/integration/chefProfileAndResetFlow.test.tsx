@@ -37,7 +37,7 @@ describe("Integração Real: Perfil do Chef, Som e Reset entre View -> ViewModel
     await waitFor(() => expect(screen.getByText(/Chef Bia/)).toBeTruthy());
   });
 
-  it("exibe estrelas/acertos gravados nos Use Cases e executa reset completo pela UI", async () => {
+  it("exibe o XP gravado e executa o reset completo pela UI", async () => {
     await progressUseCases.updateChefName("Lucas");
     await progressUseCases.recordAttempt({
       questionId: "int-q1",
@@ -48,8 +48,8 @@ describe("Integração Real: Perfil do Chef, Som e Reset entre View -> ViewModel
     await progressUseCases.awardWorldStars("pizza", 3);
 
     const profileView = await render(<ProgressScreen />);
-    await waitFor(() => expect(screen.getByLabelText("1 acertos")).toBeTruthy());
-    expect(screen.getByText(/3 de 30/)).toBeTruthy();
+    await waitFor(() => expect(screen.getByText("45/100 XP")).toBeTruthy());
+    expect((await progressUseCases.loadProgress()).profile.worldStars.pizza).toBe(3);
 
     await profileView.rerender(<SettingsScreen />);
     await fireEvent.press(screen.getByRole("button", { name: "Zerar progresso" }));
@@ -57,11 +57,11 @@ describe("Integração Real: Perfil do Chef, Som e Reset entre View -> ViewModel
 
     await waitFor(() => expect(screen.getByRole("button", { name: "Zerar progresso" })).toBeTruthy());
     await profileView.rerender(<ProgressScreen />);
-    await waitFor(() => expect(screen.getByLabelText("0 acertos")).toBeTruthy());
-    expect(screen.getByText(/0 de 30/)).toBeTruthy();
+    await waitFor(() => expect(screen.getByText("0/100 XP")).toBeTruthy());
 
     const snapshot = await progressUseCases.loadProgress();
     expect(snapshot.profile.chefName).toBe("Chef");
+    expect(snapshot.profile.worldStars).toEqual({});
     expect(snapshot.attempts).toHaveLength(0);
   });
 });

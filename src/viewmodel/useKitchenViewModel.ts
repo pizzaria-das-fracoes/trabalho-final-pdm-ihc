@@ -37,7 +37,7 @@ export function useKitchenViewModel(game: IKitchenUseCases = kitchenUseCases, pr
     handleIngredient: setIngredient,
     handlePaint: index => { if (!lock.current) { setSession(previous => game.paint(previous, index, previous.slices[index] === ingredient ? null : ingredient)); setMessage(""); } },
     handleSubmit, handleNext,
-    handleRestart: () => { if (!lock.current) { setSession(game.start()); setIngredient(game.orders()[0].targets[0].ingredient); setMessage(""); } },
+    handleRestart: () => { if (!lock.current && (profile.worldStars.kitchen ?? 0) < 3) { setSession(game.start()); setIngredient(game.orders()[0].targets[0].ingredient); setMessage(""); } },
     handleBack: () => { if (!lock.current) router.replace("/home"); }
   }];
 }

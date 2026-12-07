@@ -1,8 +1,8 @@
-import { useEffect, useRef } from "react";
-import { AccessibilityInfo, Animated, Easing, View, Text, StyleSheet } from "react-native";
-import Svg, { Circle, G, Line, Path, Polygon, Rect } from "react-native-svg";
+import { useEffect, useId, useRef } from "react";
+import { AccessibilityInfo, Animated, Easing, Image, Platform, View, Text, StyleSheet } from "react-native";
+import Svg, { Circle, ClipPath, Defs, FeDropShadow, Filter, G, Image as SvgImage, Line, Path, Polygon } from "react-native-svg";
 import type { HatId } from "@/model/entities/progress";
-import { avatarSvgColors, theme } from "@/view/theme";
+import { avatarSvgColors, pizzaSvgColors, theme } from "@/view/theme";
 
 export type FatinhoMood = "happy" | "excited" | "thinking" | "surprised";
 
@@ -13,17 +13,32 @@ type PizzaAvatarProps = {
   mood?: FatinhoMood;
   reducedMotion?: boolean;
   animated?: boolean;
+  glow?: boolean;
 };
+
+const pepperoniCenters = [
+  [77, 174],
+  [223, 163],
+  [217, 286],
+  [121, 328]
+] as const;
 
 export const PizzaAvatar = ({
   size = 72,
   label = "Chef Fatia, mascote do jogo",
   hat = "chef",
-  mood = "happy",
   animated = false,
+  glow = false,
   reducedMotion = false
 }: PizzaAvatarProps) => {
   const bob = useRef(new Animated.Value(0)).current;
+  const cheeseClipId = `avatarCheese-${useId().replace(/[^a-z0-9_-]/gi, "")}`;
+  const glowId = `${cheeseClipId}-glow`;
+
+  const wearsChefHat = hat === "chef" || hat === "stars";
+  const artwork = wearsChefHat
+    ? require("../../../assets/v3/fatinho-oficial.png")
+    : require("../../../assets/v3/fatinho-sem-chapeu.png");
 
   useEffect(() => {
     if (!animated || reducedMotion) {
@@ -31,22 +46,23 @@ export const PizzaAvatar = ({
       return;
     }
 
+    let mounted = true;
     let loop: Animated.CompositeAnimation | null = null;
     void AccessibilityInfo.isReduceMotionEnabled().then((reduced) => {
-      if (reduced) return;
+      if (reduced || !mounted) return;
       loop = Animated.loop(
         Animated.sequence([
           Animated.timing(bob, {
             toValue: -5,
             duration: 1400,
             easing: Easing.inOut(Easing.sin),
-            useNativeDriver: true
+            useNativeDriver: Platform.OS !== "web"
           }),
           Animated.timing(bob, {
             toValue: 0,
             duration: 1400,
             easing: Easing.inOut(Easing.sin),
-            useNativeDriver: true
+            useNativeDriver: Platform.OS !== "web"
           })
         ])
       );
@@ -54,6 +70,7 @@ export const PizzaAvatar = ({
     });
 
     return () => {
+      mounted = false;
       loop?.stop();
     };
   }, [animated, bob, reducedMotion]);
@@ -63,131 +80,80 @@ export const PizzaAvatar = ({
       accessible
       accessibilityRole="image"
       accessibilityLabel={label}
-      style={{ transform: [{ translateY: bob }] }}
+      style={{ width: size, height: size, transform: [{ translateY: bob }] }}
     >
-      <Svg width={size} height={size} viewBox="0 0 120 132">
-        <Path
-          d="M24 52 Q60 32 96 52 L62 114 Q60 119 58 114 Z"
-          fill={avatarSvgColors.sliceCheese}
-          stroke={avatarSvgColors.ink}
-          strokeWidth={3}
-          strokeLinejoin="round"
-        />
-        <Circle cx={36} cy={60} r={6} fill={avatarSvgColors.pepperoni} stroke={avatarSvgColors.ink} strokeWidth={2} />
-        <Circle cx={84} cy={62} r={6} fill={avatarSvgColors.pepperoni} stroke={avatarSvgColors.ink} strokeWidth={2} />
-        <Circle cx={60} cy={104} r={5.5} fill={avatarSvgColors.pepperoni} stroke={avatarSvgColors.ink} strokeWidth={2} />
-        <Path d="M20 52 Q60 28 100 52" fill="none" stroke={avatarSvgColors.crust} strokeWidth={12} strokeLinecap="round" />
-        <Path d="M20 47 Q60 23 100 47" fill="none" stroke={avatarSvgColors.ink} strokeWidth={2.5} strokeLinecap="round" />
-        <Path d="M23 57 Q60 35 97 57" fill="none" stroke={avatarSvgColors.ink} strokeWidth={2.5} strokeLinecap="round" />
-
-        <Circle cx={48} cy={70} r={7.5} fill={avatarSvgColors.eyeWhite} stroke={avatarSvgColors.ink} strokeWidth={2} />
-        <Circle cx={72} cy={70} r={7.5} fill={avatarSvgColors.eyeWhite} stroke={avatarSvgColors.ink} strokeWidth={2} />
-        <Circle
-          cx={mood === "thinking" ? 50 : 49}
-          cy={mood === "thinking" ? 68 : 71}
-          r={3.4}
-          fill={avatarSvgColors.ink}
-        />
-        <Circle
-          cx={mood === "thinking" ? 74 : 73}
-          cy={mood === "thinking" ? 68 : 71}
-          r={3.4}
-          fill={avatarSvgColors.ink}
-        />
-        <Circle cx={47.5} cy={69} r={1.3} fill={avatarSvgColors.eyeWhite} />
-        <Circle cx={71.5} cy={69} r={1.3} fill={avatarSvgColors.eyeWhite} />
-
-        {mood === "excited" ? (
-          <Path
-            d="M51 84 Q60 97 69 84 Z"
-            fill={avatarSvgColors.mouthExcited}
-            stroke={avatarSvgColors.ink}
-            strokeWidth={2.5}
-            strokeLinejoin="round"
-          />
-        ) : mood === "thinking" ? (
-          <Path
-            d="M54 86 Q60 83 66 86"
-            fill="none"
-            stroke={avatarSvgColors.ink}
-            strokeWidth={3}
-            strokeLinecap="round"
-          />
-        ) : (
-          <Path
-            d="M52 84 Q60 93 68 84"
-            fill="none"
-            stroke={avatarSvgColors.ink}
-            strokeWidth={3}
-            strokeLinecap="round"
-          />
-        )}
-
-        {hat === "chef" && (
-          <G>
+      {!glow && (
+        <Image source={artwork} resizeMode="contain" accessible={false} style={{ width: size, height: size }} />
+      )}
+      <Svg width={size} height={size} viewBox="-41.5 0 396 396" style={StyleSheet.absoluteFill} aria-hidden>
+        <Defs>
+          <ClipPath id={cheeseClipId}>
+            <Path d="M29 155 Q156 95 284 155 L164 384 Q156 396 148 384 Z" />
+          </ClipPath>
+          {glow && (
+            <Filter id={glowId}>
+              <FeDropShadow dx={0} dy={0} stdDeviation={10} floodColor={theme.color.goldSoft} result="softGlow" />
+              <FeDropShadow in="softGlow" dx={0} dy={0} stdDeviation={10} floodColor={theme.color.hudGold} />
+            </Filter>
+          )}
+        </Defs>
+        {glow && <SvgImage href={artwork} width={313} height={396} filter={`url(#${glowId})`} />}
+        <G clipPath={`url(#${cheeseClipId})`}>
+          {pepperoniCenters.map(([x, y]) => (
+            <G key={x} transform={`translate(${x} ${y})`}>
+              <Circle r={21} fill={pizzaSvgColors.pepperoniRed} stroke={avatarSvgColors.ink} strokeWidth={4} />
+              <Circle cx={-6} cy={-7} r={4} fill={pizzaSvgColors.pepperoniHighlight} />
+              <Circle cx={8} cy={-1} r={3.5} fill={pizzaSvgColors.pepperoniHighlight} />
+              <Circle cx={-2} cy={9} r={3.5} fill={pizzaSvgColors.pepperoniHighlight} />
+            </G>
+          ))}
+        </G>
+        <G transform="translate(-24 5) scale(3)">
+          {hat === "crown" && (
             <Path
-              d="M40 36 C33 25 41 14 52 17 C56 10 66 10 70 17 C81 14 88 25 80 36 Z"
-              fill={avatarSvgColors.eyeWhite}
+              d="M39 38 L42 18 L53 28 L60 13 L67 28 L78 18 L81 38 Z"
+              fill={avatarSvgColors.crownGold}
               stroke={avatarSvgColors.ink}
               strokeWidth={2.5}
               strokeLinejoin="round"
             />
-            <Rect
-              x={40}
-              y={33}
-              width={40}
-              height={8}
-              rx={3}
-              fill={avatarSvgColors.chefHatBrim}
-              stroke={avatarSvgColors.ink}
-              strokeWidth={2.5}
-            />
-          </G>
-        )}
-        {hat === "crown" && (
-          <Path
-            d="M39 38 L42 18 L53 28 L60 13 L67 28 L78 18 L81 38 Z"
-            fill={avatarSvgColors.crownGold}
-            stroke={avatarSvgColors.ink}
-            strokeWidth={2.5}
-            strokeLinejoin="round"
-          />
-        )}
-        {hat === "cap" && (
-          <G>
-            <Path
-              d="M38 38 C40 20 80 20 82 38 Z"
-              fill={avatarSvgColors.capPrimary}
-              stroke={avatarSvgColors.ink}
-              strokeWidth={2.5}
-              strokeLinejoin="round"
-            />
-            <Path
-              d="M36 38 L94 38 C95 42 84 44 68 42 Z"
-              fill={avatarSvgColors.capBrim}
-              stroke={avatarSvgColors.ink}
-              strokeWidth={2.5}
-              strokeLinejoin="round"
-            />
-          </G>
-        )}
-        {hat === "stars" && (
-          <G>
-            <Polygon
-              points="48,58 51,64 58,64 53,68 55,75 48,71 41,75 43,68 38,64 45,64"
-              fill="none"
-              stroke={avatarSvgColors.capPrimary}
-              strokeWidth={2.5}
-            />
-            <Polygon
-              points="72,58 75,64 82,64 77,68 79,75 72,71 65,75 67,68 62,64 69,64"
-              fill="none"
-              stroke={avatarSvgColors.capPrimary}
-              strokeWidth={2.5}
-            />
-            <Line x1={57} y1={68} x2={63} y2={68} stroke={avatarSvgColors.capPrimary} strokeWidth={2.5} />
-          </G>
-        )}
+          )}
+          {hat === "cap" && (
+            <G>
+              <Path
+                d="M38 38 C40 20 80 20 82 38 Z"
+                fill={avatarSvgColors.capPrimary}
+                stroke={avatarSvgColors.ink}
+                strokeWidth={2.5}
+                strokeLinejoin="round"
+              />
+              <Path
+                d="M36 38 L94 38 C95 42 84 44 68 42 Z"
+                fill={avatarSvgColors.capBrim}
+                stroke={avatarSvgColors.ink}
+                strokeWidth={2.5}
+                strokeLinejoin="round"
+              />
+            </G>
+          )}
+          {hat === "stars" && (
+            <G>
+              <Polygon
+                points="48,58 51,64 58,64 53,68 55,75 48,71 41,75 43,68 38,64 45,64"
+                fill="none"
+                stroke={avatarSvgColors.capPrimary}
+                strokeWidth={2.5}
+              />
+              <Polygon
+                points="72,58 75,64 82,64 77,68 79,75 72,71 65,75 67,68 62,64 69,64"
+                fill="none"
+                stroke={avatarSvgColors.capPrimary}
+                strokeWidth={2.5}
+              />
+              <Line x1={57} y1={68} x2={63} y2={68} stroke={avatarSvgColors.capPrimary} strokeWidth={2.5} />
+            </G>
+          )}
+        </G>
       </Svg>
     </Animated.View>
   );
@@ -198,6 +164,8 @@ type FatinhoBubbleProps = {
   mood?: FatinhoMood;
   speaker?: string;
   message: string;
+  subtitle?: string;
+  scene?: boolean;
   animated?: boolean;
   reducedMotion?: boolean;
 };
@@ -207,21 +175,27 @@ export const FatinhoBubble = ({
   mood = "happy",
   speaker = "Fatinho",
   message,
+  subtitle,
+  scene = false,
   animated = true,
   reducedMotion = false
 }: FatinhoBubbleProps) => (
-  <View style={bubbleStyles.wrap}>
-    <PizzaAvatar
-      size={52}
-      hat={hat}
-      mood={mood}
-      animated={animated}
-      reducedMotion={reducedMotion}
-      label={`${speaker} explicando`}
-    />
-    <View style={bubbleStyles.speechBox}>
-      <Text style={bubbleStyles.speaker}>{speaker}</Text>
-      <Text style={bubbleStyles.message}>{message}</Text>
+  <View style={[bubbleStyles.wrap, scene && bubbleStyles.scene]}>
+    <View style={scene ? bubbleStyles.sceneAvatar : undefined}>
+      <PizzaAvatar
+        size={scene ? 64 : 52}
+        hat={hat}
+        mood={mood}
+        animated={animated}
+        reducedMotion={reducedMotion}
+        label={scene ? "Chef Fatia, mascote do jogo" : `${speaker} explicando`}
+      />
+    </View>
+    <View style={scene ? bubbleStyles.sceneSpeech : bubbleStyles.speechBox}>
+      {scene && <View style={bubbleStyles.tail} aria-hidden />}
+      <Text style={scene ? bubbleStyles.sceneSpeaker : bubbleStyles.speaker}>{speaker}</Text>
+      {subtitle && <Text style={bubbleStyles.subtitle}>{subtitle}</Text>}
+      <Text style={scene ? [bubbleStyles.message, bubbleStyles.sceneMessage] : bubbleStyles.message}>{message}</Text>
     </View>
   </View>
 );
@@ -241,6 +215,48 @@ const bubbleStyles = StyleSheet.create({
   speechBox: {
     flex: 1,
     gap: theme.space.hair
+  },
+  scene: {
+    alignItems: "flex-end",
+    justifyContent: "space-between",
+    gap: theme.space.lg,
+    padding: theme.space.none,
+    borderWidth: theme.space.none,
+    borderBottomWidth: theme.space.none,
+    backgroundColor: theme.color.transparent
+  },
+  sceneSpeech: {
+    width: "64%",
+    backgroundColor: theme.color.surfaceLow,
+    borderRadius: theme.shape.md,
+    borderColor: theme.color.goldBorderSoft,
+    borderWidth: theme.space.hair,
+    padding: theme.space.md,
+    gap: theme.space.hair
+  },
+  sceneAvatar: {
+    transform: [{ translateY: theme.space.xxxxl }]
+  },
+  tail: {
+    position: "absolute",
+    left: -theme.space.xs,
+    bottom: theme.space.md,
+    width: theme.space.md,
+    height: theme.space.md,
+    backgroundColor: theme.color.surfaceLow,
+    transform: [{ rotate: "45deg" }]
+  },
+  sceneSpeaker: {
+    ...theme.type.subtitle,
+    color: theme.color.actionEdge
+  },
+  subtitle: {
+    ...theme.type.label,
+    color: theme.color.onSurface
+  },
+  sceneMessage: {
+    fontFamily: theme.font.body,
+    color: theme.color.onSurfaceMuted
   },
   speaker: {
     fontFamily: theme.font.display,

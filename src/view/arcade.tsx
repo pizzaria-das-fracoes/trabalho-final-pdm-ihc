@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { AccessibilityInfo, Animated, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { AccessibilityInfo, Animated, ImageBackground, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import Svg, { Circle, Path } from "react-native-svg";
 import { ActionButton } from "@/view/components/actionButton";
 import { Pizza } from "@/view/components/pizza";
@@ -92,21 +92,23 @@ const ArcadeScreen = () => {
 
       {state.phase === "ready" && (
         <GameSurface style={styles.readyCard}>
-          <PizzaAvatar size={isWide ? 96 : 78} hat={state.profile.equippedHat} mood="excited" animated />
-          <View style={styles.readyTexts}>
-            <Text style={styles.readyTitle}>Duelo Relâmpago!</Text>
-            <Text style={styles.readySub}>
-              Responda ao máximo de perguntas antes do tempo acabar. Você tem 3 corações.
-            </Text>
-            <View style={styles.heartsRow} accessibilityLabel="3 vidas iniciais">
-              {[0, 1, 2].map((i) => (
-                <HeartIcon key={i} filled shaking={false} urgent={false} />
-              ))}
+          <ImageBackground source={require("../../assets/v3/pizzaria-perfil.png")} resizeMode="cover" style={styles.readyScene}>
+            <PizzaAvatar size={isWide ? 96 : 78} hat={state.profile.equippedHat} mood="excited" animated />
+            <View style={styles.readyTexts}>
+              <Text style={styles.readyTitle}>Duelo Relâmpago!</Text>
+              <Text style={styles.readySub}>
+                Responda ao máximo de perguntas antes do tempo acabar. Você tem 3 corações.
+              </Text>
+              <View style={styles.heartsRow} accessibilityLabel="3 vidas iniciais">
+                {[0, 1, 2].map((i) => (
+                  <HeartIcon key={i} filled shaking={false} urgent={false} />
+                ))}
+              </View>
+              <Text style={styles.highScoreText}>
+                Recorde atual: {state.profile.arcadeHighScore} pontos
+              </Text>
             </View>
-            <Text style={styles.highScoreText}>
-              Recorde atual: {state.profile.arcadeHighScore} pontos
-            </Text>
-          </View>
+          </ImageBackground>
 
           <View style={styles.timerSwitchWrap}>
             <SegmentedTabs
@@ -315,7 +317,18 @@ const styles = StyleSheet.create({
     borderBottomWidth: 5,
     borderColor: theme.color.outlineVariant
   },
+  readyScene: {
+    width: "100%",
+    alignItems: "center",
+    gap: theme.space.sm,
+    padding: theme.space.sm,
+    borderRadius: theme.shape.lg,
+    overflow: "hidden"
+  },
   readyTexts: {
+    backgroundColor: theme.color.surface,
+    borderRadius: theme.shape.md,
+    padding: theme.space.sm,
     alignItems: "center",
     gap: theme.space.sm,
     maxWidth: 420

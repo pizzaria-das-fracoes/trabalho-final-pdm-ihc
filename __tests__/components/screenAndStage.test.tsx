@@ -134,9 +134,9 @@ describe("Componentes Screen, StageProgress, PizzaAvatar e ActivityShell", () =>
     expect(screen.getByLabelText("3 de 3 estrelas")).toBeTruthy();
 
     await fireEvent.press(screen.getByRole("button", { name: "Voltar para o Mapa" }));
-    await fireEvent.press(screen.getByRole("button", { name: "Novo Turno" }));
+    expect(screen.queryByRole("button", { name: "Novo Turno" })).toBeNull();
     expect(onBackToMap).toHaveBeenCalledTimes(1);
-    expect(onReplay).toHaveBeenCalledTimes(1);
+    expect(onReplay).not.toHaveBeenCalled();
   });
 
   it("ActivityShell renderiza visuais equivalent/decimal/operations e alterna de conferir para vitória (incluindo tela compacta)", async () => {

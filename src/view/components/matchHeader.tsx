@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
 import { CheeseBalance } from "@/view/components/cheeseBalance";
@@ -15,11 +15,12 @@ type MatchHeaderProps = {
   coins?: number;
   embedded?: boolean;
   featuredTitle?: boolean;
+  showScene?: boolean;
   progress?: MatchProgress;
   onBack: () => void;
 };
 
-export const MatchHeader = ({ title, coins, embedded = false, featuredTitle = false, progress, onBack }: MatchHeaderProps) => {
+export const MatchHeader = ({ title, coins, embedded = false, featuredTitle = false, showScene = true, progress, onBack }: MatchHeaderProps) => {
   const { top } = useSafeAreaInsets();
   const round = progress ? Math.min(progress.roundIndex + 1, progress.totalRounds) : 0;
   const percent = progress && progress.totalRounds > 0 ? round / progress.totalRounds * 100 : 0;
@@ -44,6 +45,14 @@ export const MatchHeader = ({ title, coins, embedded = false, featuredTitle = fa
 
   return (
     <View style={[styles.shell, embedded ? styles.embeddedShell : { paddingTop: Math.max(top - theme.space.xs, theme.space.none) }]}>
+      {!embedded && showScene && (
+        <Image
+          source={require("../../../assets/v3/pizzaria-perfil.png")}
+          resizeMode="cover"
+          accessible={false}
+          style={styles.scene}
+        />
+      )}
       <View style={styles.header}>
         <View style={styles.inner}>
           <View style={styles.row}>
@@ -79,6 +88,7 @@ const styles = StyleSheet.create({
     borderTopRightRadius: theme.shape.xl,
     overflow: "hidden"
   },
+  scene: { width: "100%", height: theme.space.xxxxl },
   header: {
     paddingTop: theme.space.xs,
     paddingHorizontal: theme.space.lg,

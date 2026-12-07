@@ -4,8 +4,9 @@ import { progressUseCases, shopUseCases } from "@/di/container";
 import {
   HAT_SHOP,
   RARITY_META,
-  TITLE_SHOP,
+  PROGRESS_TITLES,
   TOPPING_SHOP,
+  type ProgressTitle,
   type ShopItem
 } from "@/model/entities/game";
 import {
@@ -13,7 +14,6 @@ import {
   type HatId,
   type ItemRarity,
   type PlayerProfile,
-  type TitleId,
   type ToppingId
 } from "@/model/entities/progress";
 import { DomainError } from "@/model/errors";
@@ -29,7 +29,7 @@ export type ShopState = {
   activeTitle: string;
   hats: readonly ShopItem<HatId>[];
   toppings: readonly ShopItem<ToppingId>[];
-  titles: readonly ShopItem<TitleId>[];
+  titles: readonly ProgressTitle[];
   rarityMeta: Record<ItemRarity, { label: string }>;
   error: string | null;
 };
@@ -40,7 +40,6 @@ export type ShopActions = {
   handleSelectTab: (next: ShopTab) => void;
   handleSelectHat: (hatId: HatId) => void;
   handleSelectTopping: (toppingId: ToppingId) => void;
-  handleSelectTitle: (titleId: TitleId) => void;
 };
 
 export function useShopViewModel(
@@ -73,7 +72,7 @@ export function useShopViewModel(
   }, [load, progUseCases]);
 
   const activeTitle =
-    TITLE_SHOP.find((t) => t.id === profile.equippedTitle)?.name ?? "Aprendiz do Forno";
+    PROGRESS_TITLES.find((t) => t.id === profile.equippedTitle)?.name ?? "Aprendiz do Forno";
 
   const handleNavigate = useCallback(
     (route: string) => {
@@ -131,22 +130,6 @@ export function useShopViewModel(
     [shUseCases]
   );
 
-  const handleSelectTitle = useCallback(
-    (titleId: TitleId) => {
-      void (async () => {
-        try {
-          const updated = await shUseCases.buyOrEquipTitle(titleId);
-          setProfile(updated);
-        } catch (err: unknown) {
-          if (err instanceof DomainError) {
-            setError(err.message);
-          }
-        }
-      })();
-    },
-    [shUseCases]
-  );
-
   return [
     {
       profile,
@@ -155,7 +138,7 @@ export function useShopViewModel(
       activeTitle,
       hats: HAT_SHOP,
       toppings: TOPPING_SHOP,
-      titles: TITLE_SHOP,
+      titles: PROGRESS_TITLES,
       rarityMeta: RARITY_META,
       error
     },
@@ -164,8 +147,7 @@ export function useShopViewModel(
       handleToggleSound,
       handleSelectTab,
       handleSelectHat,
-      handleSelectTopping,
-      handleSelectTitle
+      handleSelectTopping
     }
   ];
 }

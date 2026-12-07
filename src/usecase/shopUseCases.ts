@@ -1,8 +1,9 @@
 import type { IProgressDataSource } from "@/model/datasources/iProgressDataSource";
-import { ACHIEVEMENTS, HAT_SHOP, TITLE_SHOP, TOPPING_SHOP } from "@/model/entities/game";
-import type { HatId, PlayerProfile, TitleId, ToppingId } from "@/model/entities/progress";
+import { ACHIEVEMENTS, HAT_SHOP, TOPPING_SHOP } from "@/model/entities/game";
+import type { HatId, PlayerProfile, ToppingId } from "@/model/entities/progress";
 import type { ISoundService } from "@/model/services/iSoundService";
 import type { IShopUseCases } from "@/usecase/iShopUseCases";
+import { withProgressTitles } from "@/usecase/progressUseCases";
 
 export class ShopUseCases implements IShopUseCases {
   constructor(
@@ -23,7 +24,7 @@ export class ShopUseCases implements IShopUseCases {
   }
 
   async buyOrEquipHat(hatId: HatId): Promise<PlayerProfile> {
-    const profile = await this.progressDataSource.getProfile();
+    const profile = withProgressTitles(await this.progressDataSource.getProfile());
     const item = HAT_SHOP.find((entry) => entry.id === hatId);
     if (!item) return profile;
 
@@ -49,7 +50,7 @@ export class ShopUseCases implements IShopUseCases {
   }
 
   async buyOrEquipTopping(toppingId: ToppingId): Promise<PlayerProfile> {
-    const profile = await this.progressDataSource.getProfile();
+    const profile = withProgressTitles(await this.progressDataSource.getProfile());
     const item = TOPPING_SHOP.find((entry) => entry.id === toppingId);
     if (!item) return profile;
 
@@ -66,32 +67,6 @@ export class ShopUseCases implements IShopUseCases {
       purchased = true;
     } else {
       updated.equippedTopping = toppingId;
-    }
-
-    updated = await this.checkShopAchievements(updated);
-    await this.progressDataSource.saveProfile(updated);
-    this.soundService.play(purchased ? "coin" : "pop", updated.soundEnabled);
-    return updated;
-  }
-
-  async buyOrEquipTitle(titleId: TitleId): Promise<PlayerProfile> {
-    const profile = await this.progressDataSource.getProfile();
-    const item = TITLE_SHOP.find((entry) => entry.id === titleId);
-    if (!item) return profile;
-
-    let updated: PlayerProfile = { ...profile };
-    let purchased = false;
-    if (!profile.unlockedTitles.includes(titleId)) {
-      if (profile.coins < item.price) return profile;
-      updated = {
-        ...updated,
-        coins: profile.coins - item.price,
-        unlockedTitles: [...profile.unlockedTitles, titleId],
-        equippedTitle: titleId
-      };
-      purchased = true;
-    } else {
-      updated.equippedTitle = titleId;
     }
 
     updated = await this.checkShopAchievements(updated);
