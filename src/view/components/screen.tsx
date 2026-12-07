@@ -1,5 +1,5 @@
 import { useEffect, useId, type PropsWithChildren, type ReactNode } from "react";
-import { BackHandler, Modal, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions, type ViewProps } from "react-native";
+import { BackHandler, Image, Modal, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions, type ViewProps } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Defs, Path, Pattern, Rect } from "react-native-svg";
 import type { ToppingId } from "@/model/entities/progress";
@@ -12,25 +12,25 @@ import { theme } from "@/view/theme";
 type NavItem = {
   route: string;
   label: string;
-  path: string;
+  icon: number;
 };
 
 const navItems: NavItem[] = [
   {
     route: "/home",
     label: "Mapa",
-    path: "M12 2L4 7v10l8 5 8-5V7l-8-5zm0 2.3L17.5 7.7 12 11 6.5 7.7 12 4.3z"
+    icon: require("../../../assets/v3/mapa.png")
   },
   {
     route: "/arcade",
     label: "Arcade",
-    path: "M13 2L4 14h6l-1 8 9-12h-6l1-8z"
+    icon: require("../../../assets/v3/arcade.png")
   },
-  { route: "/adventure", label: "Aventura", path: "M3 4Q12 0 21 4L12 22Z" },
+  { route: "/adventure", label: "Aventura", icon: require("../../../assets/v3/aventura.png") },
   {
     route: "/progress",
     label: "Perfil",
-    path: "M12 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 2a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM12 14c-5 0-8 2.5-8 6v2h16v-2c0-3.5-3-6-8-6zm-6 6c0-2.3 2.4-4 6-4s6 1.7 6 4z"
+    icon: require("../../../assets/v3/perfil.png")
   }
 ];
 
@@ -57,7 +57,7 @@ type ScreenProps = PropsWithChildren<{
   headerless?: boolean;
   fullWidthContent?: boolean;
   woodBackdrop?: boolean;
-  magicBackdrop?: boolean;
+  ovenBackdrop?: boolean;
   fullScreenPattern?: boolean;
   hideBalance?: boolean;
   matchExit?: MatchExit;
@@ -65,6 +65,7 @@ type ScreenProps = PropsWithChildren<{
     progress?: MatchProgress;
     showBalance?: boolean;
     featuredTitle?: boolean;
+    showScene?: boolean;
   };
   appExitConfirmation?: ExitConfirmation;
   coins: number;
@@ -122,7 +123,7 @@ export const Screen = ({
   headerless = false,
   fullWidthContent = false,
   woodBackdrop = false,
-  magicBackdrop = false,
+  ovenBackdrop = false,
   fullScreenPattern = false,
   hideBalance = false,
   match,
@@ -175,7 +176,7 @@ export const Screen = ({
   };
 
   return (
-    <View style={[styles.root, woodBackdrop && styles.woodBackdrop, magicBackdrop && styles.magicBackdrop]}>
+    <View style={[styles.root, (woodBackdrop || ovenBackdrop) && styles.woodBackdrop]}>
       {fullScreenPattern && <CanvasPattern id="fullScreenCheck" />}
       {match && title ? (
         <MatchHeader
@@ -183,6 +184,7 @@ export const Screen = ({
           coins={match.showBalance ? coins : undefined}
           progress={match.progress}
           featuredTitle={match.featuredTitle}
+          showScene={match.showScene}
           onBack={handleMatchBack}
         />
       ) : customHeader ?? (!headerless && <View
@@ -254,8 +256,8 @@ export const Screen = ({
         </View>}
       </View>)}
 
-      <View style={[styles.canvasWrap, woodBackdrop && styles.woodBackdrop, fullScreenPattern && styles.transparentBackground, magicBackdrop && styles.magicBackdrop, headerless && { paddingTop: insets.top }]}>
-        {!fullScreenPattern && !magicBackdrop && <CanvasPattern id="pizzeriaCheck" />}
+      <View style={[styles.canvasWrap, (woodBackdrop || ovenBackdrop) && styles.woodBackdrop, fullScreenPattern && styles.transparentBackground, headerless && { paddingTop: insets.top }]}>
+        {!fullScreenPattern && !ovenBackdrop && <CanvasPattern id="pizzeriaCheck" />}
 
         <View
           style={[
@@ -289,12 +291,7 @@ export const Screen = ({
                 style={styles.navTab}
               >
                 <View style={[styles.navPill, active && styles.navPillActive]}>
-                  <Svg width={18} height={18} viewBox="0 0 24 24">
-                    <Path
-                      d={item.path}
-                      fill={active ? theme.color.hudGold : theme.color.hudInactive}
-                    />
-                  </Svg>
+                  <Image source={item.icon} style={styles.navIcon} resizeMode="contain" accessible={false} />
                 </View>
                 <Text style={[styles.navLabel, active && styles.navLabelActive]} selectable={false}>
                   {item.label}
@@ -412,7 +409,6 @@ const styles = StyleSheet.create({
     color: theme.color.goldInk
   },
   woodBackdrop: { backgroundColor: theme.color.woodEdge },
-  magicBackdrop: { backgroundColor: theme.color.ovenBackdrop },
   transparentBackground: {
     backgroundColor: theme.color.transparent
   },
@@ -470,8 +466,8 @@ const styles = StyleSheet.create({
   },
   bottomNav: {
     backgroundColor: theme.color.hudBg,
-    borderTopWidth: 2,
-    borderTopColor: theme.color.hudBorder,
+    borderTopWidth: theme.space.xxs,
+    borderTopColor: theme.color.woodMid,
     paddingHorizontal: theme.space.sm,
     paddingTop: theme.space.xs,
     flexDirection: "row",
@@ -480,7 +476,7 @@ const styles = StyleSheet.create({
   },
   navTab: {
     flex: 1,
-    minHeight: 44,
+    minHeight: theme.touchTarget,
     alignItems: "center",
     justifyContent: "center",
     gap: theme.space.xxs
@@ -493,9 +489,10 @@ const styles = StyleSheet.create({
   navPillActive: {
     backgroundColor: theme.color.hudButton
   },
+  navIcon: { width: theme.space.xxxxl, height: theme.space.xxxxl },
   navLabel: {
+    ...theme.type.label,
     fontFamily: theme.font.bodyBold,
-    fontSize: 11,
     width: "100%",
     textAlign: "center",
     paddingHorizontal: theme.space.xs,

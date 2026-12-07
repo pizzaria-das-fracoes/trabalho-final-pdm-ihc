@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { ImageBackground, Pressable, StyleSheet, Text, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import type { HatId } from "@/model/entities/progress";
 import { PizzaAvatar } from "@/view/components/pizzaAvatar";
@@ -35,7 +35,7 @@ export const AdventureHeroCard = ({
 
   return (
     <View style={styles.card}>
-      <View style={styles.topRow}>
+      <ImageBackground source={require("../../../../assets/v3/pizzaria-perfil.png")} resizeMode="cover" style={styles.topRow}>
         <PizzaAvatar
           size={58}
           hat={hat}
@@ -74,7 +74,7 @@ export const AdventureHeroCard = ({
             </View>
           </View>
         </View>
-      </View>
+      </ImageBackground>
 
       <View style={styles.track} accessibilityLabel={`Progresso total da aventura: ${totalCoursePercent}%`}>
         <View
@@ -108,12 +108,15 @@ const styles = StyleSheet.create({
     gap: theme.space.md
   },
   topRow: {
+    padding: theme.space.sm,
     flexDirection: "row",
     alignItems: "center",
     gap: theme.space.md
   },
   titlesCol: {
     flex: 1,
+    backgroundColor: theme.color.goldSoft,
+    padding: theme.space.xs,
     gap: theme.space.xs
   },
   kicker: {

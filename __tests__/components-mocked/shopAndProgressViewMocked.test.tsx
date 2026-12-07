@@ -150,7 +150,9 @@ describe("Views Shop e Progress com ViewModel mockado", () => {
     await render(<ProgressScreen />);
 
     expect(screen.getByText("8 acertos")).toBeTruthy();
-    expect(screen.getByText("Conquistas (1 de 6)")).toBeTruthy();
+    expect(screen.getByText("Conquistas (1 de 26)")).toBeTruthy();
+    expect(screen.getByText("Conquistada")).toBeTruthy();
+    expect(screen.getAllByText("Bloqueada").length).toBeGreaterThan(0);
     expect(screen.queryByRole("button", { name: "Zerar progresso" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Política de Privacidade" })).toBeNull();
     await fireEvent.press(screen.getByRole("button", { name: "Configurações" }));
@@ -250,7 +252,7 @@ describe("Views Shop e Progress com ViewModel mockado", () => {
 
     await render(<ProgressScreen />);
 
-    expect(screen.getByText("Conquistas (0 de 6)")).toBeTruthy();
+    expect(screen.getByText("Conquistas (0 de 26)")).toBeTruthy();
     expect(screen.queryByText("3/3 ★ →")).toBeNull();
   });
 

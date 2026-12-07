@@ -1,9 +1,8 @@
-import { FlatList, Image, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { FlatList, Image, ImageBackground, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import type { GameWorld } from "@/model/entities/game";
 import { MinigameArtwork } from "@/view/components/minigameArtwork";
 import { PizzaAvatar } from "@/view/components/pizzaAvatar";
-import { PizzeriaFacade } from "@/view/components/pizzeriaArt";
 import { Screen } from "@/view/components/screen";
 import { theme } from "@/view/theme";
 import { useBackGuardViewModel } from "@/viewmodel/useBackGuardViewModel";
@@ -108,12 +107,8 @@ const HomeScreen = () => {
     <View style={styles.page}>
       {state.error && <Text style={styles.errorText}>{state.error}</Text>}
 
-      <View style={[styles.welcomeScene, isWide && styles.welcomeSceneWide]}>
+      <ImageBackground source={require("../../assets/v3/pizzaria-perfil.png")} resizeMode="cover" style={[styles.welcomeScene, isWide && styles.welcomeSceneWide]}>
         <View style={styles.sceneArt}>
-          <PizzeriaFacade
-            tier="small"
-            size={isWide ? 148 : 116}
-          />
           <View style={styles.sceneMascot}>
             <PizzaAvatar
               size={isWide ? 52 : 42}
@@ -129,7 +124,7 @@ const HomeScreen = () => {
           <Text style={styles.welcomeSubtitle}>A cozinha está aberta.</Text>
           <Text style={styles.welcomeHint}>Escolha uma estação e prepare a próxima fornada.</Text>
         </View>
-      </View>
+      </ImageBackground>
 
       <View style={styles.trailHeader}>
         <Text style={styles.trailTitle}>Escolha sua aventura</Text>
@@ -205,6 +200,9 @@ const styles = StyleSheet.create({
   },
   welcomeCopy: {
     flex: 1,
+    backgroundColor: theme.color.surfaceLow,
+    borderRadius: theme.shape.md,
+    padding: theme.space.sm,
     gap: theme.space.xs
   },
   helloTitle: {

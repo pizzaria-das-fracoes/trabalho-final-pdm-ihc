@@ -44,7 +44,7 @@ const CompareScreen = () => {
       headerless={!state.completed}
       fullWidthContent={!state.completed}
       woodBackdrop={!state.completed}
-      match={state.completed ? { ...matchExit, progress } : undefined}
+      match={state.completed ? { ...matchExit, progress, showScene: false } : undefined}
       matchExit={matchExit}
       navigation={false}
       coins={state.profile.coins}

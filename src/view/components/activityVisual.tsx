@@ -4,7 +4,7 @@ import type { QuizChallenge } from "@/model/entities/game";
 import type { ToppingId } from "@/model/entities/progress";
 import { FractionDisplay } from "@/view/components/fractionDisplay";
 import { Pizza } from "@/view/components/pizza";
-import { theme, unitThemeColors } from "@/view/theme";
+import { theme } from "@/view/theme";
 
 export type ActivityVisualKind = "equivalent" | "decimal" | "operations";
 
@@ -204,7 +204,7 @@ const styles = StyleSheet.create({
   ovenFraction: {
     zIndex: 1,
     backgroundColor: theme.color.surfaceLow,
-    borderColor: unitThemeColors.magic.headerEdge,
+    borderColor: theme.color.woodEdge,
     borderWidth: theme.space.hair,
     borderRadius: theme.shape.sm,
     paddingHorizontal: theme.space.xl,
@@ -217,8 +217,8 @@ const styles = StyleSheet.create({
     paddingBottom: theme.space.sm,
     borderRadius: theme.shape.lg,
     borderWidth: theme.space.xs,
-    borderColor: unitThemeColors.magic.headerEdge,
-    backgroundColor: unitThemeColors.magic.headerBg
+    borderColor: theme.color.woodEdge,
+    backgroundColor: theme.color.ovenBrick
   },
   panel: {
     width: "100%",

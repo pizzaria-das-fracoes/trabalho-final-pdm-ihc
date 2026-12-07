@@ -1,4 +1,4 @@
-import { FlatList, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { FlatList, Image, ImageBackground, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import Svg, { Circle, Path } from "react-native-svg";
 import { ActionButton } from "@/view/components/actionButton";
 import { Pizza } from "@/view/components/pizza";
@@ -9,12 +9,41 @@ import { rarityColors, theme } from "@/view/theme";
 import { useProgressViewModel } from "@/viewmodel/useProgressViewModel";
 import { useShopViewModel } from "@/viewmodel/useShopViewModel";
 
+const achievementArt: Record<string, number> = {
+  "first-slice": require("../../assets/achievements/medalha-01.png"),
+  "combo-3": require("../../assets/achievements/medalha-02.png"),
+  "combo-7": require("../../assets/achievements/medalha-03.png"),
+  "star-collector": require("../../assets/achievements/medalha-26.png"),
+  "fashion-chef": require("../../assets/achievements/medalha-18.png"),
+  "arcade-hero": require("../../assets/achievements/medalha-07.png"),
+  "correct-10": require("../../assets/achievements/medalha-05.png"),
+  "correct-25": require("../../assets/achievements/medalha-06.png"),
+  "correct-50": require("../../assets/achievements/medalha-25.png"),
+  "correct-100": require("../../assets/achievements/medalha-13.png"),
+  "correct-250": require("../../assets/achievements/medalha-20.png"),
+  "streak-10": require("../../assets/achievements/medalha-09.png"),
+  "streak-20": require("../../assets/achievements/medalha-08.png"),
+  "streak-30": require("../../assets/achievements/medalha-23.png"),
+  "xp-500": require("../../assets/achievements/medalha-11.png"),
+  "xp-1500": require("../../assets/achievements/medalha-12.png"),
+  "xp-3000": require("../../assets/achievements/medalha-17.png"),
+  "xp-6000": require("../../assets/achievements/medalha-19.png"),
+  "coins-250": require("../../assets/achievements/medalha-22.png"),
+  "coins-500": require("../../assets/achievements/medalha-16.png"),
+  "coins-1000": require("../../assets/achievements/medalha-04.png"),
+  "arcade-250": require("../../assets/achievements/medalha-10.png"),
+  "arcade-500": require("../../assets/achievements/medalha-14.png"),
+  "arcade-1000": require("../../assets/achievements/medalha-15.png"),
+  "items-8": require("../../assets/achievements/medalha-21.png"),
+  "items-12": require("../../assets/achievements/medalha-24.png"),
+};
+
 const ProgressScreen = () => {
   const { width } = useWindowDimensions();
   const isWide = width >= 620;
   const [state, actions] = useProgressViewModel();
   const [shopState, shopActions] = useShopViewModel();
-  const columns = state.tab === "achievements" ? (isWide ? 3 : 2) : isWide ? 2 : 1;
+  const columns = state.tab === "achievements" ? (isWide ? 4 : 2) : isWide ? 2 : 1;
 
   const correctAnswers = state.loading ? "Carregando acertos…" : `${state.totalCorrect} acertos`;
 
@@ -22,13 +51,13 @@ const ProgressScreen = () => {
     <View style={styles.page}>
       {state.error && <Text style={styles.errorText}>{state.error}</Text>}
 
-      <View style={styles.hero}>
-        <PizzaAvatar size={72} hat={state.profile.equippedHat} mood="excited" animated />
+      <ImageBackground source={require("../../assets/v3/pizzaria-perfil.png")} resizeMode="cover" style={styles.hero}>
+        <PizzaAvatar size={72} hat={state.profile.equippedHat} mood="excited" illustrated animated reducedMotion={state.profile.reducedMotion} />
         <View style={styles.heroId}>
           <Text style={styles.heroName}>{state.profile.chefName}</Text>
           <Text style={styles.heroTitle}>{state.activeTitle}</Text>
         </View>
-      </View>
+      </ImageBackground>
 
       <View style={styles.classification}>
         <Text accessibilityRole="header" style={styles.heading}>Sua classificação</Text>
@@ -212,30 +241,7 @@ const ProgressScreen = () => {
                     unlocked ? styles.achUnlocked : styles.achLocked
                   ]}
                 >
-                  <View
-                    accessibilityLabel={unlocked ? "Conquista desbloqueada" : "Conquista bloqueada"}
-                    style={[styles.achIcon, unlocked ? styles.achIconOn : styles.achIconOff]}
-                  >
-                    <Svg width={16} height={16} viewBox="0 0 24 24">
-                      {unlocked ? (
-                        <Path
-                          fill={theme.color.onSurface}
-                          d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5L2.6 9.3l6.5-.9z"
-                        />
-                      ) : (
-                        <>
-                          <Path
-                            fill="none"
-                            stroke={theme.color.onSurfaceMuted}
-                            strokeWidth={2.2}
-                            strokeLinecap="round"
-                            d="M8 8a4 4 0 1 1 6 3.5c-1.2.8-2 1.5-2 3"
-                          />
-                          <Circle cx={12} cy={18} r={1.3} fill={theme.color.onSurfaceMuted} />
-                        </>
-                      )}
-                    </Svg>
-                  </View>
+                  <Image source={achievementArt[ach.id]} resizeMode="contain" accessible={false} style={styles.achImage} />
                   <View style={styles.achTexts}>
                     <Text style={styles.achTitle}>
                       {ach.title}
@@ -243,6 +249,7 @@ const ProgressScreen = () => {
                     <Text style={styles.achDesc}>
                       {ach.description}
                     </Text>
+                    <Text style={styles.achStatus}>{unlocked ? "Conquistada" : "Bloqueada"}</Text>
                   </View>
                 </View>
               );
@@ -314,6 +321,9 @@ const styles = StyleSheet.create({
   },
   heroId: {
     flex: 1,
+    backgroundColor: theme.color.goldSoft,
+    borderRadius: theme.shape.md,
+    padding: theme.space.sm,
     minWidth: theme.space.none,
     gap: theme.space.hair
   },
@@ -376,34 +386,10 @@ const styles = StyleSheet.create({
   },
   achLocked: {
     backgroundColor: theme.color.surfaceLow,
-    borderColor: theme.color.outlineVariant,
-    opacity: 0.78
+    borderColor: theme.color.outlineVariant
   },
-  achIcon: {
-    width: 30,
-    height: 30,
-    borderRadius: 9,
-    alignItems: "center",
-    justifyContent: "center"
-  },
-  achIconOn: {
-    backgroundColor: theme.color.gold
-  },
-  achIconOff: {
-    backgroundColor: theme.color.surfaceHigh
-  },
-  achIconText: {
-    fontFamily: theme.font.display,
-    fontSize: 14,
-    lineHeight: 16,
-    textAlign: "center",
-    textAlignVertical: "center",
-    includeFontPadding: false,
-    color: theme.color.onSurfaceMuted
-  },
-  achIconTextOn: {
-    color: theme.color.onSurface
-  },
+  achImage: { width: "100%", height: theme.touchTarget + theme.space.xl },
+  achStatus: { ...theme.type.label, color: theme.color.onSurface },
   achTexts: {
     alignItems: "center",
     gap: theme.space.hair

@@ -1,8 +1,8 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
 import { CheeseBalance } from "@/view/components/cheeseBalance";
-import { theme, unitThemeColors } from "@/view/theme";
+import { theme } from "@/view/theme";
 
 export type MatchProgress = {
   roundIndex: number;
@@ -15,53 +15,60 @@ type MatchHeaderProps = {
   coins?: number;
   embedded?: boolean;
   featuredTitle?: boolean;
-  tone?: "default" | "magic";
+  showScene?: boolean;
   progress?: MatchProgress;
   onBack: () => void;
 };
 
-export const MatchHeader = ({ title, coins, embedded = false, featuredTitle = false, tone = "default", progress, onBack }: MatchHeaderProps) => {
+export const MatchHeader = ({ title, coins, embedded = false, featuredTitle = false, showScene = true, progress, onBack }: MatchHeaderProps) => {
   const { top } = useSafeAreaInsets();
-  const magic = tone === "magic";
   const round = progress ? Math.min(progress.roundIndex + 1, progress.totalRounds) : 0;
   const percent = progress && progress.totalRounds > 0 ? round / progress.totalRounds * 100 : 0;
 
   const progressBar = progress && (
     <View style={styles.progress}>
       <View style={styles.row}>
-        <Text style={[styles.counter, magic && styles.magicText]}>Pedido {round}/{progress.totalRounds}</Text>
-        {progress.streak >= 2 && <Text style={[styles.combo, magic && styles.magicCombo]}>Combo ×{progress.streak}</Text>}
+        <Text style={styles.counter}>Pedido {round}/{progress.totalRounds}</Text>
+        {progress.streak >= 2 && <Text style={styles.combo}>Combo ×{progress.streak}</Text>}
       </View>
       <View
-        style={[styles.track, magic && styles.magicControl]}
+        style={styles.track}
         accessible
         accessibilityRole="progressbar"
         accessibilityLabel="Progresso da fase"
         accessibilityValue={{ min: 0, max: progress.totalRounds, now: round }}
       >
-        <View style={[styles.fill, magic && styles.magicFill, { width: `${percent}%` }]} />
+        <View style={[styles.fill, { width: `${percent}%` }]} />
       </View>
     </View>
   );
 
   return (
-    <View style={[styles.shell, magic && styles.magicHeader, embedded ? styles.embeddedShell : { paddingTop: Math.max(top - theme.space.xs, theme.space.none) }]}>
-      <View style={[styles.header, magic && styles.magicHeader]}>
+    <View style={[styles.shell, embedded ? styles.embeddedShell : { paddingTop: Math.max(top - theme.space.xs, theme.space.none) }]}>
+      {!embedded && showScene && (
+        <Image
+          source={require("../../../assets/v3/pizzaria-perfil.png")}
+          resizeMode="cover"
+          accessible={false}
+          style={styles.scene}
+        />
+      )}
+      <View style={styles.header}>
         <View style={styles.inner}>
           <View style={styles.row}>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Voltar para o Mapa"
               onPress={onBack}
-              style={({ pressed }) => [styles.back, magic && styles.magicControl, pressed && (magic ? styles.magicBackPressed : styles.backPressed)]}
+              style={({ pressed }) => [styles.back, pressed && styles.backPressed]}
             >
               <Svg width={theme.space.xxl} height={theme.space.xxl} viewBox="0 0 24 24">
-                <Path d="M19 12H5m7-7-7 7 7 7" stroke={magic ? unitThemeColors.magic.headerText : theme.color.hudText} fill="none" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />
+                <Path d="M19 12H5m7-7-7 7 7 7" stroke={theme.color.hudText} fill="none" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />
               </Svg>
             </Pressable>
             {embedded ? <View style={styles.inlineProgress}>{progressBar}</View> : (
               <>
-                <Text accessibilityRole="header" style={[styles.title, magic && styles.magicText, featuredTitle && styles.featuredTitle]}>{title}</Text>
+                <Text accessibilityRole="header" style={[styles.title, featuredTitle && styles.featuredTitle]}>{title}</Text>
                 {featuredTitle && coins === undefined && <View style={styles.titleSpacer} />}
               </>
             )}
@@ -76,20 +83,12 @@ export const MatchHeader = ({ title, coins, embedded = false, featuredTitle = fa
 
 const styles = StyleSheet.create({
   shell: { backgroundColor: theme.color.hudBg },
-  magicHeader: {
-    backgroundColor: unitThemeColors.magic.headerBg,
-    borderBottomColor: unitThemeColors.magic.headerEdge
-  },
-  magicControl: { backgroundColor: unitThemeColors.magic.headerEdge },
-  magicBackPressed: { backgroundColor: unitThemeColors.magic.ink },
-  magicText: { color: unitThemeColors.magic.headerText },
-  magicCombo: { color: unitThemeColors.magic.softBg },
-  magicFill: { backgroundColor: unitThemeColors.magic.border },
   embeddedShell: {
     borderTopLeftRadius: theme.shape.xl,
     borderTopRightRadius: theme.shape.xl,
     overflow: "hidden"
   },
+  scene: { width: "100%", height: theme.space.xxxxl },
   header: {
     paddingTop: theme.space.xs,
     paddingHorizontal: theme.space.lg,

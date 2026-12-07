@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-na
 import type { ToppingId } from "@/model/entities/progress";
 import { FractionDisplay } from "@/view/components/fractionDisplay";
 import { Pizza } from "@/view/components/pizza";
-import { theme, unitThemeColors } from "@/view/theme";
+import { theme } from "@/view/theme";
 
 type ChoiceListProps = {
   options: string[];
@@ -172,8 +172,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: theme.space.xs,
     borderRadius: theme.shape.md
   },
-  fractionDefault: { backgroundColor: theme.color.surfaceLow, borderColor: unitThemeColors.magic.headerEdge },
-  fractionSelected: { backgroundColor: unitThemeColors.magic.softBg, borderColor: unitThemeColors.magic.headerEdge },
+  fractionDefault: { backgroundColor: theme.color.surfaceLow, borderColor: theme.color.woodDark },
+  fractionSelected: { backgroundColor: theme.color.goldSoft, borderColor: theme.color.woodDark },
   fractionLabel: { flexDirection: "column" },
   labelRow: {
     flexDirection: "row",

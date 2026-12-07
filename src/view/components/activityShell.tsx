@@ -9,7 +9,7 @@ import { Feedback } from "@/view/components/feedback";
 import { MatchHeader } from "@/view/components/matchHeader";
 import { Screen, type ExitConfirmation } from "@/view/components/screen";
 import { StageHeader, VictoryCard } from "@/view/components/stageProgress";
-import { theme, unitThemeColors } from "@/view/theme";
+import { theme } from "@/view/theme";
 
 type ActivityShellProps = {
   screenTitle: string;
@@ -89,7 +89,7 @@ export const ActivityShell = ({
   ) : (
     <ActionButton
       label="Conferir resposta"
-      variant={illustrated ? "magic" : "primary"}
+      variant="primary"
       style={illustrated ? styles.illustratedAction : undefined}
       size={isCompact ? "sm" : "md"}
       onPress={onSubmit}
@@ -145,7 +145,7 @@ export const ActivityShell = ({
       title={screenTitle}
       headerless={Boolean(illustratedBanner) || (!exitConfirmation && visual !== "operations")}
       fullWidthContent={Boolean(illustratedBanner)}
-      magicBackdrop={illustrated}
+      ovenBackdrop={illustrated}
       match={!illustratedBanner && matchExit ? { ...matchExit, progress } : undefined}
       matchExit={illustratedBanner ? matchExit : undefined}
       navigation={visual === "operations"}
@@ -191,7 +191,7 @@ export const ActivityShell = ({
                   <Text accessibilityRole="header" style={styles.bannerTitle}>{screenTitle}</Text>
                 </View>
                 <View style={[styles.frame, styles.growingFrame, { marginTop: theme.space.md - floorInset }]}>
-                  <MatchHeader title={screenTitle} embedded tone="magic" progress={progress} onBack={exitConfirmation.handleRequestExit} />
+                  <MatchHeader title={screenTitle} embedded progress={progress} onBack={exitConfirmation.handleRequestExit} />
                   {roundPanel}
                 </View>
               </View>
@@ -226,8 +226,8 @@ const styles = StyleSheet.create({
   },
   bannerTitle: {
     ...theme.type.screenTitle,
-    color: unitThemeColors.magic.ink,
-    backgroundColor: theme.color.white,
+    color: theme.color.woodEdge,
+    backgroundColor: theme.color.goldSoft,
     borderRadius: theme.shape.lg,
     paddingHorizontal: theme.space.lg,
     paddingVertical: theme.space.xs,
@@ -243,11 +243,12 @@ const styles = StyleSheet.create({
   illustratedCard: {
     flexBasis: "auto",
     flexShrink: 0,
+    backgroundColor: theme.color.surfaceLow,
     borderRadius: theme.space.none,
     borderBottomWidth: theme.space.none
   },
   cardFooter: {
-    backgroundColor: theme.color.surface,
+    backgroundColor: theme.color.surfaceLow,
     borderColor: theme.color.outlineVariant,
     borderWidth: theme.space.xxs,
     borderTopWidth: theme.space.none,
