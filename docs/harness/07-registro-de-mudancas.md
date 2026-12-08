@@ -1137,3 +1137,13 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 - **Limitação:** o contrato de recompensa não identifica sessões individualmente; não se afirma idempotência de chamadas duplicadas. A proteção existente dos ViewModels não foi redesenhada.
 - **Validação:** arquitetura, ScrollView, Harness Python e diff **PASSARAM**. `npm ci --offline` **FALHOU** (cache incompleto); `npm run check` **FALHOU** na etapa TypeScript por dependências/tsconfig Expo ausentes; `npm test -- --coverage` **FALHOU** ao iniciar (Jest ausente). Cobertura, Expo, dispositivo e revisão humana **NÃO EXECUTADOS**. Entrega candidata, não homologada.
 - **Reversão:** manter a branch separada até revisão; se mesclada, reverter os commits desta CHG sem alterar o histórico de outras contribuições.
+
+### CHG-126 — Ampliação dos testes unitários do domínio de frações
+
+- **Data:** 08/12/2026. Branch: `test/validacao-final`. Commit de origem: `c4698a6`; alterações locais não commitadas.
+- **Escopo:** somente `__tests__/unit/fractionDomain.test.ts`; 43 linhas adicionadas, sem remoções. Foram acrescentados cinco blocos `it` e asserções nos testes existentes, sem alteração de código de produção, configuração ou dependências.
+- **Cenários:** normalização de 3/4; equivalência de 1/2 e 2/4 e de 2/3 e 4/6; comparação de 3/4 e 2/3; conversão de 1/4 para 0,25; cálculo de 3/4 de 20; soma de 1/2 e 1/3; fração negativa e subtração negativa; rejeição de Infinity, inteiros fora do intervalo seguro e resultado aritmético fora desse intervalo.
+- **Qualidade:** contribui com evidência de adequação funcional para cálculos e comparações definidos; de confiabilidade para sinais e entradas/resultados inválidos; e de manutenibilidade ao documentar comportamentos matemáticos com expectativas explícitas. Não certifica integralmente essas características.
+- **Validação:** `npm test -- --runTestsByPath __tests__/unit/fractionDomain.test.ts` — **PASSOU** (1 suíte, 11 testes; 0 snapshots; 11,958 s; código 0). `npm run check` — **PASSOU** (Arquitetura OK, ScrollView OK, TypeScript sem erros; código 0). `git diff --check` — **PASSOU** (sem problemas exibidos).
+- **Ambiente:** Windows, Node.js v24.12.0, npm 11.6.2.
+- **Limitações:** suíte completa e cobertura após a alteração **NÃO EXECUTADAS**; nenhum percentual novo de cobertura é registrado. E2E Android **NÃO EXECUTADO**. Permanece como risco técnico ainda não reproduzido a possível perda de precisão em `compareFractions` para frações com valores extremamente grandes; esse cenário não foi incluído nesta alteração.

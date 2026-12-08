@@ -652,3 +652,14 @@ O nome de exibição é opcional e local; a auditoria de código não identifico
 - [ ] `npm test -- --coverage` — **FALHOU** ao iniciar (Jest ausente); cobertura **NÃO EXECUTADA**.
 - [ ] Expo/Android/Web, acessibilidade em dispositivo e revisão humana — **NÃO EXECUTADOS**.
 - [ ] Homologar replay do Mapa e Aventura, inclusive após conclusão total, XP/moedas, estrelas preservadas e fases futuras bloqueadas.
+
+## CHG-126 — Ampliação dos testes unitários do domínio de frações
+
+- **Ambiente:** Windows; Node.js v24.12.0; npm 11.6.2; branch `test/validacao-final`; commit de origem `c4698a6`.
+- [x] `npm test -- --runTestsByPath __tests__/unit/fractionDomain.test.ts` — **PASSOU** (1 suíte, 11 testes; 0 snapshots; 11,958 s; código 0).
+- [x] `npm run check` — **PASSOU** (Arquitetura OK, ScrollView OK e TypeScript sem erros; código 0).
+- [x] `git diff --check` — **PASSOU** (sem problemas exibidos).
+- [ ] Suíte Jest completa e cobertura após a alteração — **NÃO EXECUTADAS**; nenhum percentual novo registrado.
+- [ ] E2E Android — **NÃO EXECUTADO**.
+- **Qualidade:** os testes contribuem para adequação funcional, confiabilidade e manutenibilidade; não representam certificação integral dessas características.
+- **Risco:** possível perda de precisão na comparação de frações extremamente grandes permanece não reproduzida e fora do escopo desta alteração.
