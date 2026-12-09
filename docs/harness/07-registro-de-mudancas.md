@@ -1148,7 +1148,7 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 - **View:** `Screen` mede a foto fixa para posicionar o começo das listas do Mapa, da Aventura e do Perfil. O token `space.lg` define a sobreposição inicial. Ao rolar, os cartões passam sobre a foto e os controles continuam fixos e acessíveis. A estampa quadriculada permanece.
 - **Rastreabilidade:** revisão de apresentação. BNCC não aplicável.
 
-### CHG-123 — Brilho no contorno do Chef na Aventura
+### CHG-134 — Brilho no contorno do Chef na Aventura
 
 - **Data:** 07/12/2026
 - **View:** `AdventureHeroScene` reutiliza o brilho de `PizzaAvatar` usado no Perfil. O filtro SVG acompanha a silhueta da imagem com `color.goldSoft` e `color.hudGold`. A moldura circular foi removida.
@@ -1232,3 +1232,18 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 - **View:** `arcade.tsx` oferece **Voltar ao Arcade** durante a partida e usa a mesma ação em **Novo Duelo!** no resultado. O botão de retorno reutiliza `ActionButton` na variante `outline` e o token `theme.touchTarget`.
 - **ViewModel:** o retorno encerra os temporizadores e reabre a seleção de modo, preservando o modo selecionado. Uma partida abandonada não registra pontuação. A conclusão normal continua registrando o resultado.
 - **Rastreabilidade:** ajuste de navegação da partida. BNCC não aplicável.
+
+### CHG-123 — Perfil e identidade visual da trilha
+
+- **Data:** 09/12/2026. Base: snapshot ZIP fornecido, sem histórico Git.
+- **View:** engrenagem passa ao cabeçalho rolável do Perfil; área segura aplicada também aos cabeçalhos sobrepostos. Quatro sabores recebem arte SVG própria, sem alterar representação matemática das pizzas jogáveis. Todos os nós da Aventura recebem medalhão ilustrado com símbolos existentes e tratamento neutro quando bloqueados; trilha vertical, estados e currículo preservados.
+- **Escopo:** primeira etapa visual; cenários narrativos e ilustrações temáticas exclusivas por fase ainda não implementados. Nenhuma alteração de domínio, preços, recompensas ou BNCC.
+- **Testes:** adicionada renderização dos quatro sabores e das fases em estados livre/bloqueado.
+- **Validação:** arquitetura, ScrollView, Harness Python e diff PASSARAM. npm ci --offline FALHOU por cache incompleto; npm run check FALHOU na etapa TypeScript por dependências ausentes; Jest FALHOU ao iniciar. Cobertura, Android, TalkBack e revisão humana NÃO EXECUTADOS.
+
+### CHG-135 — Integração da main ao PR #41
+
+- **Data:** 09/12/2026.
+- **View:** o Perfil mantém o botão de Configurações no cabeçalho rolável via `renderWithHeader`. `Screen` aplica o inset superior ao conteúdo quando o cabeçalho sobreposto é independente. O cabeçalho incorporado à foto já usa o inset e evita espaçamento duplicado.
+- **Documentação:** os dois históricos foram preservados. O ajuste de brilho da Aventura foi renumerado para CHG-134 para distinguir a CHG-123 da main.
+- **Rastreabilidade:** resolução de conflitos de integração. BNCC não aplicável.

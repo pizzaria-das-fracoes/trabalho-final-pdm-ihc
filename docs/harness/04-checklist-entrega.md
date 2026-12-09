@@ -664,7 +664,7 @@ O nome de exibição é opcional e local; a auditoria de código não identifico
 - **PASSOU** — Playwright com Chrome a 320×568, 390×740, 844×390 e 1280×800. A rolagem por toque emulado e por mouse moveu os cartões sobre a foto nas três telas. Foto e controles continuaram ancorados durante a rolagem. Verificados também o quadriculado e a abertura das Configurações.
 - **NÃO EXECUTADO** — validação em dispositivo físico.
 
-## CHG-123 — Brilho no contorno do Chef na Aventura
+## CHG-134 — Brilho no contorno do Chef na Aventura
 
 - **PASSOU** — `npm.cmd run check` e `git diff --check`.
 - **PASSOU** — `npm.cmd test -- --silent __tests__/components/adventure/heroCard.test.tsx __tests__/components-mocked/adventureViewMocked.test.tsx` (2 suítes, 3 testes).
@@ -754,3 +754,20 @@ O nome de exibição é opcional e local; a auditoria de código não identifico
 - **PASSOU** — `npm.cmd test -- --silent ArcadeScreen arcadeAndSandboxViewModels` (2 suítes, 15 testes). Conferidos o cancelamento da partida, a ausência de pontuação ao sair e o retorno à seleção após o resultado.
 - **PASSOU** — `npm.cmd run dev -- --port 3226` e conferência via Playwright com Chrome a 320 e 390 px. Verificados o botão de volta visível, o alvo de 48 px e o retorno após **Novo Duelo!**.
 - **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-123 — Entrega candidata
+
+- [x] Arquitetura e ScrollView — PASSOU.
+- [x] `python3 scripts/check_harness.py` — PASSOU.
+- [x] `git diff --check` — PASSOU.
+- [ ] `npm ci --offline` — FALHOU (cache incompleto).
+- [ ] `npm run check` — FALHOU (TypeScript sem dependências).
+- [ ] `npm test -- --coverage` — FALHOU ao iniciar (Jest indisponível).
+- [ ] Android, fontes ampliadas, TalkBack, cobertura e revisão humana — NÃO EXECUTADOS.
+
+## CHG-135 — Integração da main ao PR #41
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent` (94 suítes, 417 testes).
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components-mocked/shopAndProgressViewMocked.test.tsx __tests__/components/screenAndStage.test.tsx __tests__/components/ArcadeScreen.test.tsx` (3 suítes, 22 testes).
+- **NÃO EXECUTADO** — validação visual em dispositivo físico.

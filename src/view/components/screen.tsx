@@ -282,7 +282,7 @@ export const Screen = ({
       {fullScreenPattern && <CanvasPattern id="fullScreenCheck" />}
       {!renderWithHeader && header}
 
-      <View style={[styles.canvasWrap, (woodBackdrop || ovenBackdrop) && styles.woodBackdrop, fullScreenPattern && styles.transparentBackground, headerless && { paddingTop: insets.top }]}>
+      <View style={[styles.canvasWrap, (woodBackdrop || ovenBackdrop) && styles.woodBackdrop, fullScreenPattern && styles.transparentBackground, (headerless || (overlayHeader && !renderWithHeader)) && { paddingTop: insets.top }]}>
         {!fullScreenPattern && !ovenBackdrop && <CanvasPattern id="pizzeriaCheck" />}
 
         <View
