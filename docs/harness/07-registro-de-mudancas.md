@@ -1247,3 +1247,17 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 - **View:** o Perfil mantém o botão de Configurações no cabeçalho rolável via `renderWithHeader`. `Screen` aplica o inset superior ao conteúdo quando o cabeçalho sobreposto é independente. O cabeçalho incorporado à foto já usa o inset e evita espaçamento duplicado.
 - **Documentação:** os dois históricos foram preservados. O ajuste de brilho da Aventura foi renumerado para CHG-134 para distinguir a CHG-123 da main.
 - **Rastreabilidade:** resolução de conflitos de integração. BNCC não aplicável.
+
+### CHG-136 — Estações do Mapa na Aventura
+
+- **Data:** 09/12/2026.
+- **Model:** a fase 16 passa a se chamar Monte a Pizza. Pizzaria Maluca, Chef de Memória e Chefão da Fornalha entram na Grande Fornada Final, antes de Chef Supremo. A trilha passa a ter 46 fases. As novas entradas reutilizam as rotas e as chaves de estrelas do Mapa.
+- **ViewModel:** Pizzaria Maluca, Chef de Memória e Chefão da Fornalha voltam à tela de origem ao sair.
+- **Rastreabilidade:** ampliação da trilha com jogos existentes. Nenhuma atividade matemática nova ou alteração das habilidades BNCC.
+
+### CHG-137 — Aventura como entrada principal
+
+- **Data:** 09/12/2026.
+- **View:** o menu inferior apresenta Aventura, Arcade e Perfil nessa ordem. A tela do Mapa foi substituída por um redirecionamento de compatibilidade em `/home`. A Aventura usa a confirmação de saída da tela inicial.
+- **ViewModel e Model:** boas-vindas, atalhos antigos e saída das atividades levam à Aventura. O ViewModel específico do Mapa foi removido. As rotas de jogo e os registros de progresso são compartilhados com a trilha existente.
+- **Rastreabilidade:** organização da navegação. BNCC não aplicável.

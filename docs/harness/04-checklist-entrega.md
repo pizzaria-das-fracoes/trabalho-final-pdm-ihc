@@ -771,3 +771,20 @@ O nome de exibição é opcional e local; a auditoria de código não identifico
 - **PASSOU** — `npm.cmd test -- --silent` (94 suítes, 417 testes).
 - **PASSOU** — `npm.cmd test -- --silent __tests__/components-mocked/shopAndProgressViewMocked.test.tsx __tests__/components/screenAndStage.test.tsx __tests__/components/ArcadeScreen.test.tsx` (3 suítes, 22 testes).
 - **NÃO EXECUTADO** — validação visual em dispositivo físico.
+
+## CHG-136 — Estações do Mapa na Aventura
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **FALHOU** — a primeira execução com os novos testes de retorno usou `act` síncrono enquanto os hooks ainda carregavam o perfil. A espera foi corrigida.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/integration/finalLesson.test.ts __tests__/hooks/useKitchenViewModel.test.ts __tests__/hooks/useChefGamesViewModel.test.ts __tests__/hooks/useAdventureViewModelBranches.test.ts __tests__/components-mocked/adventureViewMocked.test.tsx` (5 suítes, 41 testes).
+- **NÃO EXECUTADO** — validação visual em dispositivo físico.
+
+## CHG-137 — Aventura como entrada principal
+
+- **FALHOU** — as primeiras execuções detectaram a ausência da tupla na tela de redirecionamento e expectativas de textos e rótulos de navegação desatualizadas. A tela e os testes foram ajustados.
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd run web` e Playwright no Chrome em 390 × 850 px com `--grep "Fluxo [12]:" --workers=1` (2 testes). Conferidos onboarding, ordem das abas, navegação Arcade e Perfil, persistência de nome e som e redirecionamento de `/home`.
+- **PASSOU** — conferência via Playwright no Chrome em 320 e 1280 px da ordem do menu, abertura de Pedidos Romanos e retorno à trilha.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components/ArcadeScreen.test.tsx __tests__/components/SandboxScreen.test.tsx __tests__/components/exitConfirmation.test.tsx __tests__/components/AboutScreen.test.tsx __tests__/components/ActivitiesScreen.test.tsx __tests__/components/screenAndStage.test.tsx` (6 suítes, 40 testes).
+- **FALHOU** — a última execução completa de `npm.cmd test -- --silent` foi interrompida após mais de quatro minutos, depois de reportar falhas em dois testes do Arcade. A suíte do Arcade passou na execução focada acima.
+- **NÃO EXECUTADO** — validação visual em dispositivo físico.
