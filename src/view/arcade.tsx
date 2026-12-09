@@ -1,13 +1,20 @@
 import { useEffect, useRef } from "react";
-import { AccessibilityInfo, Animated, ImageBackground, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { AccessibilityInfo, Animated, FlatList, Image, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import Svg, { Circle, Path } from "react-native-svg";
 import { ActionButton } from "@/view/components/actionButton";
 import { Pizza } from "@/view/components/pizza";
 import { PizzaAvatar } from "@/view/components/pizzaAvatar";
 import { GameSurface, Screen } from "@/view/components/screen";
-import { SegmentedTabs } from "@/view/components/segmentedTabs";
 import { heartSvgColors, theme } from "@/view/theme";
 import { ARCADE_LEVELS, ARCADE_MAX_LIVES, useArcadeViewModel } from "@/viewmodel/useArcadeViewModel";
+
+const arcadeMaxWidth = 1080;
+const arcadeModes = [
+  { id: "easy", label: "Fácil" },
+  { id: "medium", label: "Médio" },
+  { id: "hard", label: "Difícil" },
+  { id: "training", label: "Treino" }
+] as const;
 
 type HeartIconProps = {
   filled: boolean;
@@ -78,10 +85,112 @@ const ArcadeScreen = () => {
   const isCompact = width < 480 || height < 740;
   const [state, actions] = useArcadeViewModel();
 
+  if (state.phase === "ready") {
+    return (
+      <Screen
+        balanceOnly
+        fullScreenPattern
+        fullWidthContent
+        navigation
+        coins={state.profile.coins}
+        equippedTopping={state.profile.equippedTopping}
+        activeRoute={state.activeRoute}
+        onNavigate={actions.handleNavigate}
+        renderWithHeader={(screenHeader) => (
+          <GameSurface style={styles.readyLayout}>
+            <FlatList
+              style={styles.arcadeList}
+              data={["duel"]}
+              keyExtractor={(item) => item}
+              ListHeaderComponent={
+                <View
+                  style={[
+                    styles.readyScene,
+                    { minHeight: Math.max(theme.pizza.size + theme.touchTarget * 2, Math.min(width, arcadeMaxWidth) / 3.6) }
+                  ]}
+                >
+                  <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+                    <Image
+                      source={require("../../assets/v3/arcade-topo.jpeg")}
+                      resizeMode="cover"
+                      accessible={false}
+                      style={styles.sceneImage}
+                    />
+                  </View>
+                  <PizzaAvatar
+                    size={isWide ? 132 : 112}
+                    hat={state.profile.equippedHat}
+                    mood="excited"
+                    animated
+                    reducedMotion={state.profile.reducedMotion}
+                  />
+                  <View style={styles.speech}>
+                    <View style={styles.speechTail} aria-hidden />
+                    <Text style={styles.speechText}>Escolha um modo e mostre o que sabe sobre frações!</Text>
+                  </View>
+                  {screenHeader}
+                </View>
+              }
+              renderItem={() => (
+                <GameSurface style={styles.setupSurface}>
+                  <View pointerEvents="none" aria-hidden style={styles.setupOutline} />
+                  <View style={styles.setup}>
+                    {state.error && <Text style={styles.errorText}>{state.error}</Text>}
+                    <View style={styles.cabinet}>
+                      <Text accessibilityRole="header" style={styles.readyTitle}>Duelo Relâmpago!</Text>
+                      <GameSurface style={styles.displayPanel}>
+                        <Text style={styles.readySub}>
+                          Responda ao máximo de perguntas antes do tempo acabar. Você tem três corações.
+                        </Text>
+                        <View style={styles.heartsRow} accessibilityLabel="3 vidas iniciais">
+                          {[0, 1, 2].map((index) => (
+                            <HeartIcon key={index} filled shaking={false} urgent={false} />
+                          ))}
+                        </View>
+                        <Text style={styles.highScoreText}>Recorde atual: {state.profile.arcadeHighScore} pontos</Text>
+                      </GameSurface>
+                    </View>
+
+                    <View style={styles.modeTrack} accessibilityRole="tablist" accessibilityLabel="Modo de jogo">
+                      {arcadeModes.map(({ id, label }) => {
+                        const selected = state.level === id;
+                        return (
+                          <Pressable
+                            key={id}
+                            accessibilityRole="tab"
+                            accessibilityState={{ selected }}
+                            onPress={() => actions.handleSetLevel(id)}
+                            style={({ pressed }) => [styles.modeTab, selected && styles.modeSelected, pressed && styles.modePressed]}
+                          >
+                            <Text style={[styles.modeLabel, selected && styles.modeLabelSelected]}>{label}</Text>
+                          </Pressable>
+                        );
+                      })}
+                    </View>
+                    <Text style={styles.readySub}>
+                      {state.level === "training"
+                        ? "Modo Treino: sem relógio, sem pontuação na economia."
+                        : `Tempo de partida: ${state.level === "easy" ? "1 min" : `${ARCADE_LEVELS[state.level]}s`}`}
+                    </Text>
+                  </View>
+                </GameSurface>
+              )}
+              showsVerticalScrollIndicator={false}
+            />
+            <View style={styles.startFooter}>
+              <View style={styles.startBtnWrap}>
+                <ActionButton label="Começar Duelo!" onPress={actions.handleStartGame} />
+              </View>
+            </View>
+          </GameSurface>
+        )}
+      />
+    );
+  }
+
   return (
     <Screen
       title="Duelo Relâmpago"
-      navigation={state.phase === "ready"}
       headerless
       coins={state.profile.coins}
       equippedTopping={state.profile.equippedTopping}
@@ -89,51 +198,6 @@ const ArcadeScreen = () => {
       onNavigate={actions.handleNavigate}
     >
       {state.error && <Text style={styles.errorText}>{state.error}</Text>}
-
-      {state.phase === "ready" && (
-        <GameSurface style={styles.readyCard}>
-          <ImageBackground source={require("../../assets/v3/pizzaria-perfil.png")} resizeMode="cover" style={styles.readyScene}>
-            <PizzaAvatar size={isWide ? 96 : 78} hat={state.profile.equippedHat} mood="excited" animated />
-            <View style={styles.readyTexts}>
-              <Text style={styles.readyTitle}>Duelo Relâmpago!</Text>
-              <Text style={styles.readySub}>
-                Responda ao máximo de perguntas antes do tempo acabar. Você tem 3 corações.
-              </Text>
-              <View style={styles.heartsRow} accessibilityLabel="3 vidas iniciais">
-                {[0, 1, 2].map((i) => (
-                  <HeartIcon key={i} filled shaking={false} urgent={false} />
-                ))}
-              </View>
-              <Text style={styles.highScoreText}>
-                Recorde atual: {state.profile.arcadeHighScore} pontos
-              </Text>
-            </View>
-          </ImageBackground>
-
-          <View style={styles.timerSwitchWrap}>
-            <SegmentedTabs
-              value={state.level}
-              onChange={actions.handleSetLevel}
-              items={[
-                { id: "easy", label: "Fácil", activeColor: theme.color.success },
-                { id: "medium", label: "Médio", activeColor: theme.color.magic },
-                { id: "hard", label: "Difícil", activeColor: theme.color.action },
-                { id: "training", label: "Treino", activeColor: theme.color.gold }
-              ]}
-            />
-          </View>
-
-          <Text style={styles.readySub}>
-            {state.level === "training"
-              ? "Modo Treino: sem relógio, sem pontuação na economia."
-              : `Tempo de partida: ${state.level === "easy" ? "1 min" : `${ARCADE_LEVELS[state.level]}s`}`}
-          </Text>
-
-          <View style={styles.startBtnWrap}>
-            <ActionButton label="Começar Duelo!" variant="magic" onPress={actions.handleStartGame} />
-          </View>
-        </GameSurface>
-      )}
 
       {state.phase === "playing" && state.current && (
         <GameSurface
@@ -147,6 +211,13 @@ const ArcadeScreen = () => {
                 : styles.playCardDefault
           ]}
         >
+          <ActionButton
+            label="Voltar ao Arcade"
+            variant="outline"
+            size="sm"
+            style={styles.playBack}
+            onPress={actions.handleReturnToArcade}
+          />
           <View style={[styles.hudRow, isCompact && styles.hudRowCompact]}>
             <View
               style={styles.heartsRow}
@@ -291,7 +362,7 @@ const ArcadeScreen = () => {
               : "Ganhe XP e Queijos ao alcançar novos marcos de recorde."}
           </Text>
           <View style={styles.endBtnWrap}>
-            <ActionButton label="Novo Duelo!" variant="magic" onPress={actions.handleStartGame} />
+            <ActionButton label="Novo Duelo!" variant="magic" onPress={actions.handleReturnToArcade} />
           </View>
         </GameSurface>
       )}
@@ -305,45 +376,112 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: theme.color.error
   },
-  readyCard: {
+  readyLayout: {
     flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: theme.space.lgPlus,
-    padding: theme.space.xlPlus,
-    borderRadius: 24,
-    backgroundColor: theme.color.surface,
-    borderWidth: 2,
-    borderBottomWidth: 5,
-    borderColor: theme.color.outlineVariant
+    minHeight: theme.space.none,
+    backgroundColor: theme.color.surfaceLow
+  },
+  arcadeList: {
+    width: "100%",
+    maxWidth: arcadeMaxWidth,
+    flex: 1,
+    alignSelf: "center"
   },
   readyScene: {
-    width: "100%",
     alignItems: "center",
-    gap: theme.space.sm,
-    padding: theme.space.sm,
-    borderRadius: theme.shape.lg,
+    justifyContent: "center",
+    gap: theme.space.lg,
+    paddingHorizontal: theme.space.xl,
+    paddingTop: theme.space.md,
+    paddingBottom: theme.touchTarget,
+    backgroundColor: theme.color.woodDark,
     overflow: "hidden"
   },
-  readyTexts: {
+  sceneImage: {
+    width: "100%",
+    height: "100%"
+  },
+  speech: {
+    maxWidth: theme.pizza.size * 1.5,
     backgroundColor: theme.color.surface,
     borderRadius: theme.shape.md,
-    padding: theme.space.sm,
-    alignItems: "center",
-    gap: theme.space.sm,
-    maxWidth: 420
+    borderWidth: theme.space.xxs,
+    borderColor: theme.color.woodEdge,
+    paddingHorizontal: theme.space.lg,
+    paddingVertical: theme.space.md
   },
-  readyTitle: {
-    fontFamily: theme.font.display,
-    fontSize: 26,
+  speechTail: {
+    position: "absolute",
+    alignSelf: "center",
+    top: -theme.space.sm,
+    width: theme.space.lg,
+    height: theme.space.lg,
+    backgroundColor: theme.color.surface,
+    borderTopWidth: theme.space.xxs,
+    borderLeftWidth: theme.space.xxs,
+    borderColor: theme.color.woodEdge,
+    transform: [{ rotate: "45deg" }]
+  },
+  speechText: {
+    ...theme.type.label,
     color: theme.color.onSurface,
     textAlign: "center"
   },
+  setupSurface: {
+    marginTop: -theme.touchTarget,
+    borderTopLeftRadius: theme.shape.xl,
+    borderTopRightRadius: theme.shape.xl,
+    backgroundColor: theme.color.surfaceLow,
+    overflow: "hidden"
+  },
+  setupOutline: {
+    position: "absolute",
+    top: theme.space.none,
+    left: theme.space.none,
+    right: theme.space.none,
+    height: theme.shape.xl,
+    borderTopLeftRadius: theme.shape.xl,
+    borderTopRightRadius: theme.shape.xl,
+    borderWidth: theme.space.xxs,
+    borderBottomWidth: theme.space.none,
+    borderColor: theme.color.woodDark
+  },
+  setup: {
+    alignSelf: "center",
+    width: "100%",
+    maxWidth: theme.pizza.size * 4,
+    paddingTop: theme.space.md,
+    paddingHorizontal: theme.space.lg,
+    paddingBottom: theme.space.xl,
+    gap: theme.space.xl
+  },
+  cabinet: {
+    backgroundColor: theme.color.actionEdge,
+    borderColor: theme.color.woodEdge,
+    borderWidth: theme.space.xxs,
+    borderBottomWidth: theme.space.sm,
+    borderRadius: theme.shape.xl,
+    padding: theme.space.md,
+    gap: theme.space.md
+  },
+  displayPanel: {
+    backgroundColor: theme.color.goldSoft,
+    borderColor: theme.color.goldEdge,
+    borderWidth: theme.space.xxs,
+    borderRadius: theme.shape.md,
+    padding: theme.space.xl,
+    paddingVertical: theme.space.xxxl,
+    alignItems: "center",
+    gap: theme.space.lg
+  },
+  readyTitle: {
+    ...theme.type.screenTitle,
+    color: theme.color.white,
+    textAlign: "center"
+  },
   readySub: {
-    fontFamily: theme.font.body,
-    fontSize: 14,
-    lineHeight: 20,
-    color: theme.color.onSurfaceMuted,
+    ...theme.type.body,
+    color: theme.color.onSurface,
     textAlign: "center"
   },
   heartsRow: {
@@ -352,17 +490,57 @@ const styles = StyleSheet.create({
     gap: theme.space.sm
   },
   highScoreText: {
-    fontFamily: theme.font.display,
-    fontSize: 15,
-    color: theme.color.magicInk
+    ...theme.type.label,
+    color: theme.color.onSurface,
+    textAlign: "center"
   },
-  timerSwitchWrap: {
+  modeTrack: {
+    flexDirection: "row",
+    gap: theme.space.xs,
+    padding: theme.space.sm,
+    backgroundColor: theme.color.woodDark,
+    borderColor: theme.color.woodEdge,
+    borderWidth: theme.space.xxs,
+    borderRadius: theme.shape.lg
+  },
+  modeTab: {
+    flex: 1,
+    minHeight: theme.touchTarget,
+    justifyContent: "center",
+    borderWidth: theme.space.xxs,
+    borderRadius: theme.shape.sm,
+    backgroundColor: theme.color.surface,
+    borderColor: theme.color.woodEdge,
+    paddingVertical: theme.space.xs
+  },
+  modeSelected: {
+    backgroundColor: theme.color.actionEdge,
+    borderColor: theme.color.gold
+  },
+  modePressed: {
+    opacity: 0.85
+  },
+  modeLabel: {
+    ...theme.type.label,
+    textAlign: "center",
+    color: theme.color.onSurface
+  },
+  modeLabelSelected: {
+    color: theme.color.white
+  },
+  startFooter: {
+    alignSelf: "center",
     width: "100%",
-    maxWidth: 340
+    maxWidth: theme.pizza.size * 4,
+    paddingHorizontal: theme.space.lg,
+    paddingTop: theme.space.md
   },
   startBtnWrap: {
-    width: "100%",
-    maxWidth: 280
+    backgroundColor: theme.color.woodEdge,
+    borderColor: theme.color.goldEdge,
+    borderWidth: theme.space.xxs,
+    borderRadius: theme.shape.xl,
+    padding: theme.space.sm
   },
   playCard: {
     flex: 1,
@@ -378,6 +556,10 @@ const styles = StyleSheet.create({
     padding: theme.space.mdPlus,
     borderRadius: 18,
     gap: theme.space.sm
+  },
+  playBack: {
+    alignSelf: "flex-start",
+    minHeight: theme.touchTarget
   },
   playCardDefault: {
     borderColor: theme.color.outlineVariant

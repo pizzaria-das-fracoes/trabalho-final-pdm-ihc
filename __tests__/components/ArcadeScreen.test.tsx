@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import * as ReactNative from "react-native";
 import type { ArcadeQuestion } from "@/model/entities/generator";
 import type { PlayerProfile } from "@/model/entities/progress";
@@ -56,6 +56,7 @@ describe("ArcadeScreen — renderização, jogabilidade e navegação", () => {
   });
 
   afterEach(() => {
+    jest.useRealTimers();
     jest.restoreAllMocks();
     ReactNative.Dimensions.set({
       window: { width: 750, height: 1334, scale: 2, fontScale: 1 },
@@ -109,6 +110,39 @@ describe("ArcadeScreen — renderização, jogabilidade e navegação", () => {
     await waitFor(() => {
       expect(screen.getByText(/Mandou bem! \+\d+ pts/)).toBeTruthy();
     });
+  });
+
+  it("volta ao Arcade durante a partida e cancela o envio da pontuação", async () => {
+    jest.useFakeTimers();
+    await render(<ArcadeScreen />);
+    await fireEvent.press(screen.getByRole("tab", { name: "Difícil" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Começar Duelo!" }));
+    await fireEvent.press(screen.getByRole("button", { name: "1/2" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Voltar ao Arcade" }));
+
+    await act(async () => { jest.advanceTimersByTime(60_000); });
+    expect(screen.getByText("Tempo de partida: 25s")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Começar Duelo!" })).toBeTruthy();
+    expect(progressUseCases.recordArcadeScore).not.toHaveBeenCalled();
+
+    await fireEvent.press(screen.getByRole("button", { name: "Começar Duelo!" }));
+    expect(screen.getByText("0 pts")).toBeTruthy();
+    expect(screen.getByText("3/3")).toBeTruthy();
+  });
+
+  it("Novo Duelo abre a seleção do Arcade depois do resultado", async () => {
+    jest.useFakeTimers();
+    await render(<ArcadeScreen />);
+    await fireEvent.press(screen.getByRole("button", { name: "Começar Duelo!" }));
+    await act(async () => { jest.advanceTimersByTime(45_000); });
+
+    expect(screen.getByText("Tempo Esgotado!")).toBeTruthy();
+    expect(progressUseCases.recordArcadeScore).toHaveBeenCalledTimes(1);
+    await fireEvent.press(screen.getByRole("button", { name: "Novo Duelo!" }));
+
+    expect(screen.getByRole("tab", { name: "Treino" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Começar Duelo!" })).toBeTruthy();
+    expect(activityUseCases.createArcadeSession).toHaveBeenCalledTimes(1);
   });
 
   it("resposta incorreta: feedback com dica da resposta certa", async () => {

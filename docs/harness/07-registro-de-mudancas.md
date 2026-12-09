@@ -1200,3 +1200,35 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 - **Model, ViewModel e View:** meta final de XP ajustada para 4.500 com o ID da conquista preservado. O resultado da fase e as mensagens de recompensa refletem a nova regra. O histórico e o recorde também contam como progresso existente na detecção do onboarding.
 - **Compatibilidade:** saldos, estrelas, títulos e itens existentes são preservados. As recompensas passam a valer para novas marcas. A rejogabilidade das fases concluídas e os pré-requisitos da Aventura seguem a CHG-122 da main.
 - **Rastreabilidade:** ajuste na economia do jogo. BNCC não aplicável.
+
+### CHG-129 — Cabeçalho e painel do Arcade
+
+- **Data:** 07/12/2026.
+- **View e asset:** `arcade.tsx` usa `assets/v3/arcade-topo.jpeg`, fornecido pelo usuário, como fundo do cabeçalho. O saldo segue `Screen` com `balanceOnly` e `renderWithHeader`, como no Mapa. `PizzaAvatar` fica centralizado com balão de instrução e respeita a redução de movimento do perfil.
+- **Layout:** painel do duelo, modos, tempo e ação principal usam os tokens existentes `actionEdge`, `goldSoft`, `goldEdge`, `woodEdge`, `theme.type` e `theme.touchTarget`. A segunda imagem orientou a composição. A configuração usa `FlatList` para rolagem.
+- **Rastreabilidade:** ajuste de apresentação. BNCC não aplicável.
+
+### CHG-130 — Moldura do painel inicial do Arcade
+
+- **Data:** 07/12/2026.
+- **View:** o painel usa `GameSurface`, cantos superiores com `theme.shape.xl` e contorno `theme.color.woodDark`, seguindo o encaixe sobre a foto do Mapa. O card do duelo ganhou largura e espaço interno e foi aproximado do balão.
+- **Rastreabilidade:** ajuste de apresentação. BNCC não aplicável.
+
+### CHG-131 — Sobreposição do painel na foto do Arcade
+
+- **Data:** 07/12/2026.
+- **View:** `arcade.tsx` elevou o Chef Fatia, o balão e o card sobre a imagem do topo. O ajuste usa `theme.space.md` e `theme.touchTarget` para o espaçamento da cena e a sobreposição da moldura.
+- **Rastreabilidade:** ajuste de apresentação. BNCC não aplicável.
+
+### CHG-132 — Rodapé fixo e fundo quadriculado no Arcade
+
+- **Data:** 07/12/2026.
+- **View:** `arcade.tsx` coloca **Começar Duelo!** em um rodapé acima da navegação, fora da lista rolável. `GameSurface` preenche o interior do cartaz do duelo e estende o quadriculado por toda a área inicial, até atrás do rodapé.
+- **Rastreabilidade:** ajuste de apresentação. BNCC não aplicável.
+
+### CHG-133 — Retorno de uma partida ao Arcade
+
+- **Data:** 07/12/2026.
+- **View:** `arcade.tsx` oferece **Voltar ao Arcade** durante a partida e usa a mesma ação em **Novo Duelo!** no resultado. O botão de retorno reutiliza `ActionButton` na variante `outline` e o token `theme.touchTarget`.
+- **ViewModel:** o retorno encerra os temporizadores e reabre a seleção de modo, preservando o modo selecionado. Uma partida abandonada não registra pontuação. A conclusão normal continua registrando o resultado.
+- **Rastreabilidade:** ajuste de navegação da partida. BNCC não aplicável.

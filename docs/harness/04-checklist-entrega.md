@@ -720,3 +720,37 @@ O nome de exibição é opcional e local; a auditoria de código não identifico
 - **PASSOU** — `npm.cmd test -- --silent arcade` após atualizar a mensagem de recompensa do Arcade (3 suítes, 15 testes).
 - **PASSOU** — `npm.cmd run check` e `git diff --check`.
 - **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-129 — Validação do layout do Arcade
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent ArcadeScreen arcadeAndSandboxViewModels` (2 suítes, 13 testes).
+- **FALHOU** — `npm.cmd run dev` na porta 3000, já ocupada. A primeira tentativa de Playwright também falhou por ausência da versão esperada do Chromium local.
+- **PASSOU** — `npm.cmd run dev -- --port 3220` e validação via Playwright com Chrome instalado a 320, 390 e 1280 px. Conferidos recorte da foto, centralização do Chef, balão, ausência de rolagem horizontal, troca de modo e início do duelo.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-130 — Validação da moldura do Arcade
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent ArcadeScreen` (1 suíte, 8 testes).
+- **PASSOU** — `npm.cmd run dev -- --port 3221` e comparação via Playwright com Chrome em 320, 390 e 1280 px. O card ganhou área e ficou 20 px mais perto do balão nas três larguras, sem rolagem horizontal. Início do duelo conferido em 390 px.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-131 — Validação da sobreposição no Arcade
+
+- **PASSOU** — `npm.cmd run check`, `git diff --check` e `npm.cmd test -- --silent ArcadeScreen` (8 testes).
+- **PASSOU** — `npm.cmd run dev -- --port 3223` e comparação via Playwright com Chrome a 320, 390 e 1280 px. Chef, balão e card subiram 36 px em relação à CHG-130, mantendo o espaço entre balão e card e sem rolagem horizontal.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-132 — Validação do rodapé e do quadriculado no Arcade
+
+- **PASSOU** — `npm.cmd run check`, `git diff --check` e `npm.cmd test -- --silent ArcadeScreen` (8 testes).
+- **PASSOU** — `npm.cmd run dev -- --port 3225` e conferência via Playwright com Chrome a 320, 390 e 1280 px. Verificados o fundo do painel e do cartaz, a posição do botão durante a rolagem e o início da partida.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-133 — Validação do retorno ao Arcade
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent ArcadeScreen arcadeAndSandboxViewModels` (2 suítes, 15 testes). Conferidos o cancelamento da partida, a ausência de pontuação ao sair e o retorno à seleção após o resultado.
+- **PASSOU** — `npm.cmd run dev -- --port 3226` e conferência via Playwright com Chrome a 320 e 390 px. Verificados o botão de volta visível, o alvo de 48 px e o retorno após **Novo Duelo!**.
+- **NÃO EXECUTADO** — validação em dispositivo físico.

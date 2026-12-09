@@ -34,6 +34,7 @@ export type ArcadeActions = {
   handleToggleSound: () => void;
   handleSetLevel: (level: ArcadeLevel) => void;
   handleStartGame: () => void;
+  handleReturnToArcade: () => void;
   handleAnswerQuestion: (option: string) => void;
 };
 
@@ -87,8 +88,7 @@ export function useArcadeViewModel(
     };
   }, []);
 
-  const finishGame = useCallback(() => {
-    if (!runningRef.current) return;
+  const stopGame = useCallback(() => {
     runningRef.current = false;
     deadline.current = null;
     if (revealTimerRef.current !== null) {
@@ -97,11 +97,22 @@ export function useArcadeViewModel(
     }
     setReveal(null);
     setLostHeartIdx(null);
+  }, []);
+
+  const finishGame = useCallback(() => {
+    if (!runningRef.current) return;
+    stopGame();
     setPhase("gameover");
     if (timedRef.current) {
       void progUseCases.recordArcadeScore(latestScore.current);
     }
-  }, [progUseCases]);
+  }, [progUseCases, stopGame]);
+
+  const handleReturnToArcade = useCallback(() => {
+    stopGame();
+    progUseCases.playSound("pop", profile.soundEnabled);
+    setPhase("ready");
+  }, [profile.soundEnabled, progUseCases, stopGame]);
 
   const expireGame = useCallback(() => {
     setTimeLeft(0);
@@ -247,6 +258,7 @@ export function useArcadeViewModel(
       handleToggleSound,
       handleSetLevel,
       handleStartGame,
+      handleReturnToArcade,
       handleAnswerQuestion
     }
   ];
