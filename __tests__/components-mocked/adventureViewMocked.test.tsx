@@ -31,7 +31,7 @@ const makeState = (loading: boolean, error: string | null = null): AdventureStat
   level: 1,
   totalStars: 0,
   completedLessonsCount: 0,
-  totalLessonsCount: 43,
+  totalLessonsCount: TRAIL_LESSONS.length,
   totalCoursePercent: 0,
   allCompleted: false,
   units: [
@@ -74,7 +74,7 @@ describe("AdventureScreen com ViewModel mockado", () => {
 
     expect(screen.queryByText("Preparando sua aventura...")).toBeNull();
     expect(screen.queryByText("Trilha da Pizzaria")).toBeNull();
-    expect(screen.queryByLabelText("Ir para o Mapa da Pizzaria")).toBeNull();
+    expect(screen.queryByLabelText("Abrir a trilha da Aventura")).toBeNull();
     expect(screen.getByText("Seu progresso")).toBeTruthy();
     expect(screen.getByLabelText("Fase atual 1")).toBeTruthy();
     expect(screen.getByText(unit.title)).toBeTruthy();

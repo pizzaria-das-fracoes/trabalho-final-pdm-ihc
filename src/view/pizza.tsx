@@ -80,7 +80,7 @@ const PizzaScreen = () => {
                     <View style={styles.kitchenTitleRow}>
                       <Pressable
                         accessibilityRole="button"
-                        accessibilityLabel="Voltar para o Mapa"
+                        accessibilityLabel="Voltar para a Aventura"
                         onPress={exitActions.handleRequestExit}
                         style={({ pressed }) => [styles.kitchenBack, pressed && styles.kitchenBackPressed]}
                       >

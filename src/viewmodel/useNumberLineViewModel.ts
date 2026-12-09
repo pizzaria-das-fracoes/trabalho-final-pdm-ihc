@@ -87,8 +87,8 @@ export function useNumberLineViewModel(
 
   const handleBackToMap = useCallback(() => {
     progUseCases.playSound("pop", profile.soundEnabled);
-    router.push((origin === "adventure" ? "/adventure" : "/home") as Href);
-  }, [origin, profile.soundEnabled, progUseCases, router]);
+    router.push("/adventure");
+  }, [profile.soundEnabled, progUseCases, router]);
 
   const handleToggleSound = useCallback(() => {
     const nextEnabled = !profile.soundEnabled;

@@ -39,7 +39,7 @@ const AboutScreen = () => {
               1. Trilha da Pizzaria
             </Text>
             <Text style={styles.cardBody}>
-              Jogue as cinco estações da pizzaria para praticar frações e ganhar estrelas.
+              Percorra as fases da Aventura para praticar matemática e ganhar estrelas.
             </Text>
           </View>
 
@@ -79,9 +79,9 @@ const AboutScreen = () => {
           </View>
           <View style={styles.btnWrap}>
             <ActionButton
-              label="Ir para o Mapa"
+              label="Ir para a Aventura"
               variant="primary"
-              onPress={() => actions.handleNavigate("/home")}
+              onPress={() => actions.handleNavigate("/adventure")}
             />
           </View>
         </View>

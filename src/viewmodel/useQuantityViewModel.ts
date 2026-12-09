@@ -1,4 +1,4 @@
-import { type Href, usePathname, useRouter, useLocalSearchParams } from "expo-router";
+import { type Href, usePathname, useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { activityUseCases, progressUseCases } from "@/di/container";
 import type { QuantityChallenge } from "@/model/entities/game";
@@ -37,7 +37,6 @@ export function useQuantityViewModel(
   actUseCases: IActivityUseCases = activityUseCases
 ): [QuantityState, QuantityActions] {
   const router = useRouter();
-  const { origin } = useLocalSearchParams<{ origin?: string }>();
   const pathname = usePathname();
   const [profile, setProfile] = useState<PlayerProfile>(DEFAULT_PROFILE);
   const [challenges, setChallenges] = useState<QuantityChallenge[]>(() =>
@@ -86,8 +85,8 @@ export function useQuantityViewModel(
 
   const handleBackToMap = useCallback(() => {
     progUseCases.playSound("pop", profile.soundEnabled);
-    router.push((origin === "adventure" ? "/adventure" : "/home") as Href);
-  }, [origin, profile.soundEnabled, progUseCases, router]);
+    router.push("/adventure");
+  }, [profile.soundEnabled, progUseCases, router]);
 
   const handleToggleSound = useCallback(() => {
     const nextEnabled = !profile.soundEnabled;

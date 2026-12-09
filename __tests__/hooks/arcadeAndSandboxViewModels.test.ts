@@ -86,7 +86,7 @@ describe("Hooks ViewModel do Arcade e Bancada Mágica", () => {
       result.current[1].handleBackToMap();
       result.current[1].handleToggleSound();
     });
-    expect(push).toHaveBeenCalledWith("/home");
+    expect(push).toHaveBeenCalledWith("/adventure");
     await unmount();
     jest.clearAllTimers();
     jest.useRealTimers();
@@ -198,7 +198,7 @@ describe("Hooks ViewModel do Arcade e Bancada Mágica", () => {
       result.current[1].handleToggleSound();
       result.current[1].handleToggleSound();
     });
-    expect(push).toHaveBeenCalledWith("/home");
+    expect(push).toHaveBeenCalledWith("/adventure");
 
     jest.spyOn(progUseCases, "loadProgress").mockRejectedValueOnce(new DomainError("Erro bancada"));
     const sbErr = await renderHook(() => useSandboxViewModel(progUseCases));

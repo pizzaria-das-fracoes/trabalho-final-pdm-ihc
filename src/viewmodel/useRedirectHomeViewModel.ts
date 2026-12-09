@@ -1,4 +1,4 @@
-import { type Href, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 import { useCallback, useEffect } from "react";
 
 export type RedirectHomeState = {
@@ -13,12 +13,12 @@ export function useRedirectHomeViewModel(): [RedirectHomeState, RedirectHomeActi
   const router = useRouter();
 
   const handleRedirectNow = useCallback(() => {
-    router.replace("/home" as Href);
+    router.replace("/adventure");
   }, [router]);
 
   useEffect(() => {
-    router.replace("/home" as Href);
-  }, [router]);
+    handleRedirectNow();
+  }, [handleRedirectNow]);
 
-  return [{ targetRoute: "/home" }, { handleRedirectNow }];
+  return [{ targetRoute: "/adventure" }, { handleRedirectNow }];
 }

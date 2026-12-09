@@ -1,4 +1,4 @@
-import { type Href, usePathname, useRouter, useLocalSearchParams } from "expo-router";
+import { type Href, usePathname, useRouter } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { activityUseCases, progressUseCases } from "@/di/container";
 import type { ArcadeQuestion } from "@/model/entities/generator";
@@ -44,7 +44,6 @@ export function useArcadeViewModel(
 ): [ArcadeState, ArcadeActions] {
   const router = useRouter();
   const pathname = usePathname();
-  const { origin } = useLocalSearchParams<{ origin?: string }>();
   const [profile, setProfile] = useState<PlayerProfile>(DEFAULT_PROFILE);
   const [questions, setQuestions] = useState<ArcadeQuestion[]>([]);
   const [phase, setPhase] = useState<ArcadePhase>("ready");
@@ -141,8 +140,8 @@ export function useArcadeViewModel(
 
   const handleBackToMap = useCallback(() => {
     progUseCases.playSound("pop", profile.soundEnabled);
-    router.push((origin === "adventure" ? "/adventure" : "/home") as Href);
-  }, [origin, profile.soundEnabled, progUseCases, router]);
+    router.push("/adventure");
+  }, [profile.soundEnabled, progUseCases, router]);
 
   const handleToggleSound = useCallback(() => {
     const nextEnabled = !profile.soundEnabled;

@@ -1,7 +1,7 @@
-import { type Href, useLocalSearchParams, usePathname, useRouter } from "expo-router";
+import { type Href, usePathname, useRouter } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { activityUseCases, progressUseCases } from "@/di/container";
-import { resolveMapReturnRoute } from "@/model/entities/adventureConfig";
+import { ADVENTURE_ROUTES } from "@/model/entities/adventureConfig";
 import { equivalent, fraction } from "@/model/entities/fraction";
 import {
   MEMORY_DIFFICULTIES,
@@ -55,8 +55,7 @@ export function useMemoryViewModel(
 ): [MemoryState, MemoryActions] {
   const router = useRouter();
   const pathname = usePathname();
-  const params = useLocalSearchParams<{ origin?: string | string[] }>();
-  const originRoute = resolveMapReturnRoute(params.origin);
+  const originRoute = ADVENTURE_ROUTES.adventureMap;
   const [profile, setProfile] = useState<PlayerProfile>(DEFAULT_PROFILE);
   const [difficulty, setDifficulty] = useState<MemoryDifficulty>("facil");
   const [hasStarted, setHasStarted] = useState(false);

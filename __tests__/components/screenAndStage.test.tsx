@@ -54,14 +54,14 @@ describe("Componentes Screen, StageProgress, PizzaAvatar e ActivityShell", () =>
     expect(screen.getByText("FatiaMática")).toBeTruthy();
     expect(screen.getByLabelText("45 queijos")).toBeTruthy();
     expect(screen.getByText("45").props.style[0].color).toBe(theme.color.goldInk);
-    expect(screen.getByRole("tab", { name: "Mapa" }).props.accessibilityState).toEqual({
+    expect(screen.getByRole("tab", { name: "Aventura" }).props.accessibilityState).toEqual({
       selected: true
     });
 
-    await fireEvent.press(screen.getByRole("button", { name: "Ir para o Mapa da Pizzaria" }));
-    expect(onNavigate).toHaveBeenCalledWith("/home");
+    await fireEvent.press(screen.getByRole("button", { name: "Abrir a trilha da Aventura" }));
+    expect(onNavigate).toHaveBeenCalledWith("/adventure");
 
-    expect(screen.getAllByRole("tab").map(tab => tab.props.accessibilityLabel)).toEqual(["Mapa", "Arcade", "Aventura", "Perfil"]);
+    expect(screen.getAllByRole("tab").map(tab => tab.props.accessibilityLabel)).toEqual(["Aventura", "Arcade", "Perfil"]);
 
     await fireEvent.press(screen.getByRole("tab", { name: "Aventura" }));
     expect(onNavigate).toHaveBeenCalledWith("/adventure");
@@ -133,7 +133,7 @@ describe("Componentes Screen, StageProgress, PizzaAvatar e ActivityShell", () =>
     expect(screen.getByText("Turno Concluído")).toBeTruthy();
     expect(screen.getByLabelText("3 de 3 estrelas")).toBeTruthy();
 
-    await fireEvent.press(screen.getByRole("button", { name: "Voltar para o Mapa" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Voltar para a Aventura" }));
     expect(screen.queryByRole("button", { name: "Novo Turno" })).toBeNull();
     expect(onBackToMap).toHaveBeenCalledTimes(1);
     expect(onReplay).not.toHaveBeenCalled();

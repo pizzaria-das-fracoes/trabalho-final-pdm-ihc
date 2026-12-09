@@ -3,11 +3,9 @@ import { usePathname, useRouter } from "expo-router";
 import { MemoryProgressDataSource } from "@/infra/datasources/memoryProgressDataSource";
 import { MemorySoundService } from "@/infra/services/memorySoundService";
 import { DomainError, ValidationError } from "@/model/errors";
-import { ActivityUseCases } from "@/usecase/activityUseCases";
 import { ProgressUseCases } from "@/usecase/progressUseCases";
 import { ShopUseCases } from "@/usecase/shopUseCases";
 import { useAboutViewModel } from "@/viewmodel/useAboutViewModel";
-import { useHomeViewModel } from "@/viewmodel/useHomeViewModel";
 import { useProgressViewModel } from "@/viewmodel/useProgressViewModel";
 import { useRedirectHomeViewModel } from "@/viewmodel/useRedirectHomeViewModel";
 import { useShopViewModel } from "@/viewmodel/useShopViewModel";
@@ -17,12 +15,11 @@ const setup = () => {
   const ds = new MemoryProgressDataSource();
   const sound = new MemorySoundService();
   const progUseCases = new ProgressUseCases(ds, sound);
-  const actUseCases = new ActivityUseCases();
   const shUseCases = new ShopUseCases(ds, sound);
-  return { ds, sound, progUseCases, actUseCases, shUseCases };
+  return { ds, sound, progUseCases, shUseCases };
 };
 
-describe("Hooks ViewModel principais (Welcome, Home, Shop, Progress, About, Redirect)", () => {
+describe("Hooks ViewModel principais (Welcome, Shop, Progress, About, Redirect)", () => {
   const push = jest.fn();
   const replace = jest.fn();
 
@@ -40,9 +37,6 @@ describe("Hooks ViewModel principais (Welcome, Home, Shop, Progress, About, Redi
     const welcome = await renderHook(() => useWelcomeViewModel());
     await waitFor(() => expect(welcome.result.current[0].profile.chefName).toBe("Chef"));
 
-    const home = await renderHook(() => useHomeViewModel());
-    await waitFor(() => expect(home.result.current[0].profile.chefName).toBe("Chef"));
-
     const shop = await renderHook(() => useShopViewModel());
     await waitFor(() => expect(shop.result.current[0].profile.chefName).toBe("Chef"));
 
@@ -55,8 +49,8 @@ describe("Hooks ViewModel principais (Welcome, Home, Shop, Progress, About, Redi
 
   it("useRedirectHomeViewModel redireciona imediatamente e via ação manual", async () => {
     const { result } = await renderHook(() => useRedirectHomeViewModel());
-    expect(result.current[0].targetRoute).toBe("/home");
-    expect(replace).toHaveBeenCalledWith("/home");
+    expect(result.current[0].targetRoute).toBe("/adventure");
+    expect(replace).toHaveBeenCalledWith("/adventure");
 
     await act(async () => {
       result.current[1].handleRedirectNow();
@@ -73,7 +67,7 @@ describe("Hooks ViewModel principais (Welcome, Home, Shop, Progress, About, Redi
     await act(async () => {
       result.current[1].handleStart();
     });
-    expect(replace).toHaveBeenCalledWith("/home");
+    expect(replace).toHaveBeenCalledWith("/adventure");
     expect(sound.played).toContain("success");
 
     await act(async () => {
@@ -98,45 +92,12 @@ describe("Hooks ViewModel principais (Welcome, Home, Shop, Progress, About, Redi
       aboutHook.result.current[1].handleNavigate("/home");
       aboutHook.result.current[1].handleToggleSound();
     });
-    expect(replace).toHaveBeenCalledWith("/home");
+    expect(replace).toHaveBeenCalledWith("/adventure");
 
     jest.spyOn(progUseCases, "loadProgress").mockRejectedValueOnce(new Error("Falha inesperada"));
     const unexpectedHook = await renderHook(() => useWelcomeViewModel(progUseCases));
     await waitFor(() => expect(unexpectedHook.result.current[0].profile.chefName).toBe("Chef"));
     expect(unexpectedHook.result.current[0].error).toBeNull();
-  });
-
-  it("useHomeViewModel carrega perfil, navega, alterna som e trata DomainError", async () => {
-    const { progUseCases, actUseCases } = setup();
-    const { result } = await renderHook(() => useHomeViewModel(progUseCases, actUseCases));
-
-    await waitFor(() => expect(result.current[0].loading).toBe(false));
-    expect(result.current[0].level).toBe(1);
-    expect(result.current[0].activeTitle).toBe("Aprendiz do Forno");
-
-    await act(async () => {
-      result.current[1].handleNavigate("/pizza");
-      result.current[1].handleToggleSound();
-    });
-    await waitFor(() => expect(result.current[0].profile.soundEnabled).toBe(false));
-    await act(async () => {
-      result.current[1].handleToggleSound();
-    });
-    await waitFor(() => expect(result.current[0].profile.soundEnabled).toBe(true));
-    expect(push).toHaveBeenCalledWith("/pizza");
-
-    jest.spyOn(progUseCases, "loadProgress").mockRejectedValueOnce(new DomainError("Erro home"));
-    const homeErr = await renderHook(() => useHomeViewModel(progUseCases, actUseCases));
-    await waitFor(() => expect(homeErr.result.current[0].error).toBe("Erro home"));
-  });
-
-  it("useHomeViewModel permite navegar para mundo com três estrelas", async () => {
-    const { progUseCases, actUseCases } = setup();
-    await progUseCases.awardWorldStars("pizza", 3);
-    const { result } = await renderHook(() => useHomeViewModel(progUseCases, actUseCases));
-    await waitFor(() => expect(result.current[0].profile.worldStars.pizza).toBe(3));
-    await act(async () => { result.current[1].handleNavigate("/pizza"); });
-    expect(push).toHaveBeenCalledWith("/pizza");
   });
 
   it("useProgressViewModel edita e persiste o nome, permite cancelar e captura DomainError", async () => {

@@ -58,7 +58,7 @@ export const MatchHeader = ({ title, coins, embedded = false, featuredTitle = fa
           <View style={styles.row}>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Voltar para o Mapa"
+              accessibilityLabel="Voltar para a Aventura"
               onPress={onBack}
               style={({ pressed }) => [styles.back, pressed && styles.backPressed]}
             >
