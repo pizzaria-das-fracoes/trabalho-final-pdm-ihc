@@ -1126,6 +1126,48 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 - **View:** `AdventureHeroCard` ancora o conjunto na parte inferior da foto com `theme.space.xl`, aproximando a ponta do Chef da borda superior do painel da Aventura.
 - **Rastreabilidade:** revisão de apresentação. BNCC não aplicável.
 
+### CHG-120 — Controles fixos e saída das fases de Aventura
+
+- **Data:** 07/12/2026
+- **View:** `Screen` exibe o saldo de Queijos no Mapa e na Aventura e a engrenagem no Perfil em uma sobreposição fixa sobre a foto. As superfícies quadriculadas continuam usando a mesma estampa.
+- **View:** `AdventureHeroCard` destaca o Chef Pizza com `color.gold`, `color.goldSoft`, `shape.full` e `space.xxs`. `AdventureShell` deixa de exibir o controle de som e reutiliza a confirmação de saída de `Screen` com `useBackGuardViewModel`.
+- **View e ViewModel:** Pista do Entregador e Receita Secreta usam a mesma confirmação quando abertas pela Aventura. As respectivas ViewModels informam a origem da navegação.
+- **Testes:** a cobertura de `AdventureShell` verifica a ausência do controle de som, o cancelamento sem perder a rodada e a saída após confirmação.
+- **Rastreabilidade:** revisão de apresentação e navegação. BNCC não aplicável.
+
+### CHG-121 — Foto e controles fixos como uma única cena
+
+- **Data:** 07/12/2026
+- **View:** `Screen` abriga a cena fixa e seus controles acima da área de rolagem do Mapa, da Aventura e do Perfil. As listas começam no conteúdo abaixo da foto e o quadriculado permanece nas superfícies existentes.
+- **View:** `AdventureHeroScene` mantém a foto, o Chef e a fala no topo. O resumo de progresso e as fases continuam na lista. A altura da foto da Aventura é limitada em telas baixas para manter espaço para a lista.
+- **Rastreabilidade:** revisão de apresentação. BNCC não aplicável.
+
+### CHG-122 — Cartões rolam sobre a foto fixa
+
+- **Data:** 07/12/2026
+- **View:** `Screen` mede a foto fixa para posicionar o começo das listas do Mapa, da Aventura e do Perfil. O token `space.lg` define a sobreposição inicial. Ao rolar, os cartões passam sobre a foto e os controles continuam fixos e acessíveis. A estampa quadriculada permanece.
+- **Rastreabilidade:** revisão de apresentação. BNCC não aplicável.
+
+### CHG-134 — Brilho no contorno do Chef na Aventura
+
+- **Data:** 07/12/2026
+- **View:** `AdventureHeroScene` reutiliza o brilho de `PizzaAvatar` usado no Perfil. O filtro SVG acompanha a silhueta da imagem com `color.goldSoft` e `color.hudGold`. A moldura circular foi removida.
+- **Rastreabilidade:** revisão de apresentação. BNCC não aplicável.
+
+### CHG-124 — Restauração da rolagem original
+
+- **Data:** 07/12/2026
+- **View:** Mapa, Aventura e Perfil voltaram à estrutura anterior às alterações de rolagem de CHG-120 a CHG-122. As fotos voltaram ao cabeçalho das listas, e `Screen` recuperou a sobreposição original dos controles.
+- **View:** o brilho no contorno do Chef permanece ativo em `AdventureHeroCard` com `PizzaAvatar`. A remoção dos controles de som e a confirmação de saída das fases foram preservadas.
+- **Testes:** o teste de `AdventureHeroCard` voltou a verificar o cabeçalho composto original.
+- **Rastreabilidade:** revisão de apresentação. BNCC não aplicável.
+
+### CHG-125 — Controles acompanham a foto na rolagem
+
+- **Data:** 07/12/2026
+- **View:** Mapa, Aventura e Perfil usam `renderWithHeader` de `Screen` para colocar a sobreposição dos controles no cabeçalho da lista. O saldo de Queijos e a engrenagem se deslocam com a foto ao rolar. O brilho do Chef e a estampa quadriculada permanecem.
+- **Rastreabilidade:** revisão de apresentação. BNCC não aplicável.
+
 ### CHG-122 — Restauração da rejogabilidade e progressão contínua
 
 - **Data:** 07/12/2026. Base Git: `ca6c2bc`.
@@ -1138,6 +1180,59 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 - **Validação:** arquitetura, ScrollView, Harness Python e diff **PASSARAM**. `npm ci --offline` **FALHOU** (cache incompleto); `npm run check` **FALHOU** na etapa TypeScript por dependências/tsconfig Expo ausentes; `npm test -- --coverage` **FALHOU** ao iniciar (Jest ausente). Cobertura, Expo, dispositivo e revisão humana **NÃO EXECUTADOS**. Entrega candidata, não homologada.
 - **Reversão:** manter a branch separada até revisão; se mesclada, reverter os commits desta CHG sem alterar o histórico de outras contribuições.
 
+### CHG-126 — Fundo quadriculado no Mapa e no Perfil
+
+- **Data:** 07/12/2026
+- **View:** `GameSurface` aplica a estampa ao fundo das listas em Mapa e Perfil com `color.canvas` e `color.surfaceLow`. Os cabeçalhos deixam o fundo aparecer ao redor de “Escolha sua aventura” e “Suas conquistas”. Os cartões mantêm seus próprios estilos.
+- **Rastreabilidade:** revisão de apresentação. BNCC não aplicável.
+
+### CHG-127 — Painéis opacos sobre as fotos do Mapa e do Perfil
+
+- **Data:** 07/12/2026
+- **View:** os painéis voltam a usar `GameSurface` com `color.surfaceLow` e cantos superiores `shape.xl`, como na Aventura. O quadriculado permanece nos painéis e no fundo das listas.
+- **Rastreabilidade:** revisão de apresentação. BNCC não aplicável.
+
+### CHG-128 — Pontuação por novas estrelas e marcos do Arcade
+
+- **Data:** 07/12/2026. A mesclagem `8ef537c` trouxe a CHG-122 de rejogabilidade para `feat/ajustes-telas`. Os registros locais e os ajustes pendentes do Mapa e do Perfil foram preservados.
+- **Use Case:** paga 30, 35 e 45 XP pela primeira conquista da 1ª, 2ª e 3ª estrela da fase, respectivamente, e 15 Queijos por estrela nova. As tentativas alimentam o histórico e os combos. Repetir ou obter uma marca inferior preserva o melhor resultado sem gerar XP ou Queijos.
+- **Arcade:** os marcos de 100, 250, 500 e 1.000 pontos pagam 20 XP e 10 Queijos uma vez cada. O recorde salvo define os marcos já alcançados.
+- **Model, ViewModel e View:** meta final de XP ajustada para 4.500 com o ID da conquista preservado. O resultado da fase e as mensagens de recompensa refletem a nova regra. O histórico e o recorde também contam como progresso existente na detecção do onboarding.
+- **Compatibilidade:** saldos, estrelas, títulos e itens existentes são preservados. As recompensas passam a valer para novas marcas. A rejogabilidade das fases concluídas e os pré-requisitos da Aventura seguem a CHG-122 da main.
+- **Rastreabilidade:** ajuste na economia do jogo. BNCC não aplicável.
+
+### CHG-129 — Cabeçalho e painel do Arcade
+
+- **Data:** 07/12/2026.
+- **View e asset:** `arcade.tsx` usa `assets/v3/arcade-topo.jpeg`, fornecido pelo usuário, como fundo do cabeçalho. O saldo segue `Screen` com `balanceOnly` e `renderWithHeader`, como no Mapa. `PizzaAvatar` fica centralizado com balão de instrução e respeita a redução de movimento do perfil.
+- **Layout:** painel do duelo, modos, tempo e ação principal usam os tokens existentes `actionEdge`, `goldSoft`, `goldEdge`, `woodEdge`, `theme.type` e `theme.touchTarget`. A segunda imagem orientou a composição. A configuração usa `FlatList` para rolagem.
+- **Rastreabilidade:** ajuste de apresentação. BNCC não aplicável.
+
+### CHG-130 — Moldura do painel inicial do Arcade
+
+- **Data:** 07/12/2026.
+- **View:** o painel usa `GameSurface`, cantos superiores com `theme.shape.xl` e contorno `theme.color.woodDark`, seguindo o encaixe sobre a foto do Mapa. O card do duelo ganhou largura e espaço interno e foi aproximado do balão.
+- **Rastreabilidade:** ajuste de apresentação. BNCC não aplicável.
+
+### CHG-131 — Sobreposição do painel na foto do Arcade
+
+- **Data:** 07/12/2026.
+- **View:** `arcade.tsx` elevou o Chef Fatia, o balão e o card sobre a imagem do topo. O ajuste usa `theme.space.md` e `theme.touchTarget` para o espaçamento da cena e a sobreposição da moldura.
+- **Rastreabilidade:** ajuste de apresentação. BNCC não aplicável.
+
+### CHG-132 — Rodapé fixo e fundo quadriculado no Arcade
+
+- **Data:** 07/12/2026.
+- **View:** `arcade.tsx` coloca **Começar Duelo!** em um rodapé acima da navegação, fora da lista rolável. `GameSurface` preenche o interior do cartaz do duelo e estende o quadriculado por toda a área inicial, até atrás do rodapé.
+- **Rastreabilidade:** ajuste de apresentação. BNCC não aplicável.
+
+### CHG-133 — Retorno de uma partida ao Arcade
+
+- **Data:** 07/12/2026.
+- **View:** `arcade.tsx` oferece **Voltar ao Arcade** durante a partida e usa a mesma ação em **Novo Duelo!** no resultado. O botão de retorno reutiliza `ActionButton` na variante `outline` e o token `theme.touchTarget`.
+- **ViewModel:** o retorno encerra os temporizadores e reabre a seleção de modo, preservando o modo selecionado. Uma partida abandonada não registra pontuação. A conclusão normal continua registrando o resultado.
+- **Rastreabilidade:** ajuste de navegação da partida. BNCC não aplicável.
+
 ### CHG-123 — Perfil e identidade visual da trilha
 
 - **Data:** 09/12/2026. Base: snapshot ZIP fornecido, sem histórico Git.
@@ -1145,3 +1240,10 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 - **Escopo:** primeira etapa visual; cenários narrativos e ilustrações temáticas exclusivas por fase ainda não implementados. Nenhuma alteração de domínio, preços, recompensas ou BNCC.
 - **Testes:** adicionada renderização dos quatro sabores e das fases em estados livre/bloqueado.
 - **Validação:** arquitetura, ScrollView, Harness Python e diff PASSARAM. npm ci --offline FALHOU por cache incompleto; npm run check FALHOU na etapa TypeScript por dependências ausentes; Jest FALHOU ao iniciar. Cobertura, Android, TalkBack e revisão humana NÃO EXECUTADOS.
+
+### CHG-135 — Integração da main ao PR #41
+
+- **Data:** 09/12/2026.
+- **View:** o Perfil mantém o botão de Configurações no cabeçalho rolável via `renderWithHeader`. `Screen` aplica o inset superior ao conteúdo quando o cabeçalho sobreposto é independente. O cabeçalho incorporado à foto já usa o inset e evita espaçamento duplicado.
+- **Documentação:** os dois históricos foram preservados. O ajuste de brilho da Aventura foi renumerado para CHG-134 para distinguir a CHG-123 da main.
+- **Rastreabilidade:** resolução de conflitos de integração. BNCC não aplicável.

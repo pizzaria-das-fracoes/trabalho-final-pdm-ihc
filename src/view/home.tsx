@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { FlatList, Image, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import type { GameWorld } from "@/model/entities/game";
@@ -108,8 +109,8 @@ const HomeScreen = () => {
     );
   };
 
-  const header = (
-    <View style={styles.welcomeScene}>
+  const renderHeader = (screenHeader: ReactNode) => (
+    <View>
       <View pointerEvents="none" style={styles.welcomeBackdrop}>
         <Image
           source={require("../../assets/mapa-pizzaria.jpeg")}
@@ -133,6 +134,7 @@ const HomeScreen = () => {
         </View>
       </View>
 
+      {screenHeader}
       <GameSurface style={styles.trailHeading}>
         <View pointerEvents="none" aria-hidden style={styles.trailOutline} />
         {state.error && <Text style={styles.errorText}>{state.error}</Text>}
@@ -152,20 +154,23 @@ const HomeScreen = () => {
       equippedTopping={state.profile.equippedTopping}
       activeRoute={state.activeRoute}
       onNavigate={actions.handleNavigate}
-    >
-      <FlatList
-        key={`home-${columns}`}
-        data={state.worlds}
-        renderItem={renderWorld}
-        keyExtractor={(item) => item.id}
-        numColumns={columns}
-        ListHeaderComponent={header}
-        columnWrapperStyle={columns > 1 ? styles.worldRow : undefined}
-        style={styles.mapList}
-        contentContainerStyle={styles.listContent}
-        showsVerticalScrollIndicator={false}
-      />
-    </Screen>
+      renderWithHeader={(screenHeader) => (
+        <GameSurface style={styles.listBackdrop}>
+          <FlatList
+            key={`home-${columns}`}
+            data={state.worlds}
+            renderItem={renderWorld}
+            keyExtractor={(item) => item.id}
+            numColumns={columns}
+            ListHeaderComponent={renderHeader(screenHeader)}
+            columnWrapperStyle={columns > 1 ? styles.worldRow : undefined}
+            style={styles.mapList}
+            contentContainerStyle={styles.listContent}
+            showsVerticalScrollIndicator={false}
+          />
+        </GameSurface>
+      )}
+    />
   );
 };
 
@@ -180,8 +185,9 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: theme.color.error
   },
-  welcomeScene: {
-    backgroundColor: theme.color.surfaceLow
+  listBackdrop: {
+    flex: 1,
+    backgroundColor: theme.color.canvas
   },
   welcomeBackdrop: {
     ...StyleSheet.absoluteFill,

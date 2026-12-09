@@ -128,8 +128,8 @@ export const VictoryCard = ({
         })}
       </View>
 
-      <Text style={styles.victoryBonus}>+25 XP bônus</Text>
-      <Text style={styles.victoryBonusNote}>Estrelas salvas no seu mapa</Text>
+      <Text style={styles.victoryBonus}>Melhor marca salva no mapa</Text>
+      <Text style={styles.victoryBonusNote}>Conquiste novas estrelas para ganhar XP e Queijos.</Text>
 
       <View style={styles.victoryActions}>
         {stars < 3 && <View style={styles.victoryBtnWrap}>

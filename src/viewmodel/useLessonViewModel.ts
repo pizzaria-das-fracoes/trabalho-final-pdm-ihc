@@ -146,7 +146,7 @@ export function useLessonViewModel(
     void (async () => {
       try {
         const correct = selectedAnswer === question.expected;
-        const reward = await progUseCases.recordAttempt({
+        await progUseCases.recordAttempt({
           questionId: question.id,
           worldId: session.lessonId,
           correct,
@@ -165,11 +165,8 @@ export function useLessonViewModel(
         }
 
         progUseCases.playSound("success", profile.soundEnabled);
-        setSessionXpEarned((prev) => prev + reward.xpEarned);
-        setSessionCoinsEarned((prev) => prev + reward.coinsEarned);
         setFeedback({
           correct: true,
-          xp: reward.xpEarned,
           message: question.explanation
         });
       } catch (err: unknown) {
@@ -201,8 +198,8 @@ export function useLessonViewModel(
 
           setEarnedStars(stars);
           setIsFirstClear(prevStars === 0 && stars > 0);
-          setSessionXpEarned((prev) => prev + bonusXp);
-          setSessionCoinsEarned((prev) => prev + bonusCoins);
+          setSessionXpEarned(bonusXp);
+          setSessionCoinsEarned(bonusCoins);
           progUseCases.playSound("fanfare", profile.soundEnabled);
           setCompleted(true);
           return;

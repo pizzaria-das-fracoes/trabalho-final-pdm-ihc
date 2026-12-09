@@ -641,6 +641,51 @@ O nome de exibição é opcional e local; a auditoria de código não identifico
 - **PASSOU** — conferência via Playwright com Chrome a 320, 390 e 1280 px. A base da imagem do Chef ficou entre 4 e 5 px acima da borda do painel nas medições. O balão ficou à direita e acima da borda.
 - **NÃO EXECUTADO** — validação em dispositivo físico.
 
+## CHG-120 — Controles fixos e saída das fases de Aventura
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent` (94 suítes, 414 testes).
+- **PASSOU** — `npm.cmd run dev` e conferência via Playwright com Chrome a 320, 390 e 1280 px. Verificados os controles sobre as fotos, a posição durante a rolagem, o quadriculado, o acesso às configurações, as cores do destaque do Chef e a confirmação de saída na fase de romanos, na Pista do Entregador e na Receita Secreta.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-121 — Foto e controles fixos como uma única cena
+
+- **FALHOU** — primeira execução de `npm.cmd run check`. O TypeScript rejeitou o uso de `ReactNode` como condição em um estilo. A condição foi convertida para booleano.
+- **PASSOU** — nova execução de `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components/adventure __tests__/components/screenAndStage.test.tsx __tests__/components-mocked` (16 suítes, 33 testes).
+- **PASSOU** — Playwright com Chrome a 320×568, 390×740, 844×390 e 1280×800. Depois de gestos de toque emulados e rolagem com mouse, as listas rolaram e as coordenadas das fotos e controles permaneceram iguais nas três telas. Verificados também o quadriculado e a abertura das Configurações.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-122 — Cartões rolam sobre a foto fixa
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components/adventure __tests__/components/screenAndStage.test.tsx __tests__/components-mocked` (16 suítes, 33 testes).
+- **FALHOU** — a primeira conferência no Chrome mediu a largura do saldo antes de a fonte terminar de carregar. A repetição aguardou as fontes e conferiu a posição da borda direita do controle.
+- **PASSOU** — Playwright com Chrome a 320×568, 390×740, 844×390 e 1280×800. A rolagem por toque emulado e por mouse moveu os cartões sobre a foto nas três telas. Foto e controles continuaram ancorados durante a rolagem. Verificados também o quadriculado e a abertura das Configurações.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-134 — Brilho no contorno do Chef na Aventura
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components/adventure/heroCard.test.tsx __tests__/components-mocked/adventureViewMocked.test.tsx` (2 suítes, 3 testes).
+- **PASSOU** — Playwright com Chrome a 390×740. Verificados o filtro dourado na imagem do Chef e o contêiner sem borda.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-124 — Restauração da rolagem original
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components/adventure __tests__/components/screenAndStage.test.tsx __tests__/components/exitConfirmation.test.tsx __tests__/components-mocked` (17 suítes, 37 testes).
+- **PASSOU** — Playwright com Chrome a 390×740. As fotos rolaram junto com as listas nas três telas e o filtro de brilho permaneceu na imagem do Chef da Aventura.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-125 — Controles acompanham a foto na rolagem
+
+- **FALHOU** — primeira execução de `npm.cmd run check`, por falta da declaração da propriedade `renderWithHeader`. A declaração foi adicionada.
+- **PASSOU** — nova execução de `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components/adventure __tests__/components/screenAndStage.test.tsx __tests__/components-mocked` (16 suítes, 32 testes).
+- **PASSOU** — Playwright com Chrome a 320, 390 e 1280 px. O deslocamento vertical dos controles acompanhou a foto nas três telas. Verificados o retorno da engrenagem ao subir a lista, a abertura das Configurações, o brilho e o quadriculado.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
 ## CHG-122 — Validação da rejogabilidade (candidata)
 
 - [x] Escopo, causa e alterações registrados na CHG-122.
@@ -653,6 +698,63 @@ O nome de exibição é opcional e local; a auditoria de código não identifico
 - [ ] Expo/Android/Web, acessibilidade em dispositivo e revisão humana — **NÃO EXECUTADOS**.
 - [ ] Homologar replay do Mapa e Aventura, inclusive após conclusão total, XP/moedas, estrelas preservadas e fases futuras bloqueadas.
 
+## CHG-126 — Fundo quadriculado no Mapa e no Perfil
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **FALHOU** — primeira execução dos testes selecionados, por timeout em um teste da Oficina. Na repetição, passaram as 6 suítes e os 22 testes de `npm.cmd test -- --silent __tests__/components/screenAndStage.test.tsx __tests__/components-mocked`.
+- **PASSOU** — após o servidor iniciado com `npm.cmd run dev` ficar disponível, o Playwright conferiu capturas do Chrome a 390 e 1280 px. A amostragem de pixels confirmou a alternância do quadriculado na região dos dois títulos.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-127 — Painéis opacos sobre as fotos do Mapa e do Perfil
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components/screenAndStage.test.tsx __tests__/components-mocked` (6 suítes, 22 testes).
+- **PASSOU** — Playwright com Chrome a 390×800. Verificadas a sobreposição das fotos, a mesma cor opaca e o mesmo raio da Aventura e a presença do quadriculado nos painéis e nas listas.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-128 — Validação da pontuação por novas marcas
+
+- **PASSOU** — `git fetch origin main` e `git merge-base --is-ancestor origin/main HEAD`. A branch atual contém a atualização de rejogabilidade.
+- **FALHOU** — primeira execução de `npm.cmd test -- --silent` após alterar a pontuação. Foram identificadas expectativas da economia anterior e uma dependência do XP na identificação de jogadores existentes.
+- **PASSOU** — nova execução de `npm.cmd test -- --silent` após as correções (94 suítes, 415 testes).
+- **PASSOU** — `npm.cmd test -- --silent arcade` após atualizar a mensagem de recompensa do Arcade (3 suítes, 15 testes).
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-129 — Validação do layout do Arcade
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent ArcadeScreen arcadeAndSandboxViewModels` (2 suítes, 13 testes).
+- **FALHOU** — `npm.cmd run dev` na porta 3000, já ocupada. A primeira tentativa de Playwright também falhou por ausência da versão esperada do Chromium local.
+- **PASSOU** — `npm.cmd run dev -- --port 3220` e validação via Playwright com Chrome instalado a 320, 390 e 1280 px. Conferidos recorte da foto, centralização do Chef, balão, ausência de rolagem horizontal, troca de modo e início do duelo.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-130 — Validação da moldura do Arcade
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent ArcadeScreen` (1 suíte, 8 testes).
+- **PASSOU** — `npm.cmd run dev -- --port 3221` e comparação via Playwright com Chrome em 320, 390 e 1280 px. O card ganhou área e ficou 20 px mais perto do balão nas três larguras, sem rolagem horizontal. Início do duelo conferido em 390 px.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-131 — Validação da sobreposição no Arcade
+
+- **PASSOU** — `npm.cmd run check`, `git diff --check` e `npm.cmd test -- --silent ArcadeScreen` (8 testes).
+- **PASSOU** — `npm.cmd run dev -- --port 3223` e comparação via Playwright com Chrome a 320, 390 e 1280 px. Chef, balão e card subiram 36 px em relação à CHG-130, mantendo o espaço entre balão e card e sem rolagem horizontal.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-132 — Validação do rodapé e do quadriculado no Arcade
+
+- **PASSOU** — `npm.cmd run check`, `git diff --check` e `npm.cmd test -- --silent ArcadeScreen` (8 testes).
+- **PASSOU** — `npm.cmd run dev -- --port 3225` e conferência via Playwright com Chrome a 320, 390 e 1280 px. Verificados o fundo do painel e do cartaz, a posição do botão durante a rolagem e o início da partida.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
+## CHG-133 — Validação do retorno ao Arcade
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent ArcadeScreen arcadeAndSandboxViewModels` (2 suítes, 15 testes). Conferidos o cancelamento da partida, a ausência de pontuação ao sair e o retorno à seleção após o resultado.
+- **PASSOU** — `npm.cmd run dev -- --port 3226` e conferência via Playwright com Chrome a 320 e 390 px. Verificados o botão de volta visível, o alvo de 48 px e o retorno após **Novo Duelo!**.
+- **NÃO EXECUTADO** — validação em dispositivo físico.
+
 ## CHG-123 — Entrega candidata
 
 - [x] Arquitetura e ScrollView — PASSOU.
@@ -662,3 +764,10 @@ O nome de exibição é opcional e local; a auditoria de código não identifico
 - [ ] `npm run check` — FALHOU (TypeScript sem dependências).
 - [ ] `npm test -- --coverage` — FALHOU ao iniciar (Jest indisponível).
 - [ ] Android, fontes ampliadas, TalkBack, cobertura e revisão humana — NÃO EXECUTADOS.
+
+## CHG-135 — Integração da main ao PR #41
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent` (94 suítes, 417 testes).
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components-mocked/shopAndProgressViewMocked.test.tsx __tests__/components/screenAndStage.test.tsx __tests__/components/ArcadeScreen.test.tsx` (3 suítes, 22 testes).
+- **NÃO EXECUTADO** — validação visual em dispositivo físico.

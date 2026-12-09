@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { FlatList, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { AdventureHeroCard } from "@/view/components/adventure/AdventureHeroCard";
 import {
@@ -20,9 +21,10 @@ const AdventureScreen = () => {
   const trackWidth = Math.max(1, Math.min(360, width - 2 * theme.space.lg));
   const clusterWidth = Math.min(trackWidth, width < 360 ? 116 : 128);
 
-  const header = (
+  const renderHeader = (screenHeader: ReactNode) => (
     <View style={styles.page}>
       <AdventureHeroCard
+        overlay={screenHeader}
         chefName={state.profile.chefName}
         hat={state.profile.equippedHat}
         totalCoursePercent={state.totalCoursePercent}
@@ -125,8 +127,7 @@ const AdventureScreen = () => {
       activeRoute={state.activeRoute}
       onNavigate={actions.handleNavigate}
       coins={state.profile.coins}
-    >
-      {state.loading ? (
+      renderWithHeader={(screenHeader) => state.loading ? (
         <View
           style={styles.loadingState}
           accessible
@@ -146,12 +147,12 @@ const AdventureScreen = () => {
           data={state.units}
           renderItem={renderUnit}
           keyExtractor={(item) => item.unit.id}
-          ListHeaderComponent={header}
+          ListHeaderComponent={renderHeader(screenHeader)}
           contentContainerStyle={styles.listContent}
           showsVerticalScrollIndicator={false}
         />
       )}
-    </Screen>
+    />
   );
 };
 

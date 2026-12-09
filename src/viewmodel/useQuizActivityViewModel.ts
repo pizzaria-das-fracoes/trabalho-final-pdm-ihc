@@ -12,6 +12,7 @@ export type QuizWorldKind = "equivalent" | "decimal" | "operations";
 export type QuizActivityState = {
   profile: PlayerProfile;
   activeRoute: string;
+  fromAdventure: boolean;
   challenge: QuizChallenge;
   roundIndex: number;
   totalRounds: number;
@@ -190,6 +191,7 @@ export function useQuizActivityViewModel(
     {
       profile,
       activeRoute: pathname,
+      fromAdventure: origin === "adventure",
       challenge,
       roundIndex,
       totalRounds: challenges.length,

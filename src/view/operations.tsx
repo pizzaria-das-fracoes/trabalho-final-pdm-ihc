@@ -1,13 +1,21 @@
 import { ActivityShell } from "@/view/components/activityShell";
+import { useBackGuardViewModel } from "@/viewmodel/useBackGuardViewModel";
 import { useQuizActivityViewModel } from "@/viewmodel/useQuizActivityViewModel";
 
 const OperationsScreen = () => {
   const [state, actions] = useQuizActivityViewModel("operations");
+  const [exitState, exitActions] = useBackGuardViewModel();
 
   return (
     <ActivityShell
       screenTitle="Receita Secreta"
       visual="operations"
+      stageExit={state.fromAdventure ? {
+        active: true,
+        exitConfirmation: { ...exitState, ...exitActions },
+        onExit: actions.handleBackToMap,
+        title: "Sair da fase?"
+      } : undefined}
       coins={state.profile.coins}
       streak={state.profile.streak}
       equippedTopping={state.profile.equippedTopping}
