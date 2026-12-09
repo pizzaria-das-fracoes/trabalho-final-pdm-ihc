@@ -62,6 +62,9 @@ const ProgressScreen = () => {
           accessible={false}
           style={[StyleSheet.absoluteFill, styles.heroImage]}
         />
+        <Pressable accessibilityRole="button" accessibilityLabel="Configurações" onPress={() => actions.handleNavigate("/settings")} style={({ pressed }) => [styles.heroSettings, pressed && styles.heroSettingsPressed]}>
+          <Image source={require("../../assets/v3/configuracoes.png")} resizeMode="contain" accessible={false} style={styles.heroSettingsImage} />
+        </Pressable>
         <PizzaAvatar size={72} hat={state.profile.equippedHat} mood="excited" animated glow reducedMotion={state.profile.reducedMotion} />
         <View style={styles.heroId}>
           <Text style={styles.heroName}>{state.profile.chefName}</Text>
@@ -203,7 +206,7 @@ const ProgressScreen = () => {
   return (
     <Screen
       title="Perfil"
-      onOpenSettings={() => actions.handleNavigate("/settings")}
+      headerless
       fullWidthContent
       navigation
       coins={state.profile.coins}
@@ -344,6 +347,16 @@ const styles = StyleSheet.create({
     paddingBottom: theme.space.xl,
     backgroundColor: theme.color.surfaceLow
   },
+  heroSettings: {
+    position: "absolute",
+    top: theme.space.xs,
+    right: theme.space.lg,
+    width: theme.touchTarget + theme.space.md,
+    height: theme.touchTarget + theme.space.md,
+    zIndex: 1
+  },
+  heroSettingsPressed: { opacity: 0.75 },
+  heroSettingsImage: { width: "100%", height: "100%" },
   heroImage: {
     width: "100%",
     height: "100%"

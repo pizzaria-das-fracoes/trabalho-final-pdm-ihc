@@ -652,3 +652,13 @@ O nome de exibição é opcional e local; a auditoria de código não identifico
 - [ ] `npm test -- --coverage` — **FALHOU** ao iniciar (Jest ausente); cobertura **NÃO EXECUTADA**.
 - [ ] Expo/Android/Web, acessibilidade em dispositivo e revisão humana — **NÃO EXECUTADOS**.
 - [ ] Homologar replay do Mapa e Aventura, inclusive após conclusão total, XP/moedas, estrelas preservadas e fases futuras bloqueadas.
+
+## CHG-123 — Entrega candidata
+
+- [x] Arquitetura e ScrollView — PASSOU.
+- [x] `python3 scripts/check_harness.py` — PASSOU.
+- [x] `git diff --check` — PASSOU.
+- [ ] `npm ci --offline` — FALHOU (cache incompleto).
+- [ ] `npm run check` — FALHOU (TypeScript sem dependências).
+- [ ] `npm test -- --coverage` — FALHOU ao iniciar (Jest indisponível).
+- [ ] Android, fontes ampliadas, TalkBack, cobertura e revisão humana — NÃO EXECUTADOS.

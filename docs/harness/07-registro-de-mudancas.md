@@ -1137,3 +1137,11 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 - **Limitação:** o contrato de recompensa não identifica sessões individualmente; não se afirma idempotência de chamadas duplicadas. A proteção existente dos ViewModels não foi redesenhada.
 - **Validação:** arquitetura, ScrollView, Harness Python e diff **PASSARAM**. `npm ci --offline` **FALHOU** (cache incompleto); `npm run check` **FALHOU** na etapa TypeScript por dependências/tsconfig Expo ausentes; `npm test -- --coverage` **FALHOU** ao iniciar (Jest ausente). Cobertura, Expo, dispositivo e revisão humana **NÃO EXECUTADOS**. Entrega candidata, não homologada.
 - **Reversão:** manter a branch separada até revisão; se mesclada, reverter os commits desta CHG sem alterar o histórico de outras contribuições.
+
+### CHG-123 — Perfil e identidade visual da trilha
+
+- **Data:** 09/12/2026. Base: snapshot ZIP fornecido, sem histórico Git.
+- **View:** engrenagem passa ao cabeçalho rolável do Perfil; área segura aplicada também aos cabeçalhos sobrepostos. Quatro sabores recebem arte SVG própria, sem alterar representação matemática das pizzas jogáveis. Todos os nós da Aventura recebem medalhão ilustrado com símbolos existentes e tratamento neutro quando bloqueados; trilha vertical, estados e currículo preservados.
+- **Escopo:** primeira etapa visual; cenários narrativos e ilustrações temáticas exclusivas por fase ainda não implementados. Nenhuma alteração de domínio, preços, recompensas ou BNCC.
+- **Testes:** adicionada renderização dos quatro sabores e das fases em estados livre/bloqueado.
+- **Validação:** arquitetura, ScrollView, Harness Python e diff PASSARAM. npm ci --offline FALHOU por cache incompleto; npm run check FALHOU na etapa TypeScript por dependências ausentes; Jest FALHOU ao iniciar. Cobertura, Android, TalkBack e revisão humana NÃO EXECUTADOS.
