@@ -277,7 +277,7 @@ export const Screen = ({
         </View>}
       </View>)}
 
-      <View style={[styles.canvasWrap, (woodBackdrop || ovenBackdrop) && styles.woodBackdrop, fullScreenPattern && styles.transparentBackground, headerless && { paddingTop: insets.top }]}>
+      <View style={[styles.canvasWrap, (woodBackdrop || ovenBackdrop) && styles.woodBackdrop, fullScreenPattern && styles.transparentBackground, (headerless || overlayHeader) && { paddingTop: insets.top }]}>
         {!fullScreenPattern && !ovenBackdrop && <CanvasPattern id="pizzeriaCheck" />}
 
         <View
