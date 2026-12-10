@@ -366,7 +366,7 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 ### CHG-035 — Conclusão da auditoria de concatenação (VictoryCard, Aventura, jogos)
 
 - **Data:** 30/11/2026
-- **Escopo:** concluir a separação de informações concatenadas nas demais telas. `stageProgress` (VictoryCard): "Turno Concluído" e nome do chef em linhas próprias; bônus "+25 XP" e "Estrelas salvas no seu mapa" separados. `AdventureVictoryCard`: idem. `chefGameBoard`: "Corações" e "Fases" separados. `memory`: "Pares" e "Jogadas" separados. `feedback`: "+X XP" e "+10 Q" em linha de recompensas. `AdventureUnitBanner`: unidade e progresso separados. Ícones de conquistas mantidos em SVG com centralização geométrica (CHG-033). Sem alterar textos matemáticos, regras, funcionalidades ou identidade; fontes legíveis; tokens do design system.
+- **Escopo:** concluir a separação de informações concatenadas nas demais telas. `stageProgress` (VictoryCard): "Turno Concluído" e nome do chef em linhas próprias; bônus "+25 XP" e "Estrelas salvas no seu mapa" separados. `AdventureVictoryCard`: idem. `chefGameBoard`: "Corações" e "Fases" separados. `memory`: "Pares" e "Jogadas" separados. `feedback`: "+X XP" em linha de recompensas. `AdventureUnitBanner`: unidade e progresso separados. Ícones de conquistas mantidos em SVG com centralização geométrica (CHG-033). Sem alterar textos matemáticos, regras, funcionalidades ou identidade; fontes legíveis; tokens do design system.
 - **Rastreabilidade:** IHC → CHG-035 → T: `npm run check`, `npm test -- --runInBand --coverage`, `git diff --check` → EV: resultados. Confirmação visual: **PENDENTE**.
 - **Arquivos:** `src/view/components/stageProgress.tsx`; `src/view/components/adventure/AdventureVictoryCard.tsx`; `src/view/components/adventure/AdventureUnitBanner.tsx`; `src/view/components/chefGameBoard.tsx`; `src/view/components/feedback.tsx`; `src/view/memory.tsx`; testes ajustados.
 - **Verificações:** `npm run check` — **PASSOU**; `npm test -- --runInBand --coverage` — **PASSOU** (S 91.83%, B 80.22%, F 92.37%, L 93.79%); `git diff --check` — **PASSOU**.
@@ -1173,7 +1173,7 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 - **Data:** 07/12/2026. Base Git: `ca6c2bc`.
 - **Causa:** domínio de três estrelas bloqueava cards, ações dos ViewModels, entrada global nas rotas e persistência de tentativas/recompensas.
 - **View/VM/app:** cards dominados continuam acionáveis e identificados; CTA da Aventura permanece disponível; removido redirecionamento exclusivo por domínio e seu ViewModel sem consumidores. Mantido aviso e bloqueio de fases futuras no mapa da Aventura.
-- **Use Case:** removidas as duas guardas de domínio. Mantidas fórmulas existentes (tentativas, combo, bônus de conclusão +25 XP/+5 moedas sem evolução), melhor resultado, limite de três estrelas, fila de persistência e deduplicação de conquistas.
+- **Use Case:** removidas as duas guardas de domínio. Mantidas fórmulas existentes (tentativas, combo, bônus de conclusão vigente à época, substituído pela CHG-128), melhor resultado, limite de três estrelas, fila de persistência e deduplicação de conquistas.
 - **Testes:** regressões de navegação, CTA, nó concluído, fase bloqueada, registro e recompensa após domínio. Sem alteração de configuração de cobertura.
 - **Rastreabilidade:** prática repetida das habilidades existentes; nenhuma nova atividade ou mudança de escopo BNCC.
 - **Limitação:** o contrato de recompensa não identifica sessões individualmente; não se afirma idempotência de chamadas duplicadas. A proteção existente dos ViewModels não foi redesenhada.
@@ -1299,3 +1299,17 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 - **ViewModel:** as lições e os quizzes de equivalência, decimais e operações abertos pela Aventura conferem a resposta no toque. Um bloqueio durante o registro evita duplicar tentativas e impede avanço antes do acerto.
 - **View:** a ação de avanço permanece visível e desabilitada até o acerto. A alternativa correta recebe os tokens `successSoft`, `successEdge` e `success`, com identificação acessível de resposta correta. A dica continua disponível após um erro.
 - **Rastreabilidade:** ajuste do fluxo de resposta. As questões e habilidades BNCC não mudaram.
+
+### CHG-144 — Preços de acessórios e sabores pelo teto de Queijos
+
+- **Data:** 10/12/2026.
+- **Model:** acessórios e sabores pagos passam a custar 160 Queijos na raridade rara, 290 na épica e 550 na lendária. O total das duas categorias é 2.000 Queijos, com média de 333,33 pelos seis itens pagos e margem de 140 sobre o teto de 2.140.
+- **View e ViewModel:** a Bancada Mágica apresenta o registro da missão como conclusão, sem anunciar Queijos por acerto. A regra vigente de novas estrelas e marcos do Arcade continua em vigor.
+- **Testes:** compra de todos os itens das duas categorias com saldo gerado pelos Use Cases reais de progresso e loja. Rastreabilidade BNCC não aplicável aos preços.
+
+### CHG-145 — Lenda do Queijo Dourado por domínio da Aventura
+
+- **Data:** 10/12/2026.
+- **Model e Use Case:** a Lenda é liberada quando todas as fases da Aventura têm três estrelas. A leitura do progresso também aplica o critério a perfis existentes, preservando o XP e equipando automaticamente o maior título elegível.
+- **View:** Loja e Perfil exibem o requisito de estrelas para a Lenda. Os demais títulos continuam associados a níveis.
+- **Rastreabilidade:** ajuste na progressão dos títulos. BNCC não aplicável.

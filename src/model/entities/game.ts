@@ -712,16 +712,16 @@ export const DECOR_SHOP: DecorShopItem[] = [
 export const HAT_SHOP: ShopItem<HatId>[] = [
   { id: "chef", name: "Chapéu de Chef", description: "Clássico da pizzaria.", price: 0, rarity: "comum" },
   { id: "none", name: "Sem acessório", description: "Visual natural da fatia.", price: 0, rarity: "comum" },
-  { id: "cap", name: "Boné Arcade", description: "Estilo entregador veloz.", price: 35, rarity: "raro" },
-  { id: "stars", name: "Óculos Estrela", description: "Brilho de quem acerta de primeira.", price: 60, rarity: "epico" },
-  { id: "crown", name: "Coroa de Queijo", description: "Para a realeza das frações!", price: 100, rarity: "lendario" }
+  { id: "cap", name: "Boné Arcade", description: "Estilo entregador veloz.", price: 160, rarity: "raro" },
+  { id: "stars", name: "Óculos Estrela", description: "Brilho de quem acerta de primeira.", price: 290, rarity: "epico" },
+  { id: "crown", name: "Coroa de Queijo", description: "Para a realeza das frações!", price: 550, rarity: "lendario" }
 ];
 
 export const TOPPING_SHOP: ShopItem<ToppingId>[] = [
   { id: "pepperoni", name: "Pepperoni Clássico", description: "Rodelas crocantes tradicionais.", price: 0, rarity: "comum" },
-  { id: "mushroom", name: "Cogumelos Mágicos", description: "Sabores da floresta encantada.", price: 40, rarity: "raro" },
-  { id: "olive", name: "Azeitonas Verdes", description: "Toque especial da casa.", price: 55, rarity: "epico" },
-  { id: "berry", name: "Frutinhas Doces", description: "Pizza sobremesa colorida!", price: 85, rarity: "lendario" }
+  { id: "mushroom", name: "Cogumelos Mágicos", description: "Sabores da floresta encantada.", price: 160, rarity: "raro" },
+  { id: "olive", name: "Azeitonas Verdes", description: "Toque especial da casa.", price: 290, rarity: "epico" },
+  { id: "berry", name: "Frutinhas Doces", description: "Pizza sobremesa colorida!", price: 550, rarity: "lendario" }
 ];
 
 const scoredActivityKeys = new Map([
@@ -731,14 +731,14 @@ const scoredActivityKeys = new Map([
 export const getScoredActivityKey = (route: string): string | undefined =>
   scoredActivityKeys.get(route.split("?")[0]);
 
-export type ProgressTitle = Omit<ShopItem<TitleId>, "price"> & { requiredLevel: number };
+export type ProgressTitle = Omit<ShopItem<TitleId>, "price"> & { requiredLevel: number | null };
 
 export const PROGRESS_TITLES: readonly ProgressTitle[] = [
   { id: "aprendiz", name: "Aprendiz do Forno", description: "Todo grande pizzaiolo começa aqui.", requiredLevel: 1, rarity: "comum" },
   { id: "velocista", name: "Entregador Relâmpago", description: "Para quem manda bem na velocidade.", requiredLevel: 6, rarity: "raro" },
   { id: "cortador", name: "Cortador Preciso", description: "Domina metades, terços e oitavos.", requiredLevel: 16, rarity: "raro" },
   { id: "mestre", name: "Mestre das Frações", description: "Respeitado em toda a pizzaria!", requiredLevel: 31, rarity: "epico" },
-  { id: "lenda", name: "Lenda do Queijo Dourado", description: "Título máximo da Pizzaria FatiaMática.", requiredLevel: 46, rarity: "lendario" }
+  { id: "lenda", name: "Lenda do Queijo Dourado", description: "Conquiste 3 estrelas em cada fase da Aventura.", requiredLevel: null, rarity: "lendario" }
 ];
 
 export type PizzeriaLevelInfo = {

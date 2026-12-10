@@ -155,7 +155,9 @@ const ProgressScreen = () => {
                     </View>
                     <View style={[styles.personalTextSlot, { minHeight: personalTextHeight }]}>
                       <Text style={[styles.personalPrice, { color: rarityPalette.ink }]}>
-                        {title ? `Nível ${title.requiredLevel}` : equipped ? "Em uso" : unlocked ? "Equipar" : `${price} Q`}
+                        {title
+                          ? title.requiredLevel === null ? "Aventura com 3 estrelas por fase" : `Nível ${title.requiredLevel}`
+                          : equipped ? "Em uso" : unlocked ? "Equipar" : `${price} Q`}
                       </Text>
                       {title && unlocked && (
                         <Text style={styles.personalStatus}>{equipped ? "Em uso" : "Desbloqueado"}</Text>

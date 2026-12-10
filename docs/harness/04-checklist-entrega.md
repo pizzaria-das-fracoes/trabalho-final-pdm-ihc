@@ -825,3 +825,16 @@ O nome de exibição é opcional e local; a auditoria de código não identifico
 - **PASSOU** — `npm.cmd run check` e `git diff --check`.
 - **PASSOU** — `npm.cmd test -- --silent __tests__/hooks/useLessonViewModel.test.ts __tests__/hooks/activityViewModels.test.ts __tests__/components/adventure __tests__/integration/finalLesson.test.ts __tests__/components/EquivalentScreen.test.tsx __tests__/components/DecimalScreen.test.tsx __tests__/components/OperationsScreen.test.tsx` (16 suítes, 69 testes).
 - **NÃO EXECUTADO** — conferência visual no app e validação em aparelho físico.
+
+## CHG-144 — Validação dos preços de acessórios e sabores
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **FALHOU** — primeira execução de `npm.cmd test -- --silent`, por uma simulação do Arcade sem `useNavigation`. A simulação foi atualizada.
+- **PASSOU** — nova execução de `npm.cmd test -- --silent` (94 suítes, 420 testes). O teste de compra percorreu as fases da trilha com três estrelas, atingiu o último marco do Arcade, comprou todos os acessórios e sabores e confirmou a sobra de 140 Queijos.
+- **NÃO EXECUTADO** — validação manual em dispositivo físico.
+
+## CHG-145 — Validação do título Lenda do Queijo Dourado
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent` (94 suítes, 421 testes). Validado que XP alto e recorde no Arcade não substituem a última estrela da Aventura e que obtê-la libera a Lenda.
+- **NÃO EXECUTADO** — revisão visual manual ou teste em dispositivo físico.
