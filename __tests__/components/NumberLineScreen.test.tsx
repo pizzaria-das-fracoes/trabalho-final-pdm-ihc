@@ -257,8 +257,8 @@ describe("NumberLineScreen — renderização, jogabilidade e navegação", () =
   it("navega de volta ao Mapa", async () => {
     await render(<NumberLineScreen />);
 
-    await waitFor(() => expect(screen.getByRole("button", { name: "Voltar para o Mapa" })).toBeTruthy());
-    await fireEvent.press(screen.getByRole("button", { name: "Voltar para o Mapa" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Voltar para a Aventura" })).toBeTruthy());
+    await fireEvent.press(screen.getByRole("button", { name: "Voltar para a Aventura" }));
     expect(progressUseCases.playSound).toHaveBeenCalledWith("pop", true);
   });
 

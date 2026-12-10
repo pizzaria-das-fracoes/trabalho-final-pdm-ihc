@@ -293,7 +293,7 @@ const RAW_NODES: RawTrailNode[] = [
   {
     id: "pizza",
     unitId: "u4",
-    title: "Pizzaria Maluca",
+    title: "Monte a Pizza",
     iconKind: "pizza",
     route: "/pizza",
     progressKey: "pizza"
@@ -519,7 +519,31 @@ const RAW_NODES: RawTrailNode[] = [
     progressKey: "u10-descontos"
   },
 
-  // Desafio Final
+  // Grande Fornada Final
+  {
+    id: "kitchen",
+    unitId: "final",
+    title: "Pizzaria Maluca",
+    iconKind: "pizza",
+    route: "/kitchen",
+    progressKey: "kitchen"
+  },
+  {
+    id: "sequence",
+    unitId: "final",
+    title: "Chef de Memória",
+    iconKind: "memory",
+    route: "/sequence",
+    progressKey: "sequence"
+  },
+  {
+    id: "boss",
+    unitId: "final",
+    title: "Chefão da Fornalha",
+    iconKind: "monster",
+    route: "/boss",
+    progressKey: "boss"
+  },
   {
     id: "chef-supremo",
     unitId: "final",

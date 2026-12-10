@@ -16,17 +16,12 @@ type NavItem = {
 };
 
 const navItems: NavItem[] = [
-  {
-    route: "/home",
-    label: "Mapa",
-    icon: require("../../../assets/v3/mapa.png")
-  },
+  { route: "/adventure", label: "Aventura", icon: require("../../../assets/v3/aventura.png") },
   {
     route: "/arcade",
     label: "Arcade",
     icon: require("../../../assets/v3/arcade.png")
   },
-  { route: "/adventure", label: "Aventura", icon: require("../../../assets/v3/aventura.png") },
   {
     route: "/progress",
     label: "Perfil",
@@ -165,20 +160,21 @@ export const Screen = ({
   };
 
   const isNavActive = (route: string): boolean => {
-    if (route === "/home") {
+    if (route === "/adventure") {
       return (
-        activeRoute === "/home" ||
+        activeRoute === route || activeRoute.startsWith("/lesson/") ||
         activeRoute === "/pizza" ||
         activeRoute === "/compare" ||
         activeRoute === "/equivalent" ||
         activeRoute === "/decimal" ||
-        activeRoute === "/quantity" || activeRoute === "/number-line" || activeRoute === "/operations"
+        activeRoute === "/quantity" || activeRoute === "/number-line" || activeRoute === "/operations" ||
+        activeRoute === "/monster" || activeRoute === "/memory" || activeRoute === "/kitchen" ||
+        activeRoute === "/boss" || activeRoute === "/sequence"
       );
     }
     if (route === "/progress") {
       return activeRoute === "/progress" || activeRoute === "/about" || activeRoute === "/shop";
     }
-    if (route === "/adventure") return activeRoute === route || activeRoute.startsWith("/lesson/");
     return activeRoute === route;
   };
 
@@ -251,9 +247,9 @@ export const Screen = ({
           </View>
         ) : <View style={[styles.headerInner, balanceOnly && styles.rightHeaderInner]}>
           {!balanceOnly && <Pressable
-            onPress={() => onNavigate("/home")}
+            onPress={() => onNavigate("/adventure")}
             accessibilityRole="button"
-            accessibilityLabel="Ir para o Mapa da Pizzaria"
+            accessibilityLabel="Abrir a trilha da Aventura"
             style={({ pressed }) => [styles.brandBtn, pressed && styles.brandBtnPressed]}
           >
             <Pizza

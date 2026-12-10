@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'expo-router';
 import { chefGamesUseCases, progressUseCases } from '@/di/container';
+import { ADVENTURE_ROUTES } from '@/model/entities/adventureConfig';
 import type { ChefGameId, ChefGameState, ChefChallenge } from '@/model/entities/chefGames';
 import { DEFAULT_PROFILE, type PlayerProfile } from '@/model/entities/progress';
 import type { IChefGamesUseCases } from '@/usecase/iChefGamesUseCases';
@@ -9,6 +10,7 @@ export type ChefGamesState = { game: ChefGameState; profile: PlayerProfile; chal
 export type ChefGamesActions = { handlePlay: (choice: number) => void; handleHide: () => void; handleRestart: () => void; handleBack: () => void; handleSave: () => void };
 export function useChefGamesViewModel(mode: ChefGameId, rules: IChefGamesUseCases = chefGamesUseCases, progress: IProgressUseCases = progressUseCases): [ChefGamesState, ChefGamesActions] {
   const router = useRouter();
+  const returnRoute = ADVENTURE_ROUTES.adventureMap;
   const [game, setGame] = useState(() => rules.start(mode));
   const current = useRef(game);
   const [profile, setProfile] = useState(DEFAULT_PROFILE);
@@ -43,5 +45,5 @@ export function useChefGamesViewModel(mode: ChefGameId, rules: IChefGamesUseCase
     setSaved(false);
     setMessage('');
   };
-  return [{ game, profile, challenge: rules.challenge(game.round), sequence: rules.sequence(game.round), showing, busy, saved, message }, { handlePlay, handleSave, handleHide: () => setShowing(false), handleRestart, handleBack: () => { if (!lock.current) router.replace('/home'); } }];
+  return [{ game, profile, challenge: rules.challenge(game.round), sequence: rules.sequence(game.round), showing, busy, saved, message }, { handlePlay, handleSave, handleHide: () => setShowing(false), handleRestart, handleBack: () => { if (!lock.current) router.replace(returnRoute); } }];
 }

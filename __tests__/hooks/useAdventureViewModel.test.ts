@@ -51,9 +51,9 @@ describe("Hook useAdventureViewModel", () => {
     await waitFor(() => expect(result.current[0].loading).toBe(false));
 
     await act(async () => {
-      result.current[1].handleNavigate("/home");
+      result.current[1].handleNavigate("/adventure");
     });
-    expect(push).toHaveBeenCalledWith("/home");
+    expect(push).toHaveBeenCalledWith("/adventure");
     expect(sound.played).toContain("pop");
 
     await act(async () => {

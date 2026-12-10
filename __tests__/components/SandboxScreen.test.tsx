@@ -138,11 +138,11 @@ describe("SandboxScreen — renderização, jogabilidade e navegação", () => {
     });
   });
 
-  it("navega de volta ao Mapa", async () => {
+  it("navega de volta à Aventura", async () => {
     await render(<SandboxScreen />);
 
-    await waitFor(() => expect(screen.getByRole("button", { name: "Ir para o Mapa da Pizzaria" })).toBeTruthy());
-    await fireEvent.press(screen.getByRole("button", { name: "Ir para o Mapa da Pizzaria" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Abrir a trilha da Aventura" })).toBeTruthy());
+    await fireEvent.press(screen.getByRole("button", { name: "Abrir a trilha da Aventura" }));
     expect(progressUseCases.playSound).toHaveBeenCalledWith("pop", true);
   });
 

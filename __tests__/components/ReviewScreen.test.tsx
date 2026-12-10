@@ -35,21 +35,21 @@ describe("ReviewScreen — redirecionamento automático e botão manual", () => 
     });
   });
 
-  it("renderiza mensagem de redirecionamento e botão 'Ir para o Mapa'", async () => {
+  it("renderiza mensagem de redirecionamento e botão 'Ir para a Aventura'", async () => {
     await render(<ReviewScreen />);
 
     await waitFor(() => {
-      expect(screen.getByText("Redirecionando para /home...")).toBeTruthy();
+      expect(screen.getByText("Redirecionando para /adventure...")).toBeTruthy();
     });
 
-    expect(screen.getByRole("button", { name: "Ir para o Mapa" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Ir para a Aventura" })).toBeTruthy();
   });
 
   it("redireciona automaticamente ao montar via useEffect", async () => {
     await render(<ReviewScreen />);
 
     await waitFor(() => {
-      expect(replace).toHaveBeenCalledWith("/home");
+      expect(replace).toHaveBeenCalledWith("/adventure");
     });
   });
 
@@ -57,18 +57,18 @@ describe("ReviewScreen — redirecionamento automático e botão manual", () => 
     await render(<ReviewScreen />);
 
     await waitFor(() => {
-      expect(screen.getByRole("button", { name: "Ir para o Mapa" })).toBeTruthy();
+      expect(screen.getByRole("button", { name: "Ir para a Aventura" })).toBeTruthy();
     });
 
-    await fireEvent.press(screen.getByRole("button", { name: "Ir para o Mapa" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Ir para a Aventura" }));
 
     expect(replace).toHaveBeenCalledTimes(2);
-    expect(replace).toHaveBeenLastCalledWith("/home");
+    expect(replace).toHaveBeenLastCalledWith("/adventure");
   });
 
   it("renderiza layout compacto", async () => {
     const { rerender } = await render(<ReviewScreen />);
-    await waitFor(() => expect(screen.getByText("Redirecionando para /home...")).toBeTruthy());
+    await waitFor(() => expect(screen.getByText("Redirecionando para /adventure...")).toBeTruthy());
 
     ReactNative.Dimensions.set({
       window: { width: 360, height: 640, scale: 2, fontScale: 1 },
@@ -77,8 +77,8 @@ describe("ReviewScreen — redirecionamento automático e botão manual", () => 
     await rerender(<ReviewScreen />);
 
     await waitFor(() => {
-      expect(screen.getByText("Redirecionando para /home...")).toBeTruthy();
-      expect(screen.getByRole("button", { name: "Ir para o Mapa" })).toBeTruthy();
+      expect(screen.getByText("Redirecionando para /adventure...")).toBeTruthy();
+      expect(screen.getByRole("button", { name: "Ir para a Aventura" })).toBeTruthy();
     });
   });
 });

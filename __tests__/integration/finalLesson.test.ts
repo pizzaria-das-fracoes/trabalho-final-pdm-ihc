@@ -1,6 +1,7 @@
 import { MemoryProgressDataSource } from "@/infra/datasources/memoryProgressDataSource";
 import { MemorySoundService } from "@/infra/services/memorySoundService";
 import { TRAIL_LESSONS, getTrailLessonById } from "@/model/entities/curriculum";
+import { GAME_WORLDS } from "@/model/entities/game";
 import { generateLessonSession } from "@/model/entities/lessonGenerator";
 import { DEFAULT_PROFILE } from "@/model/entities/progress";
 import { ProgressUseCases } from "@/usecase/progressUseCases";
@@ -12,6 +13,17 @@ const setup = () => {
 };
 
 describe("Desafio Final da Aventura", () => {
+  it("inclui todas as estações do Mapa com a mesma rota e a mesma chave de estrelas", () => {
+    for (const world of GAME_WORLDS) {
+      expect(TRAIL_LESSONS).toContainEqual(expect.objectContaining({
+        route: world.route,
+        progressKey: world.id
+      }));
+    }
+    expect(getTrailLessonById("pizza").title).toBe("Monte a Pizza");
+    expect(TRAIL_LESSONS).toHaveLength(46);
+  });
+
   it("nodo final usa rota de licao e nao /arcade", () => {
     const finalNode = TRAIL_LESSONS[TRAIL_LESSONS.length - 1];
     expect(finalNode.id).toBe("chef-supremo");

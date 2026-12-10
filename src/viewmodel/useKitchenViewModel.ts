@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "expo-router";
 import { kitchenUseCases, progressUseCases } from "@/di/container";
+import { ADVENTURE_ROUTES } from "@/model/entities/adventureConfig";
 import type { KitchenOrder, KitchenSession, KitchenSlice } from "@/model/entities/kitchen";
 import { DEFAULT_PROFILE, type PlayerProfile } from "@/model/entities/progress";
 import type { IKitchenUseCases } from "@/usecase/iKitchenUseCases";
@@ -9,6 +10,7 @@ export type KitchenState = { session: KitchenSession; order: KitchenOrder; total
 export type KitchenActions = { handleIngredient: (ingredient: KitchenSlice) => void; handlePaint: (index: number) => void; handleSubmit: () => void; handleNext: () => void; handleRestart: () => void; handleBack: () => void };
 export function useKitchenViewModel(game: IKitchenUseCases = kitchenUseCases, progress: IProgressUseCases = progressUseCases): [KitchenState, KitchenActions] {
   const router = useRouter();
+  const returnRoute = ADVENTURE_ROUTES.adventureMap;
   const [session, setSession] = useState(() => game.start());
   const [ingredient, setIngredient] = useState<KitchenSlice>("tomato");
   const [profile, setProfile] = useState(DEFAULT_PROFILE);
@@ -38,6 +40,6 @@ export function useKitchenViewModel(game: IKitchenUseCases = kitchenUseCases, pr
     handlePaint: index => { if (!lock.current) { setSession(previous => game.paint(previous, index, previous.slices[index] === ingredient ? null : ingredient)); setMessage(""); } },
     handleSubmit, handleNext,
     handleRestart: () => { if (!lock.current && (profile.worldStars.kitchen ?? 0) < 3) { setSession(game.start()); setIngredient(game.orders()[0].targets[0].ingredient); setMessage(""); } },
-    handleBack: () => { if (!lock.current) router.replace("/home"); }
+    handleBack: () => { if (!lock.current) router.replace(returnRoute); }
   }];
 }

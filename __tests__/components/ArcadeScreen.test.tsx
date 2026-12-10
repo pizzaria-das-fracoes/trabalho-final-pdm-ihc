@@ -162,8 +162,8 @@ describe("ArcadeScreen — renderização, jogabilidade e navegação", () => {
   it("navega de volta ao Mapa", async () => {
     await render(<ArcadeScreen />);
 
-    await waitFor(() => expect(screen.getByRole("tab", { name: "Mapa" })).toBeTruthy());
-    await fireEvent.press(screen.getByRole("tab", { name: "Mapa" }));
+    await waitFor(() => expect(screen.getByRole("tab", { name: "Aventura" })).toBeTruthy());
+    await fireEvent.press(screen.getByRole("tab", { name: "Aventura" }));
     expect(progressUseCases.playSound).toHaveBeenCalledWith("pop", true);
   });
 

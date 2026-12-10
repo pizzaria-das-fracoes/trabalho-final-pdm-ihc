@@ -314,10 +314,10 @@ describe("CompareScreen — renderização, jogabilidade e navegação", () => {
     await render(<CompareScreen />);
 
     await waitFor(() => {
-      expect(screen.getByRole("button", { name: "Voltar para o Mapa" })).toBeTruthy();
+      expect(screen.getByRole("button", { name: "Voltar para a Aventura" })).toBeTruthy();
     });
 
-    await fireEvent.press(screen.getByRole("button", { name: "Voltar para o Mapa" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Voltar para a Aventura" }));
     await fireEvent.press(screen.getByRole("button", { name: "Sair" }));
 
     expect(progressUseCases.playSound).toHaveBeenCalledWith("pop", true);

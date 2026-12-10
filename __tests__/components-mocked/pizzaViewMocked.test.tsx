@@ -75,7 +75,7 @@ describe("PizzaScreen com ViewModel mockado", () => {
     expect(screen.queryByRole("progressbar")).toBeNull();
     expect(screen.queryByText("Pedido 1/4")).toBeNull();
 
-    await fireEvent.press(screen.getByRole("button", { name: "Voltar para o Mapa" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Voltar para a Aventura" }));
     expect(screen.getByText("Sair da partida?")).toBeTruthy();
     expect(actions.handleBackToMap).not.toHaveBeenCalled();
     await fireEvent.press(screen.getByRole("button", { name: "Continuar" }));

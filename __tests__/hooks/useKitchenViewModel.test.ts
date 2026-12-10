@@ -1,5 +1,5 @@
 import { act, renderHook, waitFor } from "@testing-library/react-native";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { MemoryProgressDataSource } from "@/infra/datasources/memoryProgressDataSource";
 import { MemorySoundService } from "@/infra/services/memorySoundService";
 import { DomainError } from "@/model/errors";
@@ -20,6 +20,7 @@ describe("Hook useKitchenViewModel", () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    jest.mocked(useLocalSearchParams).mockReturnValue({});
     jest.mocked(useRouter).mockReturnValue({
       replace,
       push: jest.fn(),
@@ -29,6 +30,18 @@ describe("Hook useKitchenViewModel", () => {
 
   afterEach(() => {
     jest.useRealTimers();
+  });
+
+  it("volta à Aventura quando a fase foi aberta pela trilha", async () => {
+    jest.mocked(useLocalSearchParams).mockReturnValue({ origin: "adventure" });
+    const { progUseCases, kitchenUseCases } = setup();
+    const { result } = await renderHook(() => useKitchenViewModel(kitchenUseCases, progUseCases));
+
+    await act(async () => {
+      result.current[1].handleBack();
+    });
+
+    expect(replace).toHaveBeenCalledWith("/adventure");
   });
 
   it("inicia sessão com primeiro pedido", async () => {
@@ -335,7 +348,7 @@ describe("Hook useKitchenViewModel", () => {
       result.current[1].handleBack();
     });
 
-    expect(replace).toHaveBeenCalledWith("/home");
+    expect(replace).toHaveBeenCalledWith("/adventure");
   });
 
 });

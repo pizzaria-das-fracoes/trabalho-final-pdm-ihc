@@ -10,6 +10,7 @@ import { GameSurface, Screen } from "@/view/components/screen";
 import { AdventureUnitBanner } from "@/view/components/adventure/AdventureUnitBanner";
 import { theme } from "@/view/theme";
 import { useAdventureViewModel } from "@/viewmodel/useAdventureViewModel";
+import { useBackGuardViewModel } from "@/viewmodel/useBackGuardViewModel";
 
 const WINDING_PATTERN: readonly WindingAlign[] = ["left", "center", "right", "center"];
 
@@ -18,6 +19,7 @@ type UnitProgress = ReturnType<typeof useAdventureViewModel>[0]["units"][number]
 const AdventureScreen = () => {
   const { width } = useWindowDimensions();
   const [state, actions] = useAdventureViewModel();
+  const [exitState, exitActions] = useBackGuardViewModel(true);
   const trackWidth = Math.max(1, Math.min(360, width - 2 * theme.space.lg));
   const clusterWidth = Math.min(trackWidth, width < 360 ? 116 : 128);
 
@@ -120,6 +122,7 @@ const AdventureScreen = () => {
 
   return (
     <Screen
+      appExitConfirmation={{ ...exitState, ...exitActions }}
       balanceOnly
       fullWidthContent
       headerless={state.loading || Boolean(state.error)}
