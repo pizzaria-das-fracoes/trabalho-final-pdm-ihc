@@ -52,59 +52,54 @@ O conteúdo matemático e as atividades estão alinhados principalmente às habi
 
 ## Como o aplicativo funciona
 
-### Vídeo de demonstração
+### Telas atuais
 
-<p align="center">
-  <img src="docs/videos/demonstracao-fatiamatica.gif" alt="Demonstração das telas atuais do FatiaMática" width="390" />
-</p>
+As capturas abaixo foram atualizadas a partir do aplicativo em execução no Expo Web, em viewport mobile de 390 × 844.
 
-[Abrir a demonstração em GIF](docs/videos/demonstracao-fatiamatica.gif).
-
-A sequência mostra as telas de entrada, mapa, Aventura, Monte a Pizza, Duelo de Pizzas, Memória das Fatias, Pizzaria Maluca e Perfil. O GIF foi composto por capturas do Expo Web em viewport mobile; não é uma gravação contínua nem substitui testes em aparelho.
-
-### Prévia das telas
-
-| Entrada | Mapa da aventura |
+| Boas-vindas | Mapa: Escolha sua aventura |
 |---|---|
-| ![Tela de entrada](docs/screenshots/index.png) | ![Mapa da aventura](docs/screenshots/home.png) |
-| Boas-vindas e acesso à Pizzaria. | Mundos, estrelas, nível e atividades disponíveis. |
+| ![Boas-vindas do FatiaMática](docs/screenshots/index.png) | ![Mapa com as atividades disponíveis](docs/screenshots/home.png) |
+| Início do onboarding e apresentação da pizzaria. | Estações para escolher, saldo de Queijos e navegação principal. |
 
 | Aventura | Monte a Pizza |
 |---|---|
-| ![Trilha da Aventura](docs/screenshots/adventure.png) | ![Atividade Monte a Pizza](docs/screenshots/pizza.png) |
-| Lições e progressão da Aventura. | Seleção das fatias que representam a fração pedida. |
+| ![Trilha atual da Aventura](docs/screenshots/adventure.png) | ![Tela atual de Monte a Pizza](docs/screenshots/pizza.png) |
+| Progresso do curso, próxima lição e caminho de fases. | Pedido do cliente, pizza na pá e seleção das fatias. |
 
 | Feedback de Monte a Pizza | Duelo de Pizzas |
 |---|---|
-| ![Feedback após montar a fração correta](docs/screenshots/pizza-success.png) | ![Comparação de frações no Duelo de Pizzas](docs/screenshots/compare.png) |
-| Resposta correta e avanço manual para o próximo pedido. | Comparação visual entre duas pizzas. |
+| ![Feedback atual após montar a fração correta](docs/screenshots/pizza-success.png) | ![Tela atual do Duelo de Pizzas](docs/screenshots/compare.png) |
+| Acerto, recompensa e botão para continuar os pedidos. | Comparação entre pizzas e opção de empate. |
 
 | Memória das Fatias | Pizzaria Maluca |
 |---|---|
-| ![Tabuleiro da Memória das Fatias](docs/screenshots/memory.png) | ![Tela da Pizzaria Maluca](docs/screenshots/kitchen.png) |
-| Tabuleiro de cartas em uma rodada ativa. | Minigame de preparação de pizzas. |
+| ![Seleção de nível da Memória das Fatias](docs/screenshots/memory.png) | ![Pedido atual da Pizzaria Maluca](docs/screenshots/kitchen.png) |
+| Escolha de dificuldade e quantidade de cartas. | Pedido de ingredientes e montagem da pizza. |
 
-| Perfil e progresso |
+| Duelo Relâmpago | Perfil |
+|---|---|
+| ![Seleção de modo do Duelo Relâmpago](docs/screenshots/arcade.png) | ![Perfil, personalização e conquistas](docs/screenshots/progress.png) |
+| Escolha de dificuldade ou modo Treino antes da partida. | Classificação, itens de personalização e conquistas. |
+
+| Oficina do Chef |
 |---|
-| ![Perfil e progresso do jogador](docs/screenshots/progress.png) |
-| Personalização, conquistas e informações de progresso. |
+| ![Oficina atual do Chef](docs/screenshots/shop.png) |
+| Acessórios, sabores, títulos e respectivos custos em Queijos. |
 
-As capturas desta seção foram feitas no Expo Web em viewport mobile de 390 × 844. Elas documentam estados visuais do navegador, não substituem validações em aparelho Android, TalkBack ou avaliação com estudantes.
+As imagens documentam estados visuais do navegador; não substituem validações em aparelho Android, TalkBack ou avaliação com estudantes.
 
-### Entrada
+### Boas-vindas e onboarding
 
-Ao abrir o aplicativo, o usuário vê a tela de boas-vindas da Pizzaria FatiaMática. A entrada leva ao mapa da aventura e permite iniciar as atividades.
+Ao abrir o aplicativo, o estudante inicia o onboarding da Pizzaria FatiaMática. As etapas apresentam o app, permitem informar o nome do Chef e mostram dicas antes de seguir para as atividades.
 
-### Mapa da aventura
+### Mapa: Escolha sua aventura
 
-O mapa reúne os mundos disponíveis e mostra:
+O mapa reúne as estações disponíveis e apresenta:
 
-- Nome do chef;
-- nível e experiência;
 - Queijos disponíveis;
-- estrelas obtidas;
-- títulos equipados;
-- acesso às atividades e à Oficina.
+- atividades e minigames;
+- navegação para Mapa, Arcade, Aventura e Perfil;
+- diálogo de boas-vindas do Chef.
 
 ### Atividades
 
@@ -112,52 +107,48 @@ O mapa reúne os mundos disponíveis e mostra:
 |---|---|---|
 | `/pizza` | Monte a Pizza | Seleciona as fatias que representam a fração solicitada pelo cliente |
 | `/compare` | Duelo de Pizzas | Compara duas frações e responde se uma é maior, menor ou equivalente |
-| `/equivalent` | Frações Equivalentes | Escolhe representações equivalentes à fração de referência |
-| `/decimal` | Medidor Decimal | Relaciona frações positivas a decimais exatos |
-| `/number-line` | Reta Numérica | Posiciona ou identifica uma fração na reta |
-| `/quantity` | Quantidade | Calcula uma fração de uma quantidade informada |
-| `/operations` | Operações | Soma ou subtrai frações com denominadores comuns |
-| `/arcade` | Duelo Relâmpago | Responde perguntas rápidas em modo com ou sem relógio |
+| `/equivalent` | Fornada Equivalente | Escolhe representações equivalentes à fração de referência |
+| `/decimal` | Fábrica de Decimais | Relaciona frações positivas a decimais exatos |
+| `/number-line` | Pista do Entregador | Posiciona ou identifica uma fração na reta |
+| `/quantity` | Festa dos Pedidos | Calcula uma fração de uma quantidade informada |
+| `/operations` | Receita Secreta | Soma ou subtrai frações com denominadores comuns |
+| `/arcade` | Duelo Relâmpago | Escolhe dificuldade ou Treino e responde perguntas rápidas |
 | `/sandbox` | Bancada Mágica | Mistura e compara frações em um ambiente de experimentação |
+| `/monster` | Monstrinho Faminto | Calcula quantidades para alimentar o monstrinho |
+| `/memory` | Memória das Fatias | Escolhe um nível e encontra pares de pizzas e frações equivalentes |
+| `/kitchen` | Pizzaria Maluca | Prepara pedidos seguindo regras de frações |
+| `/boss` | Chefão da Fornalha | Enfrenta desafios especiais em uma partida contra o chefão |
+| `/sequence` | Chef de Memória | Memoriza e reproduz sequências em ordem |
 
-### Progresso e revisão
+### Outras telas
 
-A tela `/progress` mostra:
+| Rota | Tela | Função |
+|---|---|---|
+| `/adventure` | Aventura | Apresenta o progresso do curso, a próxima lição e o caminho de fases |
+| `/progress` | Perfil | Reúne classificação, experiência, personalização e conquistas |
+| `/shop` | Oficina do Chef | Permite comprar e equipar acessórios, coberturas e títulos |
+| `/settings` | Configurações | Altera preferências, consulta a política e permite redefinir o progresso |
+| `/about` | Como Jogar | Explica o projeto e apresenta a equipe |
+| `/privacy-policy` | Política de Privacidade | Exibe as informações sobre dados e privacidade |
 
-- Número de acertos;
-- estrelas por mundo;
-- conquistas;
-- histórico de tentativas;
-- opção de revisar o progresso;
-- opção de confirmar o reset completo dos dados.
+### Perfil e configurações
 
-### Oficina
+A tela `/progress` reúne o nível e a experiência do Chef, as opções de personalização e as conquistas. As configurações ficam disponíveis pelo ícone de engrenagem e permitem:
 
-A tela `/shop` permite gastar Queijos em:
-
-- Chapéus;
-- coberturas;
-- títulos;
-- itens desbloqueados para o perfil.
-
-O sistema impede compras sem saldo suficiente e informa visualmente o que está ativo.
-
-### Sobre
-
-A tela `/about` apresenta informações sobre o projeto e a equipe.
+- alterar o nome do Chef e a preferência de som;
+- consultar a Política de Privacidade;
+- solicitar a redefinição do progresso.
 
 ## Fluxo principal de uso
 
 1. O usuário abre o aplicativo.
-2. Seleciona **Entrar na Pizzaria**.
-3. Entra no mapa da aventura.
-4. Escolhe uma atividade, como **Monte a Pizza**.
+2. Inicia o onboarding e avança pelas etapas de apresentação.
+3. Chega ao mapa **Escolha sua aventura**.
+4. Escolhe uma estação, como **Monte a Pizza**.
 5. Seleciona as fatias que representam a quantidade solicitada.
-6. Confere a resposta.
-7. Recebe feedback correto ou uma dica para tentar novamente.
-8. Ao concluir a rodada, ganha experiência, Queijos e estrelas.
-9. O progresso fica salvo no dispositivo.
-10. O usuário pode consultar tentativas e revisar o que errou em `/progress`.
+6. Entrega a resposta e recebe feedback.
+7. Ao concluir a rodada, ganha experiência, Queijos e estrelas.
+8. O progresso fica salvo no dispositivo e pode ser acompanhado no Perfil ou na Aventura.
 
 ## Persistência e funcionamento offline
 
