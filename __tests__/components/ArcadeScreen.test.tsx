@@ -121,6 +121,15 @@ describe("ArcadeScreen — renderização, jogabilidade e navegação", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Voltar ao Arcade" }));
 
     await act(async () => { jest.advanceTimersByTime(60_000); });
+    expect(screen.getByText("Sair da partida?")).toBeTruthy();
+    expect(screen.getByText("25s", { includeHiddenElements: true })).toBeTruthy();
+    expect(progressUseCases.recordArcadeScore).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByRole("button", { name: "Continuar" }));
+    await act(async () => { jest.advanceTimersByTime(1000); });
+    expect(screen.getByText("24s")).toBeTruthy();
+
+    await fireEvent.press(screen.getByRole("button", { name: "Voltar ao Arcade" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Sair" }));
     expect(screen.getByText("Tempo de partida: 25s")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Começar Duelo!" })).toBeTruthy();
     expect(progressUseCases.recordArcadeScore).not.toHaveBeenCalled();

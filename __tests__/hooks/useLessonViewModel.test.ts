@@ -60,9 +60,6 @@ describe("Hook useLessonViewModel", () => {
     await act(async () => {
       result.current[1].handleSelectAnswer(question.expected);
     });
-    await act(async () => {
-      result.current[1].handleSubmit();
-    });
     await waitFor(() => expect(result.current[0].feedback?.correct).toBe(true));
 
     await waitFor(() => expect(result.current[0].feedback?.message).toContain(question.explanation));
@@ -91,9 +88,6 @@ describe("Hook useLessonViewModel", () => {
     await act(async () => {
       result.current[1].handleSelectAnswer(wrongAnswer);
     });
-    await act(async () => {
-      result.current[1].handleSubmit();
-    });
 
     await waitFor(() => expect(result.current[0].feedback).toBeDefined());
     expect(result.current[0].feedback?.correct).toBe(false);
@@ -102,20 +96,21 @@ describe("Hook useLessonViewModel", () => {
     expect(result.current[0].wrongAttempts).toContain(wrongAnswer);
   });
 
-  it("não permite submeter sem selecionar resposta", async () => {
+  it("não avança sem resposta correta", async () => {
     const { progUseCases, actUseCases, sound } = setup();
     const { result } = await renderHook(() => useLessonViewModel(progUseCases, actUseCases, "u1-romanos"));
 
     await waitFor(() => expect(result.current[0].loading).toBe(false));
 
     await act(async () => {
-      result.current[1].handleSubmit();
+      result.current[1].handleNextRound();
     });
 
     expect(result.current[0].feedback).toBeNull();
+    expect(result.current[0].roundIndex).toBe(0);
   });
 
-  it("não permite submeter após feedback correto", async () => {
+  it("não registra outra tentativa após feedback correto", async () => {
     const { progUseCases, actUseCases, sound } = setup();
     const { result } = await renderHook(() => useLessonViewModel(progUseCases, actUseCases, "u1-romanos"));
 
@@ -125,16 +120,14 @@ describe("Hook useLessonViewModel", () => {
     await act(async () => {
       result.current[1].handleSelectAnswer(question.expected);
     });
-    await act(async () => {
-      result.current[1].handleSubmit();
-    });
     await waitFor(() => expect(result.current[0].feedback?.correct).toBe(true), { timeout: 3000 });
 
     await act(async () => {
-      result.current[1].handleSubmit();
+      result.current[1].handleSelectAnswer(question.expected);
     });
 
     await waitFor(() => expect(result.current[0].feedback?.correct).toBe(true), { timeout: 3000 });
+    expect((await progUseCases.loadProgress()).attempts).toHaveLength(1);
   });
 
   it("completa sessão e ganha estrelas ao acertar todas", async () => {
@@ -148,9 +141,6 @@ describe("Hook useLessonViewModel", () => {
       const question = result.current[0].question!;
       await act(async () => {
         result.current[1].handleSelectAnswer(question.expected);
-      });
-      await act(async () => {
-        result.current[1].handleSubmit();
       });
       await waitFor(() => expect(result.current[0].feedback?.correct).toBe(true), { timeout: 3000 });
 
@@ -180,9 +170,6 @@ describe("Hook useLessonViewModel", () => {
     const question = result.current[0].question!;
     await act(async () => {
       result.current[1].handleSelectAnswer(question.expected);
-    });
-    await act(async () => {
-      result.current[1].handleSubmit();
     });
     await waitFor(() => expect(result.current[0].feedback?.correct).toBe(true), { timeout: 3000 });
 
@@ -242,9 +229,6 @@ describe("Hook useLessonViewModel", () => {
       await act(async () => {
         result.current[1].handleSelectAnswer(question.expected);
       });
-      await act(async () => {
-        result.current[1].handleSubmit();
-      });
       await waitFor(() => expect(result.current[0].feedback?.correct).toBe(true), { timeout: 3000 });
 
       await act(async () => {
@@ -262,9 +246,6 @@ describe("Hook useLessonViewModel", () => {
     const question = result.current[0].question!;
     await act(async () => {
       result.current[1].handleSelectAnswer(question.expected);
-    });
-    await act(async () => {
-      result.current[1].handleSubmit();
     });
 
     await waitFor(() => expect(result.current[0].feedback?.correct).toBe(true), { timeout: 3000 });
@@ -289,9 +270,6 @@ describe("Hook useLessonViewModel", () => {
     await act(async () => {
       result.current[1].handleSelectAnswer(question.expected);
     });
-    await act(async () => {
-      result.current[1].handleSubmit();
-    });
     await waitFor(() => expect(result.current[0].feedback?.correct).toBe(true), { timeout: 3000 });
 
     await act(async () => {
@@ -311,16 +289,10 @@ describe("Hook useLessonViewModel", () => {
     await act(async () => {
       result.current[1].handleSelectAnswer(wrong);
     });
-    await act(async () => {
-      result.current[1].handleSubmit();
-    });
     await waitFor(() => expect(result.current[0].feedback?.correct).toBe(false));
 
     await act(async () => {
       result.current[1].handleSelectAnswer(question.expected);
-    });
-    await act(async () => {
-      result.current[1].handleSubmit();
     });
     await waitFor(() => expect(result.current[0].feedback?.correct).toBe(true));
   });

@@ -138,10 +138,10 @@ describe("Hooks ViewModel principais (Welcome, Shop, Progress, About, Redirect)"
 
   it("useShopViewModel alterna abas, compra chapéu/sabor/título e expõe erro quando saldo não basta", async () => {
     const { ds, progUseCases, shUseCases } = setup();
-    await ds.saveProfile({ ...(await ds.getProfile()), coins: 200 });
+    await ds.saveProfile({ ...(await ds.getProfile()), coins: 500 });
 
     const { result } = await renderHook(() => useShopViewModel(progUseCases, shUseCases));
-    await waitFor(() => expect(result.current[0].profile.coins).toBe(200));
+    await waitFor(() => expect(result.current[0].profile.coins).toBe(500));
 
     await act(async () => {
       result.current[1].handleSelectTab("titles");

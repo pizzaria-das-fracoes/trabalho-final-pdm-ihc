@@ -1,5 +1,5 @@
 import { type Href, useLocalSearchParams, usePathname, useRouter } from "expo-router";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { activityUseCases, progressUseCases } from "@/di/container";
 import { ADVENTURE_ROUTES } from "@/model/entities/adventureConfig";
 import type { LessonQuestion, LessonSessionSpec } from "@/model/entities/lesson";
@@ -18,6 +18,7 @@ export type LessonState = {
   roundIndex: number;
   totalRounds: number;
   selectedAnswer: string | null;
+  busy: boolean;
   wrongAttempts: string[];
   feedback: { correct: boolean; message: string; xp?: number } | null;
   completed: boolean;
@@ -34,7 +35,6 @@ export type LessonActions = {
   handleBackToMap: () => void;
   handleToggleSound: () => void;
   handleSelectAnswer: (value: string) => void;
-  handleSubmit: () => void;
   handleNextRound: () => void;
   handleRestart: () => void;
 };
@@ -59,6 +59,8 @@ export function useLessonViewModel(
   );
   const [roundIndex, setRoundIndex] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const pending = useRef(false);
   const [wrongAttempts, setWrongAttempts] = useState<string[]>([]);
   const [feedback, setFeedback] = useState<{ correct: boolean; message: string; xp?: number } | null>(
     null
@@ -130,33 +132,28 @@ export function useLessonViewModel(
     void progUseCases.toggleSound();
   }, [profile.soundEnabled, progUseCases]);
 
-  const handleSelectAnswer = useCallback(
-    (value: string) => {
-      if (feedback?.correct) return;
-      progUseCases.playSound("pop", profile.soundEnabled);
-      setSelectedAnswer(value);
-      setFeedback(null);
-    },
-    [feedback?.correct, profile.soundEnabled, progUseCases]
-  );
-
-  const handleSubmit = useCallback(() => {
-    if (selectedAnswer === null) return;
+  const handleSelectAnswer = useCallback((value: string) => {
+    if (pending.current || feedback?.correct || completed || loading || wrongAttempts.includes(value)) return;
+    pending.current = true;
+    setBusy(true);
+    setSelectedAnswer(value);
+    setFeedback(null);
+    setError(null);
     void (async () => {
       try {
-        const correct = selectedAnswer === question.expected;
+        const correct = value === question.expected;
         await progUseCases.recordAttempt({
           questionId: question.id,
           worldId: session.lessonId,
           correct,
-          answer: selectedAnswer
+          answer: value
         });
 
         if (!correct) {
           progUseCases.playSound("oops", profile.soundEnabled);
           setMistakes((m) => m + 1);
           setWrongAttempts((prev) =>
-            prev.includes(selectedAnswer) ? prev : [...prev, selectedAnswer]
+            prev.includes(value) ? prev : [...prev, value]
           );
           setSelectedAnswer(null);
           setFeedback({ correct: false, message: `Dica: ${question.hint}` });
@@ -169,20 +166,28 @@ export function useLessonViewModel(
           message: question.explanation
         });
       } catch (err: unknown) {
-        if (err instanceof DomainError) {
-          setError(err.message);
-        }
+        setSelectedAnswer(null);
+        setError(err instanceof DomainError ? err.message : "Não foi possível conferir a resposta. Tente novamente.");
+      } finally {
+        pending.current = false;
+        setBusy(false);
       }
     })();
   }, [
+    completed,
+    feedback?.correct,
+    loading,
     profile.soundEnabled,
     progUseCases,
     question,
-    selectedAnswer,
-    session.lessonId
+    session.lessonId,
+    wrongAttempts
   ]);
 
   const handleNextRound = useCallback(() => {
+    if (pending.current || !feedback?.correct || completed) return;
+    pending.current = true;
+    setBusy(true);
     void (async () => {
       try {
         const next = roundIndex + 1;
@@ -212,10 +217,15 @@ export function useLessonViewModel(
         if (err instanceof DomainError) {
           setError(err.message);
         }
+      } finally {
+        pending.current = false;
+        setBusy(false);
       }
     })();
   }, [
     actUseCases,
+    completed,
+    feedback?.correct,
     mistakes,
     profile.coins,
     profile.soundEnabled,
@@ -228,7 +238,7 @@ export function useLessonViewModel(
   ]);
 
   const handleRestart = useCallback(() => {
-    if (earnedStars >= 3) return;
+    if (pending.current || earnedStars >= 3) return;
     setSession(actUseCases.createLessonSession(lessonId));
     setRoundIndex(0);
     setSelectedAnswer(null);
@@ -253,6 +263,7 @@ export function useLessonViewModel(
       roundIndex,
       totalRounds: session.questions.length,
       selectedAnswer,
+      busy,
       wrongAttempts,
       feedback,
       completed,
@@ -268,7 +279,6 @@ export function useLessonViewModel(
       handleBackToMap,
       handleToggleSound,
       handleSelectAnswer,
-      handleSubmit,
       handleNextRound,
       handleRestart
     }

@@ -120,18 +120,18 @@ describe("Views Shop e Progress com ViewModel mockado", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Equipar" }));
     expect(actions.handleSelectHat).toHaveBeenCalledWith("cap");
 
-    const crownButton = screen.getByRole("button", { name: "100 Q" });
+    const crownButton = screen.getByRole("button", { name: "550 Q" });
     expect(crownButton.props.accessibilityState).toEqual({ disabled: true });
 
     await fireEvent.press(screen.getByRole("tab", { name: "Sabores" }));
     expect(actions.handleSelectTab).toHaveBeenCalledWith("toppings");
 
     mockedShopVm.mockReturnValue(
-      makeShopMock({ tab: "toppings", profile: { ...DEFAULT_PROFILE, coins: 100 } }, actions)
+      makeShopMock({ tab: "toppings", profile: { ...DEFAULT_PROFILE, coins: 200 } }, actions)
     );
     await rerender(<ShopScreen />);
     expect(screen.getByText("Em uso")).toBeTruthy();
-    await fireEvent.press(screen.getByRole("button", { name: "40 Q" }));
+    await fireEvent.press(screen.getByRole("button", { name: "160 Q" }));
     expect(actions.handleSelectTopping).toHaveBeenCalledWith("mushroom");
 
     mockedShopVm.mockReturnValue(
@@ -139,7 +139,7 @@ describe("Views Shop e Progress com ViewModel mockado", () => {
     );
     await rerender(<ShopScreen />);
     expect(screen.getByText("Nível 6")).toBeTruthy();
-    expect(screen.getByText("Nível 46")).toBeTruthy();
+    expect(screen.getByText("Aventura com 3 estrelas por fase")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "25 Q" })).toBeNull();
   });
 

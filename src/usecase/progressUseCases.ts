@@ -1,6 +1,7 @@
 import type { IProgressDataSource } from "@/model/datasources/iProgressDataSource";
+import { TRAIL_LESSONS } from "@/model/entities/curriculum";
 import { ACHIEVEMENTS, getLevelFromXp, PROGRESS_TITLES } from "@/model/entities/game";
-import { MAX_WORLD_STARS, type Attempt, type PlayerProfile } from "@/model/entities/progress";
+import { isWorldMastered, MAX_WORLD_STARS, type Attempt, type PlayerProfile } from "@/model/entities/progress";
 import type { ISoundService, SoundEffect } from "@/model/services/iSoundService";
 import type { AttemptReward, IProgressUseCases, ProgressSnapshot } from "@/usecase/iProgressUseCases";
 
@@ -12,7 +13,11 @@ const ARCADE_COINS_PER_MILESTONE = 10;
 
 export const withProgressTitles = (profile: PlayerProfile): PlayerProfile => {
   const { level } = getLevelFromXp(profile.xp);
-  const unlockedTitles = PROGRESS_TITLES.filter((title) => level >= title.requiredLevel).map((title) => title.id);
+  const unlockedTitles = PROGRESS_TITLES.filter((title) =>
+    title.requiredLevel === null
+      ? TRAIL_LESSONS.every(({ progressKey }) => isWorldMastered(profile, progressKey))
+      : level >= title.requiredLevel
+  ).map((title) => title.id);
   return { ...profile, unlockedTitles, equippedTitle: unlockedTitles.at(-1) ?? "aprendiz" };
 };
 

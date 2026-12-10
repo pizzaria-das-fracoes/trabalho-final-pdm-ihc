@@ -100,6 +100,7 @@ describe("Componentes Screen, StageProgress, PizzaAvatar e ActivityShell", () =>
       </Screen>
     );
 
+    expect(screen.getByLabelText("45 queijos")).toBeTruthy();
     await fireEvent.press(screen.getByRole("button", { name: "Configurações" }));
     expect(onOpenSettings).toHaveBeenCalledTimes(1);
   });

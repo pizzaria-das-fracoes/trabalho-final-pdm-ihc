@@ -8,7 +8,7 @@ import { useArcadeViewModel } from "@/viewmodel/useArcadeViewModel";
 jest.mock("expo-router", () => ({
   useRouter: jest.fn(() => ({ push: jest.fn(), replace: jest.fn(), back: jest.fn() })),
   usePathname: jest.fn(() => "/arcade"),
-  useLocalSearchParams: jest.fn(() => ({})),
+  useNavigation: jest.fn(() => ({ isFocused: () => true })),
 }));
 
 const setup = () => {

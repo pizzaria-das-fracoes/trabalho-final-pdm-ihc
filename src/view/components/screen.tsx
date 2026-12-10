@@ -220,7 +220,12 @@ export const Screen = ({
             <View style={styles.backButton} />
           </View>
         ) : onOpenSettings ? (
-          <View style={[styles.headerInner, styles.rightHeaderInner]} pointerEvents="box-none">
+          <View style={[styles.headerInner, hideBalance && styles.rightHeaderInner]} pointerEvents="box-none">
+            {!hideBalance && (
+              <View style={styles.headerBalance}>
+                <CheeseBalance coins={coins} />
+              </View>
+            )}
             <Pressable
               style={({ pressed }) => [styles.headerIcon, pressed && styles.profileIconPressed]}
               accessibilityRole="button"

@@ -221,7 +221,7 @@ export function useSandboxViewModel(
     if (!missionSolvedNow || missionClaimed) return;
     void (async () => {
       try {
-        progUseCases.playSound("coin", profile.soundEnabled);
+        progUseCases.playSound("success", profile.soundEnabled);
         await progUseCases.recordAttempt({
           questionId: mission.id,
           worldId: "sandbox",
