@@ -30,9 +30,9 @@ export const StageHeader = ({
     <ImageBackground source={require("../../../assets/v3/pizzaria-perfil.png")} resizeMode="cover" style={styles.headerCard}>
       <View style={styles.headerRow}>
         <ChipButton
-          label="← Mapa"
+          label="← Aventura"
           variant="neutral"
-          accessibilityLabel="Voltar para o Mapa"
+          accessibilityLabel="Voltar para a Aventura"
           onPress={onBackToMap}
           style={styles.backChip}
         />
@@ -128,15 +128,15 @@ export const VictoryCard = ({
         })}
       </View>
 
-      <Text style={styles.victoryBonus}>+25 XP bônus</Text>
-      <Text style={styles.victoryBonusNote}>Estrelas salvas no seu mapa</Text>
+      <Text style={styles.victoryBonus}>Melhor marca salva no mapa</Text>
+      <Text style={styles.victoryBonusNote}>Conquiste novas estrelas para ganhar XP e Queijos.</Text>
 
       <View style={styles.victoryActions}>
         {stars < 3 && <View style={styles.victoryBtnWrap}>
           <ActionButton label="Novo Turno" variant="outline" onPress={onReplay} />
         </View>}
         <View style={styles.victoryBtnWrap}>
-          <ActionButton label="Voltar ao Mapa" variant="success" onPress={onMap} />
+          <ActionButton label="Voltar à Aventura" variant="success" onPress={onMap} />
         </View>
       </View>
     </GameSurface>

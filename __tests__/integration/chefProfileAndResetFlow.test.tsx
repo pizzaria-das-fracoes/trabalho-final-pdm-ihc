@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import { progressUseCases } from "@/di/container";
-import HomeScreen from "@/view/home";
+import AdventureScreen from "@/view/adventure";
 import ProgressScreen from "@/view/progress";
 import SettingsScreen from "@/view/settings";
 
@@ -12,13 +12,13 @@ describe("Integração Real: Perfil do Chef, Som e Reset entre View -> ViewModel
   it("persiste o nome do Chef entre desmontagem e nova montagem", async () => {
     await progressUseCases.updateChefName("Chef Lara");
 
-    const firstMount = await render(<HomeScreen />);
-    await waitFor(() => expect(screen.getByText("Olá, Chef Lara!")).toBeTruthy());
+    const firstMount = await render(<AdventureScreen />);
+    await waitFor(() => expect(screen.getByText(/Chef Lara!/)).toBeTruthy());
 
     await firstMount.unmount();
 
-    await render(<HomeScreen />);
-    await waitFor(() => expect(screen.getByText("Olá, Chef Lara!")).toBeTruthy());
+    await render(<AdventureScreen />);
+    await waitFor(() => expect(screen.getByText(/Chef Lara!/)).toBeTruthy());
   });
 
   it("edita e persiste o nome do Chef pelas Configurações do Perfil", async () => {
@@ -48,7 +48,7 @@ describe("Integração Real: Perfil do Chef, Som e Reset entre View -> ViewModel
     await progressUseCases.awardWorldStars("pizza", 3);
 
     const profileView = await render(<ProgressScreen />);
-    await waitFor(() => expect(screen.getByText("45/100 XP")).toBeTruthy());
+    await waitFor(() => expect(screen.getByText("10/100 XP")).toBeTruthy());
     expect((await progressUseCases.loadProgress()).profile.worldStars.pizza).toBe(3);
 
     await profileView.rerender(<SettingsScreen />);

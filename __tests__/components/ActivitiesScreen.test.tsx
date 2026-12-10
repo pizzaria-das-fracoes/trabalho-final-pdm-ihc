@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import * as ReactNative from "react-native";
 import ActivitiesScreen from "@/view/activities";
+import HomeScreen from "@/view/home";
 import { useRouter } from "expo-router";
 
 jest.mock("expo-router", () => ({
@@ -35,40 +36,46 @@ describe("ActivitiesScreen — redirecionamento automático e botão manual", ()
     });
   });
 
-  it("renderiza mensagem de redirecionamento e botão 'Ir para o Mapa'", async () => {
+  it("renderiza mensagem de redirecionamento e botão 'Ir para a Aventura'", async () => {
     await render(<ActivitiesScreen />);
 
     await waitFor(() => {
-      expect(screen.getByText("Redirecionando para /home...")).toBeTruthy();
+      expect(screen.getByText("Redirecionando para /adventure...")).toBeTruthy();
     });
 
-    expect(screen.getByRole("button", { name: "Ir para o Mapa" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Ir para a Aventura" })).toBeTruthy();
   });
 
   it("redireciona automaticamente ao montar via useEffect", async () => {
     await render(<ActivitiesScreen />);
 
     await waitFor(() => {
-      expect(replace).toHaveBeenCalledWith("/home");
+      expect(replace).toHaveBeenCalledWith("/adventure");
     });
   });
 
-  it("ação manual handleRedirectNow chama router.replace('/home')", async () => {
+  it("redireciona links antigos do Mapa para a Aventura", async () => {
+    await render(<HomeScreen />);
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/adventure"));
+    expect(screen.queryByRole("tab")).toBeNull();
+  });
+
+  it("ação manual handleRedirectNow chama router.replace('/adventure')", async () => {
     await render(<ActivitiesScreen />);
 
     await waitFor(() => {
-      expect(screen.getByRole("button", { name: "Ir para o Mapa" })).toBeTruthy();
+      expect(screen.getByRole("button", { name: "Ir para a Aventura" })).toBeTruthy();
     });
 
-    await fireEvent.press(screen.getByRole("button", { name: "Ir para o Mapa" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Ir para a Aventura" }));
 
     expect(replace).toHaveBeenCalledTimes(2);
-    expect(replace).toHaveBeenLastCalledWith("/home");
+    expect(replace).toHaveBeenLastCalledWith("/adventure");
   });
 
   it("renderiza layout compacto", async () => {
     const { rerender } = await render(<ActivitiesScreen />);
-    await waitFor(() => expect(screen.getByText("Redirecionando para /home...")).toBeTruthy());
+    await waitFor(() => expect(screen.getByText("Redirecionando para /adventure...")).toBeTruthy());
 
     ReactNative.Dimensions.set({
       window: { width: 360, height: 640, scale: 2, fontScale: 1 },
@@ -77,8 +84,8 @@ describe("ActivitiesScreen — redirecionamento automático e botão manual", ()
     await rerender(<ActivitiesScreen />);
 
     await waitFor(() => {
-      expect(screen.getByText("Redirecionando para /home...")).toBeTruthy();
-      expect(screen.getByRole("button", { name: "Ir para o Mapa" })).toBeTruthy();
+      expect(screen.getByText("Redirecionando para /adventure...")).toBeTruthy();
+      expect(screen.getByRole("button", { name: "Ir para a Aventura" })).toBeTruthy();
     });
   });
 });

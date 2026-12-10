@@ -9,7 +9,7 @@ const ReviewScreen = () => {
   return (
     <View style={styles.container}>
       <Text style={styles.text}>Redirecionando para {state.targetRoute}...</Text>
-      <ActionButton label="Ir para o Mapa" variant="primary" onPress={actions.handleRedirectNow} />
+      <ActionButton label="Ir para a Aventura" variant="primary" onPress={actions.handleRedirectNow} />
     </View>
   );
 };

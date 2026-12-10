@@ -1,5 +1,5 @@
 import { act, renderHook, waitFor } from "@testing-library/react-native";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { MemoryProgressDataSource } from "@/infra/datasources/memoryProgressDataSource";
 import { MemorySoundService } from "@/infra/services/memorySoundService";
 import { DomainError } from "@/model/errors";
@@ -20,6 +20,7 @@ describe("Hook useChefGamesViewModel", () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    jest.mocked(useLocalSearchParams).mockReturnValue({});
     jest.mocked(useRouter).mockReturnValue({
       replace,
       push: jest.fn(),
@@ -29,6 +30,18 @@ describe("Hook useChefGamesViewModel", () => {
 
   afterEach(() => {
     jest.useRealTimers();
+  });
+
+  it.each(["boss", "sequence"] as const)("volta à Aventura ao sair da fase %s", async (mode) => {
+    jest.mocked(useLocalSearchParams).mockReturnValue({ origin: "adventure" });
+    const { progUseCases, chefGamesUseCases } = setup(mode);
+    const { result } = await renderHook(() => useChefGamesViewModel(mode, chefGamesUseCases, progUseCases));
+
+    await act(async () => {
+      result.current[1].handleBack();
+    });
+
+    expect(replace).toHaveBeenCalledWith("/adventure");
   });
 
   describe("Modo Boss", () => {
@@ -213,7 +226,7 @@ describe("Hook useChefGamesViewModel", () => {
         result.current[1].handleBack();
       });
 
-      expect(replace).toHaveBeenCalledWith("/home");
+      expect(replace).toHaveBeenCalledWith("/adventure");
     });
   });
 
@@ -343,7 +356,7 @@ describe("Hook useChefGamesViewModel", () => {
       result.current[1].handleBack();
     });
 
-    expect(replace).toHaveBeenCalledWith("/home");
+    expect(replace).toHaveBeenCalledWith("/adventure");
   });
 
   it("captura erro ao carregar progresso", async () => {

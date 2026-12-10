@@ -95,7 +95,7 @@ describe("Hooks ViewModel de atividades pedagógicas", () => {
     await act(async () => {
       result.current[1].handleBackToMap();
     });
-    expect(push).toHaveBeenCalledWith("/home");
+    expect(push).toHaveBeenCalledWith("/adventure");
   });
 
   it("ignora toques repetidos enquanto confere a resposta", async () => {

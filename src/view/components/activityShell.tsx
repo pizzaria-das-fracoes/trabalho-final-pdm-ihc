@@ -1,5 +1,4 @@
 import { FlatList, Image, StyleSheet, Text, View, useWindowDimensions, type ImageSourcePropType } from "react-native";
-import { GameSurface } from "@/view/components/screen";
 import type { QuizChallenge } from "@/model/entities/game";
 import type { HatId, ToppingId } from "@/model/entities/progress";
 import { ActionButton } from "@/view/components/actionButton";
@@ -7,7 +6,7 @@ import { ActivityVisual, type ActivityVisualKind } from "@/view/components/activ
 import { ChoiceList } from "@/view/components/choiceList";
 import { Feedback } from "@/view/components/feedback";
 import { MatchHeader } from "@/view/components/matchHeader";
-import { Screen, type ExitConfirmation } from "@/view/components/screen";
+import { GameSurface, Screen, type ExitConfirmation, type MatchExit } from "@/view/components/screen";
 import { StageHeader, VictoryCard } from "@/view/components/stageProgress";
 import { theme } from "@/view/theme";
 
@@ -15,6 +14,7 @@ type ActivityShellProps = {
   screenTitle: string;
   banner?: { source: ImageSourcePropType; aspectRatio: number; floorPosition: number };
   exitConfirmation?: ExitConfirmation;
+  stageExit?: MatchExit;
   visual: ActivityVisualKind;
   coins: number;
   streak: number;
@@ -42,6 +42,7 @@ export const ActivityShell = ({
   screenTitle,
   banner,
   exitConfirmation,
+  stageExit,
   visual,
   coins,
   streak,
@@ -147,7 +148,7 @@ export const ActivityShell = ({
       fullWidthContent={Boolean(illustratedBanner)}
       ovenBackdrop={illustrated}
       match={!illustratedBanner && matchExit ? { ...matchExit, progress } : undefined}
-      matchExit={illustratedBanner ? matchExit : undefined}
+      matchExit={illustratedBanner ? matchExit : stageExit}
       navigation={visual === "operations"}
       coins={coins}
       equippedTopping={equippedTopping}
@@ -159,7 +160,7 @@ export const ActivityShell = ({
         roundIndex={roundIndex}
         totalRounds={totalRounds}
         streak={streak}
-        onBackToMap={onBackToMap}
+        onBackToMap={stageExit?.active ? stageExit.exitConfirmation.handleRequestExit : onBackToMap}
       />}
 
       {completed ? (

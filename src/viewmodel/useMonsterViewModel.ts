@@ -1,7 +1,7 @@
-import { type Href, useLocalSearchParams, usePathname, useRouter } from "expo-router";
+import { type Href, usePathname, useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { activityUseCases, progressUseCases } from "@/di/container";
-import { resolveMapReturnRoute } from "@/model/entities/adventureConfig";
+import { ADVENTURE_ROUTES } from "@/model/entities/adventureConfig";
 import type { MonsterChallenge } from "@/model/entities/game";
 import { DEFAULT_PROFILE, type PlayerProfile } from "@/model/entities/progress";
 import { DomainError } from "@/model/errors";
@@ -46,8 +46,7 @@ export function useMonsterViewModel(
 ): [MonsterState, MonsterActions] {
   const router = useRouter();
   const pathname = usePathname();
-  const params = useLocalSearchParams<{ origin?: string | string[] }>();
-  const originRoute = resolveMapReturnRoute(params.origin);
+  const originRoute = ADVENTURE_ROUTES.adventureMap;
   const [profile, setProfile] = useState<PlayerProfile>(DEFAULT_PROFILE);
   const [challenges, setChallenges] = useState<MonsterChallenge[]>(() =>
     actUseCases.createMonsterSession(5)

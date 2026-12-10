@@ -10,38 +10,46 @@ describe("ProgressUseCases — regras de progresso, combo, estrelas e perfil", (
     return { dataSource, soundService, useCases };
   };
 
-  it("aplica bônus de combo a partir de 3 acertos seguidos e reinicia sequência no erro", async () => {
+  it("registra combos sem pagar por resposta e reinicia a sequência no erro", async () => {
     const { useCases } = createSubject();
 
     const r1 = await useCases.recordAttempt({ questionId: "q1", worldId: "pizza", correct: true, answer: "3/4" });
-    expect(r1).toMatchObject({ xpEarned: 20, coinsEarned: 10, newStreak: 1 });
+    expect(r1).toMatchObject({ xpEarned: 0, coinsEarned: 0, newStreak: 1 });
     expect(r1.newlyUnlockedAchievements).toContain("Primeira Fornada");
 
     const r2 = await useCases.recordAttempt({ questionId: "q2", worldId: "pizza", correct: true, answer: "1/2" });
-    expect(r2).toMatchObject({ xpEarned: 20, coinsEarned: 10, newStreak: 2 });
+    expect(r2).toMatchObject({ xpEarned: 0, coinsEarned: 0, newStreak: 2 });
 
     const r3 = await useCases.recordAttempt({ questionId: "q3", worldId: "pizza", correct: true, answer: "2/3" });
-    expect(r3).toMatchObject({ xpEarned: 25, coinsEarned: 15, newStreak: 3 });
+    expect(r3).toMatchObject({ xpEarned: 0, coinsEarned: 0, newStreak: 3 });
     expect(r3.newlyUnlockedAchievements).toContain("Combo Quentinho");
 
     const miss = await useCases.recordAttempt({ questionId: "q4", worldId: "pizza", correct: false, answer: "1/4" });
-    expect(miss).toMatchObject({ xpEarned: 5, coinsEarned: 0, newStreak: 0 });
+    expect(miss).toMatchObject({ xpEarned: 0, coinsEarned: 0, newStreak: 0 });
     expect(miss.profile.bestStreak).toBe(3);
   });
 
   it("limita estrelas entre 0 e 3 e recompensa apenas evolução positiva no mapa", async () => {
     const { useCases } = createSubject();
 
+    const initial = await useCases.awardWorldStars("pizza", 1);
+    expect(initial).toMatchObject({ xp: 30, coins: 45 });
+
     const first = await useCases.awardWorldStars("pizza", 2);
+    expect(first.xp).toBe(65);
     expect(first.worldStars.pizza).toBe(2);
     expect(first.coins).toBe(60); // 30 iniciais + 2 * 15
 
     const sameOrLower = await useCases.awardWorldStars("pizza", 1);
     expect(sameOrLower.worldStars.pizza).toBe(2);
-    expect(sameOrLower.coins).toBe(65); // bônus de replay +5
+    expect(sameOrLower).toEqual(first);
+
+    const mastered = await useCases.awardWorldStars("pizza", 3);
+    expect(mastered).toMatchObject({ xp: 110, coins: 75 });
 
     const clampedHigh = await useCases.awardWorldStars("compare", 99);
     expect(clampedHigh.worldStars.compare).toBe(3);
+    expect(clampedHigh).toMatchObject({ xp: 220, coins: 120 });
   });
 
   it("registra recorde do Arcade e desbloqueia conquista Raio da Pizzaria", async () => {
@@ -49,30 +57,37 @@ describe("ProgressUseCases — regras de progresso, combo, estrelas e perfil", (
 
     const high = await useCases.recordArcadeScore(120);
     expect(high.arcadeHighScore).toBe(120);
-    expect(high.coins).toBe(42);
+    expect(high).toMatchObject({ xp: 20, coins: 40 });
     expect(high.achievements).toContain("arcade-hero");
 
     const lower = await useCases.recordArcadeScore(20);
     expect(lower.arcadeHighScore).toBe(120);
-    expect(lower.coins).toBe(47);
+    expect(lower).toEqual(high);
+
+    const higherWithoutMilestone = await useCases.recordArcadeScore(249);
+    expect(higherWithoutMilestone).toMatchObject({ arcadeHighScore: 249, xp: 20, coins: 40 });
+
+    const top = await useCases.recordArcadeScore(1500);
+    expect(top).toMatchObject({ arcadeHighScore: 1500, xp: 80, coins: 70 });
+    expect(await useCases.recordArcadeScore(1500)).toEqual(top);
   });
 
   it("recalcula títulos pelo nível e libera a Lenda ao alcançar 4.500 XP", async () => {
     const { dataSource, useCases } = createSubject();
     const initial = await dataSource.getProfile();
-    await dataSource.saveProfile({ ...initial, xp: 495, worldStars: { compare: 3 }, equippedTitle: "lenda", unlockedTitles: ["aprendiz", "lenda"] });
+    await dataSource.saveProfile({ ...initial, xp: 470, worldStars: { compare: 3 }, equippedTitle: "lenda", unlockedTitles: ["aprendiz", "lenda"] });
     expect((await useCases.loadProgress()).profile).toMatchObject({
       equippedTitle: "aprendiz",
       unlockedTitles: ["aprendiz"],
       coins: initial.coins
     });
 
-    const result = await useCases.recordAttempt({ questionId: "q1", worldId: "pizza", correct: false, answer: "" });
-    expect(result.profile).toMatchObject({ xp: 500, equippedTitle: "velocista", coins: initial.coins });
-    await dataSource.saveProfile({ ...result.profile, xp: 4499 });
+    const result = await useCases.awardWorldStars("pizza", 1);
+    expect(result).toMatchObject({ xp: 500, equippedTitle: "velocista", coins: initial.coins + 15 });
+    await dataSource.saveProfile({ ...result, xp: 4499 });
     expect((await useCases.loadProgress()).profile.equippedTitle).toBe("mestre");
-    await dataSource.saveProfile({ ...result.profile, xp: 4485 });
-    await useCases.recordArcadeScore(0);
+    await dataSource.saveProfile({ ...result, xp: 4470 });
+    await useCases.awardWorldStars("equivalent", 1);
     expect(await dataSource.getProfile()).toMatchObject({
       xp: 4500,
       equippedTitle: "lenda",
@@ -82,14 +97,18 @@ describe("ProgressUseCases — regras de progresso, combo, estrelas e perfil", (
 
   it("registra replay após três estrelas e preserva o melhor resultado", async () => {
     const { useCases } = createSubject();
-    const first = await useCases.awardWorldStars("pizza", 3);
+    const [first, duplicate] = await Promise.all([
+      useCases.awardWorldStars("pizza", 3),
+      useCases.awardWorldStars("pizza", 3)
+    ]);
+    expect(duplicate).toEqual(first);
     const attempt = await useCases.recordAttempt({ questionId: "q1", worldId: "pizza", correct: true, answer: "1" });
-    expect(attempt.profile.xp).toBe(first.xp + 20);
-    expect(attempt.profile.coins).toBe(first.coins + 10);
+    expect(attempt.profile.xp).toBe(first.xp);
+    expect(attempt.profile.coins).toBe(first.coins);
     const replay = await useCases.awardWorldStars("pizza", 1);
     expect(replay.worldStars.pizza).toBe(3);
-    expect(replay.xp).toBe(attempt.profile.xp + 25);
-    expect(replay.coins).toBe(attempt.profile.coins + 5);
+    expect(replay.xp).toBe(attempt.profile.xp);
+    expect(replay.coins).toBe(attempt.profile.coins);
     expect(new Set(replay.achievements).size).toBe(replay.achievements.length);
     const snapshot = await useCases.loadProgress();
     expect(snapshot.attempts).toHaveLength(1);

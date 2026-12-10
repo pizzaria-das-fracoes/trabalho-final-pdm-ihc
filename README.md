@@ -2,7 +2,7 @@
 
 FatiaMática é um aplicativo educativo em React Native, Expo e TypeScript para apoiar estudantes do 6º ano no aprendizado de frações. O jogador monta pizzas, compara frações, reconhece equivalências, posiciona valores na reta, relaciona frações com decimais, calcula frações de quantidade e realiza operações com denominadores comuns.
 
-Além das atividades, o app reúne dez mundos no Mapa, Duelo Relâmpago (com Modo Treino), Aventura com lições e progressão, Sala de Troféus, Loja/Personalização integrada ao Perfil e onboarding de boas-vindas. Os minigames incluem Memória das Fatias, Monstrinho Comilão, Pizzaria Maluca, Chefão da Fornalha e Chef de Memória.
+O app reúne 46 fases na Aventura, Duelo Relâmpago (com Modo Treino), conquistas, personalização integrada ao Perfil e onboarding de boas-vindas. As fases incluem Memória das Fatias, Monstrinho Comilão, Pizzaria Maluca, Chefão da Fornalha e Chef de Memória.
 
 ## Equipe
 
@@ -52,14 +52,14 @@ O conteúdo matemático e as atividades estão alinhados principalmente às habi
 
 ## Como o aplicativo funciona
 
-### Telas atuais
+### Capturas das telas
 
-As capturas abaixo foram atualizadas a partir do aplicativo em execução no Expo Web, em viewport mobile de 390 × 844.
+As capturas mostram o app no Expo Web (390 × 844) antes da reorganização do menu inferior.
 
-| Boas-vindas | Mapa: Escolha sua aventura |
-|---|---|
-| ![Boas-vindas do FatiaMática](docs/screenshots/index.png) | ![Mapa com as atividades disponíveis](docs/screenshots/home.png) |
-| Início do onboarding e apresentação da pizzaria. | Estações para escolher, saldo de Queijos e navegação principal. |
+| Boas-vindas |
+|---|
+| ![Boas-vindas do FatiaMática](docs/screenshots/index.png) |
+| Início do onboarding e apresentação da pizzaria. |
 
 | Aventura | Monte a Pizza |
 |---|---|
@@ -92,14 +92,9 @@ As imagens documentam estados visuais do navegador; não substituem validações
 
 Ao abrir o aplicativo, o estudante inicia o onboarding da Pizzaria FatiaMática. As etapas apresentam o app, permitem informar o nome do Chef e mostram dicas antes de seguir para as atividades.
 
-### Mapa: Escolha sua aventura
+### Navegação principal
 
-O mapa reúne as estações disponíveis e apresenta:
-
-- Queijos disponíveis;
-- atividades e minigames;
-- navegação para Mapa, Arcade, Aventura e Perfil;
-- diálogo de boas-vindas do Chef.
+A Aventura abre após as boas-vindas e reúne as fases e os minigames. O menu inferior apresenta **Aventura**, **Arcade** e **Perfil**, nessa ordem. O endereço antigo `/home` redireciona para a Aventura.
 
 ### Atividades
 

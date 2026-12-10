@@ -56,7 +56,7 @@ describe("AboutScreen — renderização, navegação e interações", () => {
     expect(screen.getByText("Um jogo divertido para explorar frações, fatia por fatia!")).toBeTruthy();
 
     expect(screen.getByText("1. Trilha da Pizzaria")).toBeTruthy();
-    expect(screen.getByText("Jogue as cinco estações da pizzaria para praticar frações e ganhar estrelas.")).toBeTruthy();
+    expect(screen.getByText("Percorra as fases da Aventura para praticar matemática e ganhar estrelas.")).toBeTruthy();
 
     expect(screen.getByText("2. Duelo Relâmpago")).toBeTruthy();
     expect(screen.getByText("Teste seus reflexos no Duelo Relâmpago com três níveis de tempo!")).toBeTruthy();
@@ -91,14 +91,14 @@ describe("AboutScreen — renderização, navegação e interações", () => {
     expect(progressUseCases.playSound).toHaveBeenCalledTimes(1);
   });
 
-  it("navega para o Mapa ao clicar em 'Ir para o Mapa'", async () => {
+  it("navega para a Aventura ao clicar em 'Ir para a Aventura'", async () => {
     await render(<AboutScreen />);
 
     await waitFor(() => {
-      expect(screen.getByRole("button", { name: "Ir para o Mapa" })).toBeTruthy();
+      expect(screen.getByRole("button", { name: "Ir para a Aventura" })).toBeTruthy();
     });
 
-    await fireEvent.press(screen.getByRole("button", { name: "Ir para o Mapa" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Ir para a Aventura" }));
 
     expect(progressUseCases.playSound).toHaveBeenCalledWith("pop", true);
   });

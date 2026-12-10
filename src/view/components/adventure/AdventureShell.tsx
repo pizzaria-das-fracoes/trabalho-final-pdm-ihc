@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
 import type { ToppingId } from "@/model/entities/progress";
 import { CheeseBalance } from "@/view/components/cheeseBalance";
-import { Screen } from "@/view/components/screen";
+import { Screen, type MatchExit } from "@/view/components/screen";
 import { pizzaSvgColors, theme } from "@/view/theme";
 
 export type AdventureLessonMeta = {
@@ -19,8 +19,7 @@ type AdventureShellProps = PropsWithChildren<{
   equippedTopping: ToppingId;
   onNavigate: (route: string) => void;
   coins: number;
-  soundEnabled: boolean;
-  onToggleSound: () => void;
+  matchExit?: MatchExit;
   onBack?: () => void;
   backAccessibilityLabel?: string;
   lessonMeta?: AdventureLessonMeta;
@@ -32,8 +31,7 @@ export const AdventureShell = ({
   equippedTopping,
   onNavigate,
   coins,
-  soundEnabled,
-  onToggleSound,
+  matchExit,
   onBack,
   backAccessibilityLabel = "Voltar para a Trilha",
   lessonMeta
@@ -46,7 +44,7 @@ export const AdventureShell = ({
     : 0;
 
   return (
-    <Screen navigation={false} coins={coins} equippedTopping={equippedTopping} activeRoute="/adventure" onNavigate={onNavigate} customHeader={
+    <Screen navigation={false} coins={coins} equippedTopping={equippedTopping} activeRoute="/adventure" onNavigate={onNavigate} matchExit={matchExit} customHeader={
       <View
         style={[
           styles.header,
@@ -58,7 +56,7 @@ export const AdventureShell = ({
           <View style={styles.headerLeft}>
             {onBack && (
               <Pressable
-                onPress={onBack}
+                onPress={matchExit?.active ? matchExit.exitConfirmation.handleRequestExit : onBack}
                 accessibilityRole="button"
                 accessibilityLabel={backAccessibilityLabel}
                 style={({ pressed }) => [styles.backBtn, pressed && styles.btnPressed]}
@@ -105,35 +103,7 @@ export const AdventureShell = ({
             </View>
           </View>
 
-          <View style={styles.headerRight}>
-            <CheeseBalance coins={coins} dark />
-
-            <Pressable
-              onPress={onToggleSound}
-              accessibilityRole="button"
-              accessibilityLabel={soundEnabled ? "Desligar sons do jogo" : "Ligar sons do jogo"}
-              style={({ pressed }) => [styles.soundBtn, pressed && styles.btnPressed]}
-            >
-              <Svg width={15} height={15} viewBox="0 0 24 24">
-                {soundEnabled ? (
-                  <Path
-                    fill={theme.color.hudText}
-                    d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02z"
-                  />
-                ) : (
-                  <Path
-                    fill={theme.color.hudText}
-                    d="M16.5 12A4.5 4.5 0 0 0 14 7.97v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.796 8.796 0 0 0 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a8.99 8.99 0 0 0 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3z"
-                  />
-                )}
-              </Svg>
-              {!isCompact && (
-                <Text style={styles.soundText} selectable={false}>
-                  {soundEnabled ? "Som" : "Mudo"}
-                </Text>
-              )}
-            </Pressable>
-          </View>
+          <CheeseBalance coins={coins} dark />
         </View>
 
         {lessonMeta && (
@@ -225,31 +195,6 @@ const styles = StyleSheet.create({
   headerTitleCompact: {
     fontSize: 15,
     lineHeight: 18
-  },
-  headerRight: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: theme.space.xs
-  },
-  soundBtn: {
-    minWidth: 44,
-    minHeight: theme.touchTarget,
-    paddingHorizontal: theme.space.sm,
-    paddingVertical: theme.space.xs,
-    borderRadius: theme.shape.md,
-    backgroundColor: theme.color.hudButton,
-    borderWidth: 2,
-    borderBottomWidth: 4,
-    borderColor: theme.color.hudBorder,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: theme.space.xs
-  },
-  soundText: {
-    fontFamily: theme.font.bodyBold,
-    fontSize: 12,
-    color: theme.color.hudText
   },
   btnPressed: {
     opacity: 0.85,

@@ -10,6 +10,7 @@ import type { IProgressUseCases } from "@/usecase/iProgressUseCases";
 export type NumberLineState = {
   profile: PlayerProfile;
   activeRoute: string;
+  fromAdventure: boolean;
   challenge: NumberLineChallenge;
   roundIndex: number;
   totalRounds: number;
@@ -86,8 +87,8 @@ export function useNumberLineViewModel(
 
   const handleBackToMap = useCallback(() => {
     progUseCases.playSound("pop", profile.soundEnabled);
-    router.push((origin === "adventure" ? "/adventure" : "/home") as Href);
-  }, [origin, profile.soundEnabled, progUseCases, router]);
+    router.push("/adventure");
+  }, [profile.soundEnabled, progUseCases, router]);
 
   const handleToggleSound = useCallback(() => {
     const nextEnabled = !profile.soundEnabled;
@@ -185,6 +186,7 @@ export function useNumberLineViewModel(
     {
       profile,
       activeRoute: pathname,
+      fromAdventure: origin === "adventure",
       challenge,
       roundIndex,
       totalRounds: challenges.length,

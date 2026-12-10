@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import type { HatId } from "@/model/entities/progress";
@@ -6,6 +7,7 @@ import { GameSurface } from "@/view/components/screen";
 import { theme } from "@/view/theme";
 
 type AdventureHeroCardProps = {
+  overlay?: ReactNode;
   chefName: string;
   hat: HatId;
   totalCoursePercent: number;
@@ -19,6 +21,7 @@ type AdventureHeroCardProps = {
 };
 
 export const AdventureHeroCard = ({
+  overlay,
   chefName,
   hat,
   totalCoursePercent,
@@ -52,6 +55,7 @@ export const AdventureHeroCard = ({
                 hat={hat}
                 mood={allCompleted ? "excited" : "happy"}
                 animated={!reducedMotion}
+                glow
                 reducedMotion={reducedMotion}
               />
             </View>
@@ -60,6 +64,7 @@ export const AdventureHeroCard = ({
             </View>
           </View>
         </View>
+        {overlay}
       </View>
       <GameSurface style={styles.summary}>
         <View pointerEvents="none" aria-hidden style={styles.panelOutline} />

@@ -48,7 +48,10 @@ export function useWelcomeViewModel(
       const snapshot = await useCases.loadProgress();
       const isLegacy =
         !snapshot.profile.onboardingCompleted &&
-        (snapshot.profile.xp > 0 || Object.keys(snapshot.profile.worldStars).length > 0);
+        (snapshot.profile.xp > 0 ||
+          Object.keys(snapshot.profile.worldStars).length > 0 ||
+          snapshot.attempts.length > 0 ||
+          snapshot.profile.arcadeHighScore > 0);
       if (isLegacy) {
         const updated = await useCases.completeOnboarding();
         setProfile(updated);
@@ -59,7 +62,7 @@ export function useWelcomeViewModel(
       }
       setError(null);
       if (snapshot.profile.onboardingCompleted && !tutorialMode) {
-        router.replace("/home" as Href);
+        router.replace("/adventure" as Href);
       }
     } catch (err: unknown) {
       if (err instanceof DomainError) {
@@ -79,7 +82,7 @@ export function useWelcomeViewModel(
 
   const handleStart = useCallback(() => {
     useCases.playSound("success", profile.soundEnabled);
-    router.replace("/home" as Href);
+    router.replace("/adventure" as Href);
   }, [profile.soundEnabled, router, useCases]);
 
   const handleNavigate = useCallback(
@@ -145,7 +148,7 @@ export function useWelcomeViewModel(
         if (tutorialMode) {
           router.back();
         } else {
-          router.replace("/home" as Href);
+          router.replace("/adventure" as Href);
         }
       } catch (err: unknown) {
         if (err instanceof DomainError) {

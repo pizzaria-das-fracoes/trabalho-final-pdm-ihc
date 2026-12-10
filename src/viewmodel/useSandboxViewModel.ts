@@ -146,7 +146,7 @@ export function useSandboxViewModel(
 
   const handleBackToMap = useCallback(() => {
     progUseCases.playSound("pop", profile.soundEnabled);
-    router.push("/home" as Href);
+    router.push("/adventure" as Href);
   }, [profile.soundEnabled, progUseCases, router]);
 
   const handleToggleSound = useCallback(() => {

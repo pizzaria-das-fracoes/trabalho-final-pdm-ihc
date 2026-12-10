@@ -12,6 +12,7 @@ export type QuizWorldKind = "equivalent" | "decimal" | "operations";
 export type QuizActivityState = {
   profile: PlayerProfile;
   activeRoute: string;
+  fromAdventure: boolean;
   challenge: QuizChallenge;
   roundIndex: number;
   totalRounds: number;
@@ -93,8 +94,8 @@ export function useQuizActivityViewModel(
 
   const handleBackToMap = useCallback(() => {
     progUseCases.playSound("pop", profile.soundEnabled);
-    router.push((origin === "adventure" ? "/adventure" : "/home") as Href);
-  }, [origin, profile.soundEnabled, progUseCases, router]);
+    router.push("/adventure");
+  }, [profile.soundEnabled, progUseCases, router]);
 
   const handleToggleSound = useCallback(() => {
     const nextEnabled = !profile.soundEnabled;
@@ -190,6 +191,7 @@ export function useQuizActivityViewModel(
     {
       profile,
       activeRoute: pathname,
+      fromAdventure: origin === "adventure",
       challenge,
       roundIndex,
       totalRounds: challenges.length,

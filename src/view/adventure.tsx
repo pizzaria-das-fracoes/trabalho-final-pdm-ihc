@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { FlatList, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { AdventureHeroCard } from "@/view/components/adventure/AdventureHeroCard";
 import {
@@ -9,6 +10,7 @@ import { GameSurface, Screen } from "@/view/components/screen";
 import { AdventureUnitBanner } from "@/view/components/adventure/AdventureUnitBanner";
 import { theme } from "@/view/theme";
 import { useAdventureViewModel } from "@/viewmodel/useAdventureViewModel";
+import { useBackGuardViewModel } from "@/viewmodel/useBackGuardViewModel";
 
 const WINDING_PATTERN: readonly WindingAlign[] = ["left", "center", "right", "center"];
 
@@ -17,12 +19,14 @@ type UnitProgress = ReturnType<typeof useAdventureViewModel>[0]["units"][number]
 const AdventureScreen = () => {
   const { width } = useWindowDimensions();
   const [state, actions] = useAdventureViewModel();
+  const [exitState, exitActions] = useBackGuardViewModel(true);
   const trackWidth = Math.max(1, Math.min(360, width - 2 * theme.space.lg));
   const clusterWidth = Math.min(trackWidth, width < 360 ? 116 : 128);
 
-  const header = (
+  const renderHeader = (screenHeader: ReactNode) => (
     <View style={styles.page}>
       <AdventureHeroCard
+        overlay={screenHeader}
         chefName={state.profile.chefName}
         hat={state.profile.equippedHat}
         totalCoursePercent={state.totalCoursePercent}
@@ -118,6 +122,7 @@ const AdventureScreen = () => {
 
   return (
     <Screen
+      appExitConfirmation={{ ...exitState, ...exitActions }}
       balanceOnly
       fullWidthContent
       headerless={state.loading || Boolean(state.error)}
@@ -125,8 +130,7 @@ const AdventureScreen = () => {
       activeRoute={state.activeRoute}
       onNavigate={actions.handleNavigate}
       coins={state.profile.coins}
-    >
-      {state.loading ? (
+      renderWithHeader={(screenHeader) => state.loading ? (
         <View
           style={styles.loadingState}
           accessible
@@ -146,12 +150,12 @@ const AdventureScreen = () => {
           data={state.units}
           renderItem={renderUnit}
           keyExtractor={(item) => item.unit.id}
-          ListHeaderComponent={header}
+          ListHeaderComponent={renderHeader(screenHeader)}
           contentContainerStyle={styles.listContent}
           showsVerticalScrollIndicator={false}
         />
       )}
-    </Screen>
+    />
   );
 };
 

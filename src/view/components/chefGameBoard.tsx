@@ -7,7 +7,7 @@ import { theme } from '@/view/theme';
 type Props = { game: ChefGameState; challenge: ChefChallenge; sequence: readonly number[]; showing: boolean; busy: boolean; saved: boolean; message: string; onPlay: (choice: number) => void; onHide: () => void; onRestart: () => void; onBack: () => void; onSave: () => void };
 const ingredients = ['Queijo','Tomate','Azeitona','Cogumelo'];
 export const ChefGameBoard = ({game, challenge, sequence, showing, busy, saved, message, onPlay, onHide, onRestart, onBack, onSave}: Props) => <GameSurface style={styles.card}>
-  <ActionButton label="Voltar ao Mapa" variant="outline" disabled={busy} onPress={onBack}/>
+  <ActionButton label="Voltar à Aventura" variant="outline" disabled={busy} onPress={onBack}/>
   <View style={styles.center}><MinigameArtwork kind={game.mode} size={120}/></View>
   <Text style={styles.title}>{game.mode === 'boss' ? 'Chefão da Fornalha' : 'Chef de Memória'}</Text>
   <Text style={styles.body}>Corações: {game.health}/3</Text>

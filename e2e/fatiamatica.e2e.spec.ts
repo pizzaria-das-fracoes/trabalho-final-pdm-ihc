@@ -8,47 +8,47 @@ test.describe("FatiaMática — Fluxos E2E Web", () => {
     });
   });
 
-  test("Fluxo 1: Boas-vindas, entrada no Mapa, edição persistida de nome do Chef e alternância de som", async ({
+  test("Fluxo 1: Boas-vindas, entrada na Aventura, nome persistido e alternância de som", async ({
     page
   }) => {
     await page.goto("/");
-    await expect(page.getByText("Pizzaria FatiaMática")).toBeVisible();
-
-    await page.getByRole("button", { name: "Entrar na Pizzaria" }).click();
-    await expect(page.getByText("Estações da Pizzaria")).toBeVisible();
-
-    await page.getByRole("button", { name: "Editar nome" }).click();
+    await page.getByRole("button", { name: "Começar" }).click();
     await page.getByLabel("Nome do Chef").fill("Chef Maya");
-    await page.getByRole("button", { name: "Salvar" }).click();
-    await expect(page.getByText("Olá, Chef Maya!")).toBeVisible();
+    await page.getByRole("button", { name: "Continuar", exact: true }).click();
+    await page.getByRole("button", { name: "Pular", exact: true }).click();
+    await expect(page).toHaveURL(/\/adventure$/);
+    await expect(page.getByText(/Olá Chef Maya!/)).toBeVisible();
+    await expect(page.getByRole("tab")).toHaveText(["Aventura", "Arcade", "Perfil"]);
+    await page.getByRole("tab", { name: "Arcade" }).click();
+    await expect(page).toHaveURL(/\/arcade$/);
 
+    await page.getByRole("tab", { name: "Perfil" }).click();
+    await page.getByRole("button", { name: "Configurações" }).click();
     await page.getByRole("button", { name: "Desligar sons do jogo" }).click();
     await expect(page.getByRole("button", { name: "Ligar sons do jogo" })).toBeVisible();
 
     await page.reload();
-    await expect(page.getByText("Olá, Chef Maya!")).toBeVisible();
     await expect(page.getByRole("button", { name: "Ligar sons do jogo" })).toBeVisible();
+    await page.goto("/home");
+    await expect(page).toHaveURL(/\/adventure$/);
+    await expect(page.getByText(/Olá Chef Maya!/)).toBeVisible();
   });
 
-  test("Fluxo 2: Oficina do Chef — compra de título com validação de saldo e reflexo no Mapa", async ({
+  test("Fluxo 2: Oficina do Chef — acessório bloqueado e títulos por nível", async ({
     page
   }) => {
     await page.goto("/shop");
     await expect(page.getByText("Cofre")).toBeVisible();
-    await expect(page.getByText("30 Q", { exact: true })).toBeVisible();
+    await expect(page.getByLabel("30 queijos").first()).toBeVisible();
 
     const lockedHatBtn = page.getByRole("button", { name: "35 Q" });
     await expect(lockedHatBtn).toBeDisabled();
 
     await page.getByRole("tab", { name: "Títulos" }).click();
-    await page.getByRole("button", { name: "25 Q" }).click();
-
-    await expect(page.getByText("5 Q", { exact: true })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Ativo" })).toBeVisible();
-
-    await page.getByRole("tab", { name: "Mapa" }).click();
-    await expect(page.getByText("Estações da Pizzaria")).toBeVisible();
-    await expect(page.getByText(/Entregador Relâmpago · Nível/)).toBeVisible();
+    await expect(page.getByText("Nível 6", { exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "25 Q" })).toHaveCount(0);
+    await page.getByRole("tab", { name: "Aventura" }).click();
+    await expect(page.getByText("Seu progresso")).toBeVisible();
   });
 
   test("Fluxo 3: Atividade Monte a Pizza, acerto com moedas e reset completo na Sala de Troféus", async ({

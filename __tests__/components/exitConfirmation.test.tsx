@@ -80,7 +80,7 @@ describe("confirmação de saída no Android", () => {
     expect(onExit).not.toHaveBeenCalled();
     expect(screen.getByText("Pedido 2/4")).toBeTruthy();
 
-    await fireEvent.press(screen.getByRole("button", { name: "Voltar para o Mapa" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Voltar para a Aventura" }));
     await fireEvent.press(screen.getByRole("button", { name: "Sair" }));
     expect(onExit).toHaveBeenCalledTimes(1);
   });
@@ -89,7 +89,7 @@ describe("confirmação de saída no Android", () => {
     const onExit = jest.fn();
     await render(<TestScreen active={false} onExit={onExit} />);
     expect(BackHandler.addEventListener).not.toHaveBeenCalled();
-    await fireEvent.press(screen.getByRole("button", { name: "Voltar para o Mapa" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Voltar para a Aventura" }));
     expect(onExit).toHaveBeenCalledTimes(1);
     expect(screen.queryByText("Sair da partida?")).toBeNull();
   });
@@ -106,8 +106,8 @@ describe("confirmação de saída no Android", () => {
     try {
       await render(<GameScreen />);
       expect(screen.getByText(title)).toBeTruthy();
-      const header = screen.getByRole("button", { name: "Ir para o Mapa da Pizzaria" });
-      const back = screen.getByRole("button", { name: "Voltar ao Mapa" });
+      const header = screen.getByRole("button", { name: "Abrir a trilha da Aventura" });
+      const back = screen.getByRole("button", { name: "Voltar à Aventura" });
       const ready = screen.queryByRole("button", { name: "Estou pronto" });
       if (ready) await fireEvent.press(ready);
       const challenge = ready ? /Repita a sequência/ : "Fases: 0/5";
@@ -127,7 +127,7 @@ describe("confirmação de saída no Android", () => {
       expect(screen.getByText("Sair da partida?")).toBeTruthy();
       await fireEvent.press(screen.getByRole("button", { name: "Sair" }));
       expect(replace).toHaveBeenCalledTimes(1);
-      expect(replace).toHaveBeenCalledWith("/home");
+      expect(replace).toHaveBeenCalledWith("/adventure");
     } finally {
       router.mockImplementation(previous);
     }

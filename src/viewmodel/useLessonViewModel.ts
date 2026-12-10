@@ -1,7 +1,7 @@
 import { type Href, useLocalSearchParams, usePathname, useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { activityUseCases, progressUseCases } from "@/di/container";
-import { resolveMapReturnRoute } from "@/model/entities/adventureConfig";
+import { ADVENTURE_ROUTES } from "@/model/entities/adventureConfig";
 import type { LessonQuestion, LessonSessionSpec } from "@/model/entities/lesson";
 import { DEFAULT_PROFILE, type PlayerProfile } from "@/model/entities/progress";
 import { DomainError } from "@/model/errors";
@@ -48,11 +48,10 @@ export function useLessonViewModel(
   const pathname = usePathname();
   const params = useLocalSearchParams<{
     id?: string | string[];
-    origin?: string | string[];
   }>();
   const rawId = Array.isArray(params.id) ? params.id[0] : params.id;
   const lessonId = explicitLessonId ?? rawId ?? "u1-romanos";
-  const originRoute = resolveMapReturnRoute(params.origin);
+  const originRoute = ADVENTURE_ROUTES.adventureMap;
 
   const [profile, setProfile] = useState<PlayerProfile>(DEFAULT_PROFILE);
   const [session, setSession] = useState<LessonSessionSpec>(() =>
@@ -146,7 +145,7 @@ export function useLessonViewModel(
     void (async () => {
       try {
         const correct = selectedAnswer === question.expected;
-        const reward = await progUseCases.recordAttempt({
+        await progUseCases.recordAttempt({
           questionId: question.id,
           worldId: session.lessonId,
           correct,
@@ -165,11 +164,8 @@ export function useLessonViewModel(
         }
 
         progUseCases.playSound("success", profile.soundEnabled);
-        setSessionXpEarned((prev) => prev + reward.xpEarned);
-        setSessionCoinsEarned((prev) => prev + reward.coinsEarned);
         setFeedback({
           correct: true,
-          xp: reward.xpEarned,
           message: question.explanation
         });
       } catch (err: unknown) {
@@ -201,8 +197,8 @@ export function useLessonViewModel(
 
           setEarnedStars(stars);
           setIsFirstClear(prevStars === 0 && stars > 0);
-          setSessionXpEarned((prev) => prev + bonusXp);
-          setSessionCoinsEarned((prev) => prev + bonusCoins);
+          setSessionXpEarned(bonusXp);
+          setSessionCoinsEarned(bonusCoins);
           progUseCases.playSound("fanfare", profile.soundEnabled);
           setCompleted(true);
           return;

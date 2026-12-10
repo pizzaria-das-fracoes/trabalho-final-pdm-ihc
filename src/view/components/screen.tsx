@@ -16,17 +16,12 @@ type NavItem = {
 };
 
 const navItems: NavItem[] = [
-  {
-    route: "/home",
-    label: "Mapa",
-    icon: require("../../../assets/v3/mapa.png")
-  },
+  { route: "/adventure", label: "Aventura", icon: require("../../../assets/v3/aventura.png") },
   {
     route: "/arcade",
     label: "Arcade",
     icon: require("../../../assets/v3/arcade.png")
   },
-  { route: "/adventure", label: "Aventura", icon: require("../../../assets/v3/aventura.png") },
   {
     route: "/progress",
     label: "Perfil",
@@ -42,15 +37,17 @@ export type ExitConfirmation = {
   handleConfirmExit: (onExit: () => void) => void;
 };
 
-type MatchExit = {
+export type MatchExit = {
   active: boolean;
   exitConfirmation: ExitConfirmation;
   onExit: () => void;
+  title?: string;
 };
 
 type ScreenProps = PropsWithChildren<{
   navigation?: boolean;
   customHeader?: ReactNode;
+  renderWithHeader?: (header: ReactNode) => ReactNode;
   balanceOnly?: boolean;
   title?: string;
   onOpenSettings?: () => void;
@@ -118,6 +115,7 @@ export const GameSurface = ({ children, style, ...props }: ViewProps) => {
 export const Screen = ({
   children,
   customHeader,
+  renderWithHeader,
   balanceOnly = false,
   title,
   onOpenSettings,
@@ -162,27 +160,25 @@ export const Screen = ({
   };
 
   const isNavActive = (route: string): boolean => {
-    if (route === "/home") {
+    if (route === "/adventure") {
       return (
-        activeRoute === "/home" ||
+        activeRoute === route || activeRoute.startsWith("/lesson/") ||
         activeRoute === "/pizza" ||
         activeRoute === "/compare" ||
         activeRoute === "/equivalent" ||
         activeRoute === "/decimal" ||
-        activeRoute === "/quantity" || activeRoute === "/number-line" || activeRoute === "/operations"
+        activeRoute === "/quantity" || activeRoute === "/number-line" || activeRoute === "/operations" ||
+        activeRoute === "/monster" || activeRoute === "/memory" || activeRoute === "/kitchen" ||
+        activeRoute === "/boss" || activeRoute === "/sequence"
       );
     }
     if (route === "/progress") {
       return activeRoute === "/progress" || activeRoute === "/about" || activeRoute === "/shop";
     }
-    if (route === "/adventure") return activeRoute === route || activeRoute.startsWith("/lesson/");
     return activeRoute === route;
   };
 
-  return (
-    <View style={[styles.root, (woodBackdrop || ovenBackdrop) && styles.woodBackdrop]}>
-      {fullScreenPattern && <CanvasPattern id="fullScreenCheck" />}
-      {match && title ? (
+  const header = match && title ? (
         <MatchHeader
           title={title}
           coins={match.showBalance ? coins : undefined}
@@ -251,9 +247,9 @@ export const Screen = ({
           </View>
         ) : <View style={[styles.headerInner, balanceOnly && styles.rightHeaderInner]}>
           {!balanceOnly && <Pressable
-            onPress={() => onNavigate("/home")}
+            onPress={() => onNavigate("/adventure")}
             accessibilityRole="button"
-            accessibilityLabel="Ir para o Mapa da Pizzaria"
+            accessibilityLabel="Abrir a trilha da Aventura"
             style={({ pressed }) => [styles.brandBtn, pressed && styles.brandBtnPressed]}
           >
             <Pizza
@@ -275,9 +271,14 @@ export const Screen = ({
             </View>
           )}
         </View>}
-      </View>)}
+      </View>);
 
-      <View style={[styles.canvasWrap, (woodBackdrop || ovenBackdrop) && styles.woodBackdrop, fullScreenPattern && styles.transparentBackground, (headerless || overlayHeader) && { paddingTop: insets.top }]}>
+  return (
+    <View style={[styles.root, (woodBackdrop || ovenBackdrop) && styles.woodBackdrop]}>
+      {fullScreenPattern && <CanvasPattern id="fullScreenCheck" />}
+      {!renderWithHeader && header}
+
+      <View style={[styles.canvasWrap, (woodBackdrop || ovenBackdrop) && styles.woodBackdrop, fullScreenPattern && styles.transparentBackground, (headerless || (overlayHeader && !renderWithHeader)) && { paddingTop: insets.top }]}>
         {!fullScreenPattern && !ovenBackdrop && <CanvasPattern id="pizzeriaCheck" />}
 
         <View
@@ -294,7 +295,7 @@ export const Screen = ({
             }
           ]}
         >
-          <View style={[styles.mainInner, isShort && styles.mainInnerCompact, fullWidthContent && styles.mainInnerFullWidth]}>{children}</View>
+          <View style={[styles.mainInner, isShort && styles.mainInnerCompact, fullWidthContent && styles.mainInnerFullWidth]}>{renderWithHeader ? renderWithHeader(header) : children}</View>
         </View>
       </View>
 
@@ -327,7 +328,7 @@ export const Screen = ({
           <View style={styles.exitOverlay}>
             <View style={styles.exitDialog} accessibilityViewIsModal>
               <Text accessibilityRole="header" style={styles.exitTitle}>
-                {gameExit ? "Sair da partida?" : "Sair do jogo?"}
+                {gameExit?.title ?? (gameExit ? "Sair da partida?" : "Sair do jogo?")}
               </Text>
               <ActionButton label="Continuar" onPress={exitConfirmation.handleContinue} />
               <ActionButton label="Sair" variant="outline" onPress={() => exitConfirmation.handleConfirmExit(gameExit?.onExit ?? BackHandler.exitApp)} />
