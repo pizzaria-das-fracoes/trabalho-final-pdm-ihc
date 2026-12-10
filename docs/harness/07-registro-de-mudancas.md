@@ -1155,3 +1155,14 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 - **Validação:** `npm test -- --runTestsByPath __tests__/unit/fractionDomain.test.ts` — **PASSOU** (1 suíte, 11 testes; 0 snapshots; 11,958 s; código 0). `npm run check` — **PASSOU** (Arquitetura OK, ScrollView OK, TypeScript sem erros; código 0). `git diff --check` — **PASSOU** (sem problemas exibidos).
 - **Ambiente:** Windows, Node.js v24.12.0, npm 11.6.2.
 - **Limitações:** suíte completa e cobertura após a alteração **NÃO EXECUTADAS**; nenhum percentual novo de cobertura é registrado. E2E Android **NÃO EXECUTADO**. Permanece como risco técnico ainda não reproduzido a possível perda de precisão em `compareFractions` para frações com valores extremamente grandes; esse cenário não foi incluído nesta alteração.
+
+#### Revalidação da CHG-126 — 09/12/2026
+
+Complemento documental registrado posteriormente, em 10/12/2026. A revalidação ocorreu antes da conclusão do commit de mesclagem `b83146a`, na branch `test/validacao-final`. A contribuição original é identificada pelo commit `620a43f`; a versão integrada dos colegas, por `955c540`. A atualização de `origin/main` em `29a6211` ainda não havia sido integrada nem validada e não faz parte destas evidências.
+
+- **Escopo:** revalidação da contribuição CHG-126 após a integração dos colegas; este complemento não cria uma nova CHG e não substitui os resultados históricos acima.
+- **Ambiente:** Windows; Node.js v24.12.0; npm 11.6.2.
+- **Verificações:** `npm run check` — **PASSOU** (arquitetura OK, ScrollView OK e TypeScript sem erros; código de saída 0). `npm test -- --coverage` — **PASSOU conforme o resumo do terminal** (94/94 suítes e 420/420 testes aprovados; 0 snapshots; duração de 306.205 segundos). O código de saída do Jest não foi capturado de forma confiável.
+- **Cobertura:** Statements 91.84%; Branches 81.09%; Functions 92.83%; Lines 93.77%. Os quatro indicadores atingiram a meta global de 80% no escopo configurado do Jest; a cobertura não representa necessariamente todos os arquivos do aplicativo.
+- **Avisos:** atualizações fora de `act()`, chamadas sobrepostas de `act()` e depreciação de `ImageBackground`.
+- **Limitações e pendências:** nenhum E2E Android foi aprovado nesta revalidação. `29a6211` não foi validado. A confirmação de Jest se baseia no resumo do terminal, pois o código de saída não foi capturado de forma confiável.

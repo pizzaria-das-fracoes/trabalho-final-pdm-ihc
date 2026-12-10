@@ -673,3 +673,16 @@ O nome de exibição é opcional e local; a auditoria de código não identifico
 - [ ] E2E Android — **NÃO EXECUTADO**.
 - **Qualidade:** os testes contribuem para adequação funcional, confiabilidade e manutenibilidade; não representam certificação integral dessas características.
 - **Risco:** possível perda de precisão na comparação de frações extremamente grandes permanece não reproduzida e fora do escopo desta alteração.
+
+### Revalidação da CHG-126 — execução em 09/12/2026
+
+Registro documental posterior, em 10/12/2026. A revalidação foi realizada antes da conclusão do commit de mesclagem `b83146a`, na branch `test/validacao-final`. Referências de proveniência: contribuição original `620a43f` e versão integrada dos colegas `955c540`. Estes resultados não incluem a atualização de `origin/main` `29a6211`, que ainda não foi integrada nem validada.
+
+- **Ambiente:** Windows; Node.js v24.12.0; npm 11.6.2.
+- [x] `npm run check` — **PASSOU** (arquitetura OK, ScrollView OK e TypeScript sem erros; código de saída 0).
+- [x] `npm test -- --coverage` — **PASSOU pelo resumo do terminal** (94/94 suítes e 420/420 testes aprovados; 0 snapshots; duração de 306.205 segundos). O código de saída do Jest não foi capturado de forma confiável.
+- **Cobertura no escopo configurado do Jest:** Statements 91.84%; Branches 81.09%; Functions 92.83%; Lines 93.77%. Os quatro indicadores atingiram a meta global de 80% nesse escopo; os percentuais não representam necessariamente todos os arquivos do aplicativo.
+- **Avisos observados:** atualizações fora de `act()`, chamadas sobrepostas de `act()` e depreciação de `ImageBackground`.
+- [ ] E2E Android — **NÃO APROVADO NESTA REVALIDAÇÃO**; não há resultado E2E Android aprovado.
+- **Limitações e pendências:** a aprovação do Jest foi confirmada pelo resumo do terminal, não por código de saída confiável. A atualização `29a6211` continua fora da versão validada.
+- **Checagem documental posterior (10/12/2026):** `git diff --check` — **PASSOU** (sem problemas exibidos; código de saída 0).
