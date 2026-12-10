@@ -192,6 +192,17 @@ const ArcadeScreen = () => {
     <Screen
       title="Duelo Relâmpago"
       headerless
+      matchExit={{
+        active: state.phase === "playing",
+        onExit: actions.handleReturnToArcade,
+        exitConfirmation: {
+          confirmingExit: state.confirmingExit,
+          handleRequestExit: actions.handleRequestExit,
+          handleContinue: actions.handleContinue,
+          handleSystemBack: actions.handleSystemBack,
+          handleConfirmExit: actions.handleReturnToArcade
+        }
+      }}
       coins={state.profile.coins}
       equippedTopping={state.profile.equippedTopping}
       activeRoute={state.activeRoute}
@@ -211,29 +222,41 @@ const ArcadeScreen = () => {
                 : styles.playCardDefault
           ]}
         >
-          <ActionButton
-            label="Voltar ao Arcade"
-            variant="outline"
-            size="sm"
-            style={styles.playBack}
-            onPress={actions.handleReturnToArcade}
-          />
           <View style={[styles.hudRow, isCompact && styles.hudRowCompact]}>
-            <View
-              style={styles.heartsRow}
-              accessibilityLabel={`${state.lives} de ${ARCADE_MAX_LIVES} vidas restantes`}
-            >
-              {[0, 1, 2].map((i) => (
-                <HeartIcon
-                  key={i}
-                  filled={i < state.lives}
-                  shaking={state.lostHeartIdx === i}
-                  urgent={state.lives === 1 && i === 0}
-                />
-              ))}
-              <Text style={styles.livesText}>
-                {state.lives}/{ARCADE_MAX_LIVES}
-              </Text>
+            <View style={styles.hudLives}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Voltar ao Arcade"
+                onPress={actions.handleRequestExit}
+                style={({ pressed }) => [styles.playBack, pressed && styles.modePressed]}
+              >
+                <Svg width={theme.shape.xl} height={theme.shape.xl} viewBox="0 0 24 24" aria-hidden>
+                  <Path
+                    d="M19 12H5m7-7-7 7 7 7"
+                    fill="none"
+                    stroke={theme.color.onSurface}
+                    strokeWidth={2}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </Svg>
+              </Pressable>
+              <View
+                style={styles.heartsRow}
+                accessibilityLabel={`${state.lives} de ${ARCADE_MAX_LIVES} vidas restantes`}
+              >
+                {[0, 1, 2].map((i) => (
+                  <HeartIcon
+                    key={i}
+                    filled={i < state.lives}
+                    shaking={state.lostHeartIdx === i}
+                    urgent={state.lives === 1 && i === 0}
+                  />
+                ))}
+                <Text style={styles.livesText}>
+                  {state.lives}/{ARCADE_MAX_LIVES}
+                </Text>
+              </View>
             </View>
 
             <View style={styles.statsRow}>
@@ -558,8 +581,10 @@ const styles = StyleSheet.create({
     gap: theme.space.sm
   },
   playBack: {
-    alignSelf: "flex-start",
-    minHeight: theme.touchTarget
+    width: theme.touchTarget,
+    height: theme.touchTarget,
+    alignItems: "center",
+    justifyContent: "center"
   },
   playCardDefault: {
     borderColor: theme.color.outlineVariant
@@ -584,6 +609,10 @@ const styles = StyleSheet.create({
   },
   hudRowCompact: {
     paddingBottom: theme.space.sm
+  },
+  hudLives: {
+    flexDirection: "row",
+    alignItems: "center"
   },
   livesText: {
     fontFamily: theme.font.bodyExtraBold,

@@ -1,5 +1,5 @@
 import { type Href, usePathname, useRouter, useLocalSearchParams } from "expo-router";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { activityUseCases, progressUseCases } from "@/di/container";
 import type { QuizChallenge, WorldId } from "@/model/entities/game";
 import { DEFAULT_PROFILE, type PlayerProfile } from "@/model/entities/progress";
@@ -13,6 +13,7 @@ export type QuizActivityState = {
   profile: PlayerProfile;
   activeRoute: string;
   fromAdventure: boolean;
+  busy: boolean;
   challenge: QuizChallenge;
   roundIndex: number;
   totalRounds: number;
@@ -47,6 +48,7 @@ export function useQuizActivityViewModel(
 ): [QuizActivityState, QuizActivityActions] {
   const router = useRouter();
   const { origin } = useLocalSearchParams<{ origin?: string }>();
+  const fromAdventure = origin === "adventure";
   const pathname = usePathname();
   const [profile, setProfile] = useState<PlayerProfile>(DEFAULT_PROFILE);
   const [challenges, setChallenges] = useState<QuizChallenge[]>(() =>
@@ -54,6 +56,8 @@ export function useQuizActivityViewModel(
   );
   const [roundIndex, setRoundIndex] = useState(0);
   const [answer, setAnswer] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const pending = useRef(false);
   const [wrongAttempts, setWrongAttempts] = useState<string[]>([]);
   const [feedback, setFeedback] = useState<{ correct: boolean; message: string; xp?: number } | null>(
     null
@@ -105,32 +109,24 @@ export function useQuizActivityViewModel(
     void progUseCases.toggleSound();
   }, [profile.soundEnabled, progUseCases]);
 
-  const handleSelectAnswer = useCallback(
-    (option: string) => {
-      if (feedback?.correct) return;
-      progUseCases.playSound("pop", profile.soundEnabled);
-      setAnswer(option);
-      setFeedback(null);
-    },
-    [feedback?.correct, profile.soundEnabled, progUseCases]
-  );
-
-  const handleSubmit = useCallback(() => {
-    if (answer === null) return;
+  const submitAnswer = useCallback((option: string) => {
+    if (pending.current || feedback?.correct || completed || wrongAttempts.includes(option)) return;
+    pending.current = true;
+    setBusy(true);
     void (async () => {
       try {
-        const correct = answer === challenge.expected;
+        const correct = option === challenge.expected;
         const reward = await progUseCases.recordAttempt({
           questionId: challenge.id,
           worldId: worldId as WorldId,
           correct,
-          answer
+          answer: option
         });
 
         if (!correct) {
           progUseCases.playSound("oops", profile.soundEnabled);
           setMistakes((m) => m + 1);
-          setWrongAttempts((prev) => (prev.includes(answer) ? prev : [...prev, answer]));
+          setWrongAttempts((prev) => (prev.includes(option) ? prev : [...prev, option]));
           setAnswer(null);
           setFeedback({ correct: false, message: `Dica do Chef: ${challenge.hint}` });
           return;
@@ -143,14 +139,36 @@ export function useQuizActivityViewModel(
           message: challenge.explanation
         });
       } catch (err: unknown) {
+        if (fromAdventure) setAnswer(null);
         if (err instanceof DomainError) {
           setError(err.message);
         }
+      } finally {
+        pending.current = false;
+        setBusy(false);
       }
     })();
-  }, [answer, challenge, profile.soundEnabled, progUseCases, worldId]);
+  }, [challenge, completed, feedback?.correct, fromAdventure, profile.soundEnabled, progUseCases, worldId, wrongAttempts]);
+
+  const handleSelectAnswer = useCallback((option: string) => {
+    if (pending.current || feedback?.correct || completed || wrongAttempts.includes(option)) return;
+    setAnswer(option);
+    setFeedback(null);
+    if (fromAdventure) {
+      submitAnswer(option);
+    } else {
+      progUseCases.playSound("pop", profile.soundEnabled);
+    }
+  }, [completed, feedback?.correct, fromAdventure, profile.soundEnabled, progUseCases, submitAnswer, wrongAttempts]);
+
+  const handleSubmit = useCallback(() => {
+    if (answer !== null && !fromAdventure) submitAnswer(answer);
+  }, [answer, fromAdventure, submitAnswer]);
 
   const handleNextRound = useCallback(() => {
+    if (pending.current || !feedback?.correct || completed) return;
+    pending.current = true;
+    setBusy(true);
     void (async () => {
       try {
         const next = roundIndex + 1;
@@ -171,12 +189,15 @@ export function useQuizActivityViewModel(
         if (err instanceof DomainError) {
           setError(err.message);
         }
+      } finally {
+        pending.current = false;
+        setBusy(false);
       }
     })();
-  }, [actUseCases, challenges.length, mistakes, profile.soundEnabled, progUseCases, roundIndex, worldId]);
+  }, [actUseCases, challenges.length, completed, feedback?.correct, mistakes, profile.soundEnabled, progUseCases, roundIndex, worldId]);
 
   const handleRestart = useCallback(() => {
-    if (earnedStars >= 3) return;
+    if (pending.current || earnedStars >= 3) return;
     setChallenges(createSessionForWorld(worldId, actUseCases));
     setRoundIndex(0);
     setAnswer(null);
@@ -191,7 +212,8 @@ export function useQuizActivityViewModel(
     {
       profile,
       activeRoute: pathname,
-      fromAdventure: origin === "adventure",
+      fromAdventure,
+      busy,
       challenge,
       roundIndex,
       totalRounds: challenges.length,

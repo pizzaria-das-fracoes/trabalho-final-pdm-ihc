@@ -1,4 +1,4 @@
-import { type Href, usePathname, useRouter } from "expo-router";
+import { type Href, useNavigation, usePathname, useRouter } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { activityUseCases, progressUseCases } from "@/di/container";
 import type { ArcadeQuestion } from "@/model/entities/generator";
@@ -17,6 +17,7 @@ export type ArcadeState = {
   profile: PlayerProfile;
   activeRoute: string;
   phase: ArcadePhase;
+  confirmingExit: boolean;
   level: ArcadeLevel;
   timeLeft: number;
   lives: number;
@@ -35,6 +36,9 @@ export type ArcadeActions = {
   handleSetLevel: (level: ArcadeLevel) => void;
   handleStartGame: () => void;
   handleReturnToArcade: () => void;
+  handleRequestExit: () => void;
+  handleContinue: () => void;
+  handleSystemBack: () => boolean;
   handleAnswerQuestion: (option: string) => void;
 };
 
@@ -43,10 +47,12 @@ export function useArcadeViewModel(
   actUseCases: IActivityUseCases = activityUseCases
 ): [ArcadeState, ArcadeActions] {
   const router = useRouter();
+  const navigation = useNavigation();
   const pathname = usePathname();
   const [profile, setProfile] = useState<PlayerProfile>(DEFAULT_PROFILE);
   const [questions, setQuestions] = useState<ArcadeQuestion[]>([]);
   const [phase, setPhase] = useState<ArcadePhase>("ready");
+  const [confirmingExit, setConfirmingExit] = useState(false);
   const [level, setLevel] = useState<ArcadeLevel>("medium");
   const [timeLeft, setTimeLeft] = useState(45);
   const [lives, setLives] = useState(ARCADE_MAX_LIVES);
@@ -57,6 +63,7 @@ export function useArcadeViewModel(
   const [reveal, setReveal] = useState<{ picked: string; correct: boolean } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const deadline = useRef<number | null>(null);
+  const pausedAt = useRef<number | null>(null);
   const runningRef = useRef(false);
   const timedRef = useRef(true);
   const latestScore = useRef(0);
@@ -90,6 +97,8 @@ export function useArcadeViewModel(
   const stopGame = useCallback(() => {
     runningRef.current = false;
     deadline.current = null;
+    pausedAt.current = null;
+    setConfirmingExit(false);
     if (revealTimerRef.current !== null) {
       clearTimeout(revealTimerRef.current);
       revealTimerRef.current = null;
@@ -113,6 +122,31 @@ export function useArcadeViewModel(
     setPhase("ready");
   }, [profile.soundEnabled, progUseCases, stopGame]);
 
+  const handleRequestExit = useCallback(() => {
+    if (!runningRef.current || pausedAt.current !== null) return;
+    const now = Date.now();
+    pausedAt.current = now;
+    if (deadline.current !== null) {
+      setTimeLeft(Math.max(0, Math.ceil((deadline.current - now) / 1000)));
+    }
+    setConfirmingExit(true);
+  }, []);
+
+  const handleContinue = useCallback(() => {
+    if (pausedAt.current === null) return;
+    if (deadline.current !== null) {
+      deadline.current += Date.now() - pausedAt.current;
+    }
+    pausedAt.current = null;
+    setConfirmingExit(false);
+  }, []);
+
+  const handleSystemBack = useCallback(() => {
+    if (!runningRef.current || !navigation.isFocused()) return false;
+    handleRequestExit();
+    return true;
+  }, [handleRequestExit, navigation]);
+
   const expireGame = useCallback(() => {
     setTimeLeft(0);
     progUseCases.playSound("oops", profile.soundEnabled);
@@ -122,7 +156,7 @@ export function useArcadeViewModel(
   useEffect(() => {
     if (phase !== "playing" || !timedRef.current) return;
     const timer = setInterval(() => {
-      if (deadline.current === null) return;
+      if (deadline.current === null || pausedAt.current !== null) return;
       const remaining = Math.max(0, Math.ceil((deadline.current - Date.now()) / 1000));
       setTimeLeft(remaining);
       if (remaining === 0) expireGame();
@@ -186,7 +220,7 @@ export function useArcadeViewModel(
 
   const handleAnswerQuestion = useCallback(
     (option: string) => {
-      if (!runningRef.current || revealTimerRef.current !== null) return;
+      if (!runningRef.current || pausedAt.current !== null || revealTimerRef.current !== null) return;
       if (timedRef.current && deadline.current !== null && Date.now() >= deadline.current) {
         expireGame();
         return;
@@ -219,7 +253,7 @@ export function useArcadeViewModel(
       revealTimerRef.current = setTimeout(() => {
         revealTimerRef.current = null;
         if (!runningRef.current) return;
-        if (timedRef.current && deadline.current !== null && Date.now() >= deadline.current) {
+        if (pausedAt.current === null && timedRef.current && deadline.current !== null && Date.now() >= deadline.current) {
           expireGame();
           return;
         }
@@ -241,6 +275,7 @@ export function useArcadeViewModel(
       profile,
       activeRoute: pathname,
       phase,
+      confirmingExit,
       level,
       timeLeft,
       lives,
@@ -258,6 +293,9 @@ export function useArcadeViewModel(
       handleSetLevel,
       handleStartGame,
       handleReturnToArcade,
+      handleRequestExit,
+      handleContinue,
+      handleSystemBack,
       handleAnswerQuestion
     }
   ];

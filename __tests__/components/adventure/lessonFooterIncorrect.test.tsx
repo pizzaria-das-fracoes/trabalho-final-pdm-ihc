@@ -3,17 +3,17 @@ import { AdventureLessonFooter } from "@/view/components/adventure/AdventureLess
 
 describe("AdventureLessonFooter (feedback incorreto)", () => {
   it("renderiza estado de erro e opcao de tentar novamente", async () => {
-    const { getByText } = await render(
+    const { getByText, getByRole } = await render(
       <AdventureLessonFooter
         feedback={{ correct: false, message: "Tente" }}
         hat="chef"
-        canSubmit
+        busy={false}
         isLastRound={false}
         reducedMotion
-        onSubmit={jest.fn()}
         onNextRound={jest.fn()}
       />
     );
     expect(getByText("Vamos tentar de novo")).toBeTruthy();
+    expect(getByRole("button", { name: "Próximo desafio" })).toBeDisabled();
   });
 });

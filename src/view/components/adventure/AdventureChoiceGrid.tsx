@@ -5,6 +5,7 @@ type AdventureChoiceGridProps = {
   options: string[];
   selected: string | null;
   wrongAttempts: string[];
+  correct?: boolean;
   disabled?: boolean;
   onSelect: (value: string) => void;
 };
@@ -13,12 +14,14 @@ export const AdventureChoiceGrid = ({
   options,
   selected,
   wrongAttempts,
+  correct = false,
   disabled = false,
   onSelect
 }: AdventureChoiceGridProps) => (
   <View style={styles.list}>
     {options.map((option, idx) => {
       const isSelected = selected === option;
+      const isCorrect = correct && isSelected;
       const isWrong = wrongAttempts.includes(option);
       const isDisabled = disabled || isWrong;
       const letter = String.fromCharCode(65 + idx);
@@ -30,10 +33,12 @@ export const AdventureChoiceGrid = ({
           onPress={() => onSelect(option)}
           accessibilityRole="button"
           accessibilityLabel={`Alternativa ${letter}: ${option}`}
+          accessibilityHint={isCorrect ? "Resposta correta" : undefined}
           accessibilityState={{ selected: isSelected, disabled: isDisabled }}
           style={({ pressed }) => [
             styles.optionBtn,
             isSelected && styles.optionSelected,
+            isCorrect && styles.optionCorrect,
             isWrong && styles.optionWrong,
             pressed && !isDisabled && styles.optionPressed
           ]}
@@ -42,6 +47,7 @@ export const AdventureChoiceGrid = ({
             style={[
               styles.letterBadge,
               isSelected && styles.letterBadgeSelected,
+              isCorrect && styles.letterBadgeCorrect,
               isWrong && styles.letterBadgeWrong
             ]}
           >
@@ -96,6 +102,10 @@ const styles = StyleSheet.create({
     backgroundColor: theme.color.goldSoft,
     borderColor: theme.color.action
   },
+  optionCorrect: {
+    backgroundColor: theme.color.successSoft,
+    borderColor: theme.color.successEdge
+  },
   optionWrong: {
     backgroundColor: theme.color.surfaceMid,
     borderColor: theme.color.errorBorderSoft,
@@ -119,6 +129,10 @@ const styles = StyleSheet.create({
   letterBadgeSelected: {
     backgroundColor: theme.color.action,
     borderColor: theme.color.actionEdge
+  },
+  letterBadgeCorrect: {
+    backgroundColor: theme.color.success,
+    borderColor: theme.color.successEdge
   },
   letterBadgeWrong: {
     backgroundColor: theme.color.errorSoft,

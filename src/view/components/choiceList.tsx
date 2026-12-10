@@ -8,6 +8,8 @@ type ChoiceListProps = {
   options: string[];
   selected: string | null;
   wrongAttempts?: string[];
+  correct?: boolean;
+  disabled?: boolean;
   onSelect: (option: string) => void;
   fractionOptions?: Record<string, { numerator: number; denominator: number }>;
   topping?: ToppingId;
@@ -19,6 +21,8 @@ export const ChoiceList = ({
   options,
   selected,
   wrongAttempts = [],
+  correct = false,
+  disabled = false,
   onSelect,
   fractionOptions,
   topping,
@@ -37,17 +41,20 @@ export const ChoiceList = ({
     >
       {options.map((option, idx) => {
         const isSelected = selected === option;
+        const isCorrect = isSelected && correct;
         const isTriedWrong = wrongAttempts.includes(option) && !isSelected;
+        const isDisabled = disabled || isTriedWrong;
         const frac = fractionOptions?.[option];
 
         return (
           <Pressable
             key={option}
-            disabled={isTriedWrong}
+            disabled={isDisabled}
             onPress={() => onSelect(option)}
             accessibilityRole="radio"
             accessibilityLabel={stackedFractions ? option : undefined}
-            accessibilityState={{ selected: isSelected, disabled: isTriedWrong }}
+            accessibilityHint={isCorrect ? "Resposta correta" : undefined}
+            accessibilityState={{ selected: isSelected, disabled: isDisabled }}
             style={({ pressed }) => [
               styles.card,
               isCompact && styles.cardCompact,
@@ -60,7 +67,8 @@ export const ChoiceList = ({
                   : styles.cardDefault,
               stackedFractions && styles.fractionCard,
               stackedFractions && !isTriedWrong && (isSelected ? styles.fractionSelected : styles.fractionDefault),
-              pressed && !isTriedWrong && styles.cardPressed
+              isCorrect && styles.cardCorrect,
+              pressed && !isDisabled && styles.cardPressed
             ]}
           >
             {frac && !stackedFractions && (
@@ -82,7 +90,8 @@ export const ChoiceList = ({
                     ? styles.badgeWrong
                     : isSelected
                       ? styles.badgeSelected
-                      : styles.badgeDefault
+                      : styles.badgeDefault,
+                  isCorrect && styles.badgeCorrect
                 ]}
               >
                 <Text
@@ -117,6 +126,13 @@ export const ChoiceList = ({
 };
 
 const styles = StyleSheet.create({
+  cardCorrect: {
+    backgroundColor: theme.color.successSoft,
+    borderColor: theme.color.successEdge
+  },
+  badgeCorrect: {
+    backgroundColor: theme.color.success
+  },
   grid: {
     gap: theme.space.md
   },

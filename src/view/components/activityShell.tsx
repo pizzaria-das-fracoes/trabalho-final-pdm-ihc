@@ -15,6 +15,8 @@ type ActivityShellProps = {
   banner?: { source: ImageSourcePropType; aspectRatio: number; floorPosition: number };
   exitConfirmation?: ExitConfirmation;
   stageExit?: MatchExit;
+  instantFeedback?: boolean;
+  busy?: boolean;
   visual: ActivityVisualKind;
   coins: number;
   streak: number;
@@ -43,6 +45,8 @@ export const ActivityShell = ({
   banner,
   exitConfirmation,
   stageExit,
+  instantFeedback = false,
+  busy = false,
   visual,
   coins,
   streak,
@@ -79,13 +83,14 @@ export const ActivityShell = ({
     onExit: onBackToMap
   } : undefined;
 
-  const roundAction = feedback?.correct ? (
+  const roundAction = feedback?.correct || instantFeedback ? (
     <ActionButton
       label={roundIndex + 1 < totalRounds ? "Próximo desafio" : "Pegar estrelas!"}
       variant="success"
       style={illustrated ? styles.illustratedAction : undefined}
       size={isCompact ? "sm" : "md"}
       onPress={onNextRound}
+      disabled={busy || !feedback?.correct}
     />
   ) : (
     <ActionButton
@@ -94,7 +99,7 @@ export const ActivityShell = ({
       style={illustrated ? styles.illustratedAction : undefined}
       size={isCompact ? "sm" : "md"}
       onPress={onSubmit}
-      disabled={answer === null}
+      disabled={busy || answer === null}
     />
   );
 
@@ -122,6 +127,8 @@ export const ActivityShell = ({
         showNumbers={visual !== "decimal"}
         selected={answer}
         wrongAttempts={wrongAttempts}
+        correct={instantFeedback && Boolean(feedback?.correct)}
+        disabled={busy || (instantFeedback && Boolean(feedback?.correct))}
         onSelect={onSelectAnswer}
         fractionOptions={challenge.fractionOptions}
         stackedFractions={illustrated}

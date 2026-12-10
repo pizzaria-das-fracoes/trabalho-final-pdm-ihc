@@ -788,3 +788,40 @@ O nome de exibição é opcional e local; a auditoria de código não identifico
 - **PASSOU** — `npm.cmd test -- --silent __tests__/components/ArcadeScreen.test.tsx __tests__/components/SandboxScreen.test.tsx __tests__/components/exitConfirmation.test.tsx __tests__/components/AboutScreen.test.tsx __tests__/components/ActivitiesScreen.test.tsx __tests__/components/screenAndStage.test.tsx` (6 suítes, 40 testes).
 - **FALHOU** — a última execução completa de `npm.cmd test -- --silent` foi interrompida após mais de quatro minutos, depois de reportar falhas em dois testes do Arcade. A suíte do Arcade passou na execução focada acima.
 - **NÃO EXECUTADO** — validação visual em dispositivo físico.
+
+## CHG-138 — Referência da foto da Aventura
+
+- **PASSOU** — leitura do arquivo por `System.Drawing.Image.FromFile`, com formato JPEG e dimensões de 3456 × 1152.
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components/adventure/heroCard.test.tsx __tests__/components-mocked/adventureViewMocked.test.tsx` (2 suítes, 2 testes).
+- **NÃO EXECUTADO** — conferência visual no app.
+
+## CHG-139 — Validação da seta de retorno no Arcade
+
+- **PASSOU** — `npm.cmd run check`, `git diff --check` e `npm.cmd test -- --silent ArcadeScreen` (10 testes).
+- **NÃO EXECUTADO** — revisão visual em navegador ou dispositivo físico.
+
+## CHG-140 — Validação da pausa ao confirmar saída no Arcade
+
+- **PASSOU** — `npm.cmd run check`, `git diff --check` e `npm.cmd test -- --silent ArcadeScreen arcadeAndSandboxViewModels` (15 testes). O teste simula 60 segundos no diálogo, confere a retomada e verifica a saída sem pontuação.
+- **NÃO EXECUTADO** — revisão manual em navegador ou dispositivo físico.
+
+## CHG-141 — Saldo de queijos no topo do Perfil
+
+- **PASSOU** — `npm.cmd run check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components/screenAndStage.test.tsx __tests__/components-mocked/shopAndProgressViewMocked.test.tsx` (2 suítes, 12 testes).
+- **PASSOU** — `git diff --check` nos arquivos desta alteração.
+- **NÃO EXECUTADO** — conferência visual em aparelho físico.
+
+## CHG-142 — Fundo claro no saldo de queijos do Perfil
+
+- **PASSOU** — `npm.cmd run check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components/screenAndStage.test.tsx` (5 testes).
+- **PASSOU** — `git diff --check` nos arquivos desta alteração.
+- **NÃO EXECUTADO** — conferência visual em aparelho físico.
+
+## CHG-143 — Conferência direta nas fases de alternativas
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/hooks/useLessonViewModel.test.ts __tests__/hooks/activityViewModels.test.ts __tests__/components/adventure __tests__/integration/finalLesson.test.ts __tests__/components/EquivalentScreen.test.tsx __tests__/components/DecimalScreen.test.tsx __tests__/components/OperationsScreen.test.tsx` (16 suítes, 69 testes).
+- **NÃO EXECUTADO** — conferência visual no app e validação em aparelho físico.

@@ -41,7 +41,7 @@ export const AdventureHeroCard = ({
     <View>
       <View style={styles.scene}>
         <Image
-          source={require("../../../../assets/caminhoDourado.png")}
+          source={require("../../../../assets/caminhoDourado.jpeg")}
           resizeMode="contain"
           accessible={false}
           aria-hidden

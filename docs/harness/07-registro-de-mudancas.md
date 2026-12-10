@@ -1261,3 +1261,41 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 - **View:** o menu inferior apresenta Aventura, Arcade e Perfil nessa ordem. A tela do Mapa foi substituída por um redirecionamento de compatibilidade em `/home`. A Aventura usa a confirmação de saída da tela inicial.
 - **ViewModel e Model:** boas-vindas, atalhos antigos e saída das atividades levam à Aventura. O ViewModel específico do Mapa foi removido. As rotas de jogo e os registros de progresso são compartilhados com a trilha existente.
 - **Rastreabilidade:** organização da navegação. BNCC não aplicável.
+
+### CHG-138 — Referência da foto da Aventura
+
+- **Data:** 10/12/2026.
+- **View:** `AdventureHeroCard` referencia o novo `assets/caminhoDourado.jpeg`. A imagem fornecida mede 3456 × 1152 e mantém a proporção 3:1 do banner.
+- **Rastreabilidade:** atualização visual. BNCC não aplicável.
+
+### CHG-139 — Seta de retorno junto aos corações do Arcade
+
+- **Data:** 10/12/2026.
+- **View:** `arcade.tsx` exibe a seta à esquerda dos corações no HUD. O controle conserva o rótulo acessível e a área de toque de `theme.touchTarget`.
+- **Rastreabilidade:** ajuste de apresentação. BNCC não aplicável.
+
+### CHG-140 — Confirmação de saída com cronômetro pausado no Arcade
+
+- **Data:** 10/12/2026.
+- **View e ViewModel:** a seta usa a confirmação de saída de `Screen`. O Arcade congela a contagem enquanto o diálogo estiver aberto, devolve o tempo restante ao continuar e cancela a rodada sem registrar pontuação ao confirmar a saída.
+- **Rastreabilidade:** ajuste de navegação e temporização. BNCC não aplicável.
+
+### CHG-141 — Saldo de queijos no topo do Perfil
+
+- **Data:** 10/12/2026
+- **View:** `src/view/components/screen.tsx` usa `CheeseBalance` à esquerda do cabeçalho do Perfil, na mesma linha da engrenagem, com a apresentação padrão do saldo.
+- **Testes:** `__tests__/components/screenAndStage.test.tsx` verifica o rótulo com o saldo e a ação de Configurações.
+- **Rastreabilidade:** ajuste de posicionamento e acessibilidade. BNCC não aplicável.
+
+### CHG-142 — Fundo claro no saldo de queijos do Perfil
+
+- **Data:** 10/12/2026
+- **View:** `src/view/components/screen.tsx` aplica o estilo existente `headerBalance` ao saldo no canto esquerdo do Perfil. Reutiliza `CheeseBalance`, o token `surface` e a forma arredondada das outras telas.
+- **Rastreabilidade:** destaque visual do saldo. BNCC não aplicável.
+
+### CHG-143 — Conferência direta nas fases de alternativas
+
+- **Data:** 10/12/2026.
+- **ViewModel:** as lições e os quizzes de equivalência, decimais e operações abertos pela Aventura conferem a resposta no toque. Um bloqueio durante o registro evita duplicar tentativas e impede avanço antes do acerto.
+- **View:** a ação de avanço permanece visível e desabilitada até o acerto. A alternativa correta recebe os tokens `successSoft`, `successEdge` e `success`, com identificação acessível de resposta correta. A dica continua disponível após um erro.
+- **Rastreabilidade:** ajuste do fluxo de resposta. As questões e habilidades BNCC não mudaram.

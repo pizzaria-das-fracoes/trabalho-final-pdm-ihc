@@ -86,9 +86,8 @@ const LessonScreen = () => {
             feedback={state.feedback}
             hat={state.profile.equippedHat}
             reducedMotion={state.profile.reducedMotion}
-            canSubmit={state.selectedAnswer !== null}
+            busy={state.busy}
             isLastRound={state.roundIndex + 1 >= state.totalRounds}
-            onSubmit={actions.handleSubmit}
             onNextRound={actions.handleNextRound}
           />
         }
@@ -117,7 +116,8 @@ const LessonScreen = () => {
                 options={state.question.options}
                 selected={state.selectedAnswer}
                 wrongAttempts={state.wrongAttempts}
-                disabled={Boolean(state.feedback?.correct)}
+                correct={Boolean(state.feedback?.correct)}
+                disabled={state.busy || Boolean(state.feedback?.correct)}
                 onSelect={actions.handleSelectAnswer}
               />
             );
