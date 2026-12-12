@@ -54,6 +54,7 @@ type ScreenProps = PropsWithChildren<{
   onOpenSettings?: () => void;
   onBack?: () => void;
   headerless?: boolean;
+  backgroundScene?: ReactNode;
   fullWidthContent?: boolean;
   woodBackdrop?: boolean;
   ovenBackdrop?: boolean;
@@ -125,6 +126,7 @@ export const Screen = ({
   onOpenSettings,
   onBack,
   headerless = false,
+  backgroundScene,
   fullWidthContent = false,
   woodBackdrop = false,
   ovenBackdrop = false,
@@ -298,7 +300,7 @@ export const Screen = ({
       {!renderWithHeader && header}
 
       <View style={[styles.canvasWrap, (woodBackdrop || ovenBackdrop) && styles.woodBackdrop, fullScreenPattern && styles.transparentBackground, (headerless || (overlayHeader && !renderWithHeader)) && { paddingTop: insets.top }]}>
-        {!fullScreenPattern && !ovenBackdrop && <CanvasPattern id="pizzeriaCheck" />}
+        {backgroundScene ?? (!fullScreenPattern && !ovenBackdrop && <CanvasPattern id="pizzeriaCheck" />)}
 
         <View
           style={[

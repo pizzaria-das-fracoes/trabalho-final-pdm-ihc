@@ -1381,3 +1381,24 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 - **Rastreabilidade:** identidade visual e IHC. BNCC não aplicável.
 - **Limites:** expansão dos sabores para os jogos, TalkBack e fontes ampliadas permanecem pendentes.
 - **Pendência independente:** investigar o aviso de navegação GO_BACK.
+
+### CHG-152 — Tutorial interativo e ambientação da pizzaria
+
+- **Data:** 12/12/2026.
+- **Escopo:** reconstrução do tutorial inicial em sete etapas, com reapresentação em seis etapas para jogadores existentes.
+- **View:** recepção, identificação do chef, apresentação da Aventura, Arcade e Perfil, prática de frações, memória, demonstração de recompensas e entrada na Aventura.
+- **Componentes:** cenário vetorial da pizzaria, mão indicadora animada, seleção interativa de fatias e reações do Fatinho. Reutilização dos componentes compartilhados de pizza, memória e botões.
+- **ViewModel:** controle das etapas, avanço, retorno, seleção de frações e correspondência de pares. Simulações sem concessão de recompensas reais.
+- **Assets:** novo cenário local `assets/v3/pizzaria-tutorial.svg`, com parede contínua de tijolos e janela ampliada.
+- **Dependências:** inclusão de `expo-file-system` para leitura do cenário SVG local.
+- **Áudio:** efeitos sonoros do jogo, sem narração ou síntese de voz.
+- **Design System:** arquivos oficiais e tokens preservados.
+- **Rastreabilidade:** introdução lúdica, representação de frações e associação entre representações visuais e numéricas. Sem ampliação do currículo ou alteração das regras de recompensas.
+- **Verificações:** arquitetura, ScrollView, TypeScript e diff aprovados. Testes focados: 3 suítes e 27 testes aprovados. Regressão final: 96 suítes e 439 testes aprovados.
+- **Histórico de testes:** primeira regressão integral apresentou três timeouts na Aventura. A suíte isolada passou com sete testes. A repetição integral passou sem alterações adicionais no código.
+- **Validação visual:** cenário e composição aprovados pelo responsável em celular com Expo Go.
+- **Limites:** funcionamento offline em produção, TalkBack, fontes ampliadas, cobertura atualizada ainda não confirmados.
+- **Pendências técnicas:** avisos de act() e descontinuação de ImageBackground. Compatibilidade Web do novo carregamento SVG ainda não validada.
+
+- **Revisão final:** revisão estática executada com ressalvas. Harness documental e estrutural aprovado; diff sem erros.
+- **Ressalvas:** recepção genérica no modo de reapresentação, ausência de fallback visual específico para falha de carregamento do SVG e ausência de teste específico do temporizador de pares incorretos.
