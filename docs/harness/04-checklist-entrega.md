@@ -862,3 +862,13 @@ O nome de exibição é opcional e local; a auditoria de código não identifico
 - **FALHOU** — suíte integral (96 suítes, 430 testes: 84 suítes/406 testes passaram; 12 suítes/24 testes falharam). As falhas são detalhadas no relatório da tarefa; não foi executada suíte integral prévia para comparação.
 - **FALHOU** — execução focal de cobertura (6 suítes/31 testes passaram; o Jest retornou código 1 pelo limite global de cobertura, com 55,76% de branches no conjunto instrumentado).
 - **NÃO EXECUTADO** — cobertura integral, validação visual manual, aparelho Android físico e TalkBack.
+
+## CHG-149 — Refinamento visual e área segura das telas principais
+
+- **PASSOU** — suíte integral com 96 suítes e 433 testes.
+- **PASSOU** — cobertura integral: 91,05% statements, 80,34% branches, 91,29% functions e 93,49% lines.
+- **PASSOU** — avaliação visual do Perfil e da Aventura pelo usuário.
+- **PENDENTE DE CONFIRMAÇÃO** — avaliação visual final do Arcade, TalkBack e fontes ampliadas.
+- **PASSOU** — git diff --check.
+- **PASSOU** — npm run check (arquitetura, ScrollView e TypeScript).
+- **PASSOU** — python3 scripts/check_harness.py.
