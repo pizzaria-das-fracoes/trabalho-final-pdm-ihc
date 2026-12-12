@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { FlatList, Image, ImageBackground, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { ActionButton } from "@/view/components/actionButton";
-import { Pizza } from "@/view/components/pizza";
 import { PizzaAvatar } from "@/view/components/pizzaAvatar";
 import { GameSurface, Screen } from "@/view/components/screen";
 import { SegmentedTabs } from "@/view/components/segmentedTabs";
@@ -90,7 +89,7 @@ const ProgressScreen = () => {
         style={[styles.hero, { minHeight: Math.min(width, profileContentMaxWidth) * 720 / 1279 }]}
       >
         {screenHeader}
-        <PizzaAvatar size={72} hat={state.profile.equippedHat} mood="excited" animated glow reducedMotion={state.profile.reducedMotion} />
+        <PizzaAvatar size={72} hat={state.profile.equippedHat} topping={state.profile.equippedTopping} mood="excited" animated glow reducedMotion={state.profile.reducedMotion} />
         <View style={styles.heroId}>
           <Text style={styles.heroName}>{state.profile.chefName}</Text>
           <Text style={styles.heroTitle}>{state.activeTitle}</Text>
@@ -162,9 +161,9 @@ const ProgressScreen = () => {
                   <>
                     <View style={styles.personalArtwork}>
                       {topping ? (
-                        <Pizza denominator={4} selected={[0, 1, 2, 3]} label={item.name} size={personalArtworkSize} showSummary={false} topping={topping.id} />
+                        <PizzaAvatar size={personalArtworkSize} hat={profile.equippedHat} topping={topping.id} label={item.name} />
                       ) : (
-                        <PizzaAvatar size={personalArtworkSize} hat={hat?.id ?? profile.equippedHat} />
+                        <PizzaAvatar size={personalArtworkSize} hat={hat?.id ?? profile.equippedHat} topping={profile.equippedTopping} />
                       )}
                     </View>
                     <View style={[styles.personalTextSlot, { minHeight: personalTextHeight }]}>
@@ -231,9 +230,7 @@ const ProgressScreen = () => {
       equippedTopping={state.profile.equippedTopping}
       activeRoute={state.activeRoute}
       onNavigate={actions.handleNavigate}
-      fixedHeader
-    >
-      {(
+      renderWithHeader={(screenHeader) => (
         <GameSurface style={styles.listBackdrop}>
           <FlatList
             initialNumToRender={4}
@@ -243,7 +240,7 @@ const ProgressScreen = () => {
             data={(state.tab === "achievements" ? state.achievements : state.worlds) as readonly unknown[]}
             keyExtractor={(item) => (item as { id: string }).id}
             numColumns={columns}
-            ListHeaderComponent={renderHeader(null)}
+            ListHeaderComponent={renderHeader(screenHeader)}
             ListFooterComponent={footer}
             columnWrapperStyle={columns > 1 ? [styles.gridRow, styles.content] : undefined}
             contentContainerStyle={styles.grid}
@@ -302,7 +299,7 @@ const ProgressScreen = () => {
           />
         </GameSurface>
       )}
-    </Screen>
+    />
   );
 };
 

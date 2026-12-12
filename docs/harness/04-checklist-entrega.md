@@ -882,3 +882,12 @@ O nome de exibição é opcional e local; a auditoria de código não identifico
 - **PASSOU** — cobertura integral: 91,05% statements, 80,35% branches, 91,29% functions e 93,49% lines.
 - **PASSOU** — aprovação visual do Perfil pelo usuário.
 - **PENDENTE DE CONFIRMAÇÃO** — TalkBack e fontes ampliadas.
+
+## CHG-151 — Identidade visual dos sabores e finalização do Perfil
+
+- **PASSOU** — git diff --check.
+- **PASSOU** — npm run check.
+- **PASSOU** — python3 scripts/check_harness.py.
+- **PASSOU** — suíte integral de testes.
+- **PASSOU** — aprovação visual do Perfil pelo usuário.
+- **PENDENTE DE CONFIRMAÇÃO** — TalkBack e fontes ampliadas.

@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef } from "react";
 import { AccessibilityInfo, Animated, Easing, Image, Platform, View, Text, StyleSheet } from "react-native";
 import Svg, { Circle, ClipPath, Defs, FeDropShadow, Filter, G, Image as SvgImage, Line, Path, Polygon } from "react-native-svg";
-import type { HatId } from "@/model/entities/progress";
+import type { HatId, ToppingId } from "@/model/entities/progress";
 import { avatarSvgColors, pizzaSvgColors, theme } from "@/view/theme";
 
 export type FatinhoMood = "happy" | "excited" | "thinking" | "surprised";
@@ -14,14 +14,107 @@ type PizzaAvatarProps = {
   reducedMotion?: boolean;
   animated?: boolean;
   glow?: boolean;
+  topping?: ToppingId;
 };
 
-const pepperoniCenters = [
+const toppingCenters = [
   [77, 174],
   [223, 163],
   [217, 286],
   [121, 328]
 ] as const;
+
+type PizzaIngredientProps = {
+  topping: ToppingId;
+};
+
+export const PizzaIngredient = ({ topping }: PizzaIngredientProps) => {
+  const ink = pizzaSvgColors.strokeInk;
+
+  if (topping === "mushroom") {
+    return (
+      <G>
+        <Path
+          d="M-7 -2 L-9 15 Q0 21 9 15 L7 -2 Z"
+          fill={pizzaSvgColors.mushroomStem}
+          stroke={ink}
+          strokeWidth={3}
+        />
+        <Path
+          d="M-20 0 C-20 -25 20 -25 20 0 Q0 10 -20 0 Z"
+          fill={pizzaSvgColors.mushroomCap}
+          stroke={ink}
+          strokeWidth={3}
+        />
+        <Path
+          d="M-11 -8 Q0 -18 11 -8"
+          fill="none"
+          stroke={pizzaSvgColors.mushroomStem}
+          strokeWidth={4}
+          strokeLinecap="round"
+        />
+      </G>
+    );
+  }
+
+  if (topping === "olive") {
+    return (
+      <G>
+        <Path
+          d="M0 -20 A17 20 0 1 1 0 20 A17 20 0 1 1 0 -20 Z M0 -9 A7 9 0 1 0 0 9 A7 9 0 1 0 0 -9 Z"
+          fillRule="evenodd"
+          fill={pizzaSvgColors.basilFill}
+          stroke={pizzaSvgColors.oliveInk}
+          strokeWidth={3}
+        />
+        <Path
+          d="M-10 -8 Q-8 -14 -3 -15"
+          fill="none"
+          stroke={pizzaSvgColors.mushroomHerb}
+          strokeWidth={3}
+          strokeLinecap="round"
+        />
+      </G>
+    );
+  }
+
+  if (topping === "berry") {
+    return (
+      <G>
+        <Path
+          d="M0 -7 Q-4 -25 12 -22 Q15 -10 0 -7 Z"
+          fill={pizzaSvgColors.berryMint}
+          stroke={ink}
+          strokeWidth={2}
+        />
+        <Circle cx={-8} cy={2} r={12}
+          fill={pizzaSvgColors.berryPink}
+          stroke={ink} strokeWidth={3} />
+        <Circle cx={10} cy={8} r={10}
+          fill={avatarSvgColors.capPrimary}
+          stroke={ink} strokeWidth={3} />
+        <Circle cx={-11} cy={-2} r={3}
+          fill={avatarSvgColors.eyeWhite} />
+        <Circle cx={7} cy={5} r={2.5}
+          fill={avatarSvgColors.eyeWhite} />
+      </G>
+    );
+  }
+
+  return (
+    <G>
+      <Circle r={21}
+        fill={pizzaSvgColors.pepperoniRed}
+        stroke={ink} strokeWidth={4} />
+      <Circle cx={-6} cy={-7} r={4}
+        fill={pizzaSvgColors.pepperoniHighlight} />
+      <Circle cx={8} cy={-1} r={3.5}
+        fill={pizzaSvgColors.pepperoniHighlight} />
+      <Circle cx={-2} cy={9} r={3.5}
+        fill={pizzaSvgColors.pepperoniHighlight} />
+    </G>
+  );
+};
 
 export const PizzaAvatar = ({
   size = 72,
@@ -29,6 +122,7 @@ export const PizzaAvatar = ({
   hat = "chef",
   animated = false,
   glow = false,
+  topping = "pepperoni",
   reducedMotion = false
 }: PizzaAvatarProps) => {
   const bob = useRef(new Animated.Value(0)).current;
@@ -99,12 +193,9 @@ export const PizzaAvatar = ({
         </Defs>
         {glow && <SvgImage href={artwork} width={313} height={396} filter={`url(#${glowId})`} />}
         <G clipPath={`url(#${cheeseClipId})`}>
-          {pepperoniCenters.map(([x, y]) => (
+          {toppingCenters.map(([x, y]) => (
             <G key={x} transform={`translate(${x} ${y})`}>
-              <Circle r={21} fill={pizzaSvgColors.pepperoniRed} stroke={avatarSvgColors.ink} strokeWidth={4} />
-              <Circle cx={-6} cy={-7} r={4} fill={pizzaSvgColors.pepperoniHighlight} />
-              <Circle cx={8} cy={-1} r={3.5} fill={pizzaSvgColors.pepperoniHighlight} />
-              <Circle cx={-2} cy={9} r={3.5} fill={pizzaSvgColors.pepperoniHighlight} />
+              <PizzaIngredient topping={topping} />
             </G>
           ))}
         </G>

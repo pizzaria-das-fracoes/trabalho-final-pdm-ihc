@@ -1371,3 +1371,13 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 - **Rastreabilidade:** IHC, legibilidade e acessibilidade. BNCC não aplicável.
 - **Limites:** visual aprovado pelo usuário. TalkBack e fontes ampliadas ainda sem confirmação.
 - **Pendências técnicas:** avisos de act() nos testes e descontinuação futura de ImageBackground.
+
+### CHG-151 — Identidade visual dos sabores e finalização do Perfil
+
+- **Data:** 12/12/2026.
+- **View:** ingredientes vetoriais dos quatro sabores alinhados à identidade visual do Fatinho.
+- **Perfil:** mascote e cartões de personalização exibem os sabores e acessórios correspondentes.
+- **Cabeçalho:** saldo de Queijos e engrenagem acompanham naturalmente a rolagem do banner.
+- **Rastreabilidade:** identidade visual e IHC. BNCC não aplicável.
+- **Limites:** expansão dos sabores para os jogos, TalkBack e fontes ampliadas permanecem pendentes.
+- **Pendência independente:** investigar o aviso de navegação GO_BACK.
