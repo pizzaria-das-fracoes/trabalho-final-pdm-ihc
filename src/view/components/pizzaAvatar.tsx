@@ -6,7 +6,11 @@ import { avatarSvgColors, pizzaSvgColors, theme } from "@/view/theme";
 
 export type FatinhoMood = "happy" | "excited" | "thinking" | "surprised";
 
+export type TutorialReaction = "jump" | "turn" | "success" | "oops" | "celebrate";
+
 type PizzaAvatarProps = {
+  tutorialReaction?: TutorialReaction;
+  tutorialReactionKey?: number;
   size?: number;
   label?: string;
   hat?: HatId;
@@ -117,6 +121,8 @@ export const PizzaIngredient = ({ topping }: PizzaIngredientProps) => {
 };
 
 export const PizzaAvatar = ({
+  tutorialReaction,
+  tutorialReactionKey = 0,
   size = 72,
   label = "Chef Fatia, mascote do jogo",
   hat = "chef",
@@ -126,6 +132,7 @@ export const PizzaAvatar = ({
   reducedMotion = false
 }: PizzaAvatarProps) => {
   const bob = useRef(new Animated.Value(0)).current;
+  const reaction = useRef(new Animated.Value(0)).current;
   const cheeseClipId = `avatarCheese-${useId().replace(/[^a-z0-9_-]/gi, "")}`;
   const glowId = `${cheeseClipId}-glow`;
 
@@ -169,12 +176,88 @@ export const PizzaAvatar = ({
     };
   }, [animated, bob, reducedMotion]);
 
+  useEffect(() => {
+    reaction.setValue(0);
+    if (!tutorialReaction || reducedMotion) return;
+
+    let mounted = true;
+    let animation: Animated.CompositeAnimation | null = null;
+
+    const stop = () => {
+      animation?.stop();
+      reaction.stopAnimation();
+      reaction.setValue(0);
+    };
+
+    const subscription = AccessibilityInfo.addEventListener(
+      "reduceMotionChanged",
+      (enabled) => {
+        if (enabled) {
+          mounted = false;
+          stop();
+        }
+      }
+    );
+
+    void AccessibilityInfo.isReduceMotionEnabled().then((enabled) => {
+      if (!mounted || enabled) return;
+
+      animation = Animated.timing(reaction, {
+        toValue: 1,
+        duration: theme.motion.duration.celebration,
+        easing: Easing.inOut(Easing.sin),
+        useNativeDriver: Platform.OS !== "web",
+        isInteraction: false
+      });
+
+      animation.start();
+    }).catch(() => {
+      if (mounted) stop();
+    });
+
+    return () => {
+      mounted = false;
+      subscription.remove();
+      stop();
+    };
+  }, [reaction, reducedMotion, tutorialReaction, tutorialReactionKey]);
+
+  const rotation = reaction.interpolate({
+    inputRange: [0, 0.25, 0.5, 0.75, 1],
+    outputRange: tutorialReaction === "celebrate"
+      ? ["0deg", "90deg", "180deg", "270deg", "360deg"]
+      : tutorialReaction === "oops"
+        ? ["0deg", "-12deg", "12deg", "-6deg", "0deg"]
+        : tutorialReaction === "turn"
+          ? ["0deg", "-8deg", "18deg", "8deg", "0deg"]
+          : ["0deg", "-5deg", "5deg", "0deg", "0deg"]
+  });
+
+  const jump = reaction.interpolate({
+    inputRange: [0, 0.5, 1],
+    outputRange: [
+      0,
+      tutorialReaction === "oops" ? 0 : -theme.space.xl,
+      0
+    ]
+  });
+
+  const reactionScale = reaction.interpolate({
+    inputRange: [0, 0.5, 1],
+    outputRange: [1, tutorialReaction === "success" ? 1.12 : 1.04, 1]
+  });
+
   return (
     <Animated.View
       accessible
       accessibilityRole="image"
       accessibilityLabel={label}
-      style={{ width: size, height: size, transform: [{ translateY: bob }] }}
+      style={{ width: size, height: size, transform: [
+        { translateY: bob },
+        { translateY: jump },
+        { rotate: rotation },
+        { scale: reactionScale }
+      ] }}
     >
       {!glow && (
         <Image source={artwork} resizeMode="contain" accessible={false} style={{ width: size, height: size }} />

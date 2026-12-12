@@ -1,6 +1,7 @@
 import { type ComponentRef, useRef, useCallback } from "react";
 import { type GestureResponderEvent, Pressable, StyleSheet, Text, View } from "react-native";
 import Svg, { Circle, G, Line, Path, Rect } from "react-native-svg";
+import { TutorialHand } from "@/view/components/tutorialHand";
 import type { KitchenSlice } from "@/model/entities/kitchen";
 import type { ToppingId } from "@/model/entities/progress";
 import { ingredientVisualColors, pizzaSvgColors, pizzaToppingColors, theme } from "@/view/theme";
@@ -16,6 +17,8 @@ type PizzaProps = {
   topping?: ToppingId;
   hasAccessibleSliceControls?: boolean;
   onToggleSlice?: (index: number) => void;
+  tutorialHintSlice?: number | null;
+  reducedMotion?: boolean;
 };
 
 const sectorPath = (index: number, denominator: number, radius = 84): string => {
@@ -176,6 +179,8 @@ export const Pizza = ({
   showSummary = true,
   topping = "pepperoni",
   hasAccessibleSliceControls = false,
+  tutorialHintSlice = null,
+  reducedMotion = false,
   onToggleSlice
 }: PizzaProps) => {
   const safeDenominator = Math.min(100, Math.max(1, Math.round(denominator)));
@@ -214,6 +219,10 @@ export const Pizza = ({
     safeDenominator <= 12 ? 2.4 : safeDenominator <= 24 ? 1.4 : safeDenominator <= 50 ? 0.85 : 0.5;
   const showFullToppings = safeDenominator <= 16;
   const showMiniGarnish = safeDenominator > 16 && safeDenominator <= 36;
+
+  const hintAngle = tutorialHintSlice === null
+    ? 0
+    : (Math.PI * 2 * (tutorialHintSlice + 0.5)) / safeDenominator - Math.PI / 2;
 
   const svgContent = (
     <View pointerEvents="none" style={{ width: size, height: size }}>
@@ -422,6 +431,18 @@ export const Pizza = ({
 
         <Circle cx={100} cy={100} r={84} fill="none" stroke={pizzaSvgColors.strokeInk} strokeWidth={2.5} />
       </Svg>
+      {tutorialHintSlice !== null && (
+        <View
+          pointerEvents="none"
+          style={{
+            position: "absolute",
+            left: size / 2 + size * 0.25 * Math.cos(hintAngle) - theme.touchTarget / 3,
+            top: size / 2 + size * 0.25 * Math.sin(hintAngle) - theme.space.md
+          }}
+        >
+          <TutorialHand reducedMotion={reducedMotion} />
+        </View>
+      )}
     </View>
   );
 

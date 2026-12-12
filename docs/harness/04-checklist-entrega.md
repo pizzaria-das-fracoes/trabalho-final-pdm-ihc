@@ -891,3 +891,21 @@ O nome de exibição é opcional e local; a auditoria de código não identifico
 - **PASSOU** — suíte integral de testes.
 - **PASSOU** — aprovação visual do Perfil pelo usuário.
 - **PENDENTE DE CONFIRMAÇÃO** — TalkBack e fontes ampliadas.
+
+## CHG-152 — Tutorial interativo e ambientação da pizzaria
+
+- [x] **PASSOU** — npm run check (arquitetura, ScrollView e TypeScript).
+- [x] **PASSOU** — git diff --check antes da atualização documental.
+- [x] **PASSOU** — testes focados do tutorial com Jest --runInBand --runTestsByPath (3 suítes, 27 testes).
+- [x] **FALHOU** — primeira regressão com npx jest --runInBand (95/96 suítes e 436/439 testes; três timeouts na Aventura).
+- [x] **PASSOU** — npx jest --runInBand --runTestsByPath __tests__/hooks/useAdventureViewModel.test.ts (1 suíte, 7 testes).
+- [x] **PASSOU** — repetição de npx jest --runInBand (96 suítes, 439 testes).
+- [x] **PASSOU** — conferência visual do tutorial pelo responsável no Expo Go.
+- [ ] **NÃO EXECUTADO** — cobertura integral atualizada.
+- [ ] **NÃO EXECUTADO** — validação offline do aplicativo de produção.
+- [ ] **NÃO EXECUTADO** — validação Web do novo cenário SVG.
+- [ ] **NÃO EXECUTADO** — TalkBack e fontes ampliadas.
+- [x] **EXECUTADO COM RESSALVAS** — revisão estática do diff e dos novos componentes.
+- [x] **PASSOU** — python3 scripts/check_harness.py e git diff --check após o registro CHG-152.
+
+A aprovação visual no Expo Go não equivale à validação de um AAB de produção nem à auditoria completa de acessibilidade.
