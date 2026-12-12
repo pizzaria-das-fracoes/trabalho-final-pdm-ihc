@@ -1,4 +1,4 @@
-import { useEffect, useId, type PropsWithChildren, type ReactNode } from "react";
+import { memo, useEffect, useId, type PropsWithChildren, type ReactNode } from "react";
 import { BackHandler, Image, Modal, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions, type ViewProps } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Defs, FeDropShadow, Filter, Image as SvgImage, Path, Pattern, Rect } from "react-native-svg";
@@ -72,7 +72,8 @@ type ScreenProps = PropsWithChildren<{
   onNavigate: (route: string) => void;
 }>;
 
-const CanvasPattern = ({ id }: { id: string }) => (
+const CanvasPattern = memo(function CanvasPattern({ id }: { id: string }) {
+  return (
   <Svg width="100%" height="100%" style={StyleSheet.absoluteFill} pointerEvents="none" aria-hidden={true}>
     <Defs>
       <Pattern id={id} width={40} height={40} patternUnits="userSpaceOnUse">
@@ -82,7 +83,8 @@ const CanvasPattern = ({ id }: { id: string }) => (
     </Defs>
     <Rect x="0" y="0" width="100%" height="100%" fill={`url(#${id})`} />
   </Svg>
-);
+  );
+});
 
 export const GameSurface = ({ children, style, ...props }: ViewProps) => {
   const patternId = `gameCheck-${useId().replace(/[^a-z0-9_-]/gi, "")}`;
@@ -311,11 +313,16 @@ export const Screen = ({
             return (
               <Pressable
                 key={item.route}
-                onPress={() => onNavigate(item.route)}
+                onPress={() => {
+                  if (!active) onNavigate(item.route);
+                }}
                 accessibilityRole="tab"
                 accessibilityLabel={item.label}
                 accessibilityState={{ selected: active }}
-                style={styles.navTab}
+                style={({ pressed }) => [
+                  styles.navTab,
+                  pressed && styles.brandBtnPressed
+                ]}
               >
                 <View style={[styles.navPill, active && styles.navPillActive]}>
                   <Image source={item.icon} style={styles.navIcon} resizeMode="contain" accessible={false} />

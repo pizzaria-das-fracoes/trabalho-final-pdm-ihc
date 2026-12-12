@@ -4,6 +4,7 @@ import { AdventureLessonFooter } from "@/view/components/adventure/AdventureLess
 import { AdventureShell } from "@/view/components/adventure/AdventureShell";
 import { AdventureVictoryCard } from "@/view/components/adventure/AdventureVictoryCard";
 import { LessonStageVisual } from "@/view/components/lessonStageVisual";
+import { U2AreaLessonExperience } from "@/view/components/u2AreaLessonExperience";
 import { theme } from "@/view/theme";
 import { useBackGuardViewModel } from "@/viewmodel/useBackGuardViewModel";
 import { useLessonViewModel } from "@/viewmodel/useLessonViewModel";
@@ -23,6 +24,7 @@ const LessonScreen = () => {
     onExit: actions.handleBackToMap,
     title: "Sair da fase?"
   };
+  const isU2Area = state.session.lessonId === "u2-area" && state.pedagogyStage !== null;
 
   if (state.completed) {
     return (
@@ -82,6 +84,7 @@ const LessonScreen = () => {
           state.error ? <Text style={styles.errorText}>{state.error}</Text> : undefined
         }
         ListFooterComponent={
+          isU2Area && state.pedagogyStage !== "assessment" ? undefined :
           <AdventureLessonFooter
             feedback={state.feedback}
             hat={state.profile.equippedHat}
@@ -93,6 +96,7 @@ const LessonScreen = () => {
         }
         renderItem={({ item }) => {
           if (item === "prompt") {
+            if (isU2Area && state.pedagogyStage !== "assessment") return null;
             return (
               <Text style={[styles.prompt, isCompact && styles.promptCompact]}>
                 {state.question.prompt}
@@ -100,6 +104,30 @@ const LessonScreen = () => {
             );
           }
           if (item === "visual") {
+            if (isU2Area && state.pedagogyStage && state.pedagogyRepresentation) {
+              return (
+                <U2AreaLessonExperience
+                  stage={state.pedagogyStage}
+                  representation={state.pedagogyRepresentation}
+                  practiceSelection={state.practiceSelection}
+                  practiceSummary={state.practiceSummary}
+                  practiceMessage={state.practiceMessage}
+                  practiceComplete={state.practiceComplete}
+                  learningReturnStage={state.learningReturnStage}
+                  reviewingLearning={state.reviewingLearning}
+                  showHint={state.showPedagogyHint}
+                  hat={state.profile.equippedHat}
+                  onStartPractice={actions.handleBeginPractice}
+                  onSkipLearning={actions.handleSkipLearning}
+                  onReviewLearning={actions.handleReviewLearning}
+                  onSelectPracticeGroup={actions.handleSelectPracticeGroup}
+                  onResetPractice={actions.handleResetPractice}
+                  onCheckPractice={actions.handleCheckPractice}
+                  onStartAssessment={actions.handleBeginAssessment}
+                  onToggleHint={actions.handleTogglePedagogyHint}
+                />
+              );
+            }
             return (
               <LessonStageVisual
                 visual={state.question.visual}

@@ -167,13 +167,17 @@ describe("Views Shop e Progress com ViewModel mockado", () => {
       max: 100,
       now: 73
     });
-    const lockedMedals = screen.getAllByTestId("FeColorMatrix", { includeHiddenElements: true }).length;
+    const lockedMedals = screen.getAllByText("Bloqueada").length;
+    const unlockedMedals = screen.getAllByText("Conquistada").length;
+    expect(screen.queryAllByTestId("FeColorMatrix", { includeHiddenElements: true })).toHaveLength(0);
     expect(lockedMedals).toBeGreaterThan(0);
     mockedProgressVm.mockReturnValue(makeProgressMock({
       profile: { ...DEFAULT_PROFILE, achievements: ["first-slice", "combo-3"] }
     }, actions));
     await rerender(<ProgressScreen />);
-    expect(screen.getAllByTestId("FeColorMatrix", { includeHiddenElements: true })).toHaveLength(lockedMedals - 1);
+    expect(screen.getAllByText("Bloqueada")).toHaveLength(lockedMedals - 1);
+    expect(screen.getAllByText("Conquistada")).toHaveLength(unlockedMedals + 1);
+    expect(screen.queryAllByTestId("FeColorMatrix", { includeHiddenElements: true })).toHaveLength(0);
   });
 
   it("SettingsScreen controla a confirmação de reset", async () => {

@@ -16,6 +16,7 @@ export type ProgressSnapshot = {
 
 export interface IProgressUseCases {
   loadProgress(): Promise<ProgressSnapshot>;
+  loadProfile(): Promise<PlayerProfile>;
   onProgressChanged(callback: () => void): () => void;
   recordAttempt(attempt: Omit<Attempt, "timestamp">): Promise<AttemptReward>;
   awardWorldStars(worldId: string, stars: number): Promise<PlayerProfile>;

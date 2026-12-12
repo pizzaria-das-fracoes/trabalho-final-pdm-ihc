@@ -11,6 +11,60 @@ describe("ProgressUseCases — regras de progresso, combo, estrelas e perfil", (
     return { dataSource, soundService, useCases };
   };
 
+  it("notifica apenas uma vez por tentativa registrada", async () => {
+    const { useCases } = createSubject();
+    const listener = jest.fn();
+    const unsubscribe = useCases.onProgressChanged(listener);
+
+    await useCases.recordAttempt({
+      questionId: "q-notify",
+      worldId: "pizza",
+      correct: true,
+      answer: "1"
+    });
+
+    expect(listener).toHaveBeenCalledTimes(1);
+
+    const snapshot = await useCases.loadProgress();
+    expect(snapshot.attempts).toHaveLength(1);
+    expect(snapshot.profile.streak).toBe(1);
+
+    unsubscribe();
+  });
+
+  it("preserva notificacoes de operacoes independentes", async () => {
+    const { useCases } = createSubject();
+    const listener = jest.fn();
+    const unsubscribe = useCases.onProgressChanged(listener);
+
+    await useCases.toggleSound();
+    await useCases.updateChefName("Chef Teste");
+
+    expect(listener).toHaveBeenCalledTimes(2);
+    unsubscribe();
+  });
+
+  it("libera notificacoes pendentes quando uma operacao falha", async () => {
+    const { dataSource } = createSubject();
+    const listener = jest.fn();
+    const unsubscribe = dataSource.onProgressChanged(listener);
+
+    await expect(
+      dataSource.batchNotifications(async () => {
+        const profile = await dataSource.getProfile();
+        await dataSource.saveProfile(profile);
+        throw new Error("Falha de teste");
+      })
+    ).rejects.toThrow("Falha de teste");
+
+    expect(listener).toHaveBeenCalledTimes(1);
+
+    await dataSource.saveProfile(await dataSource.getProfile());
+    expect(listener).toHaveBeenCalledTimes(2);
+
+    unsubscribe();
+  });
+
   it("registra combos sem pagar por resposta e reinicia a sequência no erro", async () => {
     const { useCases } = createSubject();
 

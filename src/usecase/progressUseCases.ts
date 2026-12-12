@@ -29,6 +29,11 @@ export class ProgressUseCases implements IProgressUseCases {
     private readonly soundService: ISoundService
   ) {}
 
+  async loadProfile(): Promise<PlayerProfile> {
+    const profile = await this.progressDataSource.getProfile();
+    return withProgressTitles(profile);
+  }
+
   async loadProgress(): Promise<ProgressSnapshot> {
     const [profile, attempts] = await Promise.all([
       this.progressDataSource.getProfile(),
@@ -48,7 +53,11 @@ export class ProgressUseCases implements IProgressUseCases {
   }
 
   recordAttempt(attempt: Omit<Attempt, "timestamp">): Promise<AttemptReward> {
-    return this.updateProgress(() => this.saveAttemptReward(attempt));
+    return this.updateProgress(() =>
+      this.progressDataSource.batchNotifications(() =>
+        this.saveAttemptReward(attempt)
+      )
+    );
   }
 
   private async saveAttemptReward(attempt: Omit<Attempt, "timestamp">): Promise<AttemptReward> {

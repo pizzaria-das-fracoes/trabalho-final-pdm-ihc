@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { FlatList, Image, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
-import Svg, { Circle, Defs, FeColorMatrix, Filter, Image as SvgImage, Path } from "react-native-svg";
+import Svg, { Circle, Path } from "react-native-svg";
 import { ActionButton } from "@/view/components/actionButton";
 import { Pizza } from "@/view/components/pizza";
 import { PizzaAvatar } from "@/view/components/pizzaAvatar";
@@ -42,6 +42,35 @@ const achievementArt: Record<string, number> = {
   "arcade-1000": require("../../assets/achievements/medalha-15.png"),
   "items-8": require("../../assets/achievements/medalha-21.png"),
   "items-12": require("../../assets/achievements/medalha-24.png"),
+};
+
+const lockedAchievementArt: Record<string, number> = {
+  "first-slice": require("../../assets/achievements/medalha-01-locked.png"),
+  "combo-3": require("../../assets/achievements/medalha-02-locked.png"),
+  "combo-7": require("../../assets/achievements/medalha-03-locked.png"),
+  "star-collector": require("../../assets/achievements/medalha-26-locked.png"),
+  "fashion-chef": require("../../assets/achievements/medalha-18-locked.png"),
+  "arcade-hero": require("../../assets/achievements/medalha-07-locked.png"),
+  "correct-10": require("../../assets/achievements/medalha-05-locked.png"),
+  "correct-25": require("../../assets/achievements/medalha-06-locked.png"),
+  "correct-50": require("../../assets/achievements/medalha-25-locked.png"),
+  "correct-100": require("../../assets/achievements/medalha-13-locked.png"),
+  "correct-250": require("../../assets/achievements/medalha-20-locked.png"),
+  "streak-10": require("../../assets/achievements/medalha-09-locked.png"),
+  "streak-20": require("../../assets/achievements/medalha-08-locked.png"),
+  "streak-30": require("../../assets/achievements/medalha-23-locked.png"),
+  "xp-500": require("../../assets/achievements/medalha-11-locked.png"),
+  "xp-1500": require("../../assets/achievements/medalha-12-locked.png"),
+  "xp-3000": require("../../assets/achievements/medalha-17-locked.png"),
+  "xp-6000": require("../../assets/achievements/medalha-19-locked.png"),
+  "coins-250": require("../../assets/achievements/medalha-22-locked.png"),
+  "coins-500": require("../../assets/achievements/medalha-16-locked.png"),
+  "coins-1000": require("../../assets/achievements/medalha-04-locked.png"),
+  "arcade-250": require("../../assets/achievements/medalha-10-locked.png"),
+  "arcade-500": require("../../assets/achievements/medalha-14-locked.png"),
+  "arcade-1000": require("../../assets/achievements/medalha-15-locked.png"),
+  "items-8": require("../../assets/achievements/medalha-21-locked.png"),
+  "items-12": require("../../assets/achievements/medalha-24-locked.png"),
 };
 
 const ProgressScreen = () => {
@@ -217,6 +246,9 @@ const ProgressScreen = () => {
       renderWithHeader={(screenHeader) => (
         <GameSurface style={styles.listBackdrop}>
           <FlatList
+            initialNumToRender={4}
+            maxToRenderPerBatch={4}
+            windowSize={5}
             key={`progress-${state.tab}-${columns}`}
             data={(state.tab === "achievements" ? state.achievements : state.worlds) as readonly unknown[]}
             keyExtractor={(item) => (item as { id: string }).id}
@@ -231,7 +263,6 @@ const ProgressScreen = () => {
                 (() => {
                   const ach = item as unknown as (typeof state.achievements)[number];
                   const unlocked = state.profile.achievements.includes(ach.id);
-                  const grayscaleId = `locked-medal-${ach.id}`;
                   return (
                     <View
                       style={[
@@ -239,24 +270,12 @@ const ProgressScreen = () => {
                         unlocked ? styles.achUnlocked : styles.achLocked
                       ]}
                     >
-                      {unlocked ? (
-                        <Image source={achievementArt[ach.id]} resizeMode="contain" accessible={false} style={styles.achImage} />
-                      ) : (
-                        <Svg width="100%" height={styles.achImage.height} viewBox="0 0 64 64" aria-hidden>
-                          <Defs>
-                            <Filter id={grayscaleId}>
-                              <FeColorMatrix type="saturate" values="0" />
-                            </Filter>
-                          </Defs>
-                          <SvgImage
-                            href={achievementArt[ach.id]}
-                            width={64}
-                            height={64}
-                            preserveAspectRatio="xMidYMid meet"
-                            filter={`url(#${grayscaleId})`}
-                          />
-                        </Svg>
-                      )}
+                      <Image
+                        source={unlocked ? achievementArt[ach.id] : lockedAchievementArt[ach.id]}
+                        resizeMode="contain"
+                        accessible={false}
+                        style={styles.achImage}
+                      />
                       <View style={styles.achTexts}>
                         <Text style={styles.achTitle}>
                           {ach.title}

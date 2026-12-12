@@ -21,12 +21,14 @@ const setup = () => {
 
 describe("Hooks ViewModel de atividades pedagógicas", () => {
   const push = jest.fn();
+  const dismissTo = jest.fn();
 
   beforeEach(() => {
     jest.clearAllMocks();
     jest.mocked(useLocalSearchParams).mockReturnValue({});
     jest.mocked(useRouter).mockReturnValue({
       push,
+      dismissTo,
       replace: jest.fn(),
       back: jest.fn()
     } as never);
@@ -96,7 +98,7 @@ describe("Hooks ViewModel de atividades pedagógicas", () => {
     await act(async () => {
       result.current[1].handleBackToMap();
     });
-    expect(push).toHaveBeenCalledWith("/adventure");
+    expect(dismissTo).toHaveBeenCalledWith("/adventure");
   });
 
   it("ignora toques repetidos enquanto confere a resposta", async () => {
@@ -287,7 +289,7 @@ describe("Hooks ViewModel de atividades pedagógicas", () => {
     });
     expect(result.current[0].completed).toBe(false);
 
-    jest.spyOn(progUseCases, "loadProgress").mockRejectedValueOnce(new DomainError("Erro de leitura"));
+    jest.spyOn(progUseCases, "loadProfile").mockRejectedValueOnce(new DomainError("Erro de leitura"));
     const errHook = await renderHook(() => useQuantityViewModel(progUseCases, actUseCases));
     await waitFor(() => expect(errHook.result.current[0].error).toBe("Erro de leitura"));
   });
@@ -369,7 +371,7 @@ describe("Hooks ViewModel de atividades pedagógicas", () => {
       expect(result.current[0].completed).toBe(false);
     }
 
-    jest.spyOn(progUseCases, "loadProgress").mockRejectedValueOnce(new DomainError("Erro quiz"));
+    jest.spyOn(progUseCases, "loadProfile").mockRejectedValueOnce(new DomainError("Erro quiz"));
     const errHook = await renderHook(() =>
       useQuizActivityViewModel("equivalent", progUseCases, actUseCases)
     );

@@ -114,7 +114,7 @@ describe("useWelcomeViewModel onboarding", () => {
     const { result } = await renderHook(() => useWelcomeViewModel(prog));
     await waitFor(() => expect(result.current[0].loading).toBe(false));
     await act(async () => result.current[1].handleNavigate("/sandbox"));
-    expect(router.push).toHaveBeenCalledWith("/sandbox");
+    expect(router.replace).toHaveBeenCalledWith("/sandbox");
   });
 
   it("alterna som", async () => {

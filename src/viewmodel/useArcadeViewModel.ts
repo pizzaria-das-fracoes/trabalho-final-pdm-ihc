@@ -71,8 +71,8 @@ export function useArcadeViewModel(
 
   const load = useCallback(async () => {
     try {
-      const snapshot = await progUseCases.loadProgress();
-      setProfile(snapshot.profile);
+      const loadedProfile = await progUseCases.loadProfile();
+      setProfile(loadedProfile);
       setError(null);
     } catch (err: unknown) {
       if (err instanceof DomainError) {
@@ -167,14 +167,14 @@ export function useArcadeViewModel(
   const handleNavigate = useCallback(
     (route: string) => {
       progUseCases.playSound("pop", profile.soundEnabled);
-      router.push(route as Href);
+      router.replace(route as Href);
     },
     [profile.soundEnabled, progUseCases, router]
   );
 
   const handleBackToMap = useCallback(() => {
     progUseCases.playSound("pop", profile.soundEnabled);
-    router.push("/adventure");
+    router.dismissTo("/adventure");
   }, [profile.soundEnabled, progUseCases, router]);
 
   const handleToggleSound = useCallback(() => {
@@ -265,7 +265,7 @@ export function useArcadeViewModel(
         } else {
           setQIdx(qIdx + 1);
         }
-      }, correct ? 480 : 1150);
+      }, correct ? 220 : 650);
     },
     [actUseCases, combo, expireGame, finishGame, lives, profile.soundEnabled, progUseCases, qIdx, questions]
   );

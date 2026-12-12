@@ -25,10 +25,7 @@ const mockProfile: PlayerProfile = {
 describe("AboutScreen — renderização, navegação e interações", () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    jest.spyOn(progressUseCases, "loadProgress").mockResolvedValue({
-      profile: mockProfile,
-      attempts: [],
-    });
+    jest.spyOn(progressUseCases, "loadProfile").mockResolvedValue(mockProfile);
     jest.spyOn(progressUseCases, "playSound").mockImplementation(() => {});
 
     ReactNative.Dimensions.set({
@@ -112,8 +109,8 @@ describe("AboutScreen — renderização, navegação e interações", () => {
     });
   });
 
-  it("não quebra se loadProgress falhar com erro não-DomainError", async () => {
-    jest.spyOn(progressUseCases, "loadProgress").mockRejectedValueOnce(new Error("falha de armazenamento"));
+  it("não quebra se loadProfile falhar com erro não-DomainError", async () => {
+    jest.spyOn(progressUseCases, "loadProfile").mockRejectedValueOnce(new Error("falha de armazenamento"));
 
     await render(<AboutScreen />);
 

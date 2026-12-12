@@ -838,3 +838,27 @@ O nome de exibição é opcional e local; a auditoria de código não identifico
 - **PASSOU** — `npm.cmd run check` e `git diff --check`.
 - **PASSOU** — `npm.cmd test -- --silent` (94 suítes, 421 testes). Validado que XP alto e recorde no Arcade não substituem a última estrela da Aventura e que obtê-la libera a Lenda.
 - **NÃO EXECUTADO** — revisão visual manual ou teste em dispositivo físico.
+
+## CHG-146 — Redução do atraso ao trocar de ícone
+
+- **PASSOU** — `npm run check` (arquitetura, ausência de `ScrollView` e TypeScript).
+- **PASSOU** — testes focados de navegação em 4 suítes, 37 testes.
+- **PASSOU** — `git diff --check`.
+- **NÃO EXECUTADO** — medição da velocidade em dispositivo Android físico e validação visual/TalkBack.
+
+## CHG-147 — Resposta imediata dentro da Aventura e dos jogos
+
+- **PASSOU** — `npm run check` (arquitetura, ausência de `ScrollView` e TypeScript).
+- **PASSOU** — 7 suítes focadas de Aventura, lições, atividades, Memória, Monstro e Arcade, com 69 testes.
+- **PASSOU** — `git diff --check`.
+- **NÃO EXECUTADO** — medição real em Android físico, captura visual e TalkBack após as otimizações.
+
+## CHG-148 — Padrão pedagógico piloto em Bandejas de Pizza
+
+- **PASSOU** — `npm run check` (arquitetura, ausência de `ScrollView` e TypeScript).
+- **PASSOU** — `python3 scripts/check_harness.py`.
+- **PASSOU** — `git diff --check`.
+- **PASSOU** — testes do piloto, progressão e consumidores visuais compartilhados (6 suítes, 31 testes).
+- **FALHOU** — suíte integral (96 suítes, 430 testes: 84 suítes/406 testes passaram; 12 suítes/24 testes falharam). As falhas são detalhadas no relatório da tarefa; não foi executada suíte integral prévia para comparação.
+- **FALHOU** — execução focal de cobertura (6 suítes/31 testes passaram; o Jest retornou código 1 pelo limite global de cobertura, com 55,76% de branches no conjunto instrumentado).
+- **NÃO EXECUTADO** — cobertura integral, validação visual manual, aparelho Android físico e TalkBack.

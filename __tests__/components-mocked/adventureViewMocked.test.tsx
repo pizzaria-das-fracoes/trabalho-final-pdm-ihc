@@ -53,21 +53,15 @@ describe("AdventureScreen com ViewModel mockado", () => {
     jest.clearAllMocks();
   });
 
-  it("só mostra a trilha depois de carregar o progresso salvo", async () => {
+  it("mostra a trilha imediatamente e atualiza o progresso em segundo plano", async () => {
     const loadingState = makeState(true);
     mockedAdventureVm.mockReturnValue([loadingState, actions]);
 
     const { rerender } = await render(<AdventureScreen />);
 
-    expect(
-      screen.getByRole("progressbar", {
-        name: "Carregando o progresso da aventura"
-      })
-    ).toBeTruthy();
-    expect(screen.getByText("Preparando sua aventura...")).toBeTruthy();
-    expect(screen.queryByText("123 Q")).toBeNull();
-    expect(screen.queryByText("Seu progresso")).toBeNull();
-    expect(screen.queryByText(unit.title)).toBeNull();
+    expect(screen.queryByText("Preparando sua aventura...")).toBeNull();
+    expect(screen.getByText("Seu progresso")).toBeTruthy();
+    expect(screen.getByText(unit.title)).toBeTruthy();
 
     mockedAdventureVm.mockReturnValue([makeState(false), actions]);
     await rerender(<AdventureScreen />);

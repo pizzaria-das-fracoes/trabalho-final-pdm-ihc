@@ -58,6 +58,8 @@ export function useQuizActivityViewModel(
   const [answer, setAnswer] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const pending = useRef(false);
+  const submittedOptions = useRef(new Set<string>());
+  const roundSolved = useRef(false);
   const [wrongAttempts, setWrongAttempts] = useState<string[]>([]);
   const [feedback, setFeedback] = useState<{ correct: boolean; message: string; xp?: number } | null>(
     null
@@ -69,8 +71,8 @@ export function useQuizActivityViewModel(
 
   const load = useCallback(async () => {
     try {
-      const snapshot = await progUseCases.loadProgress();
-      setProfile(snapshot.profile);
+      const loadedProfile = await progUseCases.loadProfile();
+      setProfile(loadedProfile);
       setError(null);
     } catch (err: unknown) {
       if (err instanceof DomainError) {
@@ -91,14 +93,14 @@ export function useQuizActivityViewModel(
   const handleNavigate = useCallback(
     (route: string) => {
       progUseCases.playSound("pop", profile.soundEnabled);
-      router.push(route as Href);
+      router.replace(route as Href);
     },
     [profile.soundEnabled, progUseCases, router]
   );
 
   const handleBackToMap = useCallback(() => {
     progUseCases.playSound("pop", profile.soundEnabled);
-    router.push("/adventure");
+    router.dismissTo("/adventure");
   }, [profile.soundEnabled, progUseCases, router]);
 
   const handleToggleSound = useCallback(() => {
@@ -110,17 +112,29 @@ export function useQuizActivityViewModel(
   }, [profile.soundEnabled, progUseCases]);
 
   const submitAnswer = useCallback((option: string) => {
-    if (pending.current || feedback?.correct || completed || wrongAttempts.includes(option)) return;
+    if (
+      pending.current ||
+      roundSolved.current ||
+      submittedOptions.current.has(option) ||
+      feedback?.correct ||
+      completed ||
+      wrongAttempts.includes(option)
+    ) return;
     pending.current = true;
     setBusy(true);
     void (async () => {
       try {
         const correct = option === challenge.expected;
-        const reward = await progUseCases.recordAttempt({
+        submittedOptions.current.add(option);
+        roundSolved.current = correct;
+        const rewardPromise = progUseCases.recordAttempt({
           questionId: challenge.id,
           worldId: worldId as WorldId,
           correct,
           answer: option
+        });
+        void rewardPromise.catch((err: unknown) => {
+          if (err instanceof DomainError) setError(err.message);
         });
 
         if (!correct) {
@@ -135,7 +149,7 @@ export function useQuizActivityViewModel(
         progUseCases.playSound("success", profile.soundEnabled);
         setFeedback({
           correct: true,
-          xp: reward.xpEarned,
+          xp: 0,
           message: challenge.explanation
         });
       } catch (err: unknown) {
@@ -151,7 +165,14 @@ export function useQuizActivityViewModel(
   }, [challenge, completed, feedback?.correct, fromAdventure, profile.soundEnabled, progUseCases, worldId, wrongAttempts]);
 
   const handleSelectAnswer = useCallback((option: string) => {
-    if (pending.current || feedback?.correct || completed || wrongAttempts.includes(option)) return;
+    if (
+      pending.current ||
+      roundSolved.current ||
+      submittedOptions.current.has(option) ||
+      feedback?.correct ||
+      completed ||
+      wrongAttempts.includes(option)
+    ) return;
     setAnswer(option);
     setFeedback(null);
     if (fromAdventure) {
@@ -166,7 +187,8 @@ export function useQuizActivityViewModel(
   }, [answer, fromAdventure, submitAnswer]);
 
   const handleNextRound = useCallback(() => {
-    if (pending.current || !feedback?.correct || completed) return;
+    if (pending.current || !roundSolved.current || !feedback?.correct || completed) return;
+    roundSolved.current = false;
     pending.current = true;
     setBusy(true);
     void (async () => {
@@ -175,12 +197,15 @@ export function useQuizActivityViewModel(
         if (next >= challenges.length) {
           const stars = actUseCases.computeStars(mistakes);
           setEarnedStars(stars);
-          await progUseCases.awardWorldStars(worldId, stars);
+          void progUseCases.awardWorldStars(worldId, stars).catch((err: unknown) => {
+            if (err instanceof DomainError) setError(err.message);
+          });
           progUseCases.playSound("fanfare", profile.soundEnabled);
           setCompleted(true);
           return;
         }
         progUseCases.playSound("pop", profile.soundEnabled);
+        submittedOptions.current.clear();
         setRoundIndex(next);
         setAnswer(null);
         setWrongAttempts([]);
@@ -197,7 +222,10 @@ export function useQuizActivityViewModel(
   }, [actUseCases, challenges.length, completed, feedback?.correct, mistakes, profile.soundEnabled, progUseCases, roundIndex, worldId]);
 
   const handleRestart = useCallback(() => {
-    if (pending.current || earnedStars >= 3) return;
+    if (earnedStars >= 3) return;
+    pending.current = false;
+    submittedOptions.current.clear();
+    roundSolved.current = false;
     setChallenges(createSessionForWorld(worldId, actUseCases));
     setRoundIndex(0);
     setAnswer(null);

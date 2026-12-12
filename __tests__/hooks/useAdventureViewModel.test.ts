@@ -17,12 +17,13 @@ const setup = () => {
 
 describe("Hook useAdventureViewModel", () => {
   const push = jest.fn();
+  const replace = jest.fn();
 
   beforeEach(() => {
     jest.clearAllMocks();
     jest.mocked(useRouter).mockReturnValue({
       push,
-      replace: jest.fn(),
+      replace,
       back: jest.fn()
     } as never);
     jest.mocked(usePathname).mockReturnValue("/adventure");
@@ -53,7 +54,7 @@ describe("Hook useAdventureViewModel", () => {
     await act(async () => {
       result.current[1].handleNavigate("/adventure");
     });
-    expect(push).toHaveBeenCalledWith("/adventure");
+    expect(replace).toHaveBeenCalledWith("/adventure");
     expect(sound.played).toContain("pop");
 
     await act(async () => {
@@ -131,7 +132,7 @@ describe("Hook useAdventureViewModel", () => {
 
   it("captura DomainError ao carregar progresso", async () => {
     const { ds, progUseCases, actUseCases } = setup();
-    jest.spyOn(progUseCases, "loadProgress").mockRejectedValueOnce(new DomainError("Falha ao ler aventura"));
+    jest.spyOn(progUseCases, "loadProfile").mockRejectedValueOnce(new DomainError("Falha ao ler aventura"));
 
     const { result } = await renderHook(() => useAdventureViewModel(progUseCases, actUseCases));
 
