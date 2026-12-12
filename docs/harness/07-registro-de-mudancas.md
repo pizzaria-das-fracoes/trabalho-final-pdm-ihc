@@ -1313,3 +1313,34 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 - **Model e Use Case:** a Lenda é liberada quando todas as fases da Aventura têm três estrelas. A leitura do progresso também aplica o critério a perfis existentes, preservando o XP e equipando automaticamente o maior título elegível.
 - **View:** Loja e Perfil exibem o requisito de estrelas para a Lenda. Os demais títulos continuam associados a níveis.
 - **Rastreabilidade:** ajuste na progressão dos títulos. BNCC não aplicável.
+
+### CHG-146 — Redução do atraso ao trocar de ícone
+
+- **Data:** 10/12/2026.
+- **Escopo:** reduzir o tempo perceptível ao trocar entre os ícones inferiores do app e evitar empilhamento de rotas. A navegação inferior ignora o toque no ícone já ativo e todas as ações de navegação de abas usam `router.replace` em vez de `router.push`. A transição global do Stack passou de `fade` para `none`, removendo a espera visual entre telas. Lições, jogos e ações de avanço continuam usando `push`/a pilha de navegação existentes.
+- **App, View e ViewModel:** `src/app/_layout.tsx` remove a animação entre telas; `src/view/components/screen.tsx` impede navegação repetida para a rota ativa; os ViewModels aplicam `replace` às ações de troca de ícone.
+- **Testes:** atualizadas as expectativas dos hooks de navegação para `replace` onde a rota é uma troca de aba.
+- **Rastreabilidade:** estabilidade e IHC de navegação. RNF de resposta rápida; BNCC não aplicável.
+- **Verificações:** `npm run check` — PASSOU (arquitetura, ScrollView e TypeScript); testes focados de navegação — PASSOU (4 suítes, 37 testes); `git diff --check` — PASSOU. Captura visual, dispositivo Android físico e TalkBack — NÃO EXECUTADOS.
+- **Riscos e pendências:** o comportamento em transições nativas não foi medido em aparelho físico; o atraso de carga por persistência não foi alterado além da remoção da animação e da prevenção de rotas duplicadas.
+
+### CHG-147 — Resposta imediata dentro da Aventura e dos jogos
+
+- **Data:** 10/12/2026.
+- **Escopo:** reduzir o atraso entre o toque e o feedback dentro da trilha e das atividades, sem alterar regras matemáticas, estrelas ou recompensas.
+- **Aventura:** removida a tela "Preparando sua aventura..." e a trilha agora usa o progresso padrão imediatamente, atualizando os dados salvos em segundo plano. O estado visual continua responsivo enquanto o perfil é carregado.
+- **Jogos:** tentativas e estrelas são persistidas em segundo plano após a resposta. Feedback correto, feedback de erro e avanço visual passam a aparecer sem esperar todas as operações de AsyncStorage.
+- **Infra:** o DataSource de progresso reutiliza os valores já escritos na memória do app para leituras consecutivas, evitando releitura repetida do armazenamento nativo.
+- **Temporização:** o atraso da Memória após erro caiu de 600 ms para 320 ms; respostas do Arcade passaram de 480/1150 ms para 220/650 ms.
+- **Proteções:** locks de conferência e reinicialização foram mantidos para impedir dupla pontuação ou duas tentativas do mesmo toque.
+- **Verificações:** `npm run check` — PASSOU; testes focados de Aventura, lições, atividades, Memória, Monstro e Arcade — PASSOU (7 suítes, 69 testes); `git diff --check` — PASSOU.
+- **Limites:** medição em dispositivo Android físico, captura visual, TalkBack e teste auditivo não foram executados.
+
+### CHG-148 — Padrão pedagógico piloto em Bandejas de Pizza
+
+- **Data:** 11/12/2026.
+- **Escopo:** adicionar demonstração concreta com 3 grupos de 12 mini pizzas (30 + 6 = 36), prática interativa por seleção de quatro grupos de 10 e quatro de 3 (40 + 12 = 52) e avaliação com os quatro desafios originais preservados. Demonstração e prática permanecem voláteis e não registram tentativas, recompensas ou estrelas.
+- **Model, ViewModel e View:** novos contratos pedagógicos específicos para `u2-area`, ações temporárias no `useLessonViewModel` e componente isolado `U2AreaLessonExperience`. Os demais desafios mantêm o fluxo existente. `AreaTrayVisual` e seus consumidores não foram alterados.
+- **Questões:** os enunciados e explicações de `u2-ar-1..4` contextualizam as quantidades como pedidos de mini pizzas; identificadores, opções e respostas permanecem iguais.
+- **Verificações:** `npm run check` — PASSOU; `python3 scripts/check_harness.py` — PASSOU; `git diff --check` — PASSOU; testes do piloto e regressão visual compartilhada — PASSOU (6 suítes, 31 testes). Suíte integral — FALHOU (96 suítes: 84 passaram e 12 falharam; 430 testes: 406 passaram e 24 falharam). Cobertura focal — testes passaram (6 suítes, 31 testes), mas o comando retornou FALHOU por limite global: 81,94% statements, 55,76% branches, 84% functions e 85,71% lines. `u2AreaPedagogy.ts`, `lessonGenerator.ts` e `u2AreaLessonExperience.tsx` tiveram 100% de statements/functions/lines; as branches do componente ficaram em 60,71%. A tela `lesson/[id].tsx` não foi exercitada pelo recorte de cobertura.
+- **Limites:** as 24 falhas integrais estão em telas/ViewModels de outras atividades e nos carregamentos de perfil; como não foi executada uma suíte integral imediatamente antes desta implementação, a atribuição temporal das falhas é inconclusiva. Há evidência de alterações preexistentes nesses arquivos e nos testes correspondentes. Nenhum deles foi alterado para obter aprovação durante esta tarefa. Avaliação visual física, TalkBack, leitores de tela reais e dispositivos Android — NÃO EXECUTADOS.

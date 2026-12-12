@@ -17,11 +17,13 @@ const setup = () => {
 
 describe("Hook useMemoryViewModel", () => {
   const push = jest.fn();
+  const dismissTo = jest.fn();
 
   beforeEach(() => {
     jest.clearAllMocks();
     jest.mocked(useRouter).mockReturnValue({
       push,
+      dismissTo,
       replace: jest.fn(),
       back: jest.fn()
     } as never);
@@ -228,7 +230,7 @@ describe("Hook useMemoryViewModel", () => {
     expect(sound.played).toHaveLength(soundCountBeforeIgnoredTap);
 
     await act(async () => {
-      jest.advanceTimersByTime(599);
+      jest.advanceTimersByTime(319);
     });
     expect(result.current[0].locked).toBe(true);
 
@@ -315,7 +317,7 @@ describe("Hook useMemoryViewModel", () => {
       result.current[1].handleBackToMap();
     });
 
-    expect(push).toHaveBeenCalledWith("/adventure");
+    expect(dismissTo).toHaveBeenCalledWith("/adventure");
     expect(sound.played).toContain("pop");
   });
 
@@ -524,7 +526,7 @@ describe("Hook useMemoryViewModel", () => {
 
   it("captura DomainError ao carregar progresso", async () => {
     const { progUseCases, actUseCases, sound } = setup();
-    jest.spyOn(progUseCases, "loadProgress").mockRejectedValueOnce(new DomainError("Falha ao ler memória"));
+    jest.spyOn(progUseCases, "loadProfile").mockRejectedValueOnce(new DomainError("Falha ao ler memória"));
 
     const { result } = await renderHook(() => useMemoryViewModel(progUseCases, actUseCases));
 

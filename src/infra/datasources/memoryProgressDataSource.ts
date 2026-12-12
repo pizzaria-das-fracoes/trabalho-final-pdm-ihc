@@ -6,7 +6,29 @@ export class MemoryProgressDataSource implements IProgressDataSource {
   private profile: PlayerProfile = { ...DEFAULT_PROFILE };
   private readonly listeners = new Set<() => void>();
 
+  private notificationDepth = 0;
+  private notificationPending = false;
+
+  async batchNotifications<T>(
+    operation: () => Promise<T>
+  ): Promise<T> {
+    this.notificationDepth += 1;
+    try {
+      return await operation();
+    } finally {
+      this.notificationDepth -= 1;
+      if (this.notificationDepth === 0 && this.notificationPending) {
+        this.notificationPending = false;
+        this.notify();
+      }
+    }
+  }
+
   private notify(): void {
+    if (this.notificationDepth > 0) {
+      this.notificationPending = true;
+      return;
+    }
     for (const listener of this.listeners) {
       listener();
     }

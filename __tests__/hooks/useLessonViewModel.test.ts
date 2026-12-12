@@ -17,11 +17,13 @@ const setup = (lessonId = "u1-romanos") => {
 
 describe("Hook useLessonViewModel", () => {
   const push = jest.fn();
+  const dismissTo = jest.fn();
 
   beforeEach(() => {
     jest.clearAllMocks();
     jest.mocked(useRouter).mockReturnValue({
       push,
+      dismissTo,
       replace: jest.fn(),
       back: jest.fn()
     } as never);
@@ -48,6 +50,97 @@ describe("Hook useLessonViewModel", () => {
     expect(result.current[0].selectedAnswer).toBeNull();
     expect(result.current[0].feedback).toBeNull();
     expect(result.current[0].completed).toBe(false);
+  });
+
+  it("mantém ensino e prática da fase u2-area fora das tentativas e da progressão avaliativa", async () => {
+    const { progUseCases, actUseCases } = setup();
+    const recordAttempt = jest.spyOn(progUseCases, "recordAttempt");
+    const awardWorldStars = jest.spyOn(progUseCases, "awardWorldStars");
+    const { result } = await renderHook(() => useLessonViewModel(progUseCases, actUseCases, "u2-area"));
+
+    await waitFor(() => expect(result.current[0].loading).toBe(false));
+    expect(result.current[0].pedagogyStage).toBe("learning");
+    expect(result.current[0].question.id).toBe("u2-ar-1");
+
+    await act(async () => {
+      result.current[1].handleSelectAnswer("144");
+      result.current[1].handleSkipLearning();
+    });
+    expect(result.current[0].pedagogyStage).toBe("practice");
+    expect(result.current[0].roundIndex).toBe(0);
+    expect(result.current[0].mistakes).toBe(0);
+    expect(result.current[0].feedback).toBeNull();
+    expect(recordAttempt).not.toHaveBeenCalled();
+    expect(awardWorldStars).not.toHaveBeenCalled();
+
+    await act(async () => {
+      result.current[1].handleBeginAssessment();
+      result.current[1].handleNextRound();
+    });
+    expect(result.current[0].pedagogyStage).toBe("practice");
+    expect(result.current[0].roundIndex).toBe(0);
+
+    await act(async () => {
+      result.current[1].handleSelectPracticeGroup("tens", 0);
+      result.current[1].handleSelectPracticeGroup("tens", 1);
+      result.current[1].handleSelectPracticeGroup("threes", 0);
+      result.current[1].handleResetPractice();
+    });
+    expect(result.current[0].practiceSummary.total).toBe(0);
+
+    await act(async () => {
+      for (let index = 0; index < 4; index += 1) {
+        result.current[1].handleSelectPracticeGroup("tens", index);
+        result.current[1].handleSelectPracticeGroup("threes", index);
+      }
+    });
+    expect(result.current[0].practiceSummary).toMatchObject({
+      tensSubtotal: 40,
+      threesSubtotal: 12,
+      total: 52,
+      complete: true
+    });
+
+    await act(async () => {
+      result.current[1].handleCheckPractice();
+    });
+    expect(result.current[0].practiceComplete).toBe(true);
+    expect(recordAttempt).not.toHaveBeenCalled();
+    expect(awardWorldStars).not.toHaveBeenCalled();
+
+    await act(async () => {
+      result.current[1].handleBeginAssessment();
+    });
+    expect(result.current[0].pedagogyStage).toBe("assessment");
+    expect(result.current[0].question.id).toBe("u2-ar-1");
+    expect(recordAttempt).not.toHaveBeenCalled();
+
+    await act(async () => {
+      result.current[1].handleSelectAnswer("124");
+    });
+    await waitFor(() => expect(result.current[0].feedback?.correct).toBe(false));
+    await waitFor(() => expect(recordAttempt).toHaveBeenCalledTimes(1));
+    expect(result.current[0].mistakes).toBe(1);
+  });
+
+  it("permite rever o ensino sem perder o desafio nem completar a avaliação", async () => {
+    const { progUseCases, actUseCases } = setup();
+    const { result } = await renderHook(() => useLessonViewModel(progUseCases, actUseCases, "u2-area"));
+    await waitFor(() => expect(result.current[0].loading).toBe(false));
+
+    await act(async () => {
+      result.current[1].handleSkipLearning();
+    });
+    await act(async () => {
+      result.current[1].handleReviewLearning();
+    });
+    expect(result.current[0].pedagogyStage).toBe("learning");
+
+    await act(async () => {
+      result.current[1].handleBeginPractice();
+    });
+    expect(result.current[0].pedagogyStage).toBe("practice");
+    expect(result.current[0].roundIndex).toBe(0);
   });
 
   it("responde corretamente e avança para próxima questão", async () => {
@@ -196,7 +289,7 @@ describe("Hook useLessonViewModel", () => {
       result.current[1].handleBackToMap();
     });
 
-    expect(push).toHaveBeenCalledWith("/adventure");
+    expect(dismissTo).toHaveBeenCalledWith("/adventure");
     expect(sound.played).toContain("pop");
   });
 
@@ -253,7 +346,7 @@ describe("Hook useLessonViewModel", () => {
 
   it("captura DomainError ao carregar progresso", async () => {
     const { progUseCases, actUseCases, sound } = setup();
-    jest.spyOn(progUseCases, "loadProgress").mockRejectedValueOnce(new DomainError("Falha ao ler lição"));
+    jest.spyOn(progUseCases, "loadProfile").mockRejectedValueOnce(new DomainError("Falha ao ler lição"));
 
     const { result } = await renderHook(() => useLessonViewModel(progUseCases, actUseCases, "u1-romanos"));
 

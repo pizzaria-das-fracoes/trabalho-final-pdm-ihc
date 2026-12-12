@@ -21,6 +21,7 @@ jest.mock("expo-haptics", () => ({
 jest.mock("expo-router", () => ({
   useRouter: jest.fn(() => ({
     push: jest.fn(),
+    dismissTo: jest.fn(),
     replace: jest.fn(),
     back: jest.fn()
   })),

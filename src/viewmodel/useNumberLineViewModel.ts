@@ -56,8 +56,8 @@ export function useNumberLineViewModel(
 
   const load = useCallback(async () => {
     try {
-      const snapshot = await progUseCases.loadProgress();
-      setProfile(snapshot.profile);
+      const loadedProfile = await progUseCases.loadProfile();
+      setProfile(loadedProfile);
       setError(null);
     } catch (err: unknown) {
       if (err instanceof DomainError) {
@@ -80,14 +80,14 @@ export function useNumberLineViewModel(
   const handleNavigate = useCallback(
     (route: string) => {
       progUseCases.playSound("pop", profile.soundEnabled);
-      router.push(route as Href);
+      router.replace(route as Href);
     },
     [profile.soundEnabled, progUseCases, router]
   );
 
   const handleBackToMap = useCallback(() => {
     progUseCases.playSound("pop", profile.soundEnabled);
-    router.push("/adventure");
+    router.dismissTo("/adventure");
   }, [profile.soundEnabled, progUseCases, router]);
 
   const handleToggleSound = useCallback(() => {
@@ -116,11 +116,14 @@ export function useNumberLineViewModel(
         const targetValue = challenge.numerator / challenge.denominator;
         const correct = Math.abs(pickedValue - targetValue) < 0.0001;
 
-        const reward = await progUseCases.recordAttempt({
+        const rewardPromise = progUseCases.recordAttempt({
           questionId: challenge.id,
           worldId: "number-line",
           correct,
           answer: `${selectedTick}/${challenge.stepDenominator}`
+        });
+        void rewardPromise.catch((err: unknown) => {
+          if (err instanceof DomainError) setError(err.message);
         });
 
         if (!correct) {
@@ -136,7 +139,7 @@ export function useNumberLineViewModel(
         progUseCases.playSound("success", profile.soundEnabled);
         setFeedback({
           correct: true,
-          xp: reward.xpEarned,
+          xp: 0,
           message: `Entrega perfeita! ${challenge.numerator}/${challenge.denominator} fica exatamente aqui.`
         });
       } catch (err: unknown) {
@@ -154,7 +157,9 @@ export function useNumberLineViewModel(
         if (next >= challenges.length) {
           const stars = actUseCases.computeStars(mistakes);
           setEarnedStars(stars);
-          await progUseCases.awardWorldStars("number-line", stars);
+          void progUseCases.awardWorldStars("number-line", stars).catch((err: unknown) => {
+            if (err instanceof DomainError) setError(err.message);
+          });
           progUseCases.playSound("fanfare", profile.soundEnabled);
           setCompleted(true);
           return;

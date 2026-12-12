@@ -22,7 +22,7 @@ const RootLayout = () => {
         screenOptions={{
           headerShown: false,
           contentStyle: { backgroundColor: theme.color.canvas },
-          animation: "fade"
+          animation: "none"
         }}
       />
     </SafeAreaProvider>

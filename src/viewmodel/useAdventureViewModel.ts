@@ -45,14 +45,14 @@ export function useAdventureViewModel(
   const router = useRouter();
   const pathname = usePathname();
   const [profile, setProfile] = useState<PlayerProfile>(DEFAULT_PROFILE);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [lockedHint, setLockedHint] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
-      const snapshot = await progUseCases.loadProgress();
-      setProfile(snapshot.profile);
+      const loadedProfile = await progUseCases.loadProfile();
+      setProfile(loadedProfile);
       setError(null);
     } catch (err: unknown) {
       if (err instanceof DomainError) {
@@ -77,7 +77,7 @@ export function useAdventureViewModel(
   const handleNavigate = useCallback(
     (route: string) => {
       progUseCases.playSound("pop", profile.soundEnabled);
-      router.push(route as Href);
+      router.replace(route as Href);
     },
     [profile.soundEnabled, progUseCases, router]
   );

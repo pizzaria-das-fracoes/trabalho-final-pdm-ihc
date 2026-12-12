@@ -95,8 +95,8 @@ export function useMemoryViewModel(
 
   const load = useCallback(async () => {
     try {
-      const snapshot = await progUseCases.loadProgress();
-      setProfile(snapshot.profile);
+      const loadedProfile = await progUseCases.loadProfile();
+      setProfile(loadedProfile);
       setError(null);
     } catch (err: unknown) {
       if (err instanceof DomainError) {
@@ -145,14 +145,14 @@ export function useMemoryViewModel(
   const handleNavigate = useCallback(
     (route: string) => {
       progUseCases.playSound("pop", profile.soundEnabled);
-      router.push(route as Href);
+      router.replace(route as Href);
     },
     [profile.soundEnabled, progUseCases, router]
   );
 
   const handleBackToMap = useCallback(() => {
     progUseCases.playSound("pop", profile.soundEnabled);
-    router.push(originRoute as Href);
+    router.dismissTo(originRoute as Href);
   }, [originRoute, profile.soundEnabled, progUseCases, router]);
 
   const handleToggleSound = useCallback(() => {
@@ -272,19 +272,11 @@ export function useMemoryViewModel(
           completedRef.current = true;
           const stars = actUseCases.computeStars(Math.floor(mistakesRef.current / 2));
           setEarnedStars(stars);
-          void (async () => {
-            try {
-              await savedAttempt;
-              await progUseCases.awardWorldStars("memory", stars);
-              progUseCases.playSound("fanfare", profile.soundEnabled);
-              setCompleted(true);
-            } catch (err: unknown) {
-              completedRef.current = false;
-              if (err instanceof DomainError) {
-                setError(err.message);
-              }
-            }
-          })();
+          void progUseCases.awardWorldStars("memory", stars).catch((err: unknown) => {
+            if (err instanceof DomainError) setError(err.message);
+          });
+          progUseCases.playSound("fanfare", profile.soundEnabled);
+          setCompleted(true);
         }
       } else {
         lockedRef.current = true;
@@ -303,7 +295,7 @@ export function useMemoryViewModel(
           setFlippedIndices([]);
           setLocked(false);
           timerRef.current = null;
-        }, 600);
+        }, 320);
       }
     },
     [actUseCases, difficulty, profile.soundEnabled, progUseCases]

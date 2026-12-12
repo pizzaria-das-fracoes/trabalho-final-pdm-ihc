@@ -89,7 +89,7 @@ export function useWelcomeViewModel(
     (route: string) => {
       if (route === pathname) return;
       useCases.playSound("pop", profile.soundEnabled);
-      router.push(route as Href);
+      router.replace(route as Href);
     },
     [pathname, profile.soundEnabled, router, useCases]
   );

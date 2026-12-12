@@ -10,13 +10,38 @@ export class AsyncStorageProgressDataSource implements IProgressDataSource {
   private readonly memoryFallback = new Map<string, string>();
   private readonly listeners = new Set<() => void>();
 
+  private notificationDepth = 0;
+  private notificationPending = false;
+
+  async batchNotifications<T>(
+    operation: () => Promise<T>
+  ): Promise<T> {
+    this.notificationDepth += 1;
+    try {
+      return await operation();
+    } finally {
+      this.notificationDepth -= 1;
+      if (this.notificationDepth === 0 && this.notificationPending) {
+        this.notificationPending = false;
+        this.notify();
+      }
+    }
+  }
+
   private notify(): void {
+    if (this.notificationDepth > 0) {
+      this.notificationPending = true;
+      return;
+    }
     for (const listener of this.listeners) {
       listener();
     }
   }
 
   private async readKey(key: string): Promise<string | null> {
+    if (this.memoryFallback.has(key)) {
+      return this.memoryFallback.get(key) ?? null;
+    }
     try {
       const value = await AsyncStorage.getItem(key);
       if (value !== null) return value;

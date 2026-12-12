@@ -67,8 +67,8 @@ export function useMonsterViewModel(
 
   const load = useCallback(async () => {
     try {
-      const snapshot = await progUseCases.loadProgress();
-      setProfile(snapshot.profile);
+      const loadedProfile = await progUseCases.loadProfile();
+      setProfile(loadedProfile);
       setError(null);
     } catch (err: unknown) {
       if (err instanceof DomainError) {
@@ -93,14 +93,14 @@ export function useMonsterViewModel(
   const handleNavigate = useCallback(
     (route: string) => {
       progUseCases.playSound("pop", profile.soundEnabled);
-      router.push(route as Href);
+      router.replace(route as Href);
     },
     [profile.soundEnabled, progUseCases, router]
   );
 
   const handleBackToMap = useCallback(() => {
     progUseCases.playSound("pop", profile.soundEnabled);
-    router.push(originRoute as Href);
+    router.dismissTo(originRoute as Href);
   }, [originRoute, profile.soundEnabled, progUseCases, router]);
 
   const handleToggleSound = useCallback(() => {
@@ -166,11 +166,14 @@ export function useMonsterViewModel(
     void (async () => {
       try {
         const correct = actUseCases.checkMonsterAnswer(totalSelected, denominator, challenge);
-        const reward = await progUseCases.recordAttempt({
+        const rewardPromise = progUseCases.recordAttempt({
           questionId: challenge.id,
           worldId: "monster",
           correct,
           answer: `${totalSelected}/${denominator}`
+        });
+        void rewardPromise.catch((err: unknown) => {
+          if (err instanceof DomainError) setError(err.message);
         });
 
         if (!correct) {
@@ -188,7 +191,7 @@ export function useMonsterViewModel(
         setMonsterMood("happy");
         setFeedback({
           correct: true,
-          xp: reward.xpEarned,
+          xp: 0,
           message: challenge.reactionSuccess
         });
 
@@ -196,7 +199,9 @@ export function useMonsterViewModel(
         if (roundIndex === challenges.length - 1) {
           const stars = actUseCases.computeStars(mistakes);
           setEarnedStars(stars);
-          await progUseCases.awardWorldStars("monster", stars);
+          void progUseCases.awardWorldStars("monster", stars).catch((err: unknown) => {
+            if (err instanceof DomainError) setError(err.message);
+          });
           progUseCases.playSound("fanfare", profile.soundEnabled);
           setCompleted(true);
         }
@@ -215,7 +220,9 @@ export function useMonsterViewModel(
         if (next >= challenges.length) {
           const stars = actUseCases.computeStars(mistakes);
           setEarnedStars(stars);
-          await progUseCases.awardWorldStars("monster", stars);
+          void progUseCases.awardWorldStars("monster", stars).catch((err: unknown) => {
+            if (err instanceof DomainError) setError(err.message);
+          });
           progUseCases.playSound("fanfare", profile.soundEnabled);
           setCompleted(true);
           return;

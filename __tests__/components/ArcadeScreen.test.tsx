@@ -44,7 +44,7 @@ describe("ArcadeScreen — renderização, jogabilidade e navegação", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     jest.spyOn(activityUseCases, "createArcadeSession").mockReturnValue(mockQuestions);
-    jest.spyOn(progressUseCases, "loadProgress").mockResolvedValue({ profile: mockProfile, attempts: [] });
+    jest.spyOn(progressUseCases, "loadProfile").mockResolvedValue(mockProfile);
     jest.spyOn(progressUseCases, "playSound").mockImplementation(() => {});
     jest.spyOn(progressUseCases, "toggleSound").mockResolvedValue(mockProfile);
     jest.spyOn(progressUseCases, "recordArcadeScore").mockResolvedValue(mockProfile);
@@ -176,8 +176,8 @@ describe("ArcadeScreen — renderização, jogabilidade e navegação", () => {
     expect(progressUseCases.playSound).toHaveBeenCalledWith("pop", true);
   });
 
-  it("não quebra se loadProgress falhar", async () => {
-    jest.spyOn(progressUseCases, "loadProgress").mockRejectedValueOnce(new Error("falha"));
+  it("não quebra se loadProfile falhar", async () => {
+    jest.spyOn(progressUseCases, "loadProfile").mockRejectedValueOnce(new Error("falha"));
 
     await render(<ArcadeScreen />);
 
