@@ -160,8 +160,10 @@ describe("Views Shop e Progress com ViewModel mockado", () => {
     expect(screen.queryByRole("button", { name: "Personalizar avatar" })).toBeNull();
     expect(screen.getByText("Chef da Casa")).toBeTruthy();
     expect(screen.queryByText("3 de 30 estrelas")).toBeNull();
-    expect(screen.getByText("Nível 2")).toBeTruthy();
-    expect(screen.getByText("Nível 3")).toBeTruthy();
+    expect(screen.getByText("Nível atual")).toBeTruthy();
+    expect(screen.getByText("2")).toBeTruthy();
+    expect(screen.getByText("Próximo nível")).toBeTruthy();
+    expect(screen.getByText("3")).toBeTruthy();
     expect(screen.getByRole("progressbar", { name: "Experiência" }).props.accessibilityValue).toEqual({
       min: 0,
       max: 100,

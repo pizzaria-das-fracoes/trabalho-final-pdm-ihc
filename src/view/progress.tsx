@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { FlatList, Image, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { FlatList, Image, ImageBackground, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import Svg, { Circle, Path } from "react-native-svg";
 import { ActionButton } from "@/view/components/actionButton";
 import { Pizza } from "@/view/components/pizza";
@@ -85,20 +85,18 @@ const ProgressScreen = () => {
 
   const renderHeader = (screenHeader: ReactNode) => (
     <View>
-      <View style={[styles.hero, { minHeight: Math.min(width, profileContentMaxWidth) / 5.5 }]}>
-        <Image
-          source={require("../../assets/v3/pizzaria-perfil.png")}
-          resizeMode="cover"
-          accessible={false}
-          style={[StyleSheet.absoluteFill, styles.heroImage]}
-        />
+      <ImageBackground
+        source={require("../../assets/v3/pizzaria-perfil.png")}
+        resizeMode="cover"
+        style={[styles.hero, { minHeight: Math.min(width, profileContentMaxWidth) * 720 / 1279 }]}
+      >
         {screenHeader}
         <PizzaAvatar size={72} hat={state.profile.equippedHat} mood="excited" animated glow reducedMotion={state.profile.reducedMotion} />
         <View style={styles.heroId}>
           <Text style={styles.heroName}>{state.profile.chefName}</Text>
           <Text style={styles.heroTitle}>{state.activeTitle}</Text>
         </View>
-      </View>
+      </ImageBackground>
 
       <GameSurface style={styles.profilePanel}>
         <View pointerEvents="none" aria-hidden style={styles.panelOutline} />
@@ -115,14 +113,19 @@ const ProgressScreen = () => {
                   <Circle cx={15} cy={10} r={1.4} fill={theme.color.action} />
                   <Circle cx={12} cy={15} r={1.4} fill={theme.color.action} />
                 </Svg>
-                <Text style={styles.statLabel}>Nível {state.level}</Text>
+                <View>
+                  <Text style={styles.statLabel}>Nível atual</Text>
+                  <Text style={styles.currentLevel}>{state.level}</Text>
+                </View>
               </View>
-              <Text style={styles.statLabel}>{state.currentXp}/100 XP</Text>
               <View style={styles.levelLabel}>
                 <Svg width={theme.space.xxl} height={theme.space.xxl} viewBox="0 0 24 24">
                   <Path d="M4 22V3m0 1c6-5 10 5 16 0v11c-6 5-10-5-16 0" fill="none" stroke={theme.color.goldEdge} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
                 </Svg>
-                <Text style={styles.statLabel}>Nível {state.level + 1}</Text>
+                <View>
+                  <Text style={styles.statLabel}>Próximo nível</Text>
+                  <Text style={styles.nextLevel}>{state.level + 1}</Text>
+                </View>
               </View>
             </View>
             <View
@@ -134,6 +137,9 @@ const ProgressScreen = () => {
             >
               <View style={[styles.fill, { width: `${state.currentXp}%` }]} />
             </View>
+            <Text style={styles.xpCaption}>
+              {state.currentXp}/100 XP
+            </Text>
           </View>
 
           <View style={styles.section}>
@@ -243,7 +249,9 @@ const ProgressScreen = () => {
       equippedTopping={state.profile.equippedTopping}
       activeRoute={state.activeRoute}
       onNavigate={actions.handleNavigate}
-      renderWithHeader={(screenHeader) => (
+      fixedHeader
+    >
+      {(
         <GameSurface style={styles.listBackdrop}>
           <FlatList
             initialNumToRender={4}
@@ -253,7 +261,7 @@ const ProgressScreen = () => {
             data={(state.tab === "achievements" ? state.achievements : state.worlds) as readonly unknown[]}
             keyExtractor={(item) => (item as { id: string }).id}
             numColumns={columns}
-            ListHeaderComponent={renderHeader(screenHeader)}
+            ListHeaderComponent={renderHeader(null)}
             ListFooterComponent={footer}
             columnWrapperStyle={columns > 1 ? [styles.gridRow, styles.content] : undefined}
             contentContainerStyle={styles.grid}
@@ -312,13 +320,13 @@ const ProgressScreen = () => {
           />
         </GameSurface>
       )}
-    />
+    </Screen>
   );
 };
 
 const styles = StyleSheet.create({
   page: {
-    gap: theme.space.lg
+    gap: theme.space.md
   },
   content: {
     width: "96%",
@@ -334,7 +342,7 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: theme.shape.xl,
     borderTopRightRadius: theme.shape.xl,
     backgroundColor: theme.color.surfaceLow,
-    paddingTop: theme.space.xl
+    paddingTop: theme.space.lg
   },
   panelOutline: {
     position: "absolute",
@@ -349,9 +357,9 @@ const styles = StyleSheet.create({
     borderColor: theme.color.woodDark
   },
   classification: {
-    gap: theme.space.md,
+    gap: theme.space.sm,
     paddingHorizontal: theme.space.lg,
-    paddingBottom: theme.space.xl,
+    paddingBottom: theme.space.md,
     borderBottomWidth: theme.space.hair,
     borderBottomColor: theme.color.outlineVariant
   },
@@ -362,17 +370,14 @@ const styles = StyleSheet.create({
   },
   hero: {
     flexDirection: "row",
-    alignItems: "center",
+    alignItems: "flex-end",
     justifyContent: "center",
-    gap: theme.space.md,
+    alignSelf: "stretch",
+    gap: theme.space.sm,
     paddingHorizontal: theme.space.lg,
-    paddingTop: theme.touchTarget + theme.space.xs,
+    paddingTop: theme.space.sm,
     paddingBottom: theme.space.xl,
     backgroundColor: theme.color.surfaceLow
-  },
-  heroImage: {
-    width: "100%",
-    height: "100%"
   },
   heroId: {
     flexShrink: 1,
@@ -394,6 +399,19 @@ const styles = StyleSheet.create({
     ...theme.type.label,
     color: theme.color.onSurface
   },
+  currentLevel: {
+    ...theme.type.indicator,
+    color: theme.color.actionEdge
+  },
+  nextLevel: {
+    ...theme.type.indicator,
+    color: theme.color.onSurface
+  },
+  xpCaption: {
+    ...theme.type.label,
+    color: theme.color.onSurface,
+    textAlign: "center"
+  },
   xpLabels: {
     flexDirection: "row",
     flexWrap: "wrap",
@@ -407,8 +425,9 @@ const styles = StyleSheet.create({
     color: theme.color.error
   },
   section: {
-    padding: theme.space.lg,
-    gap: theme.space.md
+    paddingHorizontal: theme.space.lg,
+    paddingVertical: theme.space.sm,
+    gap: theme.space.sm
   },
   heading: { ...theme.type.sectionTitle, color: theme.color.onSurface },
   track: { height: theme.space.base, borderRadius: theme.shape.full, backgroundColor: theme.color.surfaceHigh, overflow: "hidden" },

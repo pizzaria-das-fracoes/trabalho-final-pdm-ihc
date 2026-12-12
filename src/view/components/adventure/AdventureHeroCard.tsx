@@ -42,7 +42,7 @@ export const AdventureHeroCard = ({
       <View style={styles.scene}>
         <Image
           source={require("../../../../assets/caminhoDourado.jpeg")}
-          resizeMode="contain"
+          resizeMode="cover"
           accessible={false}
           aria-hidden
           style={styles.sceneImage}
@@ -123,7 +123,7 @@ export const AdventureHeroCard = ({
 const styles = StyleSheet.create({
   scene: {
     width: "100%",
-    aspectRatio: 2172 / 724
+    aspectRatio: 16 / 9
   },
   sceneImage: {
     width: "100%",

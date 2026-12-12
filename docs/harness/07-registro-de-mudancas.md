@@ -1344,3 +1344,16 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 - **Questões:** os enunciados e explicações de `u2-ar-1..4` contextualizam as quantidades como pedidos de mini pizzas; identificadores, opções e respostas permanecem iguais.
 - **Verificações:** `npm run check` — PASSOU; `python3 scripts/check_harness.py` — PASSOU; `git diff --check` — PASSOU; testes do piloto e regressão visual compartilhada — PASSOU (6 suítes, 31 testes). Suíte integral — FALHOU (96 suítes: 84 passaram e 12 falharam; 430 testes: 406 passaram e 24 falharam). Cobertura focal — testes passaram (6 suítes, 31 testes), mas o comando retornou FALHOU por limite global: 81,94% statements, 55,76% branches, 84% functions e 85,71% lines. `u2AreaPedagogy.ts`, `lessonGenerator.ts` e `u2AreaLessonExperience.tsx` tiveram 100% de statements/functions/lines; as branches do componente ficaram em 60,71%. A tela `lesson/[id].tsx` não foi exercitada pelo recorte de cobertura.
 - **Limites:** as 24 falhas integrais estão em telas/ViewModels de outras atividades e nos carregamentos de perfil; como não foi executada uma suíte integral imediatamente antes desta implementação, a atribuição temporal das falhas é inconclusiva. Há evidência de alterações preexistentes nesses arquivos e nos testes correspondentes. Nenhum deles foi alterado para obter aprovação durante esta tarefa. Avaliação visual física, TalkBack, leitores de tela reais e dispositivos Android — NÃO EXECUTADOS.
+
+### CHG-149 — Refinamento visual e área segura das telas principais
+
+- **Data:** 12/12/2026.
+- **Escopo:** melhorar a legibilidade da barra de status e a apresentação dos banners das telas principais.
+- **App:** barra de status com indicadores escuros.
+- **View:** faixa superior bege quadriculada na Aventura, Arcade e Perfil, respeitando a área segura do dispositivo.
+- **Perfil:** cabeçalho compacto com saldo e configurações fixos, ampliação da ilustração da pizzaria e diferenciação entre nível atual e próximo nível.
+- **Aventura:** ampliação do cenário principal, preservando a proporção da imagem sem deformação.
+- **Testes:** atualização das expectativas da classificação do Perfil. Suíte integral aprovada com 96 suítes e 433 testes.
+- **Cobertura:** 91,05% de statements, 80,34% de branches, 91,29% de functions e 93,49% de lines.
+- **Rastreabilidade:** apresentação visual, acessibilidade e IHC. BNCC não aplicável.
+- **Limites:** Perfil e Aventura aprovados visualmente pelo usuário. Conferência final do Arcade, TalkBack e fontes ampliadas ainda sem confirmação.
