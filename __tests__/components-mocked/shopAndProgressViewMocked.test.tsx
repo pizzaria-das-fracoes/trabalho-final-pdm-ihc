@@ -74,6 +74,7 @@ const makeProgressMock = (
     confirmReset: false,
     level: 2,
     currentXp: 0,
+    remainingXp: 100,
     editingName: false,
     draftName: DEFAULT_PROFILE.chefName,
     totalStars: 3,
@@ -145,7 +146,7 @@ describe("Views Shop e Progress com ViewModel mockado", () => {
 
   it("ProgressScreen mostra nível, XP e conquistas e abre Configurações", async () => {
     const [, actions] = makeProgressMock();
-    mockedProgressVm.mockReturnValue(makeProgressMock({ activeTitle: "Chef da Casa", currentXp: 73 }, actions));
+    mockedProgressVm.mockReturnValue(makeProgressMock({ activeTitle: "Chef da Casa", currentXp: 73, remainingXp: 27 }, actions));
     const { rerender } = await render(<ProgressScreen />);
 
     expect(screen.queryByText("8 acertos")).toBeNull();
@@ -160,10 +161,12 @@ describe("Views Shop e Progress com ViewModel mockado", () => {
     expect(screen.queryByRole("button", { name: "Personalizar avatar" })).toBeNull();
     expect(screen.getByText("Chef da Casa")).toBeTruthy();
     expect(screen.queryByText("3 de 30 estrelas")).toBeNull();
-    expect(screen.getByText("Nível atual")).toBeTruthy();
-    expect(screen.getByText("2")).toBeTruthy();
-    expect(screen.getByText("Próximo nível")).toBeTruthy();
-    expect(screen.getByText("3")).toBeTruthy();
+    expect(screen.getByRole("header", { name: "Seu progresso" })).toBeTruthy();
+    expect(screen.getByText("Nível 2")).toBeTruthy();
+    expect(screen.getByText("Próximo: 3")).toBeTruthy();
+    expect(screen.getByText("73/100 XP")).toBeTruthy();
+    expect(screen.getByText("Faltam 27 XP")).toBeTruthy();
+    expect(screen.queryByText("Sua classificação")).toBeNull();
     expect(screen.getByRole("progressbar", { name: "Experiência" }).props.accessibilityValue).toEqual({
       min: 0,
       max: 100,

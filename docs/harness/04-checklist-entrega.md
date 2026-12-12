@@ -872,3 +872,13 @@ O nome de exibição é opcional e local; a auditoria de código não identifico
 - **PASSOU** — git diff --check.
 - **PASSOU** — npm run check (arquitetura, ScrollView e TypeScript).
 - **PASSOU** — python3 scripts/check_harness.py.
+
+## CHG-150 — Simplificação do progresso e destaque das configurações
+
+- **PASSOU** — git diff --check.
+- **PASSOU** — npm run check (arquitetura, ScrollView e TypeScript).
+- **PASSOU** — python3 scripts/check_harness.py.
+- **PASSOU** — suíte integral com 96 suítes e 433 testes.
+- **PASSOU** — cobertura integral: 91,05% statements, 80,35% branches, 91,29% functions e 93,49% lines.
+- **PASSOU** — aprovação visual do Perfil pelo usuário.
+- **PENDENTE DE CONFIRMAÇÃO** — TalkBack e fontes ampliadas.
