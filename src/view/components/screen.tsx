@@ -233,7 +233,12 @@ export const Screen = ({
               </View>
             )}
             <Pressable
-              style={({ pressed }) => [styles.headerIcon, fixedHeader && styles.fixedHeaderIcon, pressed && styles.profileIconPressed]}
+              style={({ pressed }) => [
+                styles.headerIcon,
+                fixedHeader && styles.fixedHeaderIcon,
+                activeRoute === "/progress" && styles.profileSettingsButton,
+                pressed && styles.profileIconPressed
+              ]}
               accessibilityRole="button"
               accessibilityLabel="Configurações"
               onPress={onOpenSettings}
@@ -448,6 +453,14 @@ const styles = StyleSheet.create({
   fixedHeaderCompact: {
     paddingBottom: theme.space.xs,
     borderBottomWidth: theme.space.hair
+  },
+  profileSettingsButton: {
+    backgroundColor: theme.color.goldSoft,
+    borderColor: theme.color.goldEdge,
+    borderWidth: theme.space.xxs,
+    borderBottomWidth: theme.space.xs,
+    borderRadius: theme.shape.full,
+    padding: theme.space.xs
   },
   fixedHeaderIcon: {
     width: theme.touchTarget,

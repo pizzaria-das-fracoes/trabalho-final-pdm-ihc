@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { FlatList, Image, ImageBackground, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
-import Svg, { Circle, Path } from "react-native-svg";
 import { ActionButton } from "@/view/components/actionButton";
 import { Pizza } from "@/view/components/pizza";
 import { PizzaAvatar } from "@/view/components/pizzaAvatar";
@@ -103,30 +102,12 @@ const ProgressScreen = () => {
         <View style={[styles.page, styles.content]}>
           {state.error && <Text style={styles.errorText}>{state.error}</Text>}
           <View style={styles.classification}>
-            <Text accessibilityRole="header" style={styles.heading}>Sua classificação</Text>
+            <Text accessibilityRole="header" style={styles.heading}>
+              Seu progresso
+            </Text>
             <View style={styles.xpLabels}>
-              <View style={styles.levelLabel}>
-                <Svg width={theme.space.xxl} height={theme.space.xxl} viewBox="0 0 24 24">
-                  <Path d="M2 5a20 20 0 0 1 20 0L12 22Z" fill={theme.color.goldSoft} stroke={theme.color.actionEdge} strokeWidth={1.8} strokeLinejoin="round" />
-                  <Path d="M3 7a18 18 0 0 1 18 0" fill="none" stroke={theme.color.actionEdge} strokeWidth={1.6} />
-                  <Circle cx={9} cy={9} r={1.4} fill={theme.color.action} />
-                  <Circle cx={15} cy={10} r={1.4} fill={theme.color.action} />
-                  <Circle cx={12} cy={15} r={1.4} fill={theme.color.action} />
-                </Svg>
-                <View>
-                  <Text style={styles.statLabel}>Nível atual</Text>
-                  <Text style={styles.currentLevel}>{state.level}</Text>
-                </View>
-              </View>
-              <View style={styles.levelLabel}>
-                <Svg width={theme.space.xxl} height={theme.space.xxl} viewBox="0 0 24 24">
-                  <Path d="M4 22V3m0 1c6-5 10 5 16 0v11c-6 5-10-5-16 0" fill="none" stroke={theme.color.goldEdge} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
-                </Svg>
-                <View>
-                  <Text style={styles.statLabel}>Próximo nível</Text>
-                  <Text style={styles.nextLevel}>{state.level + 1}</Text>
-                </View>
-              </View>
+              <Text style={styles.currentLevel}>Nível {state.level}</Text>
+              <Text style={styles.nextLevel}>Próximo: {state.level + 1}</Text>
             </View>
             <View
               style={styles.track}
@@ -137,9 +118,10 @@ const ProgressScreen = () => {
             >
               <View style={[styles.fill, { width: `${state.currentXp}%` }]} />
             </View>
-            <Text style={styles.xpCaption}>
-              {state.currentXp}/100 XP
-            </Text>
+            <View style={styles.xpLabels}>
+              <Text style={styles.xpCaption}>{state.currentXp}/100 XP</Text>
+              <Text style={styles.xpCaption}>Faltam {state.remainingXp} XP</Text>
+            </View>
           </View>
 
           <View style={styles.section}>
@@ -363,11 +345,6 @@ const styles = StyleSheet.create({
     borderBottomWidth: theme.space.hair,
     borderBottomColor: theme.color.outlineVariant
   },
-  levelLabel: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: theme.space.xs
-  },
   hero: {
     flexDirection: "row",
     alignItems: "flex-end",
@@ -395,22 +372,19 @@ const styles = StyleSheet.create({
     ...theme.type.subtitle,
     color: theme.color.magicInk
   },
-  statLabel: {
-    ...theme.type.label,
-    color: theme.color.onSurface
-  },
   currentLevel: {
     ...theme.type.indicator,
     color: theme.color.actionEdge
   },
   nextLevel: {
-    ...theme.type.indicator,
-    color: theme.color.onSurface
+    ...theme.type.label,
+    color: theme.color.onSurfaceMuted,
+    flexShrink: 1
   },
   xpCaption: {
     ...theme.type.label,
-    color: theme.color.onSurface,
-    textAlign: "center"
+    color: theme.color.onSurfaceMuted,
+    flexShrink: 1
   },
   xpLabels: {
     flexDirection: "row",

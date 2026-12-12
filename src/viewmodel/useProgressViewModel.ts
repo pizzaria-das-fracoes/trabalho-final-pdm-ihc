@@ -25,6 +25,7 @@ export type ProgressState = {
   confirmReset: boolean;
   level: number;
   currentXp: number;
+  remainingXp: number;
   editingName: boolean;
   draftName: string;
   totalStars: number;
@@ -93,7 +94,7 @@ export function useProgressViewModel(
     router.replace("/progress");
   }, [router]);
 
-  const { level, currentXp } = getLevelFromXp(profile.xp);
+  const { level, currentXp, nextLevelXp } = getLevelFromXp(profile.xp);
   const totalStars = GAME_WORLDS.reduce((sum, world) => sum + (profile.worldStars[world.id] ?? 0), 0);
   const totalCorrect = attempts.filter((a) => a.correct).length;
   const activeTitle =
@@ -184,6 +185,7 @@ export function useProgressViewModel(
       confirmReset,
       level,
       currentXp,
+      remainingXp: nextLevelXp - currentXp,
       editingName,
       draftName,
       totalStars,

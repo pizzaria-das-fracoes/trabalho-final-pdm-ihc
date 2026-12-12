@@ -1357,3 +1357,17 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 - **Cobertura:** 91,05% de statements, 80,34% de branches, 91,29% de functions e 93,49% de lines.
 - **Rastreabilidade:** apresentação visual, acessibilidade e IHC. BNCC não aplicável.
 - **Limites:** Perfil e Aventura aprovados visualmente pelo usuário. Conferência final do Arcade, TalkBack e fontes ampliadas ainda sem confirmação.
+
+### CHG-150 — Simplificação do progresso e destaque das configurações
+
+- **Data:** 12/12/2026.
+- **Escopo:** reduzir a poluição visual do Perfil e melhorar a identificação do botão de configurações.
+- **View:** seção "Seu progresso" com nível atual, próximo nível, barra de experiência, XP acumulado no nível e XP restante. Removidos os ícones decorativos da classificação.
+- **ViewModel:** disponibilização do XP restante para o próximo nível, preservando as regras de progressão.
+- **Componentes:** engrenagem do Perfil com fundo dourado, contorno circular e profundidade, utilizando os tokens existentes e mantendo a área de toque.
+- **Design System:** nenhum token novo, biblioteca ou imagem adicional.
+- **Testes:** 96 suítes e 433 testes aprovados.
+- **Cobertura:** 91,05% statements, 80,35% branches, 91,29% functions e 93,49% lines.
+- **Rastreabilidade:** IHC, legibilidade e acessibilidade. BNCC não aplicável.
+- **Limites:** visual aprovado pelo usuário. TalkBack e fontes ampliadas ainda sem confirmação.
+- **Pendências técnicas:** avisos de act() nos testes e descontinuação futura de ImageBackground.
