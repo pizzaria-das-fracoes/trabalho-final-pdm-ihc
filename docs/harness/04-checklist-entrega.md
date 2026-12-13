@@ -812,3 +812,18 @@ Registro documental posterior, em 10/12/2026. A revalidação foi realizada ante
 - [ ] E2E Android — **NÃO APROVADO NESTA REVALIDAÇÃO**; não há resultado E2E Android aprovado.
 - **Limitações e pendências:** a aprovação do Jest foi confirmada pelo resumo do terminal, não por código de saída confiável. A atualização `29a6211` continua fora da versão validada.
 - **Checagem documental posterior (10/12/2026):** `git diff --check` — **PASSOU** (sem problemas exibidos; código de saída 0).
+
+### Segunda revalidação da CHG-126 — execução em 10/12/2026
+
+Registro complementar da contribuição matemática CHG-126; não se refere à CHG-126 visual dos colegas e não cria nem renumera uma CHG.
+
+- **Proveniência:** branch `test/validacao-final`; contribuição original `620a43f`; documentação anterior `883519a`; versão dos colegas integrada `5314854`; commit de mesclagem resultante `07ebe6d`. Os testes foram executados com a mesclagem preparada, antes da conclusão de `07ebe6d`.
+- **Ambiente:** Windows; Node.js v24.12.0; npm 11.6.2.
+- [x] `npm run check` — **PASSOU** (arquitetura OK, ScrollView OK e TypeScript sem erros; código de saída 0).
+- [x] `npm test -- --runTestsByPath __tests__/components/ArcadeScreen.test.tsx __tests__/hooks/arcadeAndSandboxViewModels.test.ts __tests__/unit/progressUseCases.test.ts` — **PASSOU** (3/3 suítes, 21/21 testes, 0 snapshots, 30.64 segundos; código de saída 0).
+- [x] `npm test -- --coverage` — **PASSOU conforme o resumo do Jest** (94/94 suítes, 423/423 testes, 0 snapshots, 161.308 segundos). O relatório disponível começa no meio de um aviso. A primeira consulta de `$LASTEXITCODE` após a execução aparece interrompida por Ctrl+C; a consulta seguinte retornou 0, sem confirmação adicional de que esse valor corresponda ao código de saída do Jest.
+- **Cobertura no escopo global configurado:** Statements 92.83%; Branches 82.84%; Functions 92.89%; Lines 94.89%. Todos os indicadores atingiram 80% no escopo configurado; isso não afirma cobertura de todos os arquivos do aplicativo.
+- **Arcade:** falhas anteriores não se reproduziram nas execuções realizadas; isso não comprova ausência de instabilidade futura.
+- **Avisos observados:** atualizações fora de `act()`, chamadas sobrepostas de `act()` e depreciação de `ImageBackground` em `stageProgress.tsx`; não há registro de que tenham sido corrigidos.
+- **Limitações:** nenhum E2E Android foi aprovado nesta revalidação; não se declara homologação em dispositivo físico.
+- **Verificações posteriores da integração:** `git diff --cached --check` — código 0 antes da conclusão da mesclagem; commit `07ebe6d` concluído com código 0; `git status` limpo; ancestralidade de `620a43f`, `883519a` e `5314854` confirmada com código 0.

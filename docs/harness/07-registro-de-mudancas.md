@@ -1282,3 +1282,15 @@ Complemento documental registrado posteriormente, em 10/12/2026. A revalidação
 - **Cobertura:** Statements 91.84%; Branches 81.09%; Functions 92.83%; Lines 93.77%. Os quatro indicadores atingiram a meta global de 80% no escopo configurado do Jest; a cobertura não representa necessariamente todos os arquivos do aplicativo.
 - **Avisos:** atualizações fora de `act()`, chamadas sobrepostas de `act()` e depreciação de `ImageBackground`.
 - **Limitações e pendências:** nenhum E2E Android foi aprovado nesta revalidação. `29a6211` não foi validado. A confirmação de Jest se baseia no resumo do terminal, pois o código de saída não foi capturado de forma confiável.
+
+#### Segunda revalidação da CHG-126 — 10/12/2026
+
+- **Escopo:** complemento da revalidação da ampliação de testes unitários do domínio de frações. Esta entrada pertence à CHG-126 matemática, não à CHG-126 visual dos colegas; nenhuma CHG foi criada ou renumerada.
+- **Proveniência:** branch `test/validacao-final`; contribuição original `620a43f`; documentação anterior `883519a`; versão dos colegas integrada `5314854`; commit de mesclagem resultante `07ebe6d`. Os testes foram executados com a mesclagem preparada, antes da conclusão de `07ebe6d`.
+- **Ambiente:** Windows; Node.js v24.12.0; npm 11.6.2.
+- **Verificações:** `npm run check` — **PASSOU** (arquitetura OK, ScrollView OK, TypeScript sem erros; código 0). `npm test -- --runTestsByPath __tests__/components/ArcadeScreen.test.tsx __tests__/hooks/arcadeAndSandboxViewModels.test.ts __tests__/unit/progressUseCases.test.ts` — **PASSOU** (3/3 suítes, 21/21 testes, 0 snapshots, 30.64 segundos; código 0). `npm test -- --coverage` — **PASSOU conforme o resumo do Jest** (94/94 suítes, 423/423 testes, 0 snapshots, 161.308 segundos).
+- **Cobertura no escopo global configurado:** Statements 92.83%; Branches 82.84%; Functions 92.89%; Lines 94.89%. Os quatro indicadores alcançaram 80% no escopo configurado; isso não representa necessariamente todos os arquivos do aplicativo.
+- **Ressalva do Jest:** o relatório disponível começa no meio de um aviso. A primeira consulta de `$LASTEXITCODE` após a execução aparece interrompida por Ctrl+C; a consulta seguinte retornou 0, sem confirmação adicional de que esse valor corresponda ao código de saída do Jest.
+- **Arcade:** falhas anteriores não se reproduziram nas execuções realizadas; isso não comprova ausência de instabilidade futura.
+- **Avisos e limites:** observadas atualizações fora de `act()`, chamadas sobrepostas de `act()` e depreciação de `ImageBackground` em `stageProgress.tsx`; não se afirma que foram corrigidos. Nenhum E2E Android foi aprovado e não se declara homologação em dispositivo físico.
+- **Verificações posteriores da integração:** `git diff --cached --check` — código 0 antes da conclusão da mesclagem; commit `07ebe6d` concluído com código 0; `git status` limpo; ancestralidade de `620a43f`, `883519a` e `5314854` confirmada com código 0.
