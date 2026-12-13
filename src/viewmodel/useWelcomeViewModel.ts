@@ -1,9 +1,17 @@
 import { type Href, useLocalSearchParams, usePathname, useRouter } from "expo-router";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { progressUseCases } from "@/di/container";
 import { DEFAULT_PROFILE, type PlayerProfile } from "@/model/entities/progress";
+import type { MemoryCardSpec } from "@/model/entities/game";
 import { DomainError } from "@/model/errors";
 import type { IProgressUseCases } from "@/usecase/iProgressUseCases";
+
+const TUTORIAL_MEMORY_CARDS: MemoryCardSpec[] = [
+  { id: "a", pairId: "half", kind: "pizza", numerator: 1, denominator: 2, label: "1/2", equivalentLabel: "1/2" },
+  { id: "b", pairId: "third", kind: "fraction", numerator: 1, denominator: 3, label: "1/3", equivalentLabel: "1/3" },
+  { id: "c", pairId: "half", kind: "fraction", numerator: 1, denominator: 2, label: "1/2", equivalentLabel: "1/2" },
+  { id: "d", pairId: "third", kind: "pizza", numerator: 1, denominator: 3, label: "1/3", equivalentLabel: "1/3" }
+];
 
 export type WelcomeState = {
   profile: PlayerProfile;
@@ -14,6 +22,15 @@ export type WelcomeState = {
   onboardingStep: number;
   draftName: string;
   tutorialMode: boolean;
+  tutorialSlices: number[];
+  tutorialPizzaConfirmed: boolean;
+  tutorialPizzaHint: number | null;
+  tutorialPizzaMessage: string;
+  tutorialMemoryCards: MemoryCardSpec[];
+  tutorialMemoryFlipped: number[];
+  tutorialMemoryMatched: string[];
+  tutorialMemoryLocked: boolean;
+  tutorialMemoryMessage: string;
 };
 
 export type WelcomeActions = {
@@ -25,6 +42,9 @@ export type WelcomeActions = {
   handleContinueName: () => void;
   handleSkipName: () => void;
   handleNextTutorial: () => void;
+  handleTutorialSlice: (index: number) => void;
+  handleConfirmTutorialPizza: () => void;
+  handleTutorialMemoryFlip: (index: number) => void;
   handleBackStep: () => void;
   handleFinishOnboarding: () => void;
   handleSkipTutorial: () => void;
@@ -40,8 +60,104 @@ export function useWelcomeViewModel(
   const [profile, setProfile] = useState<PlayerProfile>(DEFAULT_PROFILE);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
-  const [onboardingStep, setOnboardingStep] = useState(tutorialMode ? 2 : 0);
+  const [onboardingStep, setOnboardingStep] = useState(0);
   const [draftName, setDraftName] = useState(DEFAULT_PROFILE.chefName);
+
+  const [tutorialSlices, setTutorialSlices] = useState<number[]>([]);
+  const [tutorialPizzaConfirmed, setTutorialPizzaConfirmed] = useState(false);
+
+  const tutorialPizzaHint =
+    [0, 1].find((index) => !tutorialSlices.includes(index)) ?? null;
+
+  const tutorialPizzaMessage = tutorialPizzaConfirmed
+    ? "Parabéns, chef! Uma de duas fatias representa 1/2."
+    : tutorialSlices.length === 0
+      ? "Toque em uma das duas fatias!"
+      : "Muito bem! Agora aperte Conferir.";
+
+  const handleTutorialSlice = useCallback((index: number) => {
+    if (onboardingStep !== 3 || tutorialPizzaConfirmed) return;
+    if (!Number.isInteger(index) || index < 0 || index > 1) return;
+    if (tutorialSlices.includes(index) || tutorialSlices.length >= 1) return;
+
+    setTutorialSlices((previous) =>
+      previous.includes(index) || previous.length >= 1
+        ? previous
+        : [...previous, index]
+    );
+    useCases.playSound("pop", profile.soundEnabled);
+  }, [onboardingStep, tutorialPizzaConfirmed, tutorialSlices, useCases, profile.soundEnabled]);
+
+  const handleConfirmTutorialPizza = useCallback(() => {
+    if (onboardingStep !== 3 || tutorialSlices.length !== 1 || tutorialPizzaConfirmed) return;
+    setTutorialPizzaConfirmed(true);
+    useCases.playSound("success", profile.soundEnabled);
+  }, [onboardingStep, tutorialSlices.length, tutorialPizzaConfirmed, useCases, profile.soundEnabled]);
+
+  const [tutorialMemoryFlipped, setMemoryFlipped] = useState<number[]>([]);
+  const [tutorialMemoryMatched, setMemoryMatched] = useState<string[]>([]);
+  const [tutorialMemoryLocked, setMemoryLocked] = useState(false);
+  const [tutorialMemoryMessage, setMemoryMessage] = useState(
+    "Encontre as cartas que representam a mesma fração!"
+  );
+
+  const flippedRef = useRef<number[]>([]);
+  const matchedRef = useRef<string[]>([]);
+  const lockedRef = useRef(false);
+  const memoryTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (memoryTimer.current !== null) {
+        clearTimeout(memoryTimer.current);
+        memoryTimer.current = null;
+      }
+      lockedRef.current = false;
+      flippedRef.current = [];
+    };
+  }, []);
+
+  const handleTutorialMemoryFlip = useCallback((index: number) => {
+    if (onboardingStep !== 4 || lockedRef.current) return;
+
+    const card = TUTORIAL_MEMORY_CARDS[index];
+    if (!card || flippedRef.current.includes(index)) return;
+    if (matchedRef.current.includes(card.pairId)) return;
+
+    const next = [...flippedRef.current, index];
+    flippedRef.current = next;
+    setMemoryFlipped(next);
+    useCases.playSound("pop", profile.soundEnabled);
+
+    if (next.length !== 2) return;
+
+    const first = TUTORIAL_MEMORY_CARDS[next[0]];
+    if (first.pairId === card.pairId) {
+      const matched = [...matchedRef.current, card.pairId];
+      matchedRef.current = matched;
+      setMemoryMatched(matched);
+      flippedRef.current = [];
+      setMemoryFlipped([]);
+      setMemoryMessage(matched.length === 2
+        ? "Parabéns! Você encontrou os dois pares!"
+        : "Muito bem! Encontre o próximo par!");
+      useCases.playSound("success", profile.soundEnabled);
+      return;
+    }
+
+    lockedRef.current = true;
+    setMemoryLocked(true);
+    setMemoryMessage("Quase! Essas frações são diferentes.");
+    useCases.playSound("oops", profile.soundEnabled);
+
+    memoryTimer.current = setTimeout(() => {
+      flippedRef.current = [];
+      lockedRef.current = false;
+      setMemoryFlipped([]);
+      setMemoryLocked(false);
+      memoryTimer.current = null;
+    }, 1200);
+  }, [onboardingStep, profile.soundEnabled, useCases]);
 
   const load = useCallback(async () => {
     try {
@@ -52,7 +168,7 @@ export function useWelcomeViewModel(
           Object.keys(snapshot.profile.worldStars).length > 0 ||
           snapshot.attempts.length > 0 ||
           snapshot.profile.arcadeHighScore > 0);
-      if (isLegacy) {
+      if (isLegacy && !tutorialMode) {
         const updated = await useCases.completeOnboarding();
         setProfile(updated);
         setDraftName(updated.chefName);
@@ -89,7 +205,7 @@ export function useWelcomeViewModel(
     (route: string) => {
       if (route === pathname) return;
       useCases.playSound("pop", profile.soundEnabled);
-      router.push(route as Href);
+      router.replace(route as Href);
     },
     [pathname, profile.soundEnabled, router, useCases]
   );
@@ -104,8 +220,8 @@ export function useWelcomeViewModel(
 
   const handleBeginOnboarding = useCallback(() => {
     useCases.playSound("pop", profile.soundEnabled);
-    setOnboardingStep(1);
-  }, [profile.soundEnabled, useCases]);
+    setOnboardingStep(tutorialMode ? 2 : 1);
+  }, [profile.soundEnabled, tutorialMode, useCases]);
 
   const handleDraftNameChange = useCallback((value: string) => {
     setDraftName(value);
@@ -136,39 +252,35 @@ export function useWelcomeViewModel(
   }, [profile.soundEnabled, useCases]);
 
   const handleBackStep = useCallback(() => {
-    setOnboardingStep((step) => Math.max(tutorialMode ? 2 : 0, step - 1));
+    setOnboardingStep((step) => tutorialMode && step === 2 ? 0 : Math.max(0, step - 1));
   }, [tutorialMode]);
 
   const finish = useCallback(() => {
     void (async () => {
       try {
-        const updated = await useCases.completeOnboarding();
-        setProfile(updated);
-        useCases.playSound("success", updated.soundEnabled);
         if (tutorialMode) {
-          router.back();
+          useCases.playSound("success", profile.soundEnabled);
         } else {
-          router.replace("/adventure" as Href);
+          const updated = await useCases.completeOnboarding();
+          setProfile(updated);
+          useCases.playSound("success", updated.soundEnabled);
         }
+        router.replace("/adventure" as Href);
       } catch (err: unknown) {
         if (err instanceof DomainError) {
           setError(err.message);
         }
       }
     })();
-  }, [router, tutorialMode, useCases]);
+  }, [router, tutorialMode, useCases, profile.soundEnabled]);
 
   const handleFinishOnboarding = useCallback(() => {
     finish();
   }, [finish]);
 
   const handleSkipTutorial = useCallback(() => {
-    if (tutorialMode) {
-      router.back();
-      return;
-    }
-    finish();
-  }, [finish, router, tutorialMode]);
+    handleNextTutorial();
+  }, [handleNextTutorial]);
 
   return [
     {
@@ -179,7 +291,16 @@ export function useWelcomeViewModel(
       showOnboarding: !profile.onboardingCompleted || tutorialMode,
       onboardingStep,
       draftName,
-      tutorialMode
+      tutorialMode,
+      tutorialSlices,
+      tutorialPizzaConfirmed,
+      tutorialPizzaHint: tutorialSlices.length < 1 ? tutorialPizzaHint : null,
+      tutorialPizzaMessage,
+      tutorialMemoryCards: TUTORIAL_MEMORY_CARDS,
+      tutorialMemoryFlipped,
+      tutorialMemoryMatched,
+      tutorialMemoryLocked,
+      tutorialMemoryMessage
     },
     {
       handleStart,
@@ -190,6 +311,9 @@ export function useWelcomeViewModel(
       handleContinueName,
       handleSkipName,
       handleNextTutorial,
+      handleTutorialSlice,
+      handleConfirmTutorialPizza,
+      handleTutorialMemoryFlip,
       handleBackStep,
       handleFinishOnboarding,
       handleSkipTutorial

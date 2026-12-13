@@ -169,7 +169,7 @@ const SandboxScreen = () => {
                       { color: state.missionSolvedNow ? theme.color.successInk : theme.color.hudGold }
                     ]}
                   >
-                    {state.mission.title} {state.missionClaimed ? "· Concluído!" : "· +10 Q"}
+                    {state.mission.title} {state.missionClaimed ? "· Concluído!" : ""}
                   </Text>
                   <Text
                     style={[
@@ -192,7 +192,7 @@ const SandboxScreen = () => {
                 {state.missionSolvedNow && !state.missionClaimed ? (
                   <View style={styles.missionBtnWrap}>
                     <ActionButton
-                      label="Pegar +10 Q!"
+                      label="Registrar missão"
                       variant="success"
                       size="sm"
                       onPress={actions.handleClaimMission}

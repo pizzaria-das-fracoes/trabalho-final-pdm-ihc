@@ -125,28 +125,20 @@ const AdventureScreen = () => {
       appExitConfirmation={{ ...exitState, ...exitActions }}
       balanceOnly
       fullWidthContent
-      headerless={state.loading || Boolean(state.error)}
+      headerless={Boolean(state.error)}
       equippedTopping={state.profile.equippedTopping}
       activeRoute={state.activeRoute}
       onNavigate={actions.handleNavigate}
       coins={state.profile.coins}
-      renderWithHeader={(screenHeader) => state.loading ? (
-        <View
-          style={styles.loadingState}
-          accessible
-          accessibilityRole="progressbar"
-          accessibilityLabel="Carregando o progresso da aventura"
-        >
-          <Text style={styles.loadingText} accessibilityLiveRegion="polite">
-            Preparando sua aventura...
-          </Text>
-        </View>
-      ) : state.error ? (
+      renderWithHeader={(screenHeader) => state.error ? (
         <View style={styles.loadingState}>
           <Text style={styles.errorText}>{state.error}</Text>
         </View>
       ) : (
         <FlatList
+          initialNumToRender={2}
+          maxToRenderPerBatch={2}
+          windowSize={5}
           data={state.units}
           renderItem={renderUnit}
           keyExtractor={(item) => item.unit.id}

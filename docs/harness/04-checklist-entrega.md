@@ -789,7 +789,128 @@ O nome de exibição é opcional e local; a auditoria de código não identifico
 - **FALHOU** — a última execução completa de `npm.cmd test -- --silent` foi interrompida após mais de quatro minutos, depois de reportar falhas em dois testes do Arcade. A suíte do Arcade passou na execução focada acima.
 - **NÃO EXECUTADO** — validação visual em dispositivo físico.
 
-## CHG-126 — Ampliação dos testes unitários do domínio de frações
+## CHG-138 — Referência da foto da Aventura
+
+- **PASSOU** — leitura do arquivo por `System.Drawing.Image.FromFile`, com formato JPEG e dimensões de 3456 × 1152.
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components/adventure/heroCard.test.tsx __tests__/components-mocked/adventureViewMocked.test.tsx` (2 suítes, 2 testes).
+- **NÃO EXECUTADO** — conferência visual no app.
+
+## CHG-139 — Validação da seta de retorno no Arcade
+
+- **PASSOU** — `npm.cmd run check`, `git diff --check` e `npm.cmd test -- --silent ArcadeScreen` (10 testes).
+- **NÃO EXECUTADO** — revisão visual em navegador ou dispositivo físico.
+
+## CHG-140 — Validação da pausa ao confirmar saída no Arcade
+
+- **PASSOU** — `npm.cmd run check`, `git diff --check` e `npm.cmd test -- --silent ArcadeScreen arcadeAndSandboxViewModels` (15 testes). O teste simula 60 segundos no diálogo, confere a retomada e verifica a saída sem pontuação.
+- **NÃO EXECUTADO** — revisão manual em navegador ou dispositivo físico.
+
+## CHG-141 — Saldo de queijos no topo do Perfil
+
+- **PASSOU** — `npm.cmd run check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components/screenAndStage.test.tsx __tests__/components-mocked/shopAndProgressViewMocked.test.tsx` (2 suítes, 12 testes).
+- **PASSOU** — `git diff --check` nos arquivos desta alteração.
+- **NÃO EXECUTADO** — conferência visual em aparelho físico.
+
+## CHG-142 — Fundo claro no saldo de queijos do Perfil
+
+- **PASSOU** — `npm.cmd run check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/components/screenAndStage.test.tsx` (5 testes).
+- **PASSOU** — `git diff --check` nos arquivos desta alteração.
+- **NÃO EXECUTADO** — conferência visual em aparelho físico.
+
+## CHG-143 — Conferência direta nas fases de alternativas
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent __tests__/hooks/useLessonViewModel.test.ts __tests__/hooks/activityViewModels.test.ts __tests__/components/adventure __tests__/integration/finalLesson.test.ts __tests__/components/EquivalentScreen.test.tsx __tests__/components/DecimalScreen.test.tsx __tests__/components/OperationsScreen.test.tsx` (16 suítes, 69 testes).
+- **NÃO EXECUTADO** — conferência visual no app e validação em aparelho físico.
+
+## CHG-144 — Validação dos preços de acessórios e sabores
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **FALHOU** — primeira execução de `npm.cmd test -- --silent`, por uma simulação do Arcade sem `useNavigation`. A simulação foi atualizada.
+- **PASSOU** — nova execução de `npm.cmd test -- --silent` (94 suítes, 420 testes). O teste de compra percorreu as fases da trilha com três estrelas, atingiu o último marco do Arcade, comprou todos os acessórios e sabores e confirmou a sobra de 140 Queijos.
+- **NÃO EXECUTADO** — validação manual em dispositivo físico.
+
+## CHG-145 — Validação do título Lenda do Queijo Dourado
+
+- **PASSOU** — `npm.cmd run check` e `git diff --check`.
+- **PASSOU** — `npm.cmd test -- --silent` (94 suítes, 421 testes). Validado que XP alto e recorde no Arcade não substituem a última estrela da Aventura e que obtê-la libera a Lenda.
+- **NÃO EXECUTADO** — revisão visual manual ou teste em dispositivo físico.
+
+## CHG-146 — Redução do atraso ao trocar de ícone
+
+- **PASSOU** — `npm run check` (arquitetura, ausência de `ScrollView` e TypeScript).
+- **PASSOU** — testes focados de navegação em 4 suítes, 37 testes.
+- **PASSOU** — `git diff --check`.
+- **NÃO EXECUTADO** — medição da velocidade em dispositivo Android físico e validação visual/TalkBack.
+
+## CHG-147 — Resposta imediata dentro da Aventura e dos jogos
+
+- **PASSOU** — `npm run check` (arquitetura, ausência de `ScrollView` e TypeScript).
+- **PASSOU** — 7 suítes focadas de Aventura, lições, atividades, Memória, Monstro e Arcade, com 69 testes.
+- **PASSOU** — `git diff --check`.
+- **NÃO EXECUTADO** — medição real em Android físico, captura visual e TalkBack após as otimizações.
+
+## CHG-148 — Padrão pedagógico piloto em Bandejas de Pizza
+
+- **PASSOU** — `npm run check` (arquitetura, ausência de `ScrollView` e TypeScript).
+- **PASSOU** — `python3 scripts/check_harness.py`.
+- **PASSOU** — `git diff --check`.
+- **PASSOU** — testes do piloto, progressão e consumidores visuais compartilhados (6 suítes, 31 testes).
+- **FALHOU** — suíte integral (96 suítes, 430 testes: 84 suítes/406 testes passaram; 12 suítes/24 testes falharam). As falhas são detalhadas no relatório da tarefa; não foi executada suíte integral prévia para comparação.
+- **FALHOU** — execução focal de cobertura (6 suítes/31 testes passaram; o Jest retornou código 1 pelo limite global de cobertura, com 55,76% de branches no conjunto instrumentado).
+- **NÃO EXECUTADO** — cobertura integral, validação visual manual, aparelho Android físico e TalkBack.
+
+## CHG-149 — Refinamento visual e área segura das telas principais
+
+- **PASSOU** — suíte integral com 96 suítes e 433 testes.
+- **PASSOU** — cobertura integral: 91,05% statements, 80,34% branches, 91,29% functions e 93,49% lines.
+- **PASSOU** — avaliação visual do Perfil e da Aventura pelo usuário.
+- **PENDENTE DE CONFIRMAÇÃO** — avaliação visual final do Arcade, TalkBack e fontes ampliadas.
+- **PASSOU** — git diff --check.
+- **PASSOU** — npm run check (arquitetura, ScrollView e TypeScript).
+- **PASSOU** — python3 scripts/check_harness.py.
+
+## CHG-150 — Simplificação do progresso e destaque das configurações
+
+- **PASSOU** — git diff --check.
+- **PASSOU** — npm run check (arquitetura, ScrollView e TypeScript).
+- **PASSOU** — python3 scripts/check_harness.py.
+- **PASSOU** — suíte integral com 96 suítes e 433 testes.
+- **PASSOU** — cobertura integral: 91,05% statements, 80,35% branches, 91,29% functions e 93,49% lines.
+- **PASSOU** — aprovação visual do Perfil pelo usuário.
+- **PENDENTE DE CONFIRMAÇÃO** — TalkBack e fontes ampliadas.
+
+## CHG-151 — Identidade visual dos sabores e finalização do Perfil
+
+- **PASSOU** — git diff --check.
+- **PASSOU** — npm run check.
+- **PASSOU** — python3 scripts/check_harness.py.
+- **PASSOU** — suíte integral de testes.
+- **PASSOU** — aprovação visual do Perfil pelo usuário.
+- **PENDENTE DE CONFIRMAÇÃO** — TalkBack e fontes ampliadas.
+
+## CHG-152 — Tutorial interativo e ambientação da pizzaria
+
+- [x] **PASSOU** — npm run check (arquitetura, ScrollView e TypeScript).
+- [x] **PASSOU** — git diff --check antes da atualização documental.
+- [x] **PASSOU** — testes focados do tutorial com Jest --runInBand --runTestsByPath (3 suítes, 27 testes).
+- [x] **FALHOU** — primeira regressão com npx jest --runInBand (95/96 suítes e 436/439 testes; três timeouts na Aventura).
+- [x] **PASSOU** — npx jest --runInBand --runTestsByPath __tests__/hooks/useAdventureViewModel.test.ts (1 suíte, 7 testes).
+- [x] **PASSOU** — repetição de npx jest --runInBand (96 suítes, 439 testes).
+- [x] **PASSOU** — conferência visual do tutorial pelo responsável no Expo Go.
+- [ ] **NÃO EXECUTADO** — cobertura integral atualizada.
+- [ ] **NÃO EXECUTADO** — validação offline do aplicativo de produção.
+- [ ] **NÃO EXECUTADO** — validação Web do novo cenário SVG.
+- [ ] **NÃO EXECUTADO** — TalkBack e fontes ampliadas.
+- [x] **EXECUTADO COM RESSALVAS** — revisão estática do diff e dos novos componentes.
+- [x] **PASSOU** — python3 scripts/check_harness.py e git diff --check após o registro CHG-152.
+
+A aprovação visual no Expo Go não equivale à validação de um AAB de produção nem à auditoria completa de acessibilidade.
+
+## CHG-153 — Ampliação dos testes unitários do domínio de frações
 
 - **Ambiente:** Windows; Node.js v24.12.0; npm 11.6.2; branch `test/validacao-final`; commit de origem `c4698a6`.
 - [x] `npm test -- --runTestsByPath __tests__/unit/fractionDomain.test.ts` — **PASSOU** (1 suíte, 11 testes; 0 snapshots; 11,958 s; código 0).
@@ -799,10 +920,11 @@ O nome de exibição é opcional e local; a auditoria de código não identifico
 - [ ] E2E Android — **NÃO EXECUTADO**.
 - **Qualidade:** os testes contribuem para adequação funcional, confiabilidade e manutenibilidade; não representam certificação integral dessas características.
 - **Risco:** possível perda de precisão na comparação de frações extremamente grandes permanece não reproduzida e fora do escopo desta alteração.
+- **Rastreabilidade da numeração:** contribuição matemática originalmente registrada como CHG-126; renumerada para CHG-153 em 13/12/2026 devido à duplicidade com a contribuição visual CHG-126 dos colegas. A escolha foi feita após consulta às referências locais e remotas disponíveis, cuja maior CHG encontrada era 152; permanece sujeita à confirmação durante a integração definitiva. Os commits históricos e suas mensagens permanecem inalterados, incluindo `620a43f`, `883519a`, `07ebe6d` e `4090234`.
 
-### Revalidação da CHG-126 — execução em 09/12/2026
+### Revalidação da CHG-153 — execução em 09/12/2026
 
-Registro documental posterior, em 10/12/2026. A revalidação foi realizada antes da conclusão do commit de mesclagem `b83146a`, na branch `test/validacao-final`. Referências de proveniência: contribuição original `620a43f` e versão integrada dos colegas `955c540`. Estes resultados não incluem a atualização de `origin/main` `29a6211`, que ainda não foi integrada nem validada.
+Registro documental posterior, em 10/12/2026. A revalidação foi realizada antes da conclusão do commit de mesclagem `b83146a`, na branch `test/validacao-final`. Referências de proveniência: contribuição original `620a43f` e versão integrada dos colegas `955c540`. Na ocasião desta primeira revalidação, a atualização de `origin/main` `29a6211` ainda não estava integrada nem validada e não faz parte destas evidências.
 
 - **Ambiente:** Windows; Node.js v24.12.0; npm 11.6.2.
 - [x] `npm run check` — **PASSOU** (arquitetura OK, ScrollView OK e TypeScript sem erros; código de saída 0).
@@ -810,16 +932,16 @@ Registro documental posterior, em 10/12/2026. A revalidação foi realizada ante
 - **Cobertura no escopo configurado do Jest:** Statements 91.84%; Branches 81.09%; Functions 92.83%; Lines 93.77%. Os quatro indicadores atingiram a meta global de 80% nesse escopo; os percentuais não representam necessariamente todos os arquivos do aplicativo.
 - **Avisos observados:** atualizações fora de `act()`, chamadas sobrepostas de `act()` e depreciação de `ImageBackground`.
 - [ ] E2E Android — **NÃO APROVADO NESTA REVALIDAÇÃO**; não há resultado E2E Android aprovado.
-- **Limitações e pendências:** a aprovação do Jest foi confirmada pelo resumo do terminal, não por código de saída confiável. A atualização `29a6211` continua fora da versão validada.
+- **Limitações e pendências:** a aprovação do Jest foi confirmada pelo resumo do terminal, não por código de saída confiável. `29a6211` não foi validado.
 - **Checagem documental posterior (10/12/2026):** `git diff --check` — **PASSOU** (sem problemas exibidos; código de saída 0).
 
-### Segunda revalidação da CHG-126 — execução em 10/12/2026
+### Segunda revalidação da CHG-153 — execução em 10/12/2026
 
-Registro complementar da contribuição matemática CHG-126; não se refere à CHG-126 visual dos colegas e não cria nem renumera uma CHG.
+Registro complementar da contribuição matemática CHG-153, originalmente CHG-126; não se refere à CHG-126 visual dos colegas. Na data deste registro (10/12/2026), nenhuma CHG havia sido criada ou renumerada.
 
 - **Proveniência:** branch `test/validacao-final`; contribuição original `620a43f`; documentação anterior `883519a`; versão dos colegas integrada `5314854`; commit de mesclagem resultante `07ebe6d`. Os testes foram executados com a mesclagem preparada, antes da conclusão de `07ebe6d`.
 - **Ambiente:** Windows; Node.js v24.12.0; npm 11.6.2.
-- [x] `npm run check` — **PASSOU** (arquitetura OK, ScrollView OK e TypeScript sem erros; código de saída 0).
+- [x] `npm run check` — **PASSOU** (Arquitetura OK, ScrollView OK e TypeScript sem erros; código de saída 0).
 - [x] `npm test -- --runTestsByPath __tests__/components/ArcadeScreen.test.tsx __tests__/hooks/arcadeAndSandboxViewModels.test.ts __tests__/unit/progressUseCases.test.ts` — **PASSOU** (3/3 suítes, 21/21 testes, 0 snapshots, 30.64 segundos; código de saída 0).
 - [x] `npm test -- --coverage` — **PASSOU conforme o resumo do Jest** (94/94 suítes, 423/423 testes, 0 snapshots, 161.308 segundos). O relatório disponível começa no meio de um aviso. A primeira consulta de `$LASTEXITCODE` após a execução aparece interrompida por Ctrl+C; a consulta seguinte retornou 0, sem confirmação adicional de que esse valor corresponda ao código de saída do Jest.
 - **Cobertura no escopo global configurado:** Statements 92.83%; Branches 82.84%; Functions 92.89%; Lines 94.89%. Todos os indicadores atingiram 80% no escopo configurado; isso não afirma cobertura de todos os arquivos do aplicativo.
@@ -827,3 +949,8 @@ Registro complementar da contribuição matemática CHG-126; não se refere à C
 - **Avisos observados:** atualizações fora de `act()`, chamadas sobrepostas de `act()` e depreciação de `ImageBackground` em `stageProgress.tsx`; não há registro de que tenham sido corrigidos.
 - **Limitações:** nenhum E2E Android foi aprovado nesta revalidação; não se declara homologação em dispositivo físico.
 - **Verificações posteriores da integração:** `git diff --cached --check` — código 0 antes da conclusão da mesclagem; commit `07ebe6d` concluído com código 0; `git status` limpo; ancestralidade de `620a43f`, `883519a` e `5314854` confirmada com código 0.
+
+### Verificação documental da terceira integração — 13/12/2026
+
+- [x] `git diff --check` — **PASSOU** (código de saída 0).
+- [ ] Testes automatizados/Jest, Expo e Maestro — **NÃO EXECUTADOS** nesta etapa; os resultados históricos acima não são atribuídos à versão `27e12e8`.

@@ -25,6 +25,8 @@ const EquivalentScreen = () => {
       totalRounds={state.totalRounds}
       answer={state.answer}
       wrongAttempts={state.wrongAttempts}
+      instantFeedback={state.fromAdventure}
+      busy={state.busy}
       feedback={state.feedback}
       completed={state.completed}
       earnedStars={state.earnedStars}

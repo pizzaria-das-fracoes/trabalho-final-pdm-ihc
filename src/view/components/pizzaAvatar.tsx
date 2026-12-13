@@ -1,12 +1,16 @@
 import { useEffect, useId, useRef } from "react";
 import { AccessibilityInfo, Animated, Easing, Image, Platform, View, Text, StyleSheet } from "react-native";
 import Svg, { Circle, ClipPath, Defs, FeDropShadow, Filter, G, Image as SvgImage, Line, Path, Polygon } from "react-native-svg";
-import type { HatId } from "@/model/entities/progress";
+import type { HatId, ToppingId } from "@/model/entities/progress";
 import { avatarSvgColors, pizzaSvgColors, theme } from "@/view/theme";
 
 export type FatinhoMood = "happy" | "excited" | "thinking" | "surprised";
 
+export type TutorialReaction = "jump" | "turn" | "success" | "oops" | "celebrate";
+
 type PizzaAvatarProps = {
+  tutorialReaction?: TutorialReaction;
+  tutorialReactionKey?: number;
   size?: number;
   label?: string;
   hat?: HatId;
@@ -14,24 +18,121 @@ type PizzaAvatarProps = {
   reducedMotion?: boolean;
   animated?: boolean;
   glow?: boolean;
+  topping?: ToppingId;
 };
 
-const pepperoniCenters = [
+const toppingCenters = [
   [77, 174],
   [223, 163],
   [217, 286],
   [121, 328]
 ] as const;
 
+type PizzaIngredientProps = {
+  topping: ToppingId;
+};
+
+export const PizzaIngredient = ({ topping }: PizzaIngredientProps) => {
+  const ink = pizzaSvgColors.strokeInk;
+
+  if (topping === "mushroom") {
+    return (
+      <G>
+        <Path
+          d="M-7 -2 L-9 15 Q0 21 9 15 L7 -2 Z"
+          fill={pizzaSvgColors.mushroomStem}
+          stroke={ink}
+          strokeWidth={3}
+        />
+        <Path
+          d="M-20 0 C-20 -25 20 -25 20 0 Q0 10 -20 0 Z"
+          fill={pizzaSvgColors.mushroomCap}
+          stroke={ink}
+          strokeWidth={3}
+        />
+        <Path
+          d="M-11 -8 Q0 -18 11 -8"
+          fill="none"
+          stroke={pizzaSvgColors.mushroomStem}
+          strokeWidth={4}
+          strokeLinecap="round"
+        />
+      </G>
+    );
+  }
+
+  if (topping === "olive") {
+    return (
+      <G>
+        <Path
+          d="M0 -20 A17 20 0 1 1 0 20 A17 20 0 1 1 0 -20 Z M0 -9 A7 9 0 1 0 0 9 A7 9 0 1 0 0 -9 Z"
+          fillRule="evenodd"
+          fill={pizzaSvgColors.basilFill}
+          stroke={pizzaSvgColors.oliveInk}
+          strokeWidth={3}
+        />
+        <Path
+          d="M-10 -8 Q-8 -14 -3 -15"
+          fill="none"
+          stroke={pizzaSvgColors.mushroomHerb}
+          strokeWidth={3}
+          strokeLinecap="round"
+        />
+      </G>
+    );
+  }
+
+  if (topping === "berry") {
+    return (
+      <G>
+        <Path
+          d="M0 -7 Q-4 -25 12 -22 Q15 -10 0 -7 Z"
+          fill={pizzaSvgColors.berryMint}
+          stroke={ink}
+          strokeWidth={2}
+        />
+        <Circle cx={-8} cy={2} r={12}
+          fill={pizzaSvgColors.berryPink}
+          stroke={ink} strokeWidth={3} />
+        <Circle cx={10} cy={8} r={10}
+          fill={avatarSvgColors.capPrimary}
+          stroke={ink} strokeWidth={3} />
+        <Circle cx={-11} cy={-2} r={3}
+          fill={avatarSvgColors.eyeWhite} />
+        <Circle cx={7} cy={5} r={2.5}
+          fill={avatarSvgColors.eyeWhite} />
+      </G>
+    );
+  }
+
+  return (
+    <G>
+      <Circle r={21}
+        fill={pizzaSvgColors.pepperoniRed}
+        stroke={ink} strokeWidth={4} />
+      <Circle cx={-6} cy={-7} r={4}
+        fill={pizzaSvgColors.pepperoniHighlight} />
+      <Circle cx={8} cy={-1} r={3.5}
+        fill={pizzaSvgColors.pepperoniHighlight} />
+      <Circle cx={-2} cy={9} r={3.5}
+        fill={pizzaSvgColors.pepperoniHighlight} />
+    </G>
+  );
+};
+
 export const PizzaAvatar = ({
+  tutorialReaction,
+  tutorialReactionKey = 0,
   size = 72,
   label = "Chef Fatia, mascote do jogo",
   hat = "chef",
   animated = false,
   glow = false,
+  topping = "pepperoni",
   reducedMotion = false
 }: PizzaAvatarProps) => {
   const bob = useRef(new Animated.Value(0)).current;
+  const reaction = useRef(new Animated.Value(0)).current;
   const cheeseClipId = `avatarCheese-${useId().replace(/[^a-z0-9_-]/gi, "")}`;
   const glowId = `${cheeseClipId}-glow`;
 
@@ -75,12 +176,88 @@ export const PizzaAvatar = ({
     };
   }, [animated, bob, reducedMotion]);
 
+  useEffect(() => {
+    reaction.setValue(0);
+    if (!tutorialReaction || reducedMotion) return;
+
+    let mounted = true;
+    let animation: Animated.CompositeAnimation | null = null;
+
+    const stop = () => {
+      animation?.stop();
+      reaction.stopAnimation();
+      reaction.setValue(0);
+    };
+
+    const subscription = AccessibilityInfo.addEventListener(
+      "reduceMotionChanged",
+      (enabled) => {
+        if (enabled) {
+          mounted = false;
+          stop();
+        }
+      }
+    );
+
+    void AccessibilityInfo.isReduceMotionEnabled().then((enabled) => {
+      if (!mounted || enabled) return;
+
+      animation = Animated.timing(reaction, {
+        toValue: 1,
+        duration: theme.motion.duration.celebration,
+        easing: Easing.inOut(Easing.sin),
+        useNativeDriver: Platform.OS !== "web",
+        isInteraction: false
+      });
+
+      animation.start();
+    }).catch(() => {
+      if (mounted) stop();
+    });
+
+    return () => {
+      mounted = false;
+      subscription.remove();
+      stop();
+    };
+  }, [reaction, reducedMotion, tutorialReaction, tutorialReactionKey]);
+
+  const rotation = reaction.interpolate({
+    inputRange: [0, 0.25, 0.5, 0.75, 1],
+    outputRange: tutorialReaction === "celebrate"
+      ? ["0deg", "90deg", "180deg", "270deg", "360deg"]
+      : tutorialReaction === "oops"
+        ? ["0deg", "-12deg", "12deg", "-6deg", "0deg"]
+        : tutorialReaction === "turn"
+          ? ["0deg", "-8deg", "18deg", "8deg", "0deg"]
+          : ["0deg", "-5deg", "5deg", "0deg", "0deg"]
+  });
+
+  const jump = reaction.interpolate({
+    inputRange: [0, 0.5, 1],
+    outputRange: [
+      0,
+      tutorialReaction === "oops" ? 0 : -theme.space.xl,
+      0
+    ]
+  });
+
+  const reactionScale = reaction.interpolate({
+    inputRange: [0, 0.5, 1],
+    outputRange: [1, tutorialReaction === "success" ? 1.12 : 1.04, 1]
+  });
+
   return (
     <Animated.View
       accessible
       accessibilityRole="image"
       accessibilityLabel={label}
-      style={{ width: size, height: size, transform: [{ translateY: bob }] }}
+      style={{ width: size, height: size, transform: [
+        { translateY: bob },
+        { translateY: jump },
+        { rotate: rotation },
+        { scale: reactionScale }
+      ] }}
     >
       {!glow && (
         <Image source={artwork} resizeMode="contain" accessible={false} style={{ width: size, height: size }} />
@@ -99,12 +276,9 @@ export const PizzaAvatar = ({
         </Defs>
         {glow && <SvgImage href={artwork} width={313} height={396} filter={`url(#${glowId})`} />}
         <G clipPath={`url(#${cheeseClipId})`}>
-          {pepperoniCenters.map(([x, y]) => (
+          {toppingCenters.map(([x, y]) => (
             <G key={x} transform={`translate(${x} ${y})`}>
-              <Circle r={21} fill={pizzaSvgColors.pepperoniRed} stroke={avatarSvgColors.ink} strokeWidth={4} />
-              <Circle cx={-6} cy={-7} r={4} fill={pizzaSvgColors.pepperoniHighlight} />
-              <Circle cx={8} cy={-1} r={3.5} fill={pizzaSvgColors.pepperoniHighlight} />
-              <Circle cx={-2} cy={9} r={3.5} fill={pizzaSvgColors.pepperoniHighlight} />
+              <PizzaIngredient topping={topping} />
             </G>
           ))}
         </G>

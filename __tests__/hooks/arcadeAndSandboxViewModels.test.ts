@@ -18,11 +18,13 @@ const setup = () => {
 
 describe("Hooks ViewModel do Arcade e Bancada Mágica", () => {
   const push = jest.fn();
+  const dismissTo = jest.fn();
 
   beforeEach(() => {
     jest.clearAllMocks();
     jest.mocked(useRouter).mockReturnValue({
       push,
+      dismissTo,
       replace: jest.fn(),
       back: jest.fn()
     } as never);
@@ -86,7 +88,7 @@ describe("Hooks ViewModel do Arcade e Bancada Mágica", () => {
       result.current[1].handleBackToMap();
       result.current[1].handleToggleSound();
     });
-    expect(push).toHaveBeenCalledWith("/adventure");
+    expect(dismissTo).toHaveBeenCalledWith("/adventure");
     await unmount();
     jest.clearAllTimers();
     jest.useRealTimers();
@@ -114,7 +116,7 @@ describe("Hooks ViewModel do Arcade e Bancada Mágica", () => {
     jest.clearAllTimers();
     jest.useRealTimers();
 
-    jest.spyOn(progUseCases, "loadProgress").mockRejectedValueOnce(new Error("Falha inesperada Arcade"));
+    jest.spyOn(progUseCases, "loadProfile").mockRejectedValueOnce(new Error("Falha inesperada Arcade"));
     const unexpected = await renderHook(() => useArcadeViewModel(progUseCases, actUseCases));
     await waitFor(() => expect(unexpected.result.current[0].profile.chefName).toBe("Chef"));
   });
@@ -198,7 +200,7 @@ describe("Hooks ViewModel do Arcade e Bancada Mágica", () => {
       result.current[1].handleToggleSound();
       result.current[1].handleToggleSound();
     });
-    expect(push).toHaveBeenCalledWith("/adventure");
+    expect(dismissTo).toHaveBeenCalledWith("/adventure");
 
     jest.spyOn(progUseCases, "loadProgress").mockRejectedValueOnce(new DomainError("Erro bancada"));
     const sbErr = await renderHook(() => useSandboxViewModel(progUseCases));

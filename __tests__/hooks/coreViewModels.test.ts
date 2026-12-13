@@ -73,7 +73,7 @@ describe("Hooks ViewModel principais (Welcome, Shop, Progress, About, Redirect)"
     await act(async () => {
       result.current[1].handleNavigate("/sandbox");
     });
-    expect(push).toHaveBeenCalledWith("/sandbox");
+    expect(replace).toHaveBeenCalledWith("/sandbox");
 
     await act(async () => {
       result.current[1].handleToggleSound();
@@ -85,7 +85,7 @@ describe("Hooks ViewModel principais (Welcome, Shop, Progress, About, Redirect)"
     });
     await waitFor(() => expect(result.current[0].profile.soundEnabled).toBe(true));
 
-    jest.spyOn(progUseCases, "loadProgress").mockRejectedValueOnce(new DomainError("Falha ao ler perfil"));
+    jest.spyOn(progUseCases, "loadProfile").mockRejectedValueOnce(new DomainError("Falha ao ler perfil"));
     const aboutHook = await renderHook(() => useAboutViewModel(progUseCases));
     await waitFor(() => expect(aboutHook.result.current[0].error).toBe("Falha ao ler perfil"));
     await act(async () => {
@@ -138,10 +138,10 @@ describe("Hooks ViewModel principais (Welcome, Shop, Progress, About, Redirect)"
 
   it("useShopViewModel alterna abas, compra chapéu/sabor/título e expõe erro quando saldo não basta", async () => {
     const { ds, progUseCases, shUseCases } = setup();
-    await ds.saveProfile({ ...(await ds.getProfile()), coins: 200 });
+    await ds.saveProfile({ ...(await ds.getProfile()), coins: 500 });
 
     const { result } = await renderHook(() => useShopViewModel(progUseCases, shUseCases));
-    await waitFor(() => expect(result.current[0].profile.coins).toBe(200));
+    await waitFor(() => expect(result.current[0].profile.coins).toBe(500));
 
     await act(async () => {
       result.current[1].handleSelectTab("titles");
@@ -188,7 +188,7 @@ describe("Hooks ViewModel principais (Welcome, Shop, Progress, About, Redirect)"
     });
     await waitFor(() => expect(result.current[0].profile.soundEnabled).toBe(true));
 
-    jest.spyOn(progUseCases, "loadProgress").mockRejectedValueOnce(new DomainError("Erro loja"));
+    jest.spyOn(progUseCases, "loadProfile").mockRejectedValueOnce(new DomainError("Erro loja"));
     const shopErr = await renderHook(() => useShopViewModel(progUseCases, shUseCases));
     await waitFor(() => expect(shopErr.result.current[0].error).toBe("Erro loja"));
   });
@@ -242,7 +242,7 @@ describe("Hooks ViewModel principais (Welcome, Shop, Progress, About, Redirect)"
       result.current[1].handleToggleSound();
     });
     await waitFor(() => expect(result.current[0].profile.soundEnabled).toBe(true));
-    expect(push).toHaveBeenCalledWith("/about");
+    expect(replace).toHaveBeenCalledWith("/about");
 
     jest.spyOn(progUseCases, "resetProgress").mockRejectedValueOnce(new DomainError("Erro reset"));
     await act(async () => {

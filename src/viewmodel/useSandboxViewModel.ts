@@ -139,14 +139,14 @@ export function useSandboxViewModel(
   const handleNavigate = useCallback(
     (route: string) => {
       progUseCases.playSound("pop", profile.soundEnabled);
-      router.push(route as Href);
+      router.replace(route as Href);
     },
     [profile.soundEnabled, progUseCases, router]
   );
 
   const handleBackToMap = useCallback(() => {
     progUseCases.playSound("pop", profile.soundEnabled);
-    router.push("/adventure" as Href);
+    router.dismissTo("/adventure" as Href);
   }, [profile.soundEnabled, progUseCases, router]);
 
   const handleToggleSound = useCallback(() => {
@@ -221,12 +221,14 @@ export function useSandboxViewModel(
     if (!missionSolvedNow || missionClaimed) return;
     void (async () => {
       try {
-        progUseCases.playSound("coin", profile.soundEnabled);
-        await progUseCases.recordAttempt({
+        progUseCases.playSound("success", profile.soundEnabled);
+        void progUseCases.recordAttempt({
           questionId: mission.id,
           worldId: "sandbox",
           correct: true,
           answer: formatFraction(totalA)
+        }).catch((err: unknown) => {
+          if (err instanceof DomainError) setError(err.message);
         });
       } catch (err: unknown) {
         if (err instanceof DomainError) {

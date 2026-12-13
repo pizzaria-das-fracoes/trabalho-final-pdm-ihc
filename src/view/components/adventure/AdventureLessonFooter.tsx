@@ -7,9 +7,8 @@ type AdventureLessonFooterProps = {
   feedback: { correct: boolean; message: string; xp?: number } | null;
   hat: HatId;
   reducedMotion?: boolean;
-  canSubmit: boolean;
+  busy: boolean;
   isLastRound: boolean;
-  onSubmit: () => void;
   onNextRound: () => void;
 };
 
@@ -17,18 +16,19 @@ export const AdventureLessonFooter = ({
   feedback,
   hat,
   reducedMotion = false,
-  canSubmit,
+  busy,
   isLastRound,
-  onSubmit,
   onNextRound
 }: AdventureLessonFooterProps) => {
   const isCorrect = Boolean(feedback?.correct);
+  const canAdvance = isCorrect && !busy;
   const nextLabel = isLastRound ? "Concluir fase!" : "Próximo desafio";
 
   return (
     <View style={styles.container}>
       {feedback && (
         <View
+          accessibilityLiveRegion="polite"
           style={[
             styles.feedbackBox,
             isCorrect ? styles.feedbackSuccess : styles.feedbackRetry
@@ -57,38 +57,22 @@ export const AdventureLessonFooter = ({
         </View>
       )}
 
-      {isCorrect ? (
-        <Pressable
-          onPress={onNextRound}
-          accessibilityRole="button"
-          accessibilityLabel={nextLabel}
-          style={({ pressed }) => [styles.nextBtn, pressed && styles.btnPressed]}
-        >
-          <Text style={styles.btnLabel} selectable={false}>
-            {nextLabel}
-          </Text>
-        </Pressable>
-      ) : (
-        <Pressable
-          disabled={!canSubmit}
-          onPress={onSubmit}
-          accessibilityRole="button"
-          accessibilityLabel="Conferir"
-          accessibilityState={{ disabled: !canSubmit }}
-          style={({ pressed }) => [
-            styles.submitBtn,
-            !canSubmit && styles.btnDisabled,
-            pressed && canSubmit && styles.btnPressed
-          ]}
-        >
-          <Text
-            selectable={false}
-            style={[styles.btnLabel, !canSubmit && styles.btnLabelDisabled]}
-          >
-            Conferir
-          </Text>
-        </Pressable>
-      )}
+      <Pressable
+        disabled={!canAdvance}
+        onPress={onNextRound}
+        accessibilityRole="button"
+        accessibilityLabel={nextLabel}
+        accessibilityState={{ disabled: !canAdvance }}
+        style={({ pressed }) => [
+          styles.nextBtn,
+          !canAdvance && styles.btnDisabled,
+          pressed && canAdvance && styles.btnPressed
+        ]}
+      >
+        <Text style={[styles.btnLabel, !canAdvance && styles.btnLabelDisabled]} selectable={false}>
+          {nextLabel}
+        </Text>
+      </Pressable>
     </View>
   );
 };
@@ -147,18 +131,6 @@ const styles = StyleSheet.create({
     fontFamily: theme.font.display,
     fontSize: 12,
     color: theme.color.goldInk
-  },
-  submitBtn: {
-    minHeight: theme.touchTarget,
-    paddingHorizontal: theme.space.lg,
-    paddingVertical: theme.space.sm,
-    borderRadius: theme.shape.lg,
-    backgroundColor: theme.color.action,
-    borderWidth: 2,
-    borderBottomWidth: 5,
-    borderColor: theme.color.actionEdge,
-    alignItems: "center",
-    justifyContent: "center"
   },
   nextBtn: {
     minHeight: theme.touchTarget,

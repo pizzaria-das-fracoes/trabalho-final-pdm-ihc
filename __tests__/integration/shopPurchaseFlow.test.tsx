@@ -12,7 +12,7 @@ describe("Integração Real: Loja e Economia entre View -> ViewModel -> ShopUseC
 
     await waitFor(() => expect(screen.getAllByLabelText("30 queijos").length).toBeGreaterThanOrEqual(1));
 
-    const capButton = screen.getByRole("button", { name: "35 Q" });
+    const capButton = screen.getByRole("button", { name: "160 Q" });
     expect(capButton.props.accessibilityState).toEqual({ disabled: true });
 
     await fireEvent.press(screen.getByRole("tab", { name: "Títulos" }));

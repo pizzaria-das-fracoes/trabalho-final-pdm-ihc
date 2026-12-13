@@ -54,8 +54,8 @@ export function useCompareViewModel(
 
   const load = useCallback(async () => {
     try {
-      const snapshot = await progUseCases.loadProgress();
-      setProfile(snapshot.profile);
+      const loadedProfile = await progUseCases.loadProfile();
+      setProfile(loadedProfile);
       setError(null);
     } catch (err: unknown) {
       if (err instanceof DomainError) {
@@ -76,14 +76,14 @@ export function useCompareViewModel(
   const handleNavigate = useCallback(
     (route: string) => {
       progUseCases.playSound("pop", profile.soundEnabled);
-      router.push(route as Href);
+      router.replace(route as Href);
     },
     [profile.soundEnabled, progUseCases, router]
   );
 
   const handleBackToMap = useCallback(() => {
     progUseCases.playSound("pop", profile.soundEnabled);
-    router.push("/adventure");
+    router.dismissTo("/adventure");
   }, [profile.soundEnabled, progUseCases, router]);
 
   const handleToggleSound = useCallback(() => {
@@ -109,11 +109,14 @@ export function useCompareViewModel(
     void (async () => {
       try {
         const correct = choice === challenge.winner;
-        const reward = await progUseCases.recordAttempt({
+        const rewardPromise = progUseCases.recordAttempt({
           questionId: challenge.id,
           worldId: "compare",
           correct,
           answer: choice
+        });
+        void rewardPromise.catch((err: unknown) => {
+          if (err instanceof DomainError) setError(err.message);
         });
 
         if (!correct) {
@@ -126,7 +129,7 @@ export function useCompareViewModel(
         progUseCases.playSound("success", profile.soundEnabled);
         setFeedback({
           correct: true,
-          xp: reward.xpEarned,
+          xp: 0,
           message: challenge.explanation
         });
       } catch (err: unknown) {
@@ -144,7 +147,9 @@ export function useCompareViewModel(
         if (next >= challenges.length) {
           const stars = actUseCases.computeStars(mistakes);
           setEarnedStars(stars);
-          await progUseCases.awardWorldStars("compare", stars);
+          void progUseCases.awardWorldStars("compare", stars).catch((err: unknown) => {
+            if (err instanceof DomainError) setError(err.message);
+          });
           progUseCases.playSound("fanfare", profile.soundEnabled);
           setCompleted(true);
           return;

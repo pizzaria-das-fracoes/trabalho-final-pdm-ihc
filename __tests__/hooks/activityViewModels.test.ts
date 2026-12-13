@@ -1,5 +1,5 @@
 import { act, renderHook, waitFor } from "@testing-library/react-native";
-import { usePathname, useRouter } from "expo-router";
+import { useLocalSearchParams, usePathname, useRouter } from "expo-router";
 import { MemoryProgressDataSource } from "@/infra/datasources/memoryProgressDataSource";
 import { MemorySoundService } from "@/infra/services/memorySoundService";
 import { DomainError } from "@/model/errors";
@@ -21,11 +21,14 @@ const setup = () => {
 
 describe("Hooks ViewModel de atividades pedagógicas", () => {
   const push = jest.fn();
+  const dismissTo = jest.fn();
 
   beforeEach(() => {
     jest.clearAllMocks();
+    jest.mocked(useLocalSearchParams).mockReturnValue({});
     jest.mocked(useRouter).mockReturnValue({
       push,
+      dismissTo,
       replace: jest.fn(),
       back: jest.fn()
     } as never);
@@ -95,7 +98,7 @@ describe("Hooks ViewModel de atividades pedagógicas", () => {
     await act(async () => {
       result.current[1].handleBackToMap();
     });
-    expect(push).toHaveBeenCalledWith("/adventure");
+    expect(dismissTo).toHaveBeenCalledWith("/adventure");
   });
 
   it("ignora toques repetidos enquanto confere a resposta", async () => {
@@ -286,9 +289,34 @@ describe("Hooks ViewModel de atividades pedagógicas", () => {
     });
     expect(result.current[0].completed).toBe(false);
 
-    jest.spyOn(progUseCases, "loadProgress").mockRejectedValueOnce(new DomainError("Erro de leitura"));
+    jest.spyOn(progUseCases, "loadProfile").mockRejectedValueOnce(new DomainError("Erro de leitura"));
     const errHook = await renderHook(() => useQuantityViewModel(progUseCases, actUseCases));
     await waitFor(() => expect(errHook.result.current[0].error).toBe("Erro de leitura"));
+  });
+
+  it("confere a alternativa no toque quando o jogo foi aberto pela Aventura", async () => {
+    jest.mocked(useLocalSearchParams).mockReturnValue({ origin: "adventure" });
+    const { progUseCases, actUseCases } = setup();
+    const { result } = await renderHook(() =>
+      useQuizActivityViewModel("equivalent", progUseCases, actUseCases)
+    );
+    const expected = result.current[0].challenge.expected;
+
+    await act(async () => {
+      result.current[1].handleSelectAnswer(expected);
+      result.current[1].handleSelectAnswer(expected);
+      result.current[1].handleNextRound();
+    });
+
+    expect(result.current[0].roundIndex).toBe(0);
+    expect(result.current[0].answer).toBe(expected);
+    expect(result.current[0].feedback?.correct).toBe(true);
+    expect((await progUseCases.loadProgress()).attempts).toHaveLength(1);
+
+    await act(async () => {
+      result.current[1].handleNextRound();
+    });
+    expect(result.current[0].roundIndex).toBe(1);
   });
 
   it("useQuizActivityViewModel atende mundos equivalent, decimal e operations até conclusão", async () => {
@@ -343,7 +371,7 @@ describe("Hooks ViewModel de atividades pedagógicas", () => {
       expect(result.current[0].completed).toBe(false);
     }
 
-    jest.spyOn(progUseCases, "loadProgress").mockRejectedValueOnce(new DomainError("Erro quiz"));
+    jest.spyOn(progUseCases, "loadProfile").mockRejectedValueOnce(new DomainError("Erro quiz"));
     const errHook = await renderHook(() =>
       useQuizActivityViewModel("equivalent", progUseCases, actUseCases)
     );

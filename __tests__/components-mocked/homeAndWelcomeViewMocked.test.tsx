@@ -26,6 +26,9 @@ describe("WelcomeScreen com ViewModel mockado", () => {
       handleDraftNameChange: jest.fn(),
       handleContinueName: jest.fn(),
       handleSkipName: jest.fn(),
+      handleTutorialSlice: jest.fn(),
+      handleConfirmTutorialPizza: jest.fn(),
+      handleTutorialMemoryFlip: jest.fn(),
       handleNextTutorial: jest.fn(),
       handleBackStep: jest.fn(),
       handleSkipTutorial: jest.fn(),
@@ -39,6 +42,15 @@ describe("WelcomeScreen com ViewModel mockado", () => {
       onboardingStep: 0,
       draftName: "Chef",
       loading: false,
+      tutorialSlices: [],
+      tutorialPizzaConfirmed: false,
+      tutorialPizzaHint: 0,
+      tutorialPizzaMessage: "Toque na fatia indicada!",
+      tutorialMemoryCards: [],
+      tutorialMemoryFlipped: [],
+      tutorialMemoryMatched: [],
+      tutorialMemoryLocked: false,
+      tutorialMemoryMessage: "Encontre os pares!",
       tutorialMode: false
     };
     mockedWelcomeVm.mockReturnValue([state, actions]);

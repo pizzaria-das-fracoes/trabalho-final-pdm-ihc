@@ -190,7 +190,7 @@ const ShopScreen = () => {
                   {title.name}
                 </Text>
                 <Text style={[styles.rarityText, { color: rarityPalette.ink }]}>
-                  Nível {title.requiredLevel}
+                  {title.requiredLevel === null ? "Aventura com 3 estrelas por fase" : `Nível ${title.requiredLevel}`}
                 </Text>
                 <Text style={styles.itemDesc} numberOfLines={1}>
                   {title.description}

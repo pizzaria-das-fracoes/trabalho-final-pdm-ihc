@@ -73,6 +73,7 @@ export class ExpoSoundService implements ISoundService {
   private nativePlayers: Map<SoundEffect, NativeAudioPlayer> = new Map();
   private nativeVolume = 1;
   private audioModeInitialized = false;
+  private audioModePromise: Promise<void> | null = null;
 
   private getAudioContext(): WebAudioContext | null {
     if (typeof window === "undefined") return null;
@@ -97,17 +98,27 @@ export class ExpoSoundService implements ISoundService {
 
   private async initAudioMode(): Promise<void> {
     if (this.audioModeInitialized || !AudioModule?.setAudioModeAsync) return;
+
+    if (!this.audioModePromise) {
+      const audio = AudioModule;
+
+      this.audioModePromise = (async () => {
+        try {
+          await audio.setAudioModeAsync({
+            playsInSilentMode: true,
+            interruptionMode: "mixWithOthers",
+          });
+          this.audioModeInitialized = true;
+        } catch (err) {
+          console.warn("expoSoundService: falha ao setar audio mode", err);
+        }
+      })();
+    }
+
     try {
-      await AudioModule.setAudioModeAsync({
-        playsInSilentMode: true,
-        interruptionMode: "mixWithOthers",
-        interruptionModeAndroid: "mixWithOthers",
-      });
-      this.audioModeInitialized = true;
-    } catch (err) {
-      // Temporary diagnostic logging: fail-safe keeps gameplay alive
-      console.warn("expoSoundService: falha ao setar audio mode", err);
-      this.audioModeInitialized = true;
+      await this.audioModePromise;
+    } finally {
+      this.audioModePromise = null;
     }
   }
 
@@ -129,10 +140,10 @@ export class ExpoSoundService implements ISoundService {
   }
 
   private async playNativePlayer(effect: SoundEffect): Promise<boolean> {
+    await this.initAudioMode();
     const player = this.getNativePlayer(effect);
     if (!player) return false;
     try {
-      player.volume = this.nativeVolume;
       await player.seekTo?.(0);
       player.play();
       return true;

@@ -17,12 +17,12 @@ const RootLayout = () => {
 
   return (
     <SafeAreaProvider>
-      <StatusBar style="light" />
+      <StatusBar style="dark" />
       <Stack
         screenOptions={{
           headerShown: false,
           contentStyle: { backgroundColor: theme.color.canvas },
-          animation: "fade"
+          animation: "none"
         }}
       />
     </SafeAreaProvider>

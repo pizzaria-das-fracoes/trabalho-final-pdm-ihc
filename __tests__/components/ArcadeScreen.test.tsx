@@ -44,7 +44,7 @@ describe("ArcadeScreen — renderização, jogabilidade e navegação", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     jest.spyOn(activityUseCases, "createArcadeSession").mockReturnValue(mockQuestions);
-    jest.spyOn(progressUseCases, "loadProgress").mockResolvedValue({ profile: mockProfile, attempts: [] });
+    jest.spyOn(progressUseCases, "loadProfile").mockResolvedValue(mockProfile);
     jest.spyOn(progressUseCases, "playSound").mockImplementation(() => {});
     jest.spyOn(progressUseCases, "toggleSound").mockResolvedValue(mockProfile);
     jest.spyOn(progressUseCases, "recordArcadeScore").mockResolvedValue(mockProfile);
@@ -121,6 +121,15 @@ describe("ArcadeScreen — renderização, jogabilidade e navegação", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Voltar ao Arcade" }));
 
     await act(async () => { jest.advanceTimersByTime(60_000); });
+    expect(screen.getByText("Sair da partida?")).toBeTruthy();
+    expect(screen.getByText("25s", { includeHiddenElements: true })).toBeTruthy();
+    expect(progressUseCases.recordArcadeScore).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByRole("button", { name: "Continuar" }));
+    await act(async () => { jest.advanceTimersByTime(1000); });
+    expect(screen.getByText("24s")).toBeTruthy();
+
+    await fireEvent.press(screen.getByRole("button", { name: "Voltar ao Arcade" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Sair" }));
     expect(screen.getByText("Tempo de partida: 25s")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Começar Duelo!" })).toBeTruthy();
     expect(progressUseCases.recordArcadeScore).not.toHaveBeenCalled();
@@ -167,8 +176,8 @@ describe("ArcadeScreen — renderização, jogabilidade e navegação", () => {
     expect(progressUseCases.playSound).toHaveBeenCalledWith("pop", true);
   });
 
-  it("não quebra se loadProgress falhar", async () => {
-    jest.spyOn(progressUseCases, "loadProgress").mockRejectedValueOnce(new Error("falha"));
+  it("não quebra se loadProfile falhar", async () => {
+    jest.spyOn(progressUseCases, "loadProfile").mockRejectedValueOnce(new Error("falha"));
 
     await render(<ArcadeScreen />);
 

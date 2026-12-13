@@ -90,10 +90,7 @@ const mockEquivalentChallenges: QuizChallenge[] = [
 describe("EquivalentScreen — renderização, jogabilidade e navegação", () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    jest.spyOn(progressUseCases, "loadProgress").mockResolvedValue({
-      profile: mockProfile,
-      attempts: [],
-    });
+    jest.spyOn(progressUseCases, "loadProfile").mockResolvedValue(mockProfile);
     jest.spyOn(progressUseCases, "playSound").mockImplementation(() => {});
     jest.spyOn(progressUseCases, "toggleSound").mockResolvedValue(mockProfile);
     jest.spyOn(progressUseCases, "recordAttempt").mockResolvedValue({
@@ -303,8 +300,8 @@ describe("EquivalentScreen — renderização, jogabilidade e navegação", () =
     expect(progressUseCases.playSound).toHaveBeenCalledWith("pop", true);
   });
 
-  it("não quebra se loadProgress falhar com erro não-DomainError", async () => {
-    jest.spyOn(progressUseCases, "loadProgress").mockRejectedValueOnce(new Error("falha de armazenamento"));
+  it("não quebra se loadProfile falhar com erro não-DomainError", async () => {
+    jest.spyOn(progressUseCases, "loadProfile").mockRejectedValueOnce(new Error("falha de armazenamento"));
 
     await render(<EquivalentScreen />);
 

@@ -57,8 +57,8 @@ export function usePizzaViewModel(
   const checkingRef = useRef(false);
   const load = useCallback(async () => {
     try {
-      const snapshot = await progUseCases.loadProgress();
-      setProfile(snapshot.profile);
+      const loadedProfile = await progUseCases.loadProfile();
+      setProfile(loadedProfile);
       setError(null);
     } catch (err: unknown) {
       if (err instanceof DomainError) {
@@ -81,14 +81,14 @@ export function usePizzaViewModel(
   const handleNavigate = useCallback(
     (route: string) => {
       progUseCases.playSound("pop", profile.soundEnabled);
-      router.push(route as Href);
+      router.replace(route as Href);
     },
     [profile.soundEnabled, progUseCases, router]
   );
 
   const handleBackToMap = useCallback(() => {
     progUseCases.playSound("pop", profile.soundEnabled);
-    router.push("/adventure");
+    router.dismissTo("/adventure");
   }, [profile.soundEnabled, progUseCases, router]);
 
   const handleToggleSound = useCallback(() => {
@@ -102,6 +102,7 @@ export function usePizzaViewModel(
   const handleSetSelectedCount = useCallback(
     (rawCount: number) => {
       if (feedback?.correct) return;
+      checkingRef.current = false;
       const clamped = Math.min(denominator, Math.max(0, Math.round(rawCount)));
       progUseCases.playSound("pop", profile.soundEnabled);
       setSelected(Array.from({ length: clamped }, (_, i) => i));
@@ -113,6 +114,7 @@ export function usePizzaViewModel(
   const handleToggleSlice = useCallback(
     (slice: number) => {
       if (feedback?.correct) return;
+      checkingRef.current = false;
       progUseCases.playSound("pop", profile.soundEnabled);
       setSelected((current) =>
         current.includes(slice) ? current.filter((item) => item !== slice) : [...current, slice]
@@ -136,11 +138,14 @@ export function usePizzaViewModel(
           challenge.targetNumerator,
           challenge.targetDenominator
         );
-        const reward = await progUseCases.recordAttempt({
+        const rewardPromise = progUseCases.recordAttempt({
           questionId: challenge.id,
           worldId: "pizza",
           correct,
           answer: `${selected.length}/${denominator}`
+        });
+        void rewardPromise.catch((err: unknown) => {
+          if (err instanceof DomainError) setError(err.message);
         });
 
         if (!correct) {
@@ -156,7 +161,7 @@ export function usePizzaViewModel(
         progUseCases.playSound("success", profile.soundEnabled);
         setFeedback({
           correct: true,
-          xp: reward.xpEarned,
+          xp: 0,
           message: `Perfeito! ${selected.length}/${denominator} deixa o cliente super feliz!`
         });
       } catch (err: unknown) {
@@ -166,7 +171,6 @@ export function usePizzaViewModel(
           setError("Não foi possível verificar o pedido.");
         }
       } finally {
-        checkingRef.current = false;
         setChecking(false);
       }
     })();
@@ -181,6 +185,7 @@ export function usePizzaViewModel(
   ]);
 
   const handleNextRound = useCallback(() => {
+    checkingRef.current = false;
     void (async () => {
       try {
         const next = roundIndex + 1;
@@ -188,7 +193,9 @@ export function usePizzaViewModel(
         if (next >= challenges.length) {
           const stars = actUseCases.computeStars(mistakes);
           setEarnedStars(stars);
-          await progUseCases.awardWorldStars("pizza", stars);
+          void progUseCases.awardWorldStars("pizza", stars).catch((err: unknown) => {
+            if (err instanceof DomainError) setError(err.message);
+          });
           progUseCases.playSound("fanfare", profile.soundEnabled);
           setCompleted(true);
           return;
@@ -210,6 +217,7 @@ export function usePizzaViewModel(
 
   const handleRestart = useCallback(() => {
     if (earnedStars >= 3) return;
+    checkingRef.current = false;
     const fresh = actUseCases.createPizzaSession(4);
     setChallenges(fresh);
     setRoundIndex(0);

@@ -1,5 +1,6 @@
 import { MemoryProgressDataSource } from "@/infra/datasources/memoryProgressDataSource";
 import { MemorySoundService } from "@/infra/services/memorySoundService";
+import { TRAIL_LESSONS } from "@/model/entities/curriculum";
 import { ProgressUseCases } from "@/usecase/progressUseCases";
 
 describe("ProgressUseCases — regras de progresso, combo, estrelas e perfil", () => {
@@ -9,6 +10,60 @@ describe("ProgressUseCases — regras de progresso, combo, estrelas e perfil", (
     const useCases = new ProgressUseCases(dataSource, soundService);
     return { dataSource, soundService, useCases };
   };
+
+  it("notifica apenas uma vez por tentativa registrada", async () => {
+    const { useCases } = createSubject();
+    const listener = jest.fn();
+    const unsubscribe = useCases.onProgressChanged(listener);
+
+    await useCases.recordAttempt({
+      questionId: "q-notify",
+      worldId: "pizza",
+      correct: true,
+      answer: "1"
+    });
+
+    expect(listener).toHaveBeenCalledTimes(1);
+
+    const snapshot = await useCases.loadProgress();
+    expect(snapshot.attempts).toHaveLength(1);
+    expect(snapshot.profile.streak).toBe(1);
+
+    unsubscribe();
+  });
+
+  it("preserva notificacoes de operacoes independentes", async () => {
+    const { useCases } = createSubject();
+    const listener = jest.fn();
+    const unsubscribe = useCases.onProgressChanged(listener);
+
+    await useCases.toggleSound();
+    await useCases.updateChefName("Chef Teste");
+
+    expect(listener).toHaveBeenCalledTimes(2);
+    unsubscribe();
+  });
+
+  it("libera notificacoes pendentes quando uma operacao falha", async () => {
+    const { dataSource } = createSubject();
+    const listener = jest.fn();
+    const unsubscribe = dataSource.onProgressChanged(listener);
+
+    await expect(
+      dataSource.batchNotifications(async () => {
+        const profile = await dataSource.getProfile();
+        await dataSource.saveProfile(profile);
+        throw new Error("Falha de teste");
+      })
+    ).rejects.toThrow("Falha de teste");
+
+    expect(listener).toHaveBeenCalledTimes(1);
+
+    await dataSource.saveProfile(await dataSource.getProfile());
+    expect(listener).toHaveBeenCalledTimes(2);
+
+    unsubscribe();
+  });
 
   it("registra combos sem pagar por resposta e reinicia a sequência no erro", async () => {
     const { useCases } = createSubject();
@@ -72,7 +127,7 @@ describe("ProgressUseCases — regras de progresso, combo, estrelas e perfil", (
     expect(await useCases.recordArcadeScore(1500)).toEqual(top);
   });
 
-  it("recalcula títulos pelo nível e libera a Lenda ao alcançar 4.500 XP", async () => {
+  it("recalcula os títulos por nível e ignora a Lenda legada sem domínio da Aventura", async () => {
     const { dataSource, useCases } = createSubject();
     const initial = await dataSource.getProfile();
     await dataSource.saveProfile({ ...initial, xp: 470, worldStars: { compare: 3 }, equippedTitle: "lenda", unlockedTitles: ["aprendiz", "lenda"] });
@@ -84,12 +139,24 @@ describe("ProgressUseCases — regras de progresso, combo, estrelas e perfil", (
 
     const result = await useCases.awardWorldStars("pizza", 1);
     expect(result).toMatchObject({ xp: 500, equippedTitle: "velocista", coins: initial.coins + 15 });
-    await dataSource.saveProfile({ ...result, xp: 4499 });
+    await dataSource.saveProfile({ ...result, xp: 6000 });
+    expect((await useCases.loadProgress()).profile).toMatchObject({
+      equippedTitle: "mestre",
+      unlockedTitles: ["aprendiz", "velocista", "cortador", "mestre"]
+    });
+  });
+
+  it("libera a Lenda somente quando todas as fases da Aventura têm três estrelas", async () => {
+    const { dataSource, useCases } = createSubject();
+    const initial = await dataSource.getProfile();
+    const worldStars = Object.fromEntries(TRAIL_LESSONS.map(({ progressKey }) => [progressKey, 3]));
+    worldStars["chef-supremo"] = 2;
+    await dataSource.saveProfile({ ...initial, xp: 3000, worldStars, arcadeHighScore: 1000 });
+
     expect((await useCases.loadProgress()).profile.equippedTitle).toBe("mestre");
-    await dataSource.saveProfile({ ...result, xp: 4470 });
-    await useCases.awardWorldStars("equivalent", 1);
-    expect(await dataSource.getProfile()).toMatchObject({
-      xp: 4500,
+    const result = await useCases.awardWorldStars("chef-supremo", 3);
+    expect(result).toMatchObject({
+      xp: 3045,
       equippedTitle: "lenda",
       unlockedTitles: ["aprendiz", "velocista", "cortador", "mestre", "lenda"]
     });

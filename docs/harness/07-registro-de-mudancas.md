@@ -366,7 +366,7 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 ### CHG-035 — Conclusão da auditoria de concatenação (VictoryCard, Aventura, jogos)
 
 - **Data:** 30/11/2026
-- **Escopo:** concluir a separação de informações concatenadas nas demais telas. `stageProgress` (VictoryCard): "Turno Concluído" e nome do chef em linhas próprias; bônus "+25 XP" e "Estrelas salvas no seu mapa" separados. `AdventureVictoryCard`: idem. `chefGameBoard`: "Corações" e "Fases" separados. `memory`: "Pares" e "Jogadas" separados. `feedback`: "+X XP" e "+10 Q" em linha de recompensas. `AdventureUnitBanner`: unidade e progresso separados. Ícones de conquistas mantidos em SVG com centralização geométrica (CHG-033). Sem alterar textos matemáticos, regras, funcionalidades ou identidade; fontes legíveis; tokens do design system.
+- **Escopo:** concluir a separação de informações concatenadas nas demais telas. `stageProgress` (VictoryCard): "Turno Concluído" e nome do chef em linhas próprias; bônus "+25 XP" e "Estrelas salvas no seu mapa" separados. `AdventureVictoryCard`: idem. `chefGameBoard`: "Corações" e "Fases" separados. `memory`: "Pares" e "Jogadas" separados. `feedback`: "+X XP" em linha de recompensas. `AdventureUnitBanner`: unidade e progresso separados. Ícones de conquistas mantidos em SVG com centralização geométrica (CHG-033). Sem alterar textos matemáticos, regras, funcionalidades ou identidade; fontes legíveis; tokens do design system.
 - **Rastreabilidade:** IHC → CHG-035 → T: `npm run check`, `npm test -- --runInBand --coverage`, `git diff --check` → EV: resultados. Confirmação visual: **PENDENTE**.
 - **Arquivos:** `src/view/components/stageProgress.tsx`; `src/view/components/adventure/AdventureVictoryCard.tsx`; `src/view/components/adventure/AdventureUnitBanner.tsx`; `src/view/components/chefGameBoard.tsx`; `src/view/components/feedback.tsx`; `src/view/memory.tsx`; testes ajustados.
 - **Verificações:** `npm run check` — **PASSOU**; `npm test -- --runInBand --coverage` — **PASSOU** (S 91.83%, B 80.22%, F 92.37%, L 93.79%); `git diff --check` — **PASSOU**.
@@ -1173,7 +1173,7 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 - **Data:** 07/12/2026. Base Git: `ca6c2bc`.
 - **Causa:** domínio de três estrelas bloqueava cards, ações dos ViewModels, entrada global nas rotas e persistência de tentativas/recompensas.
 - **View/VM/app:** cards dominados continuam acionáveis e identificados; CTA da Aventura permanece disponível; removido redirecionamento exclusivo por domínio e seu ViewModel sem consumidores. Mantido aviso e bloqueio de fases futuras no mapa da Aventura.
-- **Use Case:** removidas as duas guardas de domínio. Mantidas fórmulas existentes (tentativas, combo, bônus de conclusão +25 XP/+5 moedas sem evolução), melhor resultado, limite de três estrelas, fila de persistência e deduplicação de conquistas.
+- **Use Case:** removidas as duas guardas de domínio. Mantidas fórmulas existentes (tentativas, combo, bônus de conclusão vigente à época, substituído pela CHG-128), melhor resultado, limite de três estrelas, fila de persistência e deduplicação de conquistas.
 - **Testes:** regressões de navegação, CTA, nó concluído, fase bloqueada, registro e recompensa após domínio. Sem alteração de configuração de cobertura.
 - **Rastreabilidade:** prática repetida das habilidades existentes; nenhuma nova atividade ou mudança de escopo BNCC.
 - **Limitação:** o contrato de recompensa não identifica sessões individualmente; não se afirma idempotência de chamadas duplicadas. A proteção existente dos ViewModels não foi redesenhada.
@@ -1262,7 +1262,148 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 - **ViewModel e Model:** boas-vindas, atalhos antigos e saída das atividades levam à Aventura. O ViewModel específico do Mapa foi removido. As rotas de jogo e os registros de progresso são compartilhados com a trilha existente.
 - **Rastreabilidade:** organização da navegação. BNCC não aplicável.
 
-### CHG-126 — Ampliação dos testes unitários do domínio de frações
+### CHG-138 — Referência da foto da Aventura
+
+- **Data:** 10/12/2026.
+- **View:** `AdventureHeroCard` referencia o novo `assets/caminhoDourado.jpeg`. A imagem fornecida mede 3456 × 1152 e mantém a proporção 3:1 do banner.
+- **Rastreabilidade:** atualização visual. BNCC não aplicável.
+
+### CHG-139 — Seta de retorno junto aos corações do Arcade
+
+- **Data:** 10/12/2026.
+- **View:** `arcade.tsx` exibe a seta à esquerda dos corações no HUD. O controle conserva o rótulo acessível e a área de toque de `theme.touchTarget`.
+- **Rastreabilidade:** ajuste de apresentação. BNCC não aplicável.
+
+### CHG-140 — Confirmação de saída com cronômetro pausado no Arcade
+
+- **Data:** 10/12/2026.
+- **View e ViewModel:** a seta usa a confirmação de saída de `Screen`. O Arcade congela a contagem enquanto o diálogo estiver aberto, devolve o tempo restante ao continuar e cancela a rodada sem registrar pontuação ao confirmar a saída.
+- **Rastreabilidade:** ajuste de navegação e temporização. BNCC não aplicável.
+
+### CHG-141 — Saldo de queijos no topo do Perfil
+
+- **Data:** 10/12/2026
+- **View:** `src/view/components/screen.tsx` usa `CheeseBalance` à esquerda do cabeçalho do Perfil, na mesma linha da engrenagem, com a apresentação padrão do saldo.
+- **Testes:** `__tests__/components/screenAndStage.test.tsx` verifica o rótulo com o saldo e a ação de Configurações.
+- **Rastreabilidade:** ajuste de posicionamento e acessibilidade. BNCC não aplicável.
+
+### CHG-142 — Fundo claro no saldo de queijos do Perfil
+
+- **Data:** 10/12/2026
+- **View:** `src/view/components/screen.tsx` aplica o estilo existente `headerBalance` ao saldo no canto esquerdo do Perfil. Reutiliza `CheeseBalance`, o token `surface` e a forma arredondada das outras telas.
+- **Rastreabilidade:** destaque visual do saldo. BNCC não aplicável.
+
+### CHG-143 — Conferência direta nas fases de alternativas
+
+- **Data:** 10/12/2026.
+- **ViewModel:** as lições e os quizzes de equivalência, decimais e operações abertos pela Aventura conferem a resposta no toque. Um bloqueio durante o registro evita duplicar tentativas e impede avanço antes do acerto.
+- **View:** a ação de avanço permanece visível e desabilitada até o acerto. A alternativa correta recebe os tokens `successSoft`, `successEdge` e `success`, com identificação acessível de resposta correta. A dica continua disponível após um erro.
+- **Rastreabilidade:** ajuste do fluxo de resposta. As questões e habilidades BNCC não mudaram.
+
+### CHG-144 — Preços de acessórios e sabores pelo teto de Queijos
+
+- **Data:** 10/12/2026.
+- **Model:** acessórios e sabores pagos passam a custar 160 Queijos na raridade rara, 290 na épica e 550 na lendária. O total das duas categorias é 2.000 Queijos, com média de 333,33 pelos seis itens pagos e margem de 140 sobre o teto de 2.140.
+- **View e ViewModel:** a Bancada Mágica apresenta o registro da missão como conclusão, sem anunciar Queijos por acerto. A regra vigente de novas estrelas e marcos do Arcade continua em vigor.
+- **Testes:** compra de todos os itens das duas categorias com saldo gerado pelos Use Cases reais de progresso e loja. Rastreabilidade BNCC não aplicável aos preços.
+
+### CHG-145 — Lenda do Queijo Dourado por domínio da Aventura
+
+- **Data:** 10/12/2026.
+- **Model e Use Case:** a Lenda é liberada quando todas as fases da Aventura têm três estrelas. A leitura do progresso também aplica o critério a perfis existentes, preservando o XP e equipando automaticamente o maior título elegível.
+- **View:** Loja e Perfil exibem o requisito de estrelas para a Lenda. Os demais títulos continuam associados a níveis.
+- **Rastreabilidade:** ajuste na progressão dos títulos. BNCC não aplicável.
+
+### CHG-146 — Redução do atraso ao trocar de ícone
+
+- **Data:** 10/12/2026.
+- **Escopo:** reduzir o tempo perceptível ao trocar entre os ícones inferiores do app e evitar empilhamento de rotas. A navegação inferior ignora o toque no ícone já ativo e todas as ações de navegação de abas usam `router.replace` em vez de `router.push`. A transição global do Stack passou de `fade` para `none`, removendo a espera visual entre telas. Lições, jogos e ações de avanço continuam usando `push`/a pilha de navegação existentes.
+- **App, View e ViewModel:** `src/app/_layout.tsx` remove a animação entre telas; `src/view/components/screen.tsx` impede navegação repetida para a rota ativa; os ViewModels aplicam `replace` às ações de troca de ícone.
+- **Testes:** atualizadas as expectativas dos hooks de navegação para `replace` onde a rota é uma troca de aba.
+- **Rastreabilidade:** estabilidade e IHC de navegação. RNF de resposta rápida; BNCC não aplicável.
+- **Verificações:** `npm run check` — PASSOU (arquitetura, ScrollView e TypeScript); testes focados de navegação — PASSOU (4 suítes, 37 testes); `git diff --check` — PASSOU. Captura visual, dispositivo Android físico e TalkBack — NÃO EXECUTADOS.
+- **Riscos e pendências:** o comportamento em transições nativas não foi medido em aparelho físico; o atraso de carga por persistência não foi alterado além da remoção da animação e da prevenção de rotas duplicadas.
+
+### CHG-147 — Resposta imediata dentro da Aventura e dos jogos
+
+- **Data:** 10/12/2026.
+- **Escopo:** reduzir o atraso entre o toque e o feedback dentro da trilha e das atividades, sem alterar regras matemáticas, estrelas ou recompensas.
+- **Aventura:** removida a tela "Preparando sua aventura..." e a trilha agora usa o progresso padrão imediatamente, atualizando os dados salvos em segundo plano. O estado visual continua responsivo enquanto o perfil é carregado.
+- **Jogos:** tentativas e estrelas são persistidas em segundo plano após a resposta. Feedback correto, feedback de erro e avanço visual passam a aparecer sem esperar todas as operações de AsyncStorage.
+- **Infra:** o DataSource de progresso reutiliza os valores já escritos na memória do app para leituras consecutivas, evitando releitura repetida do armazenamento nativo.
+- **Temporização:** o atraso da Memória após erro caiu de 600 ms para 320 ms; respostas do Arcade passaram de 480/1150 ms para 220/650 ms.
+- **Proteções:** locks de conferência e reinicialização foram mantidos para impedir dupla pontuação ou duas tentativas do mesmo toque.
+- **Verificações:** `npm run check` — PASSOU; testes focados de Aventura, lições, atividades, Memória, Monstro e Arcade — PASSOU (7 suítes, 69 testes); `git diff --check` — PASSOU.
+- **Limites:** medição em dispositivo Android físico, captura visual, TalkBack e teste auditivo não foram executados.
+
+### CHG-148 — Padrão pedagógico piloto em Bandejas de Pizza
+
+- **Data:** 11/12/2026.
+- **Escopo:** adicionar demonstração concreta com 3 grupos de 12 mini pizzas (30 + 6 = 36), prática interativa por seleção de quatro grupos de 10 e quatro de 3 (40 + 12 = 52) e avaliação com os quatro desafios originais preservados. Demonstração e prática permanecem voláteis e não registram tentativas, recompensas ou estrelas.
+- **Model, ViewModel e View:** novos contratos pedagógicos específicos para `u2-area`, ações temporárias no `useLessonViewModel` e componente isolado `U2AreaLessonExperience`. Os demais desafios mantêm o fluxo existente. `AreaTrayVisual` e seus consumidores não foram alterados.
+- **Questões:** os enunciados e explicações de `u2-ar-1..4` contextualizam as quantidades como pedidos de mini pizzas; identificadores, opções e respostas permanecem iguais.
+- **Verificações:** `npm run check` — PASSOU; `python3 scripts/check_harness.py` — PASSOU; `git diff --check` — PASSOU; testes do piloto e regressão visual compartilhada — PASSOU (6 suítes, 31 testes). Suíte integral — FALHOU (96 suítes: 84 passaram e 12 falharam; 430 testes: 406 passaram e 24 falharam). Cobertura focal — testes passaram (6 suítes, 31 testes), mas o comando retornou FALHOU por limite global: 81,94% statements, 55,76% branches, 84% functions e 85,71% lines. `u2AreaPedagogy.ts`, `lessonGenerator.ts` e `u2AreaLessonExperience.tsx` tiveram 100% de statements/functions/lines; as branches do componente ficaram em 60,71%. A tela `lesson/[id].tsx` não foi exercitada pelo recorte de cobertura.
+- **Limites:** as 24 falhas integrais estão em telas/ViewModels de outras atividades e nos carregamentos de perfil; como não foi executada uma suíte integral imediatamente antes desta implementação, a atribuição temporal das falhas é inconclusiva. Há evidência de alterações preexistentes nesses arquivos e nos testes correspondentes. Nenhum deles foi alterado para obter aprovação durante esta tarefa. Avaliação visual física, TalkBack, leitores de tela reais e dispositivos Android — NÃO EXECUTADOS.
+
+### CHG-149 — Refinamento visual e área segura das telas principais
+
+- **Data:** 12/12/2026.
+- **Escopo:** melhorar a legibilidade da barra de status e a apresentação dos banners das telas principais.
+- **App:** barra de status com indicadores escuros.
+- **View:** faixa superior bege quadriculada na Aventura, Arcade e Perfil, respeitando a área segura do dispositivo.
+- **Perfil:** cabeçalho compacto com saldo e configurações fixos, ampliação da ilustração da pizzaria e diferenciação entre nível atual e próximo nível.
+- **Aventura:** ampliação do cenário principal, preservando a proporção da imagem sem deformação.
+- **Testes:** atualização das expectativas da classificação do Perfil. Suíte integral aprovada com 96 suítes e 433 testes.
+- **Cobertura:** 91,05% de statements, 80,34% de branches, 91,29% de functions e 93,49% de lines.
+- **Rastreabilidade:** apresentação visual, acessibilidade e IHC. BNCC não aplicável.
+- **Limites:** Perfil e Aventura aprovados visualmente pelo usuário. Conferência final do Arcade, TalkBack e fontes ampliadas ainda sem confirmação.
+
+### CHG-150 — Simplificação do progresso e destaque das configurações
+
+- **Data:** 12/12/2026.
+- **Escopo:** reduzir a poluição visual do Perfil e melhorar a identificação do botão de configurações.
+- **View:** seção "Seu progresso" com nível atual, próximo nível, barra de experiência, XP acumulado no nível e XP restante. Removidos os ícones decorativos da classificação.
+- **ViewModel:** disponibilização do XP restante para o próximo nível, preservando as regras de progressão.
+- **Componentes:** engrenagem do Perfil com fundo dourado, contorno circular e profundidade, utilizando os tokens existentes e mantendo a área de toque.
+- **Design System:** nenhum token novo, biblioteca ou imagem adicional.
+- **Testes:** 96 suítes e 433 testes aprovados.
+- **Cobertura:** 91,05% statements, 80,35% branches, 91,29% functions e 93,49% lines.
+- **Rastreabilidade:** IHC, legibilidade e acessibilidade. BNCC não aplicável.
+- **Limites:** visual aprovado pelo usuário. TalkBack e fontes ampliadas ainda sem confirmação.
+- **Pendências técnicas:** avisos de act() nos testes e descontinuação futura de ImageBackground.
+
+### CHG-151 — Identidade visual dos sabores e finalização do Perfil
+
+- **Data:** 12/12/2026.
+- **View:** ingredientes vetoriais dos quatro sabores alinhados à identidade visual do Fatinho.
+- **Perfil:** mascote e cartões de personalização exibem os sabores e acessórios correspondentes.
+- **Cabeçalho:** saldo de Queijos e engrenagem acompanham naturalmente a rolagem do banner.
+- **Rastreabilidade:** identidade visual e IHC. BNCC não aplicável.
+- **Limites:** expansão dos sabores para os jogos, TalkBack e fontes ampliadas permanecem pendentes.
+- **Pendência independente:** investigar o aviso de navegação GO_BACK.
+
+### CHG-152 — Tutorial interativo e ambientação da pizzaria
+
+- **Data:** 12/12/2026.
+- **Escopo:** reconstrução do tutorial inicial em sete etapas, com reapresentação em seis etapas para jogadores existentes.
+- **View:** recepção, identificação do chef, apresentação da Aventura, Arcade e Perfil, prática de frações, memória, demonstração de recompensas e entrada na Aventura.
+- **Componentes:** cenário vetorial da pizzaria, mão indicadora animada, seleção interativa de fatias e reações do Fatinho. Reutilização dos componentes compartilhados de pizza, memória e botões.
+- **ViewModel:** controle das etapas, avanço, retorno, seleção de frações e correspondência de pares. Simulações sem concessão de recompensas reais.
+- **Assets:** novo cenário local `assets/v3/pizzaria-tutorial.svg`, com parede contínua de tijolos e janela ampliada.
+- **Dependências:** inclusão de `expo-file-system` para leitura do cenário SVG local.
+- **Áudio:** efeitos sonoros do jogo, sem narração ou síntese de voz.
+- **Design System:** arquivos oficiais e tokens preservados.
+- **Rastreabilidade:** introdução lúdica, representação de frações e associação entre representações visuais e numéricas. Sem ampliação do currículo ou alteração das regras de recompensas.
+- **Verificações:** arquitetura, ScrollView, TypeScript e diff aprovados. Testes focados: 3 suítes e 27 testes aprovados. Regressão final: 96 suítes e 439 testes aprovados.
+- **Histórico de testes:** primeira regressão integral apresentou três timeouts na Aventura. A suíte isolada passou com sete testes. A repetição integral passou sem alterações adicionais no código.
+- **Validação visual:** cenário e composição aprovados pelo responsável em celular com Expo Go.
+- **Limites:** funcionamento offline em produção, TalkBack, fontes ampliadas, cobertura atualizada ainda não confirmados.
+- **Pendências técnicas:** avisos de act() e descontinuação de ImageBackground. Compatibilidade Web do novo carregamento SVG ainda não validada.
+
+- **Revisão final:** revisão estática executada com ressalvas. Harness documental e estrutural aprovado; diff sem erros.
+- **Ressalvas:** recepção genérica no modo de reapresentação, ausência de fallback visual específico para falha de carregamento do SVG e ausência de teste específico do temporizador de pares incorretos.
+
+### CHG-153 — Ampliação dos testes unitários do domínio de frações
 
 - **Data:** 08/12/2026. Branch: `test/validacao-final`. Commit de origem: `c4698a6`; alterações locais não commitadas.
 - **Escopo:** somente `__tests__/unit/fractionDomain.test.ts`; 43 linhas adicionadas, sem remoções. Foram acrescentados cinco blocos `it` e asserções nos testes existentes, sem alteração de código de produção, configuração ou dependências.
@@ -1272,20 +1413,20 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 - **Ambiente:** Windows, Node.js v24.12.0, npm 11.6.2.
 - **Limitações:** suíte completa e cobertura após a alteração **NÃO EXECUTADAS**; nenhum percentual novo de cobertura é registrado. E2E Android **NÃO EXECUTADO**. Permanece como risco técnico ainda não reproduzido a possível perda de precisão em `compareFractions` para frações com valores extremamente grandes; esse cenário não foi incluído nesta alteração.
 
-#### Revalidação da CHG-126 — 09/12/2026
+#### Revalidação da CHG-153 — 09/12/2026
 
-Complemento documental registrado posteriormente, em 10/12/2026. A revalidação ocorreu antes da conclusão do commit de mesclagem `b83146a`, na branch `test/validacao-final`. A contribuição original é identificada pelo commit `620a43f`; a versão integrada dos colegas, por `955c540`. A atualização de `origin/main` em `29a6211` ainda não havia sido integrada nem validada e não faz parte destas evidências.
+Complemento documental registrado posteriormente, em 10/12/2026. A revalidação ocorreu antes da conclusão do commit de mesclagem `b83146a`, na branch `test/validacao-final`. A contribuição original é identificada pelo commit `620a43f`; a versão integrada dos colegas, por `955c540`. Na ocasião desta primeira revalidação, a atualização de `origin/main` em `29a6211` ainda não estava integrada nem validada e não faz parte destas evidências.
 
-- **Escopo:** revalidação da contribuição CHG-126 após a integração dos colegas; este complemento não cria uma nova CHG e não substitui os resultados históricos acima.
+- **Escopo:** revalidação da contribuição CHG-153 após a integração dos colegas; este complemento não cria uma nova CHG e não substitui os resultados históricos acima.
 - **Ambiente:** Windows; Node.js v24.12.0; npm 11.6.2.
 - **Verificações:** `npm run check` — **PASSOU** (arquitetura OK, ScrollView OK e TypeScript sem erros; código de saída 0). `npm test -- --coverage` — **PASSOU conforme o resumo do terminal** (94/94 suítes e 420/420 testes aprovados; 0 snapshots; duração de 306.205 segundos). O código de saída do Jest não foi capturado de forma confiável.
 - **Cobertura:** Statements 91.84%; Branches 81.09%; Functions 92.83%; Lines 93.77%. Os quatro indicadores atingiram a meta global de 80% no escopo configurado do Jest; a cobertura não representa necessariamente todos os arquivos do aplicativo.
 - **Avisos:** atualizações fora de `act()`, chamadas sobrepostas de `act()` e depreciação de `ImageBackground`.
 - **Limitações e pendências:** nenhum E2E Android foi aprovado nesta revalidação. `29a6211` não foi validado. A confirmação de Jest se baseia no resumo do terminal, pois o código de saída não foi capturado de forma confiável.
 
-#### Segunda revalidação da CHG-126 — 10/12/2026
+#### Segunda revalidação da CHG-153 — 10/12/2026
 
-- **Escopo:** complemento da revalidação da ampliação de testes unitários do domínio de frações. Esta entrada pertence à CHG-126 matemática, não à CHG-126 visual dos colegas; nenhuma CHG foi criada ou renumerada.
+- **Escopo:** complemento da revalidação da ampliação de testes unitários do domínio de frações. Esta entrada pertence à contribuição matemática CHG-153, originalmente CHG-126, não à CHG-126 visual dos colegas. Na data deste registro (10/12/2026), nenhuma CHG havia sido criada ou renumerada.
 - **Proveniência:** branch `test/validacao-final`; contribuição original `620a43f`; documentação anterior `883519a`; versão dos colegas integrada `5314854`; commit de mesclagem resultante `07ebe6d`. Os testes foram executados com a mesclagem preparada, antes da conclusão de `07ebe6d`.
 - **Ambiente:** Windows; Node.js v24.12.0; npm 11.6.2.
 - **Verificações:** `npm run check` — **PASSOU** (arquitetura OK, ScrollView OK, TypeScript sem erros; código 0). `npm test -- --runTestsByPath __tests__/components/ArcadeScreen.test.tsx __tests__/hooks/arcadeAndSandboxViewModels.test.ts __tests__/unit/progressUseCases.test.ts` — **PASSOU** (3/3 suítes, 21/21 testes, 0 snapshots, 30.64 segundos; código 0). `npm test -- --coverage` — **PASSOU conforme o resumo do Jest** (94/94 suítes, 423/423 testes, 0 snapshots, 161.308 segundos).
@@ -1294,3 +1435,4 @@ Complemento documental registrado posteriormente, em 10/12/2026. A revalidação
 - **Arcade:** falhas anteriores não se reproduziram nas execuções realizadas; isso não comprova ausência de instabilidade futura.
 - **Avisos e limites:** observadas atualizações fora de `act()`, chamadas sobrepostas de `act()` e depreciação de `ImageBackground` em `stageProgress.tsx`; não se afirma que foram corrigidos. Nenhum E2E Android foi aprovado e não se declara homologação em dispositivo físico.
 - **Verificações posteriores da integração:** `git diff --cached --check` — código 0 antes da conclusão da mesclagem; commit `07ebe6d` concluído com código 0; `git status` limpo; ancestralidade de `620a43f`, `883519a` e `5314854` confirmada com código 0.
+- **Rastreabilidade da numeração:** contribuição matemática originalmente registrada como CHG-126; renumerada para CHG-153 em 13/12/2026 devido à duplicidade com a contribuição visual CHG-126 dos colegas. A escolha foi feita após consulta às referências locais e remotas disponíveis, cuja maior CHG encontrada era 152; permanece sujeita à confirmação durante a integração definitiva. Os commits históricos e suas mensagens permanecem inalterados, incluindo `620a43f`, `883519a`, `07ebe6d` e `4090234`.

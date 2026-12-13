@@ -1,4 +1,4 @@
-import { useEffect, useId, type PropsWithChildren, type ReactNode } from "react";
+import { memo, useEffect, useId, type PropsWithChildren, type ReactNode } from "react";
 import { BackHandler, Image, Modal, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions, type ViewProps } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Defs, FeDropShadow, Filter, Image as SvgImage, Path, Pattern, Rect } from "react-native-svg";
@@ -48,11 +48,13 @@ type ScreenProps = PropsWithChildren<{
   navigation?: boolean;
   customHeader?: ReactNode;
   renderWithHeader?: (header: ReactNode) => ReactNode;
+  fixedHeader?: boolean;
   balanceOnly?: boolean;
   title?: string;
   onOpenSettings?: () => void;
   onBack?: () => void;
   headerless?: boolean;
+  backgroundScene?: ReactNode;
   fullWidthContent?: boolean;
   woodBackdrop?: boolean;
   ovenBackdrop?: boolean;
@@ -72,7 +74,8 @@ type ScreenProps = PropsWithChildren<{
   onNavigate: (route: string) => void;
 }>;
 
-const CanvasPattern = ({ id }: { id: string }) => (
+const CanvasPattern = memo(function CanvasPattern({ id }: { id: string }) {
+  return (
   <Svg width="100%" height="100%" style={StyleSheet.absoluteFill} pointerEvents="none" aria-hidden={true}>
     <Defs>
       <Pattern id={id} width={40} height={40} patternUnits="userSpaceOnUse">
@@ -82,7 +85,8 @@ const CanvasPattern = ({ id }: { id: string }) => (
     </Defs>
     <Rect x="0" y="0" width="100%" height="100%" fill={`url(#${id})`} />
   </Svg>
-);
+  );
+});
 
 export const GameSurface = ({ children, style, ...props }: ViewProps) => {
   const patternId = `gameCheck-${useId().replace(/[^a-z0-9_-]/gi, "")}`;
@@ -116,11 +120,13 @@ export const Screen = ({
   children,
   customHeader,
   renderWithHeader,
+  fixedHeader = false,
   balanceOnly = false,
   title,
   onOpenSettings,
   onBack,
   headerless = false,
+  backgroundScene,
   fullWidthContent = false,
   woodBackdrop = false,
   ovenBackdrop = false,
@@ -138,7 +144,7 @@ export const Screen = ({
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const isShort = height < 740;
-  const overlayHeader = balanceOnly || Boolean(onOpenSettings);
+  const overlayHeader = !fixedHeader && (balanceOnly || Boolean(onOpenSettings));
   const settingsGlowId = `settingsGlow-${useId().replace(/[^a-z0-9_-]/gi, "")}`;
 
   const gameExit = match ?? matchExit;
@@ -193,6 +199,8 @@ export const Screen = ({
           styles.header,
           fullScreenPattern && styles.transparentBackground,
           isShort && styles.headerCompact,
+          fixedHeader && styles.fixedHeaderCompact,
+          fixedHeader && activeRoute === "/progress" && styles.profileFloatingHeader,
           { paddingTop: Math.max(insets.top, theme.space.xs) },
           overlayHeader && styles.overlayHeader
         ]}
@@ -220,9 +228,19 @@ export const Screen = ({
             <View style={styles.backButton} />
           </View>
         ) : onOpenSettings ? (
-          <View style={[styles.headerInner, styles.rightHeaderInner]} pointerEvents="box-none">
+          <View style={[styles.headerInner, hideBalance && styles.rightHeaderInner]} pointerEvents="box-none">
+            {!hideBalance && (
+              <View style={styles.headerBalance}>
+                <CheeseBalance coins={coins} />
+              </View>
+            )}
             <Pressable
-              style={({ pressed }) => [styles.headerIcon, pressed && styles.profileIconPressed]}
+              style={({ pressed }) => [
+                styles.headerIcon,
+                fixedHeader && styles.fixedHeaderIcon,
+                activeRoute === "/progress" && styles.profileSettingsButton,
+                pressed && styles.profileIconPressed
+              ]}
               accessibilityRole="button"
               accessibilityLabel="Configurações"
               onPress={onOpenSettings}
@@ -276,10 +294,13 @@ export const Screen = ({
   return (
     <View style={[styles.root, (woodBackdrop || ovenBackdrop) && styles.woodBackdrop]}>
       {fullScreenPattern && <CanvasPattern id="fullScreenCheck" />}
+      {activeRoute === "/progress" && fixedHeader && (
+        <View style={{ height: insets.top }} />
+      )}
       {!renderWithHeader && header}
 
       <View style={[styles.canvasWrap, (woodBackdrop || ovenBackdrop) && styles.woodBackdrop, fullScreenPattern && styles.transparentBackground, (headerless || (overlayHeader && !renderWithHeader)) && { paddingTop: insets.top }]}>
-        {!fullScreenPattern && !ovenBackdrop && <CanvasPattern id="pizzeriaCheck" />}
+        {backgroundScene ?? (!fullScreenPattern && !ovenBackdrop && <CanvasPattern id="pizzeriaCheck" />)}
 
         <View
           style={[
@@ -306,11 +327,16 @@ export const Screen = ({
             return (
               <Pressable
                 key={item.route}
-                onPress={() => onNavigate(item.route)}
+                onPress={() => {
+                  if (!active) onNavigate(item.route);
+                }}
                 accessibilityRole="tab"
                 accessibilityLabel={item.label}
                 accessibilityState={{ selected: active }}
-                style={styles.navTab}
+                style={({ pressed }) => [
+                  styles.navTab,
+                  pressed && styles.brandBtnPressed
+                ]}
               >
                 <View style={[styles.navPill, active && styles.navPillActive]}>
                   <Image source={item.icon} style={styles.navIcon} resizeMode="contain" accessible={false} />
@@ -323,6 +349,19 @@ export const Screen = ({
           })}
         </View>
       )}
+      {(activeRoute === "/adventure" || activeRoute === "/progress" || activeRoute === "/arcade") && insets.top > 0 && (
+        <View
+          pointerEvents="none"
+          accessible={false}
+          style={[
+            styles.statusBarBackdrop,
+            { height: insets.top }
+          ]}
+        >
+          <CanvasPattern id="statusBarCheck" />
+        </View>
+      )}
+
       {exitConfirmation?.confirmingExit && (
         <Modal transparent animationType="fade" onRequestClose={exitConfirmation.handleContinue}>
           <View style={styles.exitOverlay}>
@@ -341,6 +380,14 @@ export const Screen = ({
 };
 
 const styles = StyleSheet.create({
+  statusBarBackdrop: {
+    position: "absolute",
+    top: theme.space.none,
+    left: theme.space.none,
+    right: theme.space.none,
+    backgroundColor: theme.color.canvas,
+    zIndex: 2
+  },
   exitOverlay: {
     flex: 1,
     alignItems: "center",
@@ -395,6 +442,31 @@ const styles = StyleSheet.create({
     paddingHorizontal: theme.space.base,
     paddingBottom: theme.space.sm,
     borderBottomWidth: 3
+  },
+  profileFloatingHeader: {
+    position: "absolute",
+    top: theme.space.none,
+    left: theme.space.none,
+    right: theme.space.none,
+    zIndex: 1,
+    backgroundColor: theme.color.transparent,
+    borderBottomWidth: theme.space.none
+  },
+  fixedHeaderCompact: {
+    paddingBottom: theme.space.xs,
+    borderBottomWidth: theme.space.hair
+  },
+  profileSettingsButton: {
+    backgroundColor: theme.color.goldSoft,
+    borderColor: theme.color.goldEdge,
+    borderWidth: theme.space.xxs,
+    borderBottomWidth: theme.space.xs,
+    borderRadius: theme.shape.full,
+    padding: theme.space.xs
+  },
+  fixedHeaderIcon: {
+    width: theme.touchTarget,
+    height: theme.touchTarget
   },
   headerInner: {
     width: "100%",

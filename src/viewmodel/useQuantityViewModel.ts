@@ -54,8 +54,8 @@ export function useQuantityViewModel(
 
   const load = useCallback(async () => {
     try {
-      const snapshot = await progUseCases.loadProgress();
-      setProfile(snapshot.profile);
+      const loadedProfile = await progUseCases.loadProfile();
+      setProfile(loadedProfile);
       setError(null);
     } catch (err: unknown) {
       if (err instanceof DomainError) {
@@ -78,14 +78,14 @@ export function useQuantityViewModel(
   const handleNavigate = useCallback(
     (route: string) => {
       progUseCases.playSound("pop", profile.soundEnabled);
-      router.push(route as Href);
+      router.replace(route as Href);
     },
     [profile.soundEnabled, progUseCases, router]
   );
 
   const handleBackToMap = useCallback(() => {
     progUseCases.playSound("pop", profile.soundEnabled);
-    router.push("/adventure");
+    router.dismissTo("/adventure");
   }, [profile.soundEnabled, progUseCases, router]);
 
   const handleToggleSound = useCallback(() => {
@@ -112,11 +112,14 @@ export function useQuantityViewModel(
     void (async () => {
       try {
         const correct = selectedGroups.length === challenge.numerator;
-        const reward = await progUseCases.recordAttempt({
+        const rewardPromise = progUseCases.recordAttempt({
           questionId: challenge.id,
           worldId: "quantity",
           correct,
           answer: `${selectedTotal}`
+        });
+        void rewardPromise.catch((err: unknown) => {
+          if (err instanceof DomainError) setError(err.message);
         });
 
         if (!correct) {
@@ -132,7 +135,7 @@ export function useQuantityViewModel(
         progUseCases.playSound("success", profile.soundEnabled);
         setFeedback({
           correct: true,
-          xp: reward.xpEarned,
+          xp: 0,
           message: `Show! ${challenge.numerator}/${challenge.denominator} de ${challenge.totalItems} são ${selectedTotal} ${challenge.itemName}!`
         });
       } catch (err: unknown) {
@@ -150,7 +153,9 @@ export function useQuantityViewModel(
         if (next >= challenges.length) {
           const stars = actUseCases.computeStars(mistakes);
           setEarnedStars(stars);
-          await progUseCases.awardWorldStars("quantity", stars);
+          void progUseCases.awardWorldStars("quantity", stars).catch((err: unknown) => {
+            if (err instanceof DomainError) setError(err.message);
+          });
           progUseCases.playSound("fanfare", profile.soundEnabled);
           setCompleted(true);
           return;

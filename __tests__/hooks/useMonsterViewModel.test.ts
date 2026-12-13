@@ -8,7 +8,7 @@ import { ProgressUseCases } from "@/usecase/progressUseCases";
 import { useMonsterViewModel } from "@/viewmodel/useMonsterViewModel";
 
 jest.mock("expo-router", () => ({
-  useRouter: jest.fn(() => ({ push: jest.fn(), replace: jest.fn(), back: jest.fn() })),
+  useRouter: jest.fn(() => ({ push: jest.fn(), dismissTo: jest.fn(), replace: jest.fn(), back: jest.fn() })),
   usePathname: jest.fn(() => "/monster"),
   useLocalSearchParams: jest.fn(() => ({ origin: "adventure" })),
 }));
@@ -23,11 +23,13 @@ const setup = () => {
 
 describe("Hook useMonsterViewModel", () => {
   const push = jest.fn();
+  const dismissTo = jest.fn();
 
   beforeEach(() => {
     jest.clearAllMocks();
     jest.mocked(useRouter).mockReturnValue({
       push,
+      dismissTo,
       replace: jest.fn(),
       back: jest.fn()
     } as never);
@@ -378,7 +380,7 @@ describe("Hook useMonsterViewModel", () => {
       result.current[1].handleBackToMap();
     });
 
-    expect(push).toHaveBeenCalledWith("/adventure");
+    expect(dismissTo).toHaveBeenCalledWith("/adventure");
     expect(sound.played).toContain("pop");
   });
 
@@ -401,7 +403,7 @@ describe("Hook useMonsterViewModel", () => {
 
   it("captura DomainError ao carregar progresso", async () => {
     const { progUseCases, actUseCases, sound } = setup();
-    jest.spyOn(progUseCases, "loadProgress").mockRejectedValueOnce(new DomainError("Falha ao ler monstrinho"));
+    jest.spyOn(progUseCases, "loadProfile").mockRejectedValueOnce(new DomainError("Falha ao ler monstrinho"));
 
     const { result } = await renderHook(() => useMonsterViewModel(progUseCases, actUseCases));
 
