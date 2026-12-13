@@ -950,7 +950,14 @@ Registro complementar da contribuição matemática CHG-153, originalmente CHG-1
 - **Limitações:** nenhum E2E Android foi aprovado nesta revalidação; não se declara homologação em dispositivo físico.
 - **Verificações posteriores da integração:** `git diff --cached --check` — código 0 antes da conclusão da mesclagem; commit `07ebe6d` concluído com código 0; `git status` limpo; ancestralidade de `620a43f`, `883519a` e `5314854` confirmada com código 0.
 
-### Verificação documental da terceira integração — 13/12/2026
+### Terceira revalidação da CHG-153 — execução em 13/12/2026
 
-- [x] `git diff --check` — **PASSOU** (código de saída 0).
-- [ ] Testes automatizados/Jest, Expo e Maestro — **NÃO EXECUTADOS** nesta etapa; os resultados históricos acima não são atribuídos à versão `27e12e8`.
+As validações foram executadas sobre o conteúdo da mesclagem preparada, antes da criação do commit `28ba79b`. Base integrada: commit dos colegas `27e12e8` e commit local anterior `4090234`; o commit da terceira integração foi `28ba79b`.
+
+- **Instalação:** `npm ci` — **PASSOU** (1.017 pacotes instalados, 1.018 auditados, tempo informado de 24 minutos, código de saída 0). `npm ls expo-file-system --depth=0` confirmou `expo-file-system@58.0.18`. Foram reportadas 25 vulnerabilidades moderadas, sem correção automática; também foram exibidos avisos de depreciação de `inflight`, `glob` e `whatwg-encoding`.
+- **Validação estrutural:** `npm run check` — **PASSOU** (Arquitetura OK, ScrollView OK e TypeScript sem erros; código de saída 0).
+- **Validação documental:** `python scripts/check_harness.py` — **FALHOU** inicialmente com `UnicodeDecodeError` relacionado à codificação CP1252 do Windows (código 1). `python -X utf8 scripts/check_harness.py` — **PASSOU** (código 0). Nenhum arquivo foi alterado para contornar o problema. O harness não valida UI, IHC, matemática, BNCC, TalkBack ou execução Android.
+- **Testes automatizados:** `npm test -- --coverage` — **PASSOU** (96/96 suítes, 444/444 testes, 0 reprovados, 0 snapshots, 183,447 segundos; código de saída do Jest 0, capturado imediatamente após a execução).
+- **Cobertura global no escopo configurado do Jest:** Statements 90,54%; Branches 80,20%; Functions 90,70%; Lines 93,04%. Todos os indicadores superaram a meta mínima de 80% nesse escopo; isso não afirma cobertura integral de todos os arquivos nem atribui a cobertura global exclusivamente à CHG-153.
+- **Integridade do Git:** `git diff --cached --check` antes do commit — código 0; nenhum conflito restante; commit da terceira integração criado com código 0; diretório de trabalho limpo após o commit; ancestralidade de `620a43f`, `4090234` e `27e12e8` confirmada com código 0. A diferença entre `27e12e8` e `28ba79b` foi de 4 arquivos, 134 inserções e 9 exclusões. `git diff --check` após o commit — código 0.
+- **Limitações e pendências:** branches ficou somente 0,20 ponto percentual acima do mínimo. Permanecem avisos de atualizações fora de `act()`, chamadas sobrepostas de `act()` e depreciação de `ImageBackground`; as 25 vulnerabilidades moderadas ainda precisam de análise. O log fornecido começa no meio de um aviso e não preserva os nomes dos arquivos da tabela de cobertura, mas contém os indicadores globais, o resumo dos testes e o código de saída. Nenhum E2E Android foi aprovado. Os testes não comprovam ausência de defeitos, e não há evidência de que o aplicativo publicado na Play Store corresponda ao commit validado.
