@@ -41,6 +41,7 @@ const WelcomeScreen = () => {
     : step + 1;
   const isName = step === 1;
   const isPizzaTutorial = step === 3;
+  const showConfirm = isPizzaTutorial && !state.tutorialPizzaConfirmed;
   const isMemoryTutorial = step === 4;
   const isFinish = step === 6;
   const tutorial = STEPS[step - 2];
@@ -315,28 +316,34 @@ const WelcomeScreen = () => {
           ) : null}
           {tutorial ? (
             <>
-              <View style={styles.actionWrap}>
-                {isPizzaTutorial && !state.tutorialPizzaConfirmed ? (
-                  <>
+              <View style={[styles.actionWrap, styles.navigationRow]}>
+                <View style={styles.arrowSlot}>
+                  <ActionButton label="Voltar" arrow="left" variant="outline" onPress={actions.handleBackStep} />
+                </View>
+                <View style={showConfirm ? styles.confirmSlot : styles.arrowSlot}>
+                  {showConfirm ? (
+                    <>
+                      <ActionButton
+                        label="Conferir" variant="success"
+                        disabled={state.tutorialSlices.length !== 1}
+                        onPress={actions.handleConfirmTutorialPizza}
+                      />
+                      {state.tutorialSlices.length === 1 && (
+                        <View pointerEvents="none" style={styles.buttonHint}>
+                          <TutorialHand reducedMotion={state.profile.reducedMotion} />
+                        </View>
+                      )}
+                    </>
+                  ) : (
                     <ActionButton
-                      label="Conferir" variant="success"
-                      disabled={state.tutorialSlices.length !== 1}
-                      onPress={actions.handleConfirmTutorialPizza}
+                      label="Próximo"
+                      arrow="right"
+                      variant="success"
+                      disabled={isMemoryTutorial && state.tutorialMemoryMatched.length !== 2}
+                      onPress={actions.handleNextTutorial}
                     />
-                    {state.tutorialSlices.length === 1 && (
-                      <View pointerEvents="none" style={styles.buttonHint}>
-                        <TutorialHand reducedMotion={state.profile.reducedMotion} />
-                      </View>
-                    )}
-                  </>
-                ) : (
-                  <ActionButton
-                    label="Próximo"
-                    variant="success"
-                    disabled={isMemoryTutorial && state.tutorialMemoryMatched.length !== 2}
-                    onPress={actions.handleNextTutorial}
-                  />
-                )}
+                  )}
+                </View>
               </View>
               <View style={styles.actionWrap}>
                 <ActionButton label="Pular" variant="outline" onPress={actions.handleSkipTutorial} />
@@ -350,8 +357,8 @@ const WelcomeScreen = () => {
           ) : null}
         </View>
 
-        {step > 0 && !isFinish ? (
-          <View style={styles.backWrap}>
+        {isName ? (
+          <View style={styles.actionWrap}>
             <ActionButton label="Voltar" variant="outline" onPress={actions.handleBackStep} />
           </View>
         ) : null}
@@ -546,9 +553,15 @@ const styles = StyleSheet.create({
     right: theme.space.lg,
     bottom: theme.space.none
   },
-  backWrap: {
-    width: "82%",
-    maxWidth: 280
+  navigationRow: {
+    flexDirection: "row",
+    gap: theme.space.md
+  },
+  arrowSlot: {
+    flex: 1
+  },
+  confirmSlot: {
+    flex: 2
   },
   errorText: {
     ...theme.type.label,

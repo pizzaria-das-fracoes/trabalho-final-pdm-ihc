@@ -279,8 +279,9 @@ export function useWelcomeViewModel(
   }, [finish]);
 
   const handleSkipTutorial = useCallback(() => {
-    handleNextTutorial();
-  }, [handleNextTutorial]);
+    useCases.playSound("pop", profile.soundEnabled);
+    setOnboardingStep(6);
+  }, [profile.soundEnabled, useCases]);
 
   return [
     {

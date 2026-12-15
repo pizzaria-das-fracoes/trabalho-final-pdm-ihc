@@ -1,4 +1,5 @@
 import { Pressable, StyleSheet, Text, type StyleProp, type ViewStyle } from "react-native";
+import Svg, { Path } from "react-native-svg";
 import { theme } from "@/view/theme";
 
 type Variant = "primary" | "success" | "magic" | "gold" | "outline" | "danger";
@@ -6,6 +7,7 @@ type Size = "md" | "sm";
 
 type ActionButtonProps = {
   label: string;
+  arrow?: "left" | "right";
   onPress: () => void;
   disabled?: boolean;
   variant?: Variant;
@@ -48,6 +50,7 @@ const variantColors: Record<Variant, { bg: string; edge: string; text: string }>
 
 export const ActionButton = ({
   label,
+  arrow,
   onPress,
   disabled = false,
   variant = "primary",
@@ -56,10 +59,12 @@ export const ActionButton = ({
 }: ActionButtonProps) => {
   const palette = variantColors[variant];
   const isSmall = size === "sm";
+  const ink = disabled ? theme.color.disabledLabel : palette.text;
 
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={arrow ? label : undefined}
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
@@ -77,17 +82,26 @@ export const ActionButton = ({
         style
       ]}
     >
-      <Text
-        numberOfLines={1}
-        selectable={false}
-        style={[
-          styles.label,
-          isSmall && styles.labelSm,
-          { color: disabled ? theme.color.disabledLabel : palette.text }
-        ]}
-      >
-        {label}
-      </Text>
+      {arrow ? (
+        <Svg width={24} height={24} viewBox="0 0 24 24" aria-hidden>
+          <Path
+            d={arrow === "left" ? "M20 12H4M12 4l-8 8 8 8" : "M4 12h16M12 4l8 8-8 8"}
+            fill="none"
+            stroke={ink}
+            strokeWidth={3}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </Svg>
+      ) : (
+        <Text
+          numberOfLines={1}
+          selectable={false}
+          style={[styles.label, isSmall && styles.labelSm, { color: ink }]}
+        >
+          {label}
+        </Text>
+      )}
     </Pressable>
   );
 };
