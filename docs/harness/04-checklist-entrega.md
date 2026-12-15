@@ -927,3 +927,40 @@ A aprovação visual no Expo Go não equivale à validação de um AAB de produ�
 - npm run check: FALHOU (dependências Expo/React ausentes nesta base exportada).
 - Jest e Expo Go: NÃO EXECUTADO.
 - Pendências: arraste de objetos, associação, ordenação, agrupamento, animações novas, Gisele, revisão de frações e validação visual/BNCC completa. Não é entrega final.
+
+## CHG-154 — Compatibilidade Web e mídias oficiais
+
+- [x] Correção da renderização SVG no navegador.
+- [x] SVG original preservado.
+- [x] README atualizado com 10 capturas.
+- [x] GitHub Pages atualizado com as mesmas 10 capturas.
+- [x] GIF retirado da apresentação.
+- [x] Somente 10 novas imagens na pasta screenshots-v2.
+- [x] CSS e identidade visual preservados.
+- [x] Arquitetura, ScrollView e TypeScript — **PASSOU**.
+- [x] Jest — **PASSOU** (96 suítes, 441 testes).
+- [x] Harness documental e estrutural — **PASSOU**.
+- [x] Git diff --check — **PASSOU**.
+- [ ] Cobertura atualizada — **NÃO EXECUTADO**.
+- [ ] Revisão específica dos avisos nas capturas — pendente.
+- [x] Renderização do cenário SVG no Android — **PASSOU**, conforme confirmação do responsável.
+- [ ] TalkBack — não confirmado.
+- [ ] Publicação remota — pendente.
+
+## CHG-155 — Compatibilidade Web e mídias oficiais
+
+- [x] Correção da renderização SVG no navegador.
+- [x] SVG original preservado.
+- [x] README atualizado com 10 capturas.
+- [x] GitHub Pages atualizado com as mesmas 10 capturas.
+- [x] GIF retirado da apresentação.
+- [x] Somente 10 novas imagens na pasta screenshots-v2.
+- [x] CSS e identidade visual preservados.
+- [x] Arquitetura, ScrollView e TypeScript — **PASSOU**.
+- [x] Jest — **PASSOU** (96 suítes, 441 testes).
+- [x] Harness documental e estrutural — **PASSOU**.
+- [x] Git diff --check — **PASSOU**.
+- [ ] Cobertura atualizada — **NÃO EXECUTADO**.
+- [ ] Revisão específica dos avisos nas capturas — pendente.
+- [ ] Android após correção SVG e TalkBack — não confirmados.
+- [ ] Publicação remota — pendente.

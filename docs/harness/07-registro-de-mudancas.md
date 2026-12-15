@@ -1422,3 +1422,35 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 - npm run check: FALHOU (dependências Expo/React ausentes nesta base exportada).
 - Jest e Expo Go: NÃO EXECUTADO.
 - Pendências: arraste de objetos, associação, ordenação, agrupamento, animações novas, Gisele, revisão de frações e validação visual/BNCC completa. Não é entrega final.
+
+### CHG-154 — Compatibilidade Web e atualização das mídias oficiais
+
+- **Data:** 14/12/2026.
+- **View:** renderização do cenário original do tutorial por SvgXml, utilizando XML local incorporado em tutorialBackgroundXml.ts.
+- **Assets:** SVG original preservado, sem alteração artística.
+- **Testes:** mock de SvgXml incluído em jest.setup.ts.
+- **Documentação:** README e GitHub Pages atualizados com as mesmas 10 capturas da versão atual, em 390 × 844.
+- **Mídias:** somente 10 novas capturas mantidas em docs/screenshots-v2/. GIF antigo retirado da apresentação do portal; README sem referência ao GIF.
+- **Design System:** CSS do portal e tokens preservados.
+- **Validação visual:** galeria aprovada pelo responsável, com solicitação de retirada do GIF posteriormente atendida.
+- **Verificações:** npm run check — PASSOU; Jest — PASSOU (96 suítes, 441 testes, 39,493 segundos); Harness documental e estrutural — PASSOU; git diff --check — PASSOU.
+- **Integridade:** SVG original sem alterações no Git.
+- **Rastreabilidade:** compatibilidade Web e documentação visual. Sem alteração curricular, pedagógica ou das recompensas.
+- **Limites:** cobertura atualizada, TalkBack, revisão específica dos avisos visuais em duas capturas ainda não confirmados. Renderização do cenário SVG no Android confirmada pelo responsável.
+- **Publicação:** pendente de commit, push e integração à branch principal.
+
+### CHG-155 — Compatibilidade Web e atualização das mídias oficiais
+
+- **Data:** 14/12/2026.
+- **View:** renderização do cenário original do tutorial por SvgXml, utilizando XML local incorporado em tutorialBackgroundXml.ts.
+- **Assets:** SVG original preservado, sem alteração artística.
+- **Testes:** mock de SvgXml incluído em jest.setup.ts.
+- **Documentação:** README e GitHub Pages atualizados com as mesmas 10 capturas da versão atual, em 390 × 844.
+- **Mídias:** somente 10 novas capturas mantidas em docs/screenshots-v2/. GIF antigo retirado da apresentação do portal; README sem referência ao GIF.
+- **Design System:** CSS do portal e tokens preservados.
+- **Validação visual:** galeria aprovada pelo responsável, com solicitação de retirada do GIF posteriormente atendida.
+- **Verificações:** npm run check — PASSOU; Jest — PASSOU (96 suítes, 441 testes, 39,493 segundos); Harness documental e estrutural — PASSOU; git diff --check — PASSOU.
+- **Integridade:** SVG original sem alterações no Git.
+- **Rastreabilidade:** compatibilidade Web e documentação visual. Sem alteração curricular, pedagógica ou das recompensas.
+- **Limites:** cobertura atualizada, TalkBack, revisão específica dos avisos visuais em duas capturas e validação Android após a correção SVG ainda não confirmados.
+- **Publicação:** pendente de commit, push e integração à branch principal.
