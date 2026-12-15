@@ -1,0 +1,11 @@
+appId: host.exp.exponent
+---
+- assertVisible: '^Continuar: Pedidos Romanos$'
+- tapOn: '^Arcade$'
+- assertVisible: '^Duelo Relâmpago!$'
+- assertVisible: '^Começar Duelo!$'
+- tapOn: '^Perfil$'
+- assertVisible: '^Personalização$'
+- assertVisible: '^Teste E2E$'
+- tapOn: '^Aventura$'
+- assertVisible: '^Continuar: Pedidos Romanos$'

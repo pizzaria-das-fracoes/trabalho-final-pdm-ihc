@@ -922,6 +922,24 @@ A aprovação visual no Expo Go não equivale à validação de um AAB de produ�
 - **Risco:** possível perda de precisão na comparação de frações extremamente grandes permanece não reproduzida e fora do escopo desta alteração.
 - **Rastreabilidade da numeração:** contribuição matemática originalmente registrada como CHG-126; renumerada para CHG-153 em 13/12/2026 devido à duplicidade com a contribuição visual CHG-126 dos colegas. A escolha foi feita após consulta às referências locais e remotas disponíveis, cuja maior CHG encontrada era 152; permanece sujeita à confirmação durante a integração definitiva. Os commits históricos e suas mensagens permanecem inalterados, incluindo `620a43f`, `883519a`, `07ebe6d` e `4090234`.
 
+## Evidências finais de qualidade — 14/12/2026
+
+Registro documental complementar; resultados Jest, verificações estruturais e
+execuções E2E são evidências fornecidas da rodada anterior e **não foram
+reexecutados nesta atualização**.
+
+- **PASSOU** — terceira revalidação integrada até `27e12e8`: `npm test -- --coverage` (96/96 suítes, 444/444 testes, 0 snapshots, 183,447 s; código 0). Statements 90,54%; Branches 80,20%; Functions 90,70%; Lines 93,04%, no escopo configurado do Jest. Não representa cobertura integral do aplicativo; branches ficou 0,20 ponto percentual acima de 80%.
+- **PASSOU** — `npm run check` (código 0).
+- **PASSOU** — `python -X utf8 scripts/check_harness.py` (código 0). A tentativa inicial sem `-X utf8` falhou no Windows por CP1252/`UnicodeDecodeError` (código 1); a opção UTF-8 solucionou sem editar o checker.
+- **PASSOU** — `maestro check-syntax` para cada um dos três YAMLs em `e2e/maestro-expo-go/` (código 0 por arquivo).
+- **PASSOU** — execução E2E de 14/12/2026 em Moto G34 5G / Android 15 / Expo Go 58.0.5: T32, 9/9 comandos por execução e três execuções do mesmo cenário; T33, 18/18; T34, 18/18. Resultado consolidado: 3/3 cenários distintos e 45/45 comandos. O código de produção corresponde ao HEAD `a8a9871`; os YAMLs estavam não rastreados durante a execução.
+- **Evidências externas** — `Teste 1 - Navegacao.mp4`, `Teste 2 - Respostas matematicas.mp4` e `Teste 3 - Confirmacao de saida.mp4`; não estão versionadas. Não há URL/hash/caminho no repositório. As duas primeiras gravações ADB do T32 congelaram; a evidência final utilizou o gravador nativo Motorola, sem causa técnica determinada.
+- **Limitações** — onboarding foi preparado manualmente e não conta como E2E. T33 não concluiu fase, não verificou estado habilitado/desabilitado de “Próximo desafio” e pode ter registrado tentativas no perfil de teste. Nenhum cenário comprova recompensas, persistência, build AAB ou versão publicada. Não houve estudo com usuários, TalkBack ou validação pedagógica formal.
+- **Avisos preservados** — notificações de `act()`, `Dimensions` e depreciação de `ImageBackground` não são declaradas corrigidas nesta tarefa.
+- **ISO/IEC 25010** — o README não especifica edição; foram preservadas as denominações existentes. As evidências de adequação funcional, usabilidade e confiabilidade são parciais, sem certificação.
+- **PASSOU** — verificações Git locais: `git status --short --branch` confirmou `test/validacao-final`, quatro documentos autorizados modificados e os YAMLs ainda não rastreados; `git diff --stat` (diff dos quatro documentos autorizados); `git diff --check` (código 0); `git diff -- docs/engenharia/plano-testes.md docs/engenharia/rastreabilidade-qualidade.md docs/harness/04-checklist-entrega.md docs/harness/07-registro-de-mudancas.md` (código 0; diff inspecionado).
+- **NÃO EXECUTADO nesta etapa documental** — Jest, Maestro, `npm run check` e `python -X utf8 scripts/check_harness.py`; seus resultados acima são da validação anterior e não foram repetidos.
+
 ### Revalidação da CHG-153 — execução em 09/12/2026
 
 Registro documental posterior, em 10/12/2026. A revalidação foi realizada antes da conclusão do commit de mesclagem `b83146a`, na branch `test/validacao-final`. Referências de proveniência: contribuição original `620a43f` e versão integrada dos colegas `955c540`. Na ocasião desta primeira revalidação, a atualização de `origin/main` `29a6211` ainda não estava integrada nem validada e não faz parte destas evidências.

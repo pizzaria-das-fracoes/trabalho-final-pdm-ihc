@@ -21,6 +21,9 @@ não comprova que cada cenário abaixo foi executado ou aprovado.
 | T13 | integração | Acionar controles e navegar pelos fluxos | Testes de telas, ViewModels e integrações selecionadas | Não é uma execução E2E de todos os botões e rotas |
 | T14 | arquitetura | Conferir dependências entre camadas e tipos | `npm run check` | Resultado válido somente com comando executado e registrado |
 | T15 | compatibilidade/build | Conferir SDK e build Android de teste | Configuração e documentação Expo | AAB/build não comprovado por este plano; esta tarefa não gera AAB |
+| T32 | E2E Maestro | Navegar entre Aventura, Arcade e Perfil e retornar à Aventura | `e2e/maestro-expo-go/01-navegacao-principal.yaml` | Execução aprovada em aparelho físico; ver evidência datada abaixo. Três execuções do mesmo fluxo contam como um cenário distinto |
+| T33 | E2E Maestro | Responder incorretamente e depois corretamente à questão de XIV pizzas, conferir feedback e sair sem avançar | `e2e/maestro-expo-go/02-respostas-pedidos-romanos.yaml` | Execução aprovada em aparelho físico; limitada à questão 1/4 e ao feedback observado |
+| T34 | E2E Maestro | Continuar após solicitar saída, confirmar permanência em 1/4 e então sair | `e2e/maestro-expo-go/03-confirmacao-saida-fase.yaml` | Execução aprovada em aparelho físico; nenhuma resposta matemática selecionada |
 
 O domínio `Fraction` aceita numerador inteiro com sinal e exige denominador
 positivo. `fractionDomain.test.ts` cobre a construção de uma fração negativa e
@@ -29,7 +32,30 @@ conteúdo pedagógico. A possível perda de precisão de `compareFractions` para
 valores extremamente grandes permanece como risco técnico não reproduzido; não
 há cenário correspondente nesta suíte.
 
-T16–T31 aparecem em registros históricos, mas não têm definição neste plano.
-Permanecem referências históricas e não são casos de teste ativos. Para usar um
-novo identificador, definir primeiro cenário, resultado esperado e evidência
-necessária neste documento, preservando o histórico.
+T16–T31 aparecem em registros históricos, mas não têm definição neste plano e
+permanecem referências históricas, não casos ativos. T32–T34 são os novos
+cenários E2E definidos abaixo. Identificadores históricos não foram renumerados.
+
+## Evidências E2E executadas — 14/12/2026
+
+Os resultados abaixo foram fornecidos pela responsável pelos testes e não foram
+reexecutados durante esta atualização documental. O onboarding foi preparado
+manualmente e não é contabilizado como teste automatizado. Ambiente: Moto G34
+5G físico, Android 15, Maestro 2.13.0, Expo Go 58.0.5, Expo SDK 58, React Native
+0.88.1, Metro em localhost com ADB reverse na porta 8081, package
+`host.exp.exponent` e perfil exclusivo `Teste E2E`. O código de produção
+corresponde ao HEAD local `a8a9871`; os três YAMLs estavam não rastreados durante
+as execuções.
+
+| Cenário | Resultado reportado | Evidência disponível | Limites |
+|---|---|---|---|
+| T32 — Navegação principal | **APROVADO:** 9/9 comandos; o mesmo cenário foi executado com sucesso três vezes. Contabiliza um cenário distinto | Vídeo externo `Teste 1 - Navegacao.mp4`; sintaxe Maestro aprovada, código 0 | As duas primeiras gravações ADB congelaram visualmente apesar da aprovação Maestro; a evidência final usou o gravador nativo Motorola. Causa não determinada. Áudio não era objeto do teste |
+| T33 — Respostas matemáticas | **APROVADO:** 18/18 comandos; feedback de erro para 16, dica, acerto com 14, explicação e permanência em 1/4 | Vídeo externo `Teste 2 - Respostas matematicas.mp4`; sintaxe Maestro aprovada, código 0 | Não concluiu a fase, não verificou diretamente o estado habilitado/desabilitado de “Próximo desafio” e pode ter registrado tentativas no perfil de teste. Não comprova recompensas, conclusão ou persistência |
+| T34 — Confirmação de saída | **APROVADO:** 18/18 comandos; “Continuar” manteve a questão 1/4, e “Sair” retornou à Aventura sem responder à questão | Vídeo externo `Teste 3 - Confirmacao de saida.mp4`; sintaxe Maestro aprovada, código 0 | Não respondeu questões e não valida outros fluxos de saída |
+
+Consolidado: **3/3 cenários distintos aprovados e 45/45 comandos aprovados**
+(9 + 18 + 18). Os três vídeos estão organizados fora do repositório; nenhum
+caminho relativo, URL ou hash é declarado. A execução via Expo Go não valida a
+versão publicada na Play Store nem uma build AAB. As evidências não equivalem a
+avaliação com estudantes, validação pedagógica formal, validação de TalkBack ou
+aprovação integral de usabilidade.
