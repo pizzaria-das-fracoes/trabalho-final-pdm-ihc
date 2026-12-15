@@ -1402,3 +1402,23 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 
 - **Revisão final:** revisão estática executada com ressalvas. Harness documental e estrutural aprovado; diff sem erros.
 - **Ressalvas:** recepção genérica no modo de reapresentação, ausência de fallback visual específico para falha de carregamento do SVG e ausência de teste específico do temporizador de pares incorretos.
+
+### CHG-153 — Confirmação e equivalência decimal (candidato parcial)
+
+- View: confirmação explícita das alternativas em Pedidos Romanos e Fatias Decimais.
+- ViewModel: seleção provisória, bloqueio de edição durante feedback e confirmação decimal válida.
+- Model: normalização decimal exata sem ponto flutuante.
+- Testes: oito casos isolados da normalização aprovados; dois testes de hook adicionados, não executados.
+- Arquitetura e ScrollView aprovados; TypeScript integral bloqueado por dependências Expo/Jest ausentes.
+- Sem alterações nas recompensas, áudio, currículo ou tokens. Artes adicionais e demais fases pendentes.
+
+
+### CHG-153 — extensão parcial às seis fases
+
+- Confirmação e modal estendidos à Unidade 1; seleção na reta usa rascunho.
+- Reta com slider e seleção por toque; cinco questões convertidas para teclado, mantendo respostas originais.
+- SVGs originais Maria, Wesley e Beatriz convertidos em componentes; Maria e Wesley exibidos quando há espaço. 78 cores novas autorizadas.
+- Arquitetura e verificação ScrollView: PASSOU.
+- npm run check: FALHOU (dependências Expo/React ausentes nesta base exportada).
+- Jest e Expo Go: NÃO EXECUTADO.
+- Pendências: arraste de objetos, associação, ordenação, agrupamento, animações novas, Gisele, revisão de frações e validação visual/BNCC completa. Não é entrega final.

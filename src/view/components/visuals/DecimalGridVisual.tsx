@@ -15,6 +15,8 @@ type DecimalGridVisualProps = {
   factorRows?: number;
   factorCols?: number;
   topping: ToppingId;
+  visualScale?: number;
+  transparentBackground?: boolean;
 };
 
 export const DecimalGridVisual = ({
@@ -26,7 +28,9 @@ export const DecimalGridVisual = ({
   repeatCount = 1,
   factorRows,
   factorCols,
-  topping
+  topping,
+  visualScale = 1,
+  transparentBackground = false
 }: DecimalGridVisualProps) => {
   const cols = totalCells === 25 ? 5 : 10;
   const rows = totalCells === 100 ? 10 : totalCells === 25 ? 5 : 1;
@@ -34,7 +38,7 @@ export const DecimalGridVisual = ({
   const gap = 2;
   const gridW = cols * (cellSize + gap) - gap;
   const gridH = rows * (cellSize + gap) - gap;
-  const trayPad = 8;
+  const trayPad = transparentBackground ? 2 : 8;
   const isAreaProduct =
     totalCells === 100 && factorRows !== undefined && factorCols !== undefined;
   const traysToRender = Math.min(4, Math.max(1, repeatCount));
@@ -51,12 +55,12 @@ export const DecimalGridVisual = ({
       }
     >
       <Svg
-        width={gridW + trayPad * 2}
-        height={gridH + trayPad * 2}
+        width={(gridW + trayPad * 2) * visualScale}
+        height={(gridH + trayPad * 2) * visualScale}
         viewBox={`0 0 ${gridW + trayPad * 2} ${gridH + trayPad * 2}`}
       >
       {/* Bandeja metálica/madeira da pizzaria */}
-      <Rect
+      {!transparentBackground && <Rect
         x={1}
         y={1}
         width={gridW + trayPad * 2 - 2}
@@ -65,7 +69,7 @@ export const DecimalGridVisual = ({
         fill={theme.color.surface}
         stroke={pizzaSvgColors.strokeInk}
         strokeWidth={2}
-      />
+      />}
 
       {Array.from({ length: totalCells }, (_, idx) => {
         const col = idx % cols;
@@ -100,8 +104,8 @@ export const DecimalGridVisual = ({
             height={cellSize}
             rx={3}
             fill={fill}
-            stroke={stroke}
-            strokeWidth={1}
+            stroke={transparentBackground ? pizzaSvgColors.strokeInk : stroke}
+            strokeWidth={transparentBackground ? 1.8 : 1}
           />
         );
       })}
@@ -122,8 +126,10 @@ export const DecimalGridVisual = ({
     </View>
   );
 
+  const Surface = transparentBackground ? View : GameSurface;
+
   return (
-    <GameSurface style={styles.card}>
+    <Surface style={transparentBackground ? styles.transparentCard : styles.card}>
       <View style={styles.contentRow}>
         {wholeUnits > 0 && (
           <View style={styles.wholesCluster}>
@@ -133,7 +139,7 @@ export const DecimalGridVisual = ({
                   denominator={4}
                   selected={[0, 1, 2, 3]}
                   label={`Pizza inteira ${idx + 1}`}
-                  size={64}
+                  size={64 * visualScale}
                   showSummary={false}
                   topping={topping}
                 />
@@ -151,7 +157,7 @@ export const DecimalGridVisual = ({
             denominator={pizzaDenominator}
             selected={Array.from({ length: pizzaSlices }, (_, i) => i)}
             label={`Pizza decimal ${pizzaSlices}/${pizzaDenominator}`}
-            size={84}
+            size={84 * visualScale}
             showSummary={false}
             topping={topping}
           />
@@ -169,7 +175,7 @@ export const DecimalGridVisual = ({
           </Text>
         </View>
       )}
-    </GameSurface>
+    </Surface>
   );
 };
 
@@ -182,6 +188,11 @@ const styles = StyleSheet.create({
     backgroundColor: theme.color.surfaceLow,
     borderWidth: 2,
     borderColor: theme.color.outlineVariant,
+    gap: theme.space.sm
+  },
+  transparentCard: {
+    alignItems: "center",
+    justifyContent: "center",
     gap: theme.space.sm
   },
   contentRow: {

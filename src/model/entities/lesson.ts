@@ -135,7 +135,7 @@ export type LessonQuestion = {
   hint: string;
   explanation: string;
   visual: LessonVisualSpec;
-  interaction: "choice" | "cartesian-tap" | "line-tap";
+  interaction: "choice" | "cartesian-tap" | "line-tap" | "roman-keyboard" | "numeric-keyboard" | "decimal-keyboard";
   options?: string[];
   expected: string;
 };
@@ -145,4 +145,13 @@ export type LessonSessionSpec = {
   title: string;
   unitTitle: string;
   questions: LessonQuestion[];
+};
+
+// Comparação decimal exata, sem conversão para ponto flutuante.
+export const normalizeLessonDecimal = (value: string): string | null => {
+  if (!/^\d+(,\d+)?$/.test(value)) return null;
+  const [integer, fraction = ""] = value.split(",");
+  const whole = integer.replace(/^0+(?=\d)/, "");
+  const decimal = fraction.replace(/0+$/, "");
+  return decimal ? `${whole},${decimal}` : whole;
 };

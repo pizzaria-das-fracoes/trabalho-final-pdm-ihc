@@ -909,3 +909,21 @@ O nome de exibição é opcional e local; a auditoria de código não identifico
 - [x] **PASSOU** — python3 scripts/check_harness.py e git diff --check após o registro CHG-152.
 
 A aprovação visual no Expo Go não equivale à validação de um AAB de produção nem à auditoria completa de acessibilidade.
+
+## CHG-153 — Candidato parcial
+
+- **PASSOU** — arquitetura e check-scrollview.
+- **PASSOU** — compilação isolada de lesson.ts e oito asserções decimais.
+- **FALHOU** — npm run check: dependências e configuração base Expo ausentes.
+- **NÃO EXECUTADO** — Jest, Expo Go, TalkBack, revisão independente e regressão integral.
+
+
+### CHG-153 — extensão parcial às seis fases
+
+- Confirmação e modal estendidos à Unidade 1; seleção na reta usa rascunho.
+- Reta com slider e seleção por toque; cinco questões convertidas para teclado, mantendo respostas originais.
+- SVGs originais Maria, Wesley e Beatriz convertidos em componentes; Maria e Wesley exibidos quando há espaço. 78 cores novas autorizadas.
+- Arquitetura e verificação ScrollView: PASSOU.
+- npm run check: FALHOU (dependências Expo/React ausentes nesta base exportada).
+- Jest e Expo Go: NÃO EXECUTADO.
+- Pendências: arraste de objetos, associação, ordenação, agrupamento, animações novas, Gisele, revisão de frações e validação visual/BNCC completa. Não é entrega final.

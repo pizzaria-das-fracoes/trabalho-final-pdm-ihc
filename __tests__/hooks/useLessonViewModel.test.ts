@@ -45,11 +45,42 @@ describe("Hook useLessonViewModel", () => {
     expect(question).toBeDefined();
     expect(question.id).toBeDefined();
     expect(question.prompt).toBeDefined();
-    expect(question.options!).toBeDefined();
-    expect(question.options!.length).toBeGreaterThan(0);
+    expect(question.interaction).toBe("numeric-keyboard");
     expect(result.current[0].selectedAnswer).toBeNull();
     expect(result.current[0].feedback).toBeNull();
     expect(result.current[0].completed).toBe(false);
+  });
+
+  it("aceita zeros equivalentes no teclado decimal e bloqueia edição após feedback", async () => {
+    const { progUseCases, actUseCases } = setup();
+    const { result } = await renderHook(() => useLessonViewModel(progUseCases, actUseCases, "u1-decimais"));
+    await waitFor(() => expect(result.current[0].loading).toBe(false));
+    for (const key of "00,350") {
+      await act(async () => { result.current[1].handleKeyboardKey(key); });
+      if (key === ",") expect(result.current[0].canConfirmKeyboard).toBe(false);
+    }
+    expect(result.current[0].canConfirmKeyboard).toBe(true);
+    await act(async () => { result.current[1].handleKeyboardConfirm(); });
+    expect(result.current[0].feedback?.correct).toBe(true);
+    await act(async () => { result.current[1].handleKeyboardClear(); });
+    expect(result.current[0].keyboardAnswer).toBe("00,350");
+  });
+
+  it("permite trocar a alternativa antes de registrar a tentativa", async () => {
+    const { progUseCases, actUseCases } = setup();
+    const record = jest.spyOn(progUseCases, "recordAttempt");
+    const { result } = await renderHook(() => useLessonViewModel(progUseCases, actUseCases, "u1-romanos"));
+    await waitFor(() => expect(result.current[0].loading).toBe(false));
+    await act(async () => { result.current[1].handleSelectAnswer("14"); });
+    await act(async () => { result.current[1].handleNextRound(); });
+    record.mockClear();
+    await act(async () => { result.current[1].handleChooseAnswer("100 min"); });
+    await act(async () => { result.current[1].handleChooseAnswer("120 min"); });
+    expect(record).not.toHaveBeenCalled();
+    expect(result.current[0].draftAnswer).toBe("120 min");
+    await act(async () => { result.current[1].handleChoiceConfirm(); });
+    expect(result.current[0].feedback?.correct).toBe(true);
+    expect(record).toHaveBeenCalledTimes(1);
   });
 
   it("mantém ensino e prática da fase u2-area fora das tentativas e da progressão avaliativa", async () => {
@@ -176,10 +207,17 @@ describe("Hook useLessonViewModel", () => {
     await waitFor(() => expect(result.current[0].loading).toBe(false));
 
     const question = result.current[0].question!;
-    const wrongAnswer = question.options!.find(o => o !== question.expected)!;
+    expect(question.interaction).toBe("numeric-keyboard");
+    const wrongAnswer = question.expected === "13" ? "15" : "13";
+
+    for (const key of wrongAnswer) {
+      await act(async () => {
+        result.current[1].handleKeyboardKey(key);
+      });
+    }
 
     await act(async () => {
-      result.current[1].handleSelectAnswer(wrongAnswer);
+      result.current[1].handleKeyboardConfirm();
     });
 
     await waitFor(() => expect(result.current[0].feedback).toBeDefined());
@@ -378,15 +416,46 @@ describe("Hook useLessonViewModel", () => {
     await waitFor(() => expect(result.current[0].loading).toBe(false));
 
     const question = result.current[0].question!;
-    const wrong = question.options!.find((o) => o !== question.expected)!;
-    await act(async () => {
-      result.current[1].handleSelectAnswer(wrong);
-    });
-    await waitFor(() => expect(result.current[0].feedback?.correct).toBe(false));
+    expect(question.interaction).toBe("numeric-keyboard");
+    const wrong = question.expected === "13" ? "15" : "13";
+
+    for (const key of wrong) {
+      await act(async () => {
+        result.current[1].handleKeyboardKey(key);
+      });
+    }
 
     await act(async () => {
-      result.current[1].handleSelectAnswer(question.expected);
+      result.current[1].handleKeyboardConfirm();
     });
+
+    await waitFor(() => expect(result.current[0].feedback?.correct).toBe(false));
+    expect(result.current[0].mistakes).toBe(1);
+    expect(result.current[0].canConfirmKeyboard).toBe(false);
+
+    await act(async () => {
+      result.current[1].handleKeyboardKey("9");
+    });
+    expect(result.current[0].keyboardAnswer).toBe(wrong);
+
+    await act(async () => {
+      result.current[1].handleRetryAnswer();
+    });
+
+    expect(result.current[0].feedback).toBeNull();
+    expect(result.current[0].keyboardAnswer).toBe("");
+
+    for (const key of question.expected) {
+      await act(async () => {
+        result.current[1].handleKeyboardKey(key);
+      });
+    }
+
+    await act(async () => {
+      result.current[1].handleKeyboardConfirm();
+    });
+
     await waitFor(() => expect(result.current[0].feedback?.correct).toBe(true));
+    expect(result.current[0].mistakes).toBe(1);
   });
 });

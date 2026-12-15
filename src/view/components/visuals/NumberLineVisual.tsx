@@ -1,9 +1,11 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useRef, useState } from "react";
+import { PanResponder, Pressable, StyleSheet, Text, View } from "react-native";
 import Svg, { Circle, Line, Polygon, Rect, Text as SvgText } from "react-native-svg";
-import { GameSurface } from "@/view/components/screen";
+
 import { pizzaSvgColors, theme } from "@/view/theme";
 
 type NumberLineVisualProps = {
+  dragEnabled?: boolean;
   min: number;
   max: number;
   step: number;
@@ -26,6 +28,7 @@ const formatCommaNumber = (value: number, decimals: number): string =>
   Number(value.toFixed(decimals)).toString().replace(".", ",");
 
 export const NumberLineVisual = ({
+  dragEnabled = false,
   min,
   max,
   step,
@@ -50,7 +53,7 @@ export const NumberLineVisual = ({
   const midLabel = formatCommaNumber((min + max) / 2, Math.min(3, decimals + 1));
   const maxLabel = formatCommaNumber(max, decimals);
 
-  const svgWidth = 288;
+  const svgWidth = 320;
   const svgHeight = 96;
   const padX = 24;
   const trackW = svgWidth - padX * 2;
@@ -59,23 +62,103 @@ export const NumberLineVisual = ({
 
   const selectedNum =
     selectedAnswer !== null ? Number(selectedAnswer.replace(",", ".")) : null;
+  const [preview, setPreview] = useState<number | null>(null);
+  const [lineWidth, setLineWidth] = useState(svgWidth);
+  const startValue = useRef(min);
+  const lastDraggedValue = useRef<number | null>(null);
+
   const activeValue =
-    interactiveLine && selectedNum !== null && !Number.isNaN(selectedNum)
+    interactiveLine && dragEnabled
+      ? preview ?? selectedNum ?? min
+      : interactiveLine && selectedNum !== null && !Number.isNaN(selectedNum)
       ? selectedNum
       : !interactiveLine
         ? targetValue
         : null;
   const activeX = activeValue !== null ? padX + ratioFor(activeValue) * trackW : null;
   const activePinText = interactiveLine
-    ? selectedAnswer ?? ""
+    ? dragEnabled && activeValue !== null
+      ? formatCommaNumber(activeValue, decimals)
+      : selectedAnswer ?? ""
     : hideTargetLabel
       ? markerLabel ?? "?"
       : markerLabel ?? formatCommaNumber(targetValue, Math.min(3, decimals + 1));
 
+  const positionFor = (dx: number) => {
+    const distance = Math.max(1, lineWidth * trackW / svgWidth);
+    const startIndex = Math.round(
+      (startValue.current - min) / step
+    );
+    const movedTicks = dx * count / distance;
+    const nextIndex = Math.max(
+      0,
+      Math.min(count, Math.round(startIndex + movedTicks))
+    );
+    return Number(
+      (min + nextIndex * step).toFixed(decimals)
+    );
+  };
+
+  const gestureState = useRef({
+    enabled: false,
+    decimals,
+    value: min,
+    positionFor,
+    onSelectAnswer
+  });
+
+  gestureState.current = {
+    enabled: interactiveLine && dragEnabled && Boolean(onSelectAnswer),
+    decimals,
+    value: activeValue ?? min,
+    positionFor,
+    onSelectAnswer
+  };
+
+  const responder = useRef(PanResponder.create({
+    onStartShouldSetPanResponder: () =>
+      gestureState.current.enabled,
+    onMoveShouldSetPanResponder: () =>
+      gestureState.current.enabled,
+    onPanResponderTerminationRequest: () => false,
+    onPanResponderGrant: () => {
+      startValue.current = gestureState.current.value;
+      lastDraggedValue.current = null;
+    },
+    onPanResponderMove: (_, gesture) => {
+      if (!gestureState.current.enabled) return;
+      if (Math.abs(gesture.dx) < theme.space.tiny &&
+          lastDraggedValue.current === null) return;
+
+      const next = gestureState.current.positionFor(gesture.dx);
+      lastDraggedValue.current = next;
+      setPreview(next);
+    },
+    onPanResponderRelease: () => {
+      const value = lastDraggedValue.current;
+
+      if (gestureState.current.enabled && value !== null) {
+        gestureState.current.onSelectAnswer?.(
+          formatCommaNumber(value, gestureState.current.decimals)
+        );
+      }
+
+      lastDraggedValue.current = null;
+      setPreview(null);
+    },
+    onPanResponderTerminate: () => {
+      lastDraggedValue.current = null;
+      setPreview(null);
+    }
+  })).current;
+
   return (
-    <GameSurface style={styles.card}>
+    <View style={styles.card}>
       <View
-        accessible
+        onLayout={({ nativeEvent }) =>
+          setLineWidth(nativeEvent.layout.width)
+        }
+        accessible={!dragEnabled}
         accessibilityRole="image"
         accessibilityLabel={`Régua da pizzaria de ${minLabel} até ${maxLabel}`}
       >
@@ -83,26 +166,17 @@ export const NumberLineVisual = ({
           width={svgWidth}
           height={svgHeight}
           viewBox={`0 0 ${svgWidth} ${svgHeight}`}
+          pointerEvents={interactiveLine && dragEnabled ? "none" : "auto"}
           style={styles.svgBox}
         >
-        {/* Régua / cabo de madeira */}
-        <Rect
-          x={8}
-          y={42}
-          width={svgWidth - 16}
-          height={22}
-          rx={11}
-          fill={theme.color.woodLight}
-          stroke={pizzaSvgColors.strokeInk}
-          strokeWidth={2.2}
-        />
+
         <Line
           x1={padX}
           y1={53}
           x2={svgWidth - padX}
           y2={53}
-          stroke={theme.color.surfaceLow}
-          strokeWidth={2.5}
+          stroke={theme.color.onSurface}
+          strokeWidth={3}
           strokeLinecap="round"
         />
 
@@ -114,9 +188,9 @@ export const NumberLineVisual = ({
             <Line
               key={`t-${tick.label}`}
               x1={x}
-              y1={isEnd ? 43 : isMid ? 45 : 48}
+              y1={isEnd ? 36 : isMid ? 40 : 45}
               x2={x}
-              y2={isEnd ? 63 : isMid ? 61 : 58}
+              y2={isEnd ? 70 : isMid ? 66 : 61}
               stroke={pizzaSvgColors.strokeInk}
               strokeWidth={isEnd ? 2.4 : 1.4}
               strokeLinecap="round"
@@ -165,17 +239,45 @@ export const NumberLineVisual = ({
             <Circle
               cx={activeX}
               cy={53}
-              r={6.5}
-              fill={theme.color.gold}
+              r={11}
+              fill={theme.color.onSurface}
               stroke={pizzaSvgColors.strokeInk}
               strokeWidth={2}
             />
           </>
         )}
         </Svg>
+        {interactiveLine && dragEnabled && activeX !== null && (
+          <View
+            {...responder.panHandlers}
+            accessible
+            accessibilityRole="adjustable"
+            accessibilityLabel="Marcador da reta numérica"
+            accessibilityState={{ disabled: !onSelectAnswer }}
+            accessibilityValue={{
+              text: formatCommaNumber(activeValue ?? min, decimals)
+            }}
+            accessibilityActions={[
+              { name: "increment" },
+              { name: "decrement" }
+            ]}
+            onAccessibilityAction={({ nativeEvent }) => {
+              if (!onSelectAnswer) return;
+              const direction =
+                nativeEvent.actionName === "increment" ? 1 : -1;
+              const next = Math.min(max, Math.max(
+                min, (activeValue ?? min) + direction * step
+              ));
+              onSelectAnswer(formatCommaNumber(next, decimals));
+            }}
+            collapsable={false}
+            pointerEvents="auto"
+            style={styles.dragHandle}
+          />
+        )}
       </View>
 
-      {interactiveLine && (
+      {interactiveLine && !dragEnabled && (
         <View style={styles.tapSection}>
           <Text style={styles.helperCaption}>
             {selectedAnswer
@@ -188,6 +290,7 @@ export const NumberLineVisual = ({
               return (
                 <Pressable
                   key={tick.label}
+                  disabled={dragEnabled && !onSelectAnswer}
                   onPress={() => onSelectAnswer?.(tick.label)}
                   accessibilityRole="button"
                   accessibilityLabel={`Ponto ${tick.label}`}
@@ -210,22 +313,23 @@ export const NumberLineVisual = ({
           </View>
         </View>
       )}
-    </GameSurface>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
   card: {
     alignItems: "center",
-    padding: theme.space.md,
-    borderRadius: theme.shape.lg,
-    backgroundColor: theme.color.surfaceLow,
-    borderWidth: 2,
-    borderColor: theme.color.outlineVariant,
+    padding: theme.space.md + 2,
+    backgroundColor: theme.color.transparent,
     gap: theme.space.sm
   },
+  dragHandle: {
+    ...StyleSheet.absoluteFill
+  },
   svgBox: {
-    maxWidth: "100%"
+    maxWidth: "100%",
+    backgroundColor: theme.color.transparent
   },
   tapSection: {
     width: "100%",
@@ -245,7 +349,7 @@ const styles = StyleSheet.create({
   },
   tapChip: {
     minWidth: 48,
-    minHeight: 44,
+    minHeight: theme.touchTarget,
     paddingHorizontal: theme.space.sm,
     paddingVertical: theme.space.xs,
     borderRadius: theme.shape.md,
