@@ -910,6 +910,77 @@ O nome de exibição é opcional e local; a auditoria de código não identifico
 
 A aprovação visual no Expo Go não equivale à validação de um AAB de produção nem à auditoria completa de acessibilidade.
 
+## CHG-156 — Ampliação dos testes unitários do domínio de frações
+
+- **Ambiente:** Windows; Node.js v24.12.0; npm 11.6.2; branch `test/validacao-final`; commit de origem `c4698a6`.
+- [x] `npm test -- --runTestsByPath __tests__/unit/fractionDomain.test.ts` — **PASSOU** (1 suíte, 11 testes; 0 snapshots; 11,958 s; código 0).
+- [x] `npm run check` — **PASSOU** (Arquitetura OK, ScrollView OK e TypeScript sem erros; código 0).
+- [x] `git diff --check` — **PASSOU** (sem problemas exibidos).
+- [ ] Suíte Jest completa e cobertura após a alteração — **NÃO EXECUTADAS**; nenhum percentual novo registrado.
+- [ ] E2E Android — **NÃO EXECUTADO**.
+- **Qualidade:** os testes contribuem para adequação funcional, confiabilidade e manutenibilidade; não representam certificação integral dessas características.
+- **Risco:** possível perda de precisão na comparação de frações extremamente grandes permanece não reproduzida e fora do escopo desta alteração.
+- **Rastreabilidade da numeração:** contribuição matemática originalmente registrada como CHG-126; renumerada para CHG-153 em 13/12/2026 devido à duplicidade com a contribuição visual CHG-126 dos colegas. A escolha foi feita após consulta às referências locais e remotas disponíveis, cuja maior CHG encontrada era 152; permanece sujeita à confirmação durante a integração definitiva. Os commits históricos e suas mensagens permanecem inalterados, incluindo `620a43f`, `883519a`, `07ebe6d` e `4090234`.
+
+## CHG-157 — Evidências finais de qualidade — 14/12/2026
+
+Registro documental complementar; resultados Jest, verificações estruturais e
+execuções E2E são evidências fornecidas da rodada anterior e **não foram
+reexecutados nesta atualização**.
+
+- **PASSOU** — terceira revalidação integrada até `27e12e8`: `npm test -- --coverage` (96/96 suítes, 444/444 testes, 0 snapshots, 183,447 s; código 0). Statements 90,54%; Branches 80,20%; Functions 90,70%; Lines 93,04%, no escopo configurado do Jest. Não representa cobertura integral do aplicativo; branches ficou 0,20 ponto percentual acima de 80%.
+- **PASSOU** — `npm run check` (código 0).
+- **PASSOU** — `python -X utf8 scripts/check_harness.py` (código 0). A tentativa inicial sem `-X utf8` falhou no Windows por CP1252/`UnicodeDecodeError` (código 1); a opção UTF-8 solucionou sem editar o checker.
+- **PASSOU** — `maestro check-syntax` para cada um dos três YAMLs em `e2e/maestro-expo-go/` (código 0 por arquivo).
+- **PASSOU** — execução E2E de 14/12/2026 em Moto G34 5G / Android 15 / Expo Go 58.0.5: T32, 9/9 comandos por execução e três execuções do mesmo cenário; T33, 18/18; T34, 18/18. Resultado consolidado: 3/3 cenários distintos e 45/45 comandos. O código de produção corresponde ao HEAD `a8a9871`; os YAMLs estavam não rastreados durante a execução.
+- **Evidências externas** — `Teste 1 - Navegacao.mp4`, `Teste 2 - Respostas matematicas.mp4` e `Teste 3 - Confirmacao de saida.mp4`; não estão versionadas. Não há URL/hash/caminho no repositório. As duas primeiras gravações ADB do T32 congelaram; a evidência final utilizou o gravador nativo Motorola, sem causa técnica determinada.
+- **Limitações** — onboarding foi preparado manualmente e não conta como E2E. T33 não concluiu fase, não verificou estado habilitado/desabilitado de “Próximo desafio” e pode ter registrado tentativas no perfil de teste. Nenhum cenário comprova recompensas, persistência, build AAB ou versão publicada. Não houve estudo com usuários, TalkBack ou validação pedagógica formal.
+- **Avisos preservados** — notificações de `act()`, `Dimensions` e depreciação de `ImageBackground` não são declaradas corrigidas nesta tarefa.
+- **ISO/IEC 25010** — o README não especifica edição; foram preservadas as denominações existentes. As evidências de adequação funcional, usabilidade e confiabilidade são parciais, sem certificação.
+- **PASSOU** — verificações Git locais: `git status --short --branch` confirmou `test/validacao-final`, quatro documentos autorizados modificados e os YAMLs ainda não rastreados; `git diff --stat` (diff dos quatro documentos autorizados); `git diff --check` (código 0); `git diff -- docs/engenharia/plano-testes.md docs/engenharia/rastreabilidade-qualidade.md docs/harness/04-checklist-entrega.md docs/harness/07-registro-de-mudancas.md` (código 0; diff inspecionado).
+- **NÃO EXECUTADO nesta etapa documental** — Jest, Maestro, `npm run check` e `python -X utf8 scripts/check_harness.py`; seus resultados acima são da validação anterior e não foram repetidos.
+- **Rastreabilidade da renumeração nesta integração:** contribuição matemática local CHG-153 → CHG-156; proposta local CHG-154 → CHG-157. As CHGs 153, 154 e 155 dos colegas, inclusive entradas semelhantes, foram preservadas. CHG-155 era a maior identificação encontrada nas referências consultadas; os novos números não constituem reserva oficial.
+- **PENDENTE após a integração de `1747baf`** — revisar/atualizar dependências, executar `npm run check`, `python -X utf8 scripts/check_harness.py` e Jest com cobertura, além de revalidar os três E2E. O cenário 02 pode exigir adaptação para confirmar explicitamente as respostas matemáticas. Os resultados históricos acima não validam `1747baf`.
+
+### Revalidação da CHG-156 — execução em 09/12/2026
+
+Registro documental posterior, em 10/12/2026. A revalidação foi realizada antes da conclusão do commit de mesclagem `b83146a`, na branch `test/validacao-final`. Referências de proveniência: contribuição original `620a43f` e versão integrada dos colegas `955c540`. Na ocasião desta primeira revalidação, a atualização de `origin/main` `29a6211` ainda não estava integrada nem validada e não faz parte destas evidências.
+
+- **Ambiente:** Windows; Node.js v24.12.0; npm 11.6.2.
+- [x] `npm run check` — **PASSOU** (arquitetura OK, ScrollView OK e TypeScript sem erros; código de saída 0).
+- [x] `npm test -- --coverage` — **PASSOU pelo resumo do terminal** (94/94 suítes e 420/420 testes aprovados; 0 snapshots; duração de 306.205 segundos). O código de saída do Jest não foi capturado de forma confiável.
+- **Cobertura no escopo configurado do Jest:** Statements 91.84%; Branches 81.09%; Functions 92.83%; Lines 93.77%. Os quatro indicadores atingiram a meta global de 80% nesse escopo; os percentuais não representam necessariamente todos os arquivos do aplicativo.
+- **Avisos observados:** atualizações fora de `act()`, chamadas sobrepostas de `act()` e depreciação de `ImageBackground`.
+- [ ] E2E Android — **NÃO APROVADO NESTA REVALIDAÇÃO**; não há resultado E2E Android aprovado.
+- **Limitações e pendências:** a aprovação do Jest foi confirmada pelo resumo do terminal, não por código de saída confiável. `29a6211` não foi validado.
+- **Checagem documental posterior (10/12/2026):** `git diff --check` — **PASSOU** (sem problemas exibidos; código de saída 0).
+
+### Segunda revalidação da CHG-156 — execução em 10/12/2026
+
+Registro complementar da contribuição matemática CHG-156, originalmente CHG-126; não se refere à CHG-126 visual dos colegas. Na data deste registro (10/12/2026), nenhuma CHG havia sido criada ou renumerada.
+
+- **Proveniência:** branch `test/validacao-final`; contribuição original `620a43f`; documentação anterior `883519a`; versão dos colegas integrada `5314854`; commit de mesclagem resultante `07ebe6d`. Os testes foram executados com a mesclagem preparada, antes da conclusão de `07ebe6d`.
+- **Ambiente:** Windows; Node.js v24.12.0; npm 11.6.2.
+- [x] `npm run check` — **PASSOU** (Arquitetura OK, ScrollView OK e TypeScript sem erros; código de saída 0).
+- [x] `npm test -- --runTestsByPath __tests__/components/ArcadeScreen.test.tsx __tests__/hooks/arcadeAndSandboxViewModels.test.ts __tests__/unit/progressUseCases.test.ts` — **PASSOU** (3/3 suítes, 21/21 testes, 0 snapshots, 30.64 segundos; código de saída 0).
+- [x] `npm test -- --coverage` — **PASSOU conforme o resumo do Jest** (94/94 suítes, 423/423 testes, 0 snapshots, 161.308 segundos). O relatório disponível começa no meio de um aviso. A primeira consulta de `$LASTEXITCODE` após a execução aparece interrompida por Ctrl+C; a consulta seguinte retornou 0, sem confirmação adicional de que esse valor corresponda ao código de saída do Jest.
+- **Cobertura no escopo global configurado:** Statements 92.83%; Branches 82.84%; Functions 92.89%; Lines 94.89%. Todos os indicadores atingiram 80% no escopo configurado; isso não afirma cobertura de todos os arquivos do aplicativo.
+- **Arcade:** falhas anteriores não se reproduziram nas execuções realizadas; isso não comprova ausência de instabilidade futura.
+- **Avisos observados:** atualizações fora de `act()`, chamadas sobrepostas de `act()` e depreciação de `ImageBackground` em `stageProgress.tsx`; não há registro de que tenham sido corrigidos.
+- **Limitações:** nenhum E2E Android foi aprovado nesta revalidação; não se declara homologação em dispositivo físico.
+- **Verificações posteriores da integração:** `git diff --cached --check` — código 0 antes da conclusão da mesclagem; commit `07ebe6d` concluído com código 0; `git status` limpo; ancestralidade de `620a43f`, `883519a` e `5314854` confirmada com código 0.
+
+### Terceira revalidação da CHG-156 — execução em 13/12/2026
+
+As validações foram executadas sobre o conteúdo da mesclagem preparada, antes da criação do commit `28ba79b`. Base integrada: commit dos colegas `27e12e8` e commit local anterior `4090234`; o commit da terceira integração foi `28ba79b`.
+
+- **Instalação:** `npm ci` — **PASSOU** (1.017 pacotes instalados, 1.018 auditados, tempo informado de 24 minutos, código de saída 0). `npm ls expo-file-system --depth=0` confirmou `expo-file-system@58.0.18`. Foram reportadas 25 vulnerabilidades moderadas, sem correção automática; também foram exibidos avisos de depreciação de `inflight`, `glob` e `whatwg-encoding`.
+- **Validação estrutural:** `npm run check` — **PASSOU** (Arquitetura OK, ScrollView OK e TypeScript sem erros; código de saída 0).
+- **Validação documental:** `python scripts/check_harness.py` — **FALHOU** inicialmente com `UnicodeDecodeError` relacionado à codificação CP1252 do Windows (código 1). `python -X utf8 scripts/check_harness.py` — **PASSOU** (código 0). Nenhum arquivo foi alterado para contornar o problema. O harness não valida UI, IHC, matemática, BNCC, TalkBack ou execução Android.
+- **Testes automatizados:** `npm test -- --coverage` — **PASSOU** (96/96 suítes, 444/444 testes, 0 reprovados, 0 snapshots, 183,447 segundos; código de saída do Jest 0, capturado imediatamente após a execução).
+- **Cobertura global no escopo configurado do Jest:** Statements 90,54%; Branches 80,20%; Functions 90,70%; Lines 93,04%. Todos os indicadores superaram a meta mínima de 80% nesse escopo; isso não afirma cobertura integral de todos os arquivos nem atribui a cobertura global exclusivamente à CHG-156.
+- **Integridade do Git:** `git diff --cached --check` antes do commit — código 0; nenhum conflito restante; commit da terceira integração criado com código 0; diretório de trabalho limpo após o commit; ancestralidade de `620a43f`, `4090234` e `27e12e8` confirmada com código 0. A diferença entre `27e12e8` e `28ba79b` foi de 4 arquivos, 134 inserções e 9 exclusões. `git diff --check` após o commit — código 0.
+- **Limitações e pendências:** branches ficou somente 0,20 ponto percentual acima do mínimo. Permanecem avisos de atualizações fora de `act()`, chamadas sobrepostas de `act()` e depreciação de `ImageBackground`; as 25 vulnerabilidades moderadas ainda precisam de análise. O log fornecido começa no meio de um aviso e não preserva os nomes dos arquivos da tabela de cobertura, mas contém os indicadores globais, o resumo dos testes e o código de saída. Nenhum E2E Android foi aprovado. Os testes não comprovam ausência de defeitos, e não há evidência de que o aplicativo publicado na Play Store corresponda ao commit validado.
 ## CHG-153 — Candidato parcial
 
 - **PASSOU** — arquitetura e check-scrollview.

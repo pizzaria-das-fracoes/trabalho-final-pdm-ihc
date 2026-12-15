@@ -195,18 +195,24 @@ O sistema oficial está em `docs/design-system/`, incluindo:
 
 - Node.js compatível com Expo SDK 58
 - npm
-- Android Studio e emulador, ou dispositivo Android com Expo Go/build compatível
-- Maestro, caso execute os fluxos Android
+- Para E2E físico: aparelho Android com depuração USB autorizada, Android SDK Platform-Tools (ADB), Java 17, Maestro 2.13.0 e Expo Go 58.0.5
 - Playwright, caso execute os fluxos Web E2E
+
+Node.js 24.12.0 e npm 11.6.2 foram as versões usadas na validação documentada;
+elas não são versões mínimas ou obrigatórias do projeto.
+
+Os testes E2E físicos foram executados sem Android Studio ou emulador, usando
+um Moto G34 5G com Android 15.
 
 ## Instalação
 
 Na raiz do projeto:
 
 ```bash
-npm install
-npx expo install --fix
+npm ci
 ```
+
+`npm ci` instala as dependências reproduzindo o lockfile existente.
 
 Não edite manualmente diretórios nativos `android/` ou `ios/`.
 
@@ -254,23 +260,33 @@ tsc --noEmit
 
 O projeto não deve ser considerado válido se o checker reportar erros arquiteturais.
 
+Para a verificação complementar do Harness no Windows, use UTF-8:
+
+```bash
+python -X utf8 scripts/check_harness.py
+```
+
 ## Testes automatizados
 
 ```bash
 npm test
+npm test -- --coverage
+npm run test:coverage
 ```
 
 As suítes estão organizadas por responsabilidade:
 
-- `__tests__/unit/`: cálculos, validações, regras e infraestrutura;
+- `__tests__/unit/`: cálculos, validações, regras e casos unitários;
 - `__tests__/components/`: renderização e acessibilidade de componentes;
 - `__tests__/components-mocked/`: isolamento de dependências;
 - `__tests__/hooks/`: comportamento das ViewModels;
-- `__tests__/integration/`: integração real entre View, ViewModel, Use Case e dados.
+- `__tests__/integration/`: integração entre View, ViewModel, Use Case e dados;
+- `__tests__/infra/`: adaptadores de infraestrutura, incluindo persistência local.
 
 ### Cobertura
 
 ```bash
+npm test -- --coverage
 npm run test:coverage
 ```
 
@@ -282,11 +298,25 @@ coverage/lcov-report/index.html
 
 A pasta `coverage/` é gerada e não deve ser enviada ao Git.
 
-O Jest está configurado para exigir pelo menos 80% em statements, branches, functions e lines.
+O Jest está configurado para exigir pelo menos 80% em statements, branches,
+functions e lines no escopo configurado. Na terceira revalidação integrada até
+`27e12e8`, posteriormente consolidada no commit `28ba79b`, o resultado foi:
+
+- 96/96 suítes e 444/444 testes aprovados;
+- zero snapshots; código de saída do Jest: 0;
+- Statements: 90,54%; Branches: 80,20%; Functions: 90,70%; Lines: 93,04%.
+
+Todos os indicadores atingiram 80% no escopo configurado pelo Jest. Esses
+percentuais não significam cobertura integral de todos os arquivos do
+aplicativo e não devem ser atribuídos a versões posteriores que não tenham sido
+validadas.
 
 ## Fluxos E2E
 
-Os fluxos Maestro estão em:
+### Fluxos legados — `.maestro/`
+
+O script `npm run test:e2e` continua executando os fluxos legados com
+`maestro test .maestro`. Entre eles:
 
 ```text
 .maestro/01-boas-vindas-e-nome.yaml
@@ -294,19 +324,82 @@ Os fluxos Maestro estão em:
 .maestro/03-atividade-pizza-e-trofeus.yaml
 ```
 
-Com Maestro instalado e um emulador ou dispositivo Android disponível:
+Alguns fluxos alteram ou redefinem o progresso. Não os execute
+indiscriminadamente em um aparelho com dados pessoais; inspecione o fluxo e use
+um perfil isolado de teste.
 
-```bash
-maestro test .maestro
+### Fluxos físicos para Expo Go — `e2e/maestro-expo-go/`
+
+Os três cenários separados dos fluxos legados cobrem navegação principal,
+respostas de Pedidos Romanos e confirmação de saída:
+
+```text
+e2e/maestro-expo-go/01-navegacao-principal.yaml
+e2e/maestro-expo-go/02-respostas-pedidos-romanos.yaml
+e2e/maestro-expo-go/03-confirmacao-saida-fase.yaml
 ```
 
-Os fluxos cobrem:
+Para reproduzi-los em um aparelho Android físico, sem Android Studio ou
+emulador:
 
-1. boas-vindas, edição de nome e som;
-2. compra de título na Oficina;
-3. atividade da Pizza, Troféus e reset de progresso.
+1. Conecte o aparelho com a depuração USB autorizada e confira a conexão:
 
-Esses fluxos Android não foram validados neste ambiente Linux sem emulador físico conectado.
+   ```bash
+   adb devices
+   ```
+
+2. Substitua `SERIAL` pelo identificador listado pelo ADB e configure o reverse
+   para o Metro:
+
+   ```bash
+   adb -s SERIAL reverse tcp:8081 tcp:8081
+   ```
+
+3. Inicie o Metro no primeiro terminal e mantenha-o em execução enquanto os
+   comandos Maestro forem executados em um segundo terminal:
+
+   ```bash
+   npx expo start --go --localhost
+   ```
+
+4. Abra o projeto no Expo Go pelo ADB. Use o mesmo `SERIAL` retornado por
+   `adb devices`:
+
+   ```bash
+   adb -s SERIAL shell am start -a android.intent.action.VIEW -d "exp://127.0.0.1:8081" -p host.exp.exponent
+   ```
+
+5. Use um perfil de teste isolado do aplicativo publicado. Prepare manualmente
+   o onboarding com o nome `Teste E2E` e deixe disponível a primeira fase,
+   Pedidos Romanos.
+6. Inicie cada cenário na tela Aventura e, no segundo terminal, execute cada
+   comando individualmente:
+
+   ```bash
+   maestro --device SERIAL test "e2e/maestro-expo-go/01-navegacao-principal.yaml"
+   maestro --device SERIAL test "e2e/maestro-expo-go/02-respostas-pedidos-romanos.yaml"
+   maestro --device SERIAL test "e2e/maestro-expo-go/03-confirmacao-saida-fase.yaml"
+   ```
+
+#### Resultados registrados em 14/12/2026
+
+Os cenários foram executados em Moto G34 5G físico, Android 15, Expo Go 58.0.5,
+Expo SDK 58 e React Native 0.88.1. O código de produção correspondia ao commit
+`a8a9871`; os YAMLs foram versionados posteriormente no commit `01cc2e3`.
+
+| Cenário | Resultado |
+|---|---|
+| Navegação principal | 9/9 comandos aprovados |
+| Respostas matemáticas | 18/18 comandos aprovados |
+| Confirmação de saída | 18/18 comandos aprovados |
+
+Resultado consolidado: **3/3 cenários distintos e 45/45 comandos aprovados**.
+O onboarding preparado manualmente não foi contabilizado como E2E. Há três
+vídeos externos de evidência, não versionados; nenhum link, hash ou caminho é
+fornecido aqui.
+
+Os testes via Expo Go não comprovam a versão publicada na Play Store, uma build
+AAB, persistência nativa, recompensas ou conclusão integral das fases.
 
 ## Estrutura de pastas
 
@@ -322,6 +415,7 @@ src/infra/               Adaptadores reais e em memória
 src/di/                   Container de dependências
 __tests__/               Testes automatizados
 .maestro/                Fluxos Android E2E
+e2e/maestro-expo-go/     Fluxos E2E físicos para Expo Go
 docs/engenharia/         Requisitos, casos de uso e rastreabilidade
 docs/design-system/      Kit oficial de design
 docs/harness/            Regras e registros do projeto
@@ -337,18 +431,35 @@ docs/harness/            Regras e registros do projeto
 
 Os resultados automatizados não substituem validações pedagógicas com estudantes, testes em aparelho Android real ou revisão de acessibilidade com leitor de tela.
 
+Evidências documentadas de adequação funcional, usabilidade e confiabilidade:
+
+- [Plano de testes](docs/engenharia/plano-testes.md)
+- [Rastreabilidade de qualidade](docs/engenharia/rastreabilidade-qualidade.md)
+- [Checklist de entrega](docs/harness/04-checklist-entrega.md)
+- [Registro de mudanças](docs/harness/07-registro-de-mudancas.md)
+
 ## Estado atual e limitações
 
-Itens que devem ser tratados como evidência real executada:
+Resultados efetivamente registrados:
 
-- Verificador arquitetural e TypeScript: executados.
-- Suíte Jest: executada localmente.
-- Cobertura: gerada localmente.
+- `npm run check`: **PASSOU**, código 0 (arquitetura, ScrollView e TypeScript).
+- `python -X utf8 scripts/check_harness.py`: **PASSOU**, código 0. A execução
+  inicial sem UTF-8 falhou no Windows por CP1252; a opção `-X utf8` resolveu o
+  problema sem alterar o checker.
+- Jest e cobertura: resultados da terceira revalidação até `27e12e8`,
+  consolidada em `28ba79b`, conforme acima; não são evidência para versões
+  posteriores não validadas.
+- E2E via Expo Go: cenários executados com código de produção correspondente a
+  `a8a9871`; os YAMLs foram versionados em `01cc2e3`. O commit que versionou os
+  fluxos não significa que o código publicado ou versões posteriores tenham
+  sido testados novamente.
 - Expo Web: deve ser conferido manualmente no navegador.
-- E2E Maestro: depende de emulador ou dispositivo Android.
-- TalkBack: depende de aparelho ou emulador configurado.
-- Avaliação pedagógica com crianças: não executada.
+- Persistência nativa, versão Play Store, build AAB, recompensas e conclusão
+  integral de fases: **NÃO COMPROVADOS** pelos testes via Expo Go.
+- TalkBack e avaliação pedagógica com estudantes: **NÃO EXECUTADOS**.
 - Diagnóstico adaptativo: fora do MVP atual.
+- Permanecem avisos de `act()`, `Dimensions` e `ImageBackground`; não se afirma
+  que foram corrigidos.
 
 ## Documentação
 

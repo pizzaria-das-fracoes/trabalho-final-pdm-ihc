@@ -33,7 +33,7 @@ export const Unit2Workshop = ({question,disabled,onTouch}:{question:LessonQuesti
  if(!p)return null;
  const next=()=>{if(!disabled){setCount(c=>Math.min(p.steps.length,c+1));onTouch();}};
  const drag=PanResponder.create({onMoveShouldSetPanResponder:(_,g)=>!disabled&&Math.abs(g.dx)+Math.abs(g.dy)>8,onPanResponderRelease:(_,g)=>{if(g.dy < -24)next();}});
- 
+
  return <View style={styles.root}>
  <View style={styles.scene}>
  <Svg width="100%" height="100%" viewBox="0 0 320 130" preserveAspectRatio="none" style={StyleSheet.absoluteFill}>
