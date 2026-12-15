@@ -109,12 +109,10 @@ const styles = StyleSheet.create({
   optionWrong: {
     backgroundColor: theme.color.surfaceMid,
     borderColor: theme.color.errorBorderSoft,
-    borderBottomWidth: 2,
     opacity: 0.72
   },
   optionPressed: {
-    borderBottomWidth: 2,
-    transform: [{ translateY: 2 }]
+    opacity: 0.88
   },
   letterBadge: {
     width: 30,

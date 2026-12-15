@@ -2,7 +2,7 @@ import { type Href, useLocalSearchParams, usePathname, useRouter } from "expo-ro
 import { useCallback, useEffect, useRef, useState } from "react";
 import { activityUseCases, progressUseCases } from "@/di/container";
 import { ADVENTURE_ROUTES } from "@/model/entities/adventureConfig";
-import type { LessonQuestion, LessonSessionSpec } from "@/model/entities/lesson";
+import { normalizeLessonDecimal, type LessonQuestion, type LessonSessionSpec } from "@/model/entities/lesson";
 import {
   summarizeU2AreaPractice,
   toggleU2AreaPracticeGroup,
@@ -27,6 +27,9 @@ export type LessonState = {
   roundIndex: number;
   totalRounds: number;
   selectedAnswer: string | null;
+  keyboardAnswer: string;
+  draftAnswer: string | null;
+  canConfirmKeyboard: boolean;
   busy: boolean;
   wrongAttempts: string[];
   feedback: { correct: boolean; message: string; xp?: number } | null;
@@ -52,7 +55,15 @@ export type LessonActions = {
   handleNavigate: (route: string) => void;
   handleBackToMap: () => void;
   handleToggleSound: () => void;
+  handleInteractionSound: (effect: import("@/model/services/iSoundService").SoundEffect) => void;
   handleSelectAnswer: (value: string) => void;
+  handleChooseAnswer: (value: string) => void;
+  handleChoiceConfirm: () => void;
+  handleKeyboardKey: (key: string) => void;
+  handleKeyboardDelete: () => void;
+  handleKeyboardClear: () => void;
+  handleKeyboardConfirm: () => void;
+  handleRetryAnswer: () => void;
   handleNextRound: () => void;
   handleRestart: () => void;
   handleSkipLearning: () => void;
@@ -85,6 +96,8 @@ export function useLessonViewModel(
   );
   const [roundIndex, setRoundIndex] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
+  const [draftAnswer, setDraftAnswer] = useState<string | null>(null);
+  const [keyboardAnswer, setKeyboardAnswer] = useState("");
   const [busy, setBusy] = useState(false);
   const pending = useRef(false);
   const [wrongAttempts, setWrongAttempts] = useState<string[]>([]);
@@ -126,6 +139,7 @@ export function useLessonViewModel(
     setSession(actUseCases.createLessonSession(lessonId));
     setRoundIndex(0);
     setSelectedAnswer(null);
+    setDraftAnswer(null);
     setWrongAttempts([]);
     setFeedback(null);
     setMistakes(0);
@@ -165,6 +179,10 @@ export function useLessonViewModel(
   }, [load, progUseCases]);
 
   const question = session.questions[roundIndex] ?? session.questions[0];
+  useEffect(() => {
+    setKeyboardAnswer("");
+  }, [session, roundIndex]);
+
   const pedagogyRepresentation = !isU2AreaLesson
     ? null
     : pedagogyStage === "learning" || pedagogyStage === "practice"
@@ -194,6 +212,10 @@ export function useLessonViewModel(
 
   const handleSelectAnswer = useCallback((value: string) => {
     if ((isU2AreaLesson && pedagogyStage !== "assessment") || feedback?.correct || completed || loading || wrongAttempts.includes(value)) return;
+    if (
+      (session.lessonId.startsWith("u1-") || session.lessonId.startsWith("u2-")) &&
+      feedback?.correct === false
+    ) return;
     if (pending.current) {
       if (!feedback) return;
       pending.current = false;
@@ -206,7 +228,10 @@ export function useLessonViewModel(
     setError(null);
     void (async () => {
       try {
-        const correct = value === question.expected;
+        const correct = question.interaction === "decimal-keyboard"
+          ? normalizeLessonDecimal(value) !== null &&
+            normalizeLessonDecimal(value) === normalizeLessonDecimal(question.expected)
+          : value === question.expected;
         void progUseCases.recordAttempt({
           questionId: question.id,
           worldId: session.lessonId,
@@ -214,6 +239,7 @@ export function useLessonViewModel(
           answer: value
         }).catch((err: unknown) => {
           setSelectedAnswer(null);
+          setDraftAnswer(null);
           setError(err instanceof DomainError ? err.message : "Não foi possível conferir a resposta. Tente novamente.");
         });
 
@@ -223,8 +249,11 @@ export function useLessonViewModel(
           setWrongAttempts((prev) =>
             prev.includes(value) ? prev : [...prev, value]
           );
-          setSelectedAnswer(null);
-          setFeedback({ correct: false, message: `Dica: ${question.hint}` });
+          if (session.lessonId !== "u1-reta" || question.interaction !== "line-tap") {
+            setSelectedAnswer(null);
+          }
+          setDraftAnswer(null);
+          setFeedback({ correct: false, message: session.lessonId.startsWith("u1-") && session.lessonId !== "u1-romanos" && session.lessonId !== "u1-decimais" ? `Dica: ${question.hint}\n\n${question.explanation}` : `Dica: ${question.hint}` });
           return;
         }
 
@@ -235,6 +264,7 @@ export function useLessonViewModel(
         });
       } catch (err: unknown) {
         setSelectedAnswer(null);
+        setDraftAnswer(null);
         setError(err instanceof DomainError ? err.message : "Não foi possível conferir a resposta. Tente novamente.");
       } finally {
         setBusy(false);
@@ -252,6 +282,78 @@ export function useLessonViewModel(
     session.lessonId,
     wrongAttempts
   ]);
+
+  const keyboardEnabled =
+    !loading && !busy && !completed && !feedback &&
+    (question.interaction === "roman-keyboard" ||
+      question.interaction === "numeric-keyboard" ||
+      question.interaction === "decimal-keyboard");
+
+  const handleKeyboardKey = (key: string) => {
+    if (!keyboardEnabled) return;
+
+    const valid = question.interaction === "roman-keyboard"
+      ? /^[IVXLCDM]$/.test(key)
+      : question.interaction === "decimal-keyboard"
+        ? /^[0-9,]$/.test(key)
+        : /^[0-9]$/.test(key);
+
+    if (!valid) return;
+
+    setKeyboardAnswer((current) => {
+      if (current.length >= 16) return current;
+      if (key === ",") {
+        if (current.includes(",")) return current;
+        return current ? current + "," : "0,";
+      }
+      return current + key;
+    });
+    progUseCases.playSound("pop", profile.soundEnabled);
+  };
+
+  const handleKeyboardDelete = () => {
+    if (!keyboardEnabled) return;
+    setKeyboardAnswer((current) => current.slice(0, -1));
+  };
+
+  const handleKeyboardClear = () => {
+    if (!keyboardEnabled) return;
+    setKeyboardAnswer("");
+  };
+
+  const canConfirmKeyboard = keyboardEnabled && Boolean(keyboardAnswer) &&
+    (question.interaction === "decimal-keyboard"
+      ? normalizeLessonDecimal(keyboardAnswer) !== null && !wrongAttempts.some(
+          (attempt) => normalizeLessonDecimal(attempt) === normalizeLessonDecimal(keyboardAnswer)
+        )
+      : !wrongAttempts.includes(keyboardAnswer));
+
+  const handleKeyboardConfirm = () => {
+    if (canConfirmKeyboard) handleSelectAnswer(keyboardAnswer);
+  };
+
+  const handleChooseAnswer = (value: string) => {
+    if (loading || busy || completed || feedback || !(question.interaction === "choice" || (session.lessonId === "u1-reta" && question.interaction === "line-tap")) ||
+        (question.interaction === "choice" && !question.options?.includes(value)) || wrongAttempts.includes(value)) return;
+    setDraftAnswer(value);
+  };
+
+  const handleChoiceConfirm = () => {
+    if (loading || busy || completed || feedback || !(question.interaction === "choice" || (session.lessonId === "u1-reta" && question.interaction === "line-tap")) ||
+        draftAnswer === null || (question.interaction === "choice" && !question.options?.includes(draftAnswer)) ||
+        wrongAttempts.includes(draftAnswer)) return;
+    handleSelectAnswer(draftAnswer);
+  };
+
+  const handleRetryAnswer = useCallback(() => {
+    if (busy || completed || !feedback || feedback.correct) return;
+
+    pending.current = false;
+    setSelectedAnswer(null);
+    setDraftAnswer(null);
+    setKeyboardAnswer("");
+    setFeedback(null);
+  }, [busy, completed, feedback]);
 
   const handleNextRound = useCallback(() => {
     if (!feedback?.correct || completed) return;
@@ -284,6 +386,7 @@ export function useLessonViewModel(
         progUseCases.playSound("pop", profile.soundEnabled);
         setRoundIndex(next);
         setSelectedAnswer(null);
+        setDraftAnswer(null);
         setWrongAttempts([]);
         setFeedback(null);
       } catch (err: unknown) {
@@ -316,6 +419,7 @@ export function useLessonViewModel(
     setSession(actUseCases.createLessonSession(lessonId));
     setRoundIndex(0);
     setSelectedAnswer(null);
+    setDraftAnswer(null);
     setWrongAttempts([]);
     setFeedback(null);
     setMistakes(0);
@@ -407,6 +511,9 @@ export function useLessonViewModel(
       roundIndex,
       totalRounds: session.questions.length,
       selectedAnswer,
+      keyboardAnswer,
+      draftAnswer,
+      canConfirmKeyboard,
       busy,
       wrongAttempts,
       feedback,
@@ -431,7 +538,15 @@ export function useLessonViewModel(
       handleNavigate,
       handleBackToMap,
       handleToggleSound,
+      handleInteractionSound: (effect) => progUseCases.playSound(effect, profile.soundEnabled),
       handleSelectAnswer,
+      handleChooseAnswer,
+      handleChoiceConfirm,
+      handleKeyboardKey,
+      handleKeyboardDelete,
+      handleKeyboardClear,
+      handleKeyboardConfirm,
+      handleRetryAnswer,
       handleNextRound,
       handleRestart,
       handleSkipLearning,

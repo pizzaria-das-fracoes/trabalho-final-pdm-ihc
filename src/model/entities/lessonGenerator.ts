@@ -51,8 +51,7 @@ const LESSON_BANKS: Record<string, LessonQuestion[]> = {
       hint: "X vale 10 pizzas e IV vale 4 pizzas (5 menos 1).",
       explanation: "XIV = 10 + 4 = 14 pizzas entregues!",
       visual: { kind: "clock-roman", romanLabel: "XIV", badgeText: "Caixa de Pizza" },
-      interaction: "choice",
-      options: ["14", "16", "24"],
+      interaction: "numeric-keyboard",
       expected: "14"
     },
     {
@@ -71,8 +70,7 @@ const LESSON_BANKS: Record<string, LessonQuestion[]> = {
       hint: "20 é XX e 9 é IX (1 antes de 10).",
       explanation: "29 = XX (20) + IX (9) = Mesa XXIX!",
       visual: { kind: "clock-roman", romanLabel: "29", badgeText: "Mesa da Pizzaria" },
-      interaction: "choice",
-      options: ["XXIX", "XXXI", "XXIV"],
+      interaction: "roman-keyboard",
       expected: "XXIX"
     },
     {
@@ -98,12 +96,11 @@ const LESSON_BANKS: Record<string, LessonQuestion[]> = {
   "u1-decimais": [
     {
       id: "u1-dec-1",
-      prompt: "Qual decimal mostra a malha pintada?",
+      prompt: "Gisele pintou parte da malha. Qual número decimal representa a parte pintada?",
       hint: "São 35 quadradinhos pintados de 100.",
       explanation: "35 centésimos escrevemos como 0,35!",
       visual: { kind: "decimal-grid", totalCells: 100, filledCells: 35 },
-      interaction: "choice",
-      options: ["0,35", "3,5", "0,035"],
+      interaction: "decimal-keyboard",
       expected: "0,35"
     },
     {
@@ -141,7 +138,7 @@ const LESSON_BANKS: Record<string, LessonQuestion[]> = {
   "u1-reta": [
     {
       id: "u1-ret-1",
-      prompt: "Toque em 0,7 na reta dos décimos!",
+      prompt: "Maria precisa de 0,7 kg de farinha para preparar a massa. Arraste o marcador até essa quantidade.",
       hint: "Conte 7 pulos de 0,1 depois do 0.",
       explanation: "0,7 fica sete décimos após o zero!",
       visual: { kind: "decimal-line", min: 0, max: 1, step: 0.1, targetValue: 0.7, interactiveLine: true },
@@ -150,7 +147,7 @@ const LESSON_BANKS: Record<string, LessonQuestion[]> = {
     },
     {
       id: "u1-ret-2",
-      prompt: "Toque em 0,04 na reta de 0 a 0,1!",
+      prompt: "Maria separou 0,04 kg de fermento. Arraste o marcador até essa quantidade.",
       hint: "Cada tracinho vale 0,01 (um centésimo).",
       explanation: "O quarto tracinho entre 0 e 0,1 é 0,04!",
       visual: { kind: "decimal-line", min: 0, max: 0.1, step: 0.01, targetValue: 0.04, interactiveLine: true },
@@ -159,25 +156,24 @@ const LESSON_BANKS: Record<string, LessonQuestion[]> = {
     },
     {
       id: "u1-ret-3",
-      prompt: "Que número fica no meio de 0,2 e 0,3?",
-      hint: "0,20 e 0,30 têm 0,25 bem no meio.",
-      explanation: "0,25 está exatamente entre 0,2 e 0,3!",
+      prompt: "O termômetro da cozinha marca exatamente entre 20,2 °C e 20,3 °C. Qual é a temperatura?",
+      hint: "Entre 20,20 °C e 20,30 °C há dez centésimos. Conte cinco.",
+      explanation: "20,25 °C está exatamente entre 20,2 °C e 20,3 °C!",
       visual: {
         kind: "decimal-line",
-        min: 0.2,
-        max: 0.3,
+        min: 20.2,
+        max: 20.3,
         step: 0.01,
-        targetValue: 0.25,
+        targetValue: 20.25,
         hideTargetLabel: true,
         markerLabel: "?"
       },
-      interaction: "choice",
-      options: ["0,25", "0,21", "0,35"],
-      expected: "0,25"
+      interaction: "decimal-keyboard",
+      expected: "20,25"
     },
     {
       id: "u1-ret-4",
-      prompt: "Qual é 6 milésimos na reta?",
+      prompt: "Maria precisa de 0,006 kg de orégano. Arraste o marcador até essa quantidade.",
       hint: "Milésimos ficam na terceira casa após a vírgula.",
       explanation: "6 milésimos = 0,006!",
       visual: { kind: "decimal-line", min: 0, max: 0.01, step: 0.001, targetValue: 0.006, interactiveLine: true },
@@ -189,7 +185,7 @@ const LESSON_BANKS: Record<string, LessonQuestion[]> = {
   "u1-posicional": [
     {
       id: "u1-pos-1",
-      prompt: "1 caixa de 100 vale quantas caixas de 10?",
+      prompt: "Wesley tem um lote de 100 pizzas. Quantas caixas de 10 ele pode montar?",
       hint: "Cada ordem à esquerda vale 10 vezes mais.",
       explanation: "100 = 10 × 10! São 10 caixas de 10.",
       visual: {
@@ -206,7 +202,7 @@ const LESSON_BANKS: Record<string, LessonQuestion[]> = {
     },
     {
       id: "u1-pos-2",
-      prompt: "Quanto dá 45 × 10?",
+      prompt: "Wesley recebeu 10 pedidos de 45 pizzas. Quantas pizzas são ao todo?",
       hint: "Multiplicar por 10 anda os dígitos uma casa para a esquerda.",
       explanation: "45 × 10 = 450 fatias!",
       visual: {
@@ -217,13 +213,12 @@ const LESSON_BANKS: Record<string, LessonQuestion[]> = {
         ],
         multiplierLabel: "×10"
       },
-      interaction: "choice",
-      options: ["450", "405", "4.500"],
+      interaction: "numeric-keyboard",
       expected: "450"
     },
     {
       id: "u1-pos-3",
-      prompt: "Quanto vale o 7 em 3.720?",
+      prompt: "Wesley registrou 3.720 pizzas no estoque. Quanto vale o algarismo 7?",
       hint: "O 7 está na casa das centenas.",
       explanation: "7 centenas = 700!",
       visual: {
@@ -240,7 +235,7 @@ const LESSON_BANKS: Record<string, LessonQuestion[]> = {
     },
     {
       id: "u1-pos-4",
-      prompt: "380 ÷ 10 resulta em:",
+      prompt: "Wesley vai dividir 380 pizzas igualmente em 10 pedidos. Quantas vão em cada pedido?",
       hint: "Dividir por 10 recua uma casa decimal.",
       explanation: "380 ÷ 10 = 38!",
       visual: {
@@ -251,8 +246,7 @@ const LESSON_BANKS: Record<string, LessonQuestion[]> = {
         ],
         multiplierLabel: "÷10"
       },
-      interaction: "choice",
-      options: ["38", "3,8", "3800"],
+      interaction: "numeric-keyboard",
       expected: "38"
     }
   ],
@@ -260,7 +254,7 @@ const LESSON_BANKS: Record<string, LessonQuestion[]> = {
   "u1-arredondar": [
     {
       id: "u1-arr-1",
-      prompt: "Arredonde 4,67 para o décimo mais próximo:",
+      prompt: "Beatriz pesou 4,67 kg de farinha. Arredonde para o décimo mais próximo.",
       hint: "O 7 nos centésimos é ≥ 5, então sobe o 6 para 7.",
       explanation: "4,67 fica mais perto de 4,7 do que de 4,6!",
       visual: { kind: "decimal-line", min: 4.6, max: 4.7, step: 0.01, targetValue: 4.67 },
@@ -270,7 +264,7 @@ const LESSON_BANKS: Record<string, LessonQuestion[]> = {
     },
     {
       id: "u1-arr-2",
-      prompt: "Arredonde 284 pizzas para a dezena mais próxima:",
+      prompt: "A pizzaria recebeu 284 encomendas de pizza. Arredonde para a dezena mais próxima.",
       hint: "A unidade é 4 (menor que 5), mantém 280.",
       explanation: "284 está mais perto de 280!",
       visual: { kind: "decimal-line", min: 280, max: 290, step: 1, targetValue: 284 },
@@ -280,7 +274,7 @@ const LESSON_BANKS: Record<string, LessonQuestion[]> = {
     },
     {
       id: "u1-arr-3",
-      prompt: "Arredonde 3,42 para o inteiro mais próximo:",
+      prompt: "Beatriz separou 3,42 kg de queijo. Arredonde para o inteiro mais próximo.",
       hint: "3,42 está abaixo da metade (3,5).",
       explanation: "3,42 arredonda para 3 inteiros!",
       visual: {
@@ -291,13 +285,12 @@ const LESSON_BANKS: Record<string, LessonQuestion[]> = {
         targetValue: 3.42,
         markerLabel: "3,42"
       },
-      interaction: "choice",
-      options: ["3", "4", "3,5"],
+      interaction: "numeric-keyboard",
       expected: "3"
     },
     {
       id: "u1-arr-4",
-      prompt: "Arredonde 1.680 para a centena mais próxima:",
+      prompt: "Beatriz conferiu o estoque da pizzaria e encontrou 1.680 kg de farinha. Arredonde essa quantidade para a centena mais próxima.",
       hint: "80 está bem perto da próxima centena.",
       explanation: "1.680 arredonda para 1.700!",
       visual: { kind: "decimal-line", min: 1600, max: 1700, step: 10, targetValue: 1680 },
@@ -310,7 +303,7 @@ const LESSON_BANKS: Record<string, LessonQuestion[]> = {
   "u1-comparar": [
     {
       id: "u1-cmp-1",
-      prompt: "Qual é maior: 9,97 ou 9,798?",
+      prompt: "Carlos recebeu dois pedidos de massa. Qual é maior: 9,97 kg ou 9,798 kg?",
       hint: "Compare os décimos primeiro: 9 décimos vs 7 décimos.",
       explanation: "9,97 tem 9 décimos e 9,798 tem 7 décimos, logo 9,97 é maior!",
       visual: {
@@ -329,7 +322,7 @@ const LESSON_BANKS: Record<string, LessonQuestion[]> = {
     },
     {
       id: "u1-cmp-2",
-      prompt: "Qual fração equivale a 0,8 de pizza?",
+      prompt: "Carlos serviu 0,8 de uma pizza. Qual fração representa essa quantidade?",
       hint: "0,8 é 8/10. Simplifique dividindo por 2!",
       explanation: "8/10 = 4/5 = 0,8!",
       visual: { kind: "decimal-grid", totalCells: 10, filledCells: 8, pizzaSlices: 8, pizzaDenominator: 10 },
@@ -339,17 +332,16 @@ const LESSON_BANKS: Record<string, LessonQuestion[]> = {
     },
     {
       id: "u1-cmp-3",
-      prompt: "Quanto vale 11/25 em número decimal?",
+      prompt: "Um cliente pediu 11/25 de uma pizza. Quanto isso representa em número decimal?",
       hint: "Multiplique em cima e embaixo por 4 para virar /100.",
       explanation: "11/25 = 44/100 = 0,44!",
       visual: { kind: "decimal-grid", totalCells: 25, filledCells: 11 },
-      interaction: "choice",
-      options: ["0,44", "0,11", "0,55"],
+      interaction: "decimal-keyboard",
       expected: "0,44"
     },
     {
       id: "u1-cmp-4",
-      prompt: "Qual está em ordem do menor ao maior?",
+      prompt: "Carlos precisa organizar as porções de pizza da menor para a maior. Qual é a ordem correta?",
       hint: "Compare décimos: 0,4 < 0,45 < 0,5.",
       explanation: "0,40 < 0,45 < 0,50!",
       visual: { kind: "decimal-line", min: 0, max: 1, step: 0.1, targetValue: 0.45 },
@@ -362,7 +354,7 @@ const LESSON_BANKS: Record<string, LessonQuestion[]> = {
   "u2-soma-sub": [
     {
       id: "u2-ss-1",
-      prompt: "Some as comandas: 1.250 + 380 pizzas",
+      prompt: "Tomatix registrou 1.250 pizzas de manhã e 380 à tarde. Quantas pizzas foram preparadas?",
       hint: "1.250 + 300 = 1.550; depois + 80.",
       explanation: "1.250 + 380 = 1.630 pizzas!",
       visual: {
@@ -381,7 +373,7 @@ const LESSON_BANKS: Record<string, LessonQuestion[]> = {
     },
     {
       id: "u2-ss-2",
-      prompt: "Tinha 800 caixas, entreguei 245. Sobrou:",
+      prompt: "Tomatix tinha 800 caixas e entregou 245. Quantas sobraram?",
       hint: "800 − 200 = 600; depois 600 − 45.",
       explanation: "800 − 245 = 555 caixas!",
       visual: {
@@ -400,7 +392,7 @@ const LESSON_BANKS: Record<string, LessonQuestion[]> = {
     },
     {
       id: "u2-ss-3",
-      prompt: "Complete: 470 + ___ = 1.000",
+      prompt: "Tomatix preparou 470 pizzas. Quantas faltam para chegar a 1.000?",
       hint: "Quanto falta de 470 para 500 e depois até 1.000?",
       explanation: "470 + 530 = 1.000!",
       visual: {
@@ -417,7 +409,7 @@ const LESSON_BANKS: Record<string, LessonQuestion[]> = {
     },
     {
       id: "u2-ss-4",
-      prompt: "Calcule 2.405 − 1.150",
+      prompt: "Tomatix assou 2.405 pizzas e entregou 1.150. Quantas restam?",
       hint: "Subtraia milhares, centenas e dezenas com troca.",
       explanation: "2.405 − 1.150 = 1.255!",
       visual: {
@@ -482,7 +474,7 @@ const LESSON_BANKS: Record<string, LessonQuestion[]> = {
   "u2-div-zeros": [
     {
       id: "u2-dz-1",
-      prompt: "Corte zeros iguais: 600 ÷ 30 =",
+      prompt: "Theo distribui 600 pizzas em 30 pedidos iguais. Quantas vão em cada pedido?",
       hint: "Corte 1 zero de cada lado: vira 60 ÷ 3.",
       explanation: "60 ÷ 3 = 20!",
       visual: {
@@ -499,7 +491,7 @@ const LESSON_BANKS: Record<string, LessonQuestion[]> = {
     },
     {
       id: "u2-dz-2",
-      prompt: "Calcule 2.400 ÷ 400",
+      prompt: "Theo divide 2.400 mini pizzas em 400 caixas iguais. Quantas vão em cada caixa?",
       hint: "Corte 2 zeros dos dois lados: fica 24 ÷ 4.",
       explanation: "24 ÷ 4 = 6!",
       visual: {
@@ -516,7 +508,7 @@ const LESSON_BANKS: Record<string, LessonQuestion[]> = {
     },
     {
       id: "u2-dz-3",
-      prompt: "Reparta 144 fatias em 12 caixas:",
+      prompt: "Theo reparte 144 fatias em 12 caixas. Quantas fatias por caixa?",
       hint: "Qual número vezes 12 dá 144?",
       explanation: "144 ÷ 12 = 12 fatias por caixa!",
       visual: { kind: "area-model", rows: 12, cols: 12, leftLabel: "12", topLabel: "?" },
@@ -526,7 +518,7 @@ const LESSON_BANKS: Record<string, LessonQuestion[]> = {
     },
     {
       id: "u2-dz-4",
-      prompt: "3.500 ÷ 50 é igual a:",
+      prompt: "Theo distribui 3.500 pizzas em 50 pedidos iguais. Quantas vão em cada pedido?",
       hint: "Corte 1 zero de cada: 350 ÷ 5.",
       explanation: "350 ÷ 5 = 70!",
       visual: {
@@ -586,9 +578,9 @@ const LESSON_BANKS: Record<string, LessonQuestion[]> = {
     },
     {
       id: "u2-pr-4",
-      prompt: "2 fornadas de 18 pães divididas em 9 cestas:",
-      hint: "2 × 18 = 36 pães ao todo; depois ÷ 9.",
-      explanation: "36 ÷ 9 = 4 pães por cesta!",
+      prompt: "Luna prepara 2 fornadas de 18 mini pizzas e divide em 9 caixas. Quantas por caixa?",
+      hint: "2 × 18 = 36 mini pizzas ao todo; depois ÷ 9.",
+      explanation: "36 ÷ 9 = 4 mini pizzas por caixa!",
       visual: { kind: "area-model", rows: 2, cols: 18, leftLabel: "2×18", topLabel: "÷ 9" },
       interaction: "choice",
       options: ["3", "4", "6"],
