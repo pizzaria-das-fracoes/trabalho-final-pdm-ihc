@@ -54,37 +54,32 @@ O conteúdo matemático e as atividades estão alinhados principalmente às habi
 
 ### Capturas das telas
 
-As capturas mostram o app no Expo Web (390 × 844) antes da reorganização do menu inferior.
+Capturas da versão atual do FatiaMática no Expo Web (390 × 844), com destaque para as novas atividades das Unidades 1 e 2.
 
-| Boas-vindas |
-|---|
-| ![Boas-vindas do FatiaMática](docs/screenshots/index.png) |
-| Início do onboarding e apresentação da pizzaria. |
-
-| Aventura | Monte a Pizza |
+| Boas-vindas | Mapa da aventura |
 |---|---|
-| ![Trilha atual da Aventura](docs/screenshots/adventure.png) | ![Tela atual de Monte a Pizza](docs/screenshots/pizza.png) |
-| Progresso do curso, próxima lição e caminho de fases. | Pedido do cliente, pizza na pá e seleção das fatias. |
+| ![Boas-vindas](docs/screenshots-v2/index.png) | ![Mapa da aventura](docs/screenshots-v2/adventure.png) |
+| Apresentação do Chef Fatia e início da aventura. | Trilha progressiva com 46 fases. |
 
-| Feedback de Monte a Pizza | Duelo de Pizzas |
+| Pedidos Romanos | Fatias Decimais |
 |---|---|
-| ![Feedback atual após montar a fração correta](docs/screenshots/pizza-success.png) | ![Tela atual do Duelo de Pizzas](docs/screenshots/compare.png) |
-| Acerto, recompensa e botão para continuar os pedidos. | Comparação entre pizzas e opção de empate. |
+| ![Pedidos Romanos](docs/screenshots-v2/u1-romanos.png) | ![Fatias Decimais](docs/screenshots-v2/u1-decimais.png) |
+| Interpretação de números romanos nos pedidos. | Representação visual dos números decimais. |
 
-| Memória das Fatias | Pizzaria Maluca |
+| Reta das Fatias | Caixas de Dez Pizzas |
 |---|---|
-| ![Seleção de nível da Memória das Fatias](docs/screenshots/memory.png) | ![Pedido atual da Pizzaria Maluca](docs/screenshots/kitchen.png) |
-| Escolha de dificuldade e quantidade de cartas. | Pedido de ingredientes e montagem da pizza. |
+| ![Reta das Fatias](docs/screenshots-v2/u1-reta.png) | ![Caixas de Dez Pizzas](docs/screenshots-v2/u1-posicional.png) |
+| Localização de números na reta numérica. | Agrupamentos e valor posicional. |
 
-| Duelo Relâmpago | Perfil |
+| Arredondar Pedidos | Comparar Pizzas |
 |---|---|
-| ![Seleção de modo do Duelo Relâmpago](docs/screenshots/arcade.png) | ![Perfil, personalização e conquistas](docs/screenshots/progress.png) |
-| Escolha de dificuldade ou modo Treino antes da partida. | Classificação, itens de personalização e conquistas. |
+| ![Arredondar Pedidos](docs/screenshots-v2/u1-arredondar.png) | ![Comparar Pizzas](docs/screenshots-v2/u1-comparar.png) |
+| Arredondamento de números decimais. | Comparação de números decimais. |
 
-| Oficina do Chef |
-|---|
-| ![Oficina atual do Chef](docs/screenshots/shop.png) |
-| Acessórios, sabores, títulos e respectivos custos em Queijos. |
+| Somar e Tirar Pizzas | Bandejas de Pizza |
+|---|---|
+| ![Somar e Tirar Pizzas](docs/screenshots-v2/u2-soma-sub.png) | ![Bandejas de Pizza](docs/screenshots-v2/u2-area.png) |
+| Operações matemáticas com Tomatix. | Multiplicação e decomposição com Nina. |
 
 As imagens documentam estados visuais do navegador; não substituem validações em aparelho Android, TalkBack ou avaliação com estudantes.
 

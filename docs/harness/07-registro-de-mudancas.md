@@ -1403,7 +1403,7 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 - **Revisão final:** revisão estática executada com ressalvas. Harness documental e estrutural aprovado; diff sem erros.
 - **Ressalvas:** recepção genérica no modo de reapresentação, ausência de fallback visual específico para falha de carregamento do SVG e ausência de teste específico do temporizador de pares incorretos.
 
-### CHG-153 — Ampliação dos testes unitários do domínio de frações
+### CHG-156 — Ampliação dos testes unitários do domínio de frações
 
 - **Data:** 08/12/2026. Branch: `test/validacao-final`. Commit de origem: `c4698a6`; alterações locais não commitadas.
 - **Escopo:** somente `__tests__/unit/fractionDomain.test.ts`; 43 linhas adicionadas, sem remoções. Foram acrescentados cinco blocos `it` e asserções nos testes existentes, sem alteração de código de produção, configuração ou dependências.
@@ -1413,20 +1413,20 @@ Não declarar conformidade visual, acessibilidade, pedagógica ou BNCC com base 
 - **Ambiente:** Windows, Node.js v24.12.0, npm 11.6.2.
 - **Limitações:** suíte completa e cobertura após a alteração **NÃO EXECUTADAS**; nenhum percentual novo de cobertura é registrado. E2E Android **NÃO EXECUTADO**. Permanece como risco técnico ainda não reproduzido a possível perda de precisão em `compareFractions` para frações com valores extremamente grandes; esse cenário não foi incluído nesta alteração.
 
-#### Revalidação da CHG-153 — 09/12/2026
+#### Revalidação da CHG-156 — 09/12/2026
 
 Complemento documental registrado posteriormente, em 10/12/2026. A revalidação ocorreu antes da conclusão do commit de mesclagem `b83146a`, na branch `test/validacao-final`. A contribuição original é identificada pelo commit `620a43f`; a versão integrada dos colegas, por `955c540`. Na ocasião desta primeira revalidação, a atualização de `origin/main` em `29a6211` ainda não estava integrada nem validada e não faz parte destas evidências.
 
-- **Escopo:** revalidação da contribuição CHG-153 após a integração dos colegas; este complemento não cria uma nova CHG e não substitui os resultados históricos acima.
+- **Escopo:** revalidação da contribuição matemática, hoje identificada como CHG-156 e registrada anteriormente como CHG-153, após a integração dos colegas; este complemento não cria uma nova CHG e não substitui os resultados históricos acima.
 - **Ambiente:** Windows; Node.js v24.12.0; npm 11.6.2.
 - **Verificações:** `npm run check` — **PASSOU** (arquitetura OK, ScrollView OK e TypeScript sem erros; código de saída 0). `npm test -- --coverage` — **PASSOU conforme o resumo do terminal** (94/94 suítes e 420/420 testes aprovados; 0 snapshots; duração de 306.205 segundos). O código de saída do Jest não foi capturado de forma confiável.
 - **Cobertura:** Statements 91.84%; Branches 81.09%; Functions 92.83%; Lines 93.77%. Os quatro indicadores atingiram a meta global de 80% no escopo configurado do Jest; a cobertura não representa necessariamente todos os arquivos do aplicativo.
 - **Avisos:** atualizações fora de `act()`, chamadas sobrepostas de `act()` e depreciação de `ImageBackground`.
 - **Limitações e pendências:** nenhum E2E Android foi aprovado nesta revalidação. `29a6211` não foi validado. A confirmação de Jest se baseia no resumo do terminal, pois o código de saída não foi capturado de forma confiável.
 
-#### Segunda revalidação da CHG-153 — 10/12/2026
+#### Segunda revalidação da CHG-156 — 10/12/2026
 
-- **Escopo:** complemento da revalidação da ampliação de testes unitários do domínio de frações. Esta entrada pertence à contribuição matemática CHG-153, originalmente CHG-126, não à CHG-126 visual dos colegas. Na data deste registro (10/12/2026), nenhuma CHG havia sido criada ou renumerada.
+- **Escopo:** complemento da revalidação da ampliação de testes unitários do domínio de frações. Esta entrada pertence à contribuição matemática CHG-156, originalmente CHG-126, não à CHG-126 visual dos colegas. Na data deste registro (10/12/2026), nenhuma CHG havia sido criada ou renumerada.
 - **Proveniência:** branch `test/validacao-final`; contribuição original `620a43f`; documentação anterior `883519a`; versão dos colegas integrada `5314854`; commit de mesclagem resultante `07ebe6d`. Os testes foram executados com a mesclagem preparada, antes da conclusão de `07ebe6d`.
 - **Ambiente:** Windows; Node.js v24.12.0; npm 11.6.2.
 - **Verificações:** `npm run check` — **PASSOU** (arquitetura OK, ScrollView OK, TypeScript sem erros; código 0). `npm test -- --runTestsByPath __tests__/components/ArcadeScreen.test.tsx __tests__/hooks/arcadeAndSandboxViewModels.test.ts __tests__/unit/progressUseCases.test.ts` — **PASSOU** (3/3 suítes, 21/21 testes, 0 snapshots, 30.64 segundos; código 0). `npm test -- --coverage` — **PASSOU conforme o resumo do Jest** (94/94 suítes, 423/423 testes, 0 snapshots, 161.308 segundos).
@@ -1436,23 +1436,27 @@ Complemento documental registrado posteriormente, em 10/12/2026. A revalidação
 - **Avisos e limites:** observadas atualizações fora de `act()`, chamadas sobrepostas de `act()` e depreciação de `ImageBackground` em `stageProgress.tsx`; não se afirma que foram corrigidos. Nenhum E2E Android foi aprovado e não se declara homologação em dispositivo físico.
 - **Verificações posteriores da integração:** `git diff --cached --check` — código 0 antes da conclusão da mesclagem; commit `07ebe6d` concluído com código 0; `git status` limpo; ancestralidade de `620a43f`, `883519a` e `5314854` confirmada com código 0.
 
-#### Terceira revalidação da CHG-153 — 13/12/2026
+#### Terceira revalidação da CHG-156 — 13/12/2026
 
 - **Base integrada:** commit dos colegas `27e12e8`; commit local anterior `4090234`; commit da terceira integração `28ba79b`. As validações foram executadas sobre o conteúdo da mesclagem preparada, antes da criação do commit `28ba79b`.
 - **Instalação de dependências:** `npm ci` — **PASSOU** (1.017 pacotes instalados, 1.018 pacotes auditados, tempo informado de 24 minutos, código de saída 0). `npm ls expo-file-system --depth=0` confirmou `expo-file-system@58.0.18`. Foram reportadas 25 vulnerabilidades moderadas, sem correção automática; foram exibidos avisos de depreciação de `inflight`, `glob` e `whatwg-encoding`.
 - **Validação estrutural:** `npm run check` — **PASSOU** (Arquitetura OK, ScrollView OK e TypeScript sem erros; código de saída 0).
 - **Validação documental:** `python scripts/check_harness.py` — **FALHOU** na execução inicial com `UnicodeDecodeError` relacionado à codificação CP1252 do Windows (código de saída 1). `python -X utf8 scripts/check_harness.py` — **PASSOU** (código de saída 0). Nenhum arquivo foi alterado para contornar o problema. O próprio harness informa que não valida UI, IHC, matemática, BNCC, TalkBack ou execução Android.
 - **Testes automatizados:** `npm test -- --coverage` — **PASSOU** (96/96 suítes, 444/444 testes aprovados, zero reprovados, zero snapshots, 183,447 segundos; código de saída do Jest 0, capturado imediatamente após a execução).
-- **Cobertura global no escopo configurado do Jest:** Statements 90,54%; Branches 80,20%; Functions 90,70%; Lines 93,04%. Todos superaram a meta mínima de 80% nesse escopo. Branches ficou somente 0,20 ponto percentual acima do mínimo. Estes percentuais não representam cobertura integral de todos os arquivos do aplicativo nem são atribuídos exclusivamente à contribuição CHG-153.
+- **Cobertura global no escopo configurado do Jest:** Statements 90,54%; Branches 80,20%; Functions 90,70%; Lines 93,04%. Todos superaram a meta mínima de 80% nesse escopo. Branches ficou somente 0,20 ponto percentual acima do mínimo. Estes percentuais não representam cobertura integral de todos os arquivos do aplicativo nem são atribuídos exclusivamente à contribuição CHG-156.
 - **Limitações do relatório:** o log fornecido começa no meio de um aviso e não preserva os nomes dos arquivos da tabela de cobertura; contém, porém, os indicadores globais, o resumo dos testes e o código de saída.
 - **Avisos e pendências:** permanecem avisos de atualizações fora de `act()` e chamadas sobrepostas de `act()`, além da depreciação de `ImageBackground`. As 25 vulnerabilidades moderadas reportadas ainda precisam de análise. Nenhum E2E Android foi aprovado nesta validação. Os testes não comprovam ausência de defeitos. Não há evidência de que o aplicativo publicado na Play Store corresponda ao commit validado.
 - **Integridade do Git:** `git diff --cached --check` antes do commit — código 0; nenhum conflito restante; commit `28ba79b` criado com código 0; diretório de trabalho limpo após o commit; ancestralidade de `620a43f`, `4090234` e `27e12e8` confirmada com código 0. Diferença entre `27e12e8` e `28ba79b`: 4 arquivos, 134 inserções e 9 exclusões. `git diff --check` após o commit — código 0.
 
-- **Rastreabilidade da numeração:** contribuição matemática originalmente registrada como CHG-126; renumerada para CHG-153 em 13/12/2026 devido à duplicidade com a contribuição visual CHG-126 dos colegas. A escolha foi feita após consulta às referências locais e remotas disponíveis, cuja maior CHG encontrada era 152; permanece sujeita à confirmação durante a integração definitiva. Os commits históricos e suas mensagens permanecem inalterados, incluindo `620a43f`, `883519a`, `07ebe6d` e `4090234`.
+- **Rastreabilidade histórica da numeração:** contribuição matemática originalmente registrada como CHG-126; renumerada para CHG-153 em 13/12/2026 devido à duplicidade com a contribuição visual CHG-126 dos colegas. A escolha foi feita após consulta às referências locais e remotas disponíveis, cuja maior CHG encontrada era 152. Os commits históricos e suas mensagens permanecem inalterados, incluindo `620a43f`, `883519a`, `07ebe6d` e `4090234`.
 
-### Proposta provisória e não reservada — candidata CHG-154 — Criação dos fluxos E2E Maestro para Expo Go e documentação das evidências
+**Rastreabilidade da renumeração nesta integração:** a contribuição matemática local CHG-153 passa a CHG-156; a proposta local CHG-154 para os três fluxos E2E físicos e a documentação das evidências passa a CHG-157. As CHGs 153, 154 e 155 dos colegas, inclusive registros semelhantes ou repetidos, foram preservadas. CHG-155 era a maior identificação encontrada nas referências consultadas; CHG-156 e CHG-157 foram escolhidas para esta branch e não constituem reserva oficial. A renumeração não modifica hashes, mensagens históricas ou resultados e não atribui evidências anteriores a `1747baf`.
 
-- **Identificação:** proposta candidata `CHG-154`, baseada no último identificador local encontrado (`CHG-153`). **Não é uma reserva nem confirmação de sequência**; requer coordenação com os integrantes antes de ser considerada definitiva. O Harness exige identificador sequencial `CHG-NNN`; essa exigência foi considerada antes deste apontamento, mas a atribuição final fica sujeita à confirmação da equipe para evitar colisão com mudanças simultâneas.
+**Commits históricos preservados:** `620a43f` — `test(chg-126): amplia cenarios unitarios do dominio de fracoes`; `883519a` — `docs(chg-126): registra evidencias da revalidacao dos testes`; `07ebe6d` — `merge: integra atualizacoes ate 5314854 e preserva testes matematicos`; `4090234` — `docs(chg-126): registra evidencias da segunda revalidacao`; `28ba79b` — `merge: integra atualizacoes ate 27e12e8 e preserva CHG-153`; `a8a9871` — `docs(chg-153): registra evidencias da terceira revalidacao`; `01cc2e3` — `test(e2e): adiciona fluxos Maestro e documenta evidencias ISO 25010`.
+
+### CHG-157 — Criação dos fluxos E2E Maestro para Expo Go e documentação das evidências
+
+- **Identificação:** identificador local ajustado de `CHG-154` para `CHG-157`. CHG-155 era a maior identificação encontrada nas referências consultadas; essa escolha não constitui reserva oficial e deve ser coordenada com a equipe. O Harness exige identificador sequencial `CHG-NNN`; a renumeração foi feita para evitar colisão com as contribuições dos colegas preservadas abaixo.
 - **Data dos resultados:** 14/12/2026. **Escopo total da proposta:** criação anterior dos três fluxos E2E Maestro para Expo Go e documentação das respectivas execuções e evidências. **Escopo desta atualização:** somente documentação dos resultados; os YAMLs não foram alterados.
 - **Rastreabilidade:** BNCC — N/A (nenhuma habilidade ou conteúdo curricular novo); RNF05/CA19 para navegação selecionada; RF10/CA08 e CA13 e RF12/CA14 para o feedback/retentativa observados. T32–T34 no plano de testes e rastreabilidade de qualidade.
 - **Arquivos documentados:** `docs/engenharia/plano-testes.md`, `docs/engenharia/rastreabilidade-qualidade.md`, `docs/harness/04-checklist-entrega.md` e este registro. Os YAMLs `e2e/maestro-expo-go/01-navegacao-principal.yaml`, `02-respostas-pedidos-romanos.yaml` e `03-confirmacao-saida-fase.yaml` estavam não rastreados durante a execução E2E; não foram alterados nesta atualização documental.
@@ -1460,8 +1464,60 @@ Complemento documental registrado posteriormente, em 10/12/2026. A revalidação
 - **Comandos e resultados E2E reportados:** `maestro --device ZF524W5WDS test "e2e\maestro-expo-go\01-navegacao-principal.yaml"` — T32 **PASSOU**, 9/9 comandos por execução, três execuções do mesmo cenário (um cenário distinto); `maestro --device ZF524W5WDS test "e2e\maestro-expo-go\02-respostas-pedidos-romanos.yaml"` — T33 **PASSOU**, 18/18; `maestro --device ZF524W5WDS test "e2e\maestro-expo-go\03-confirmacao-saida-fase.yaml"` — T34 **PASSOU**, 18/18. Consolidado: 3/3 cenários distintos e 45/45 comandos.
 - **Sintaxe:** `C:\maestro\maestro\bin\maestro.bat check-syntax e2e\maestro-expo-go\01-navegacao-principal.yaml` — **PASSOU**, código 0; mesmo comando para `02-respostas-pedidos-romanos.yaml` — **PASSOU**, código 0; e para `03-confirmacao-saida-fase.yaml` — **PASSOU**, código 0.
 - **Verificações anteriores reportadas:** na terceira revalidação integrada até `27e12e8`, `npm test -- --coverage` — **PASSOU** (96/96 suítes, 444/444 testes, 0 snapshots, 183,447 s; código 0; Statements 90,54%, Branches 80,20%, Functions 90,70%, Lines 93,04% no escopo configurado); `npm run check` — **PASSOU** (código 0); `python -X utf8 scripts/check_harness.py` — **PASSOU** (código 0). Não foram reexecutados nesta atualização documental.
+- **Pendências após a integração de `1747baf`:** revisão/atualização das dependências, execução dos checkers, Jest com cobertura e revalidação dos três E2E permanecem **PENDENTES**. O cenário 02 pode exigir adaptação para confirmar explicitamente as respostas matemáticas. Os resultados históricos acima não validam a versão integrada `1747baf`.
 - **Codificação:** permanece o histórico da falha inicial de `python scripts/check_harness.py` no Windows por CP1252/`UnicodeDecodeError` (código 1), resolvida com `python -X utf8`; nenhum checker foi alterado.
 - **Evidência:** vídeos externos `Teste 1 - Navegacao.mp4`, `Teste 2 - Respostas matematicas.mp4` e `Teste 3 - Confirmacao de saida.mp4`. Não versionados; nenhum caminho relativo, URL ou hash inventado.
 - **Limites e riscos:** as duas primeiras gravações ADB do T32 congelaram, apesar da aprovação Maestro; gravação nativa Motorola contornou o problema, cuja causa não foi determinada. T33 não concluiu a fase, não verificou o estado do botão “Próximo desafio” e pode ter registrado tentativas no perfil de teste; não atribuir recompensas, conclusão ou persistência. T34 não respondeu questão. Não validar Play Store, AAB, armazenamento nativo, TalkBack, avaliação com estudantes ou conformidade integral ISO. Avisos de `act()`, `Dimensions` e `ImageBackground` permanecem sem alegação de correção.
 - **Qualidade:** evidências parciais relacionadas a adequação funcional, usabilidade e confiabilidade. O README não identifica a edição da ISO/IEC 25010; a proposta preserva as denominações já adotadas e não declara edição, conformidade ou certificação.
 - **Validações desta atualização documental:** `git status --short --branch` — **PASSOU** (branch correta; quatro documentos autorizados modificados e os três YAMLs continuam não rastreados); `git diff --stat` — **PASSOU** (diff dos quatro documentos autorizados); `git diff --check` — **PASSOU** (código 0); `git diff -- docs/engenharia/plano-testes.md docs/engenharia/rastreabilidade-qualidade.md docs/harness/04-checklist-entrega.md docs/harness/07-registro-de-mudancas.md` — **PASSOU** (código 0, diff inspecionado). Jest/Maestro e verificações de aplicação — **NÃO EXECUTADOS nesta etapa**.
+### CHG-153 — Confirmação e equivalência decimal (candidato parcial)
+
+- View: confirmação explícita das alternativas em Pedidos Romanos e Fatias Decimais.
+- ViewModel: seleção provisória, bloqueio de edição durante feedback e confirmação decimal válida.
+- Model: normalização decimal exata sem ponto flutuante.
+- Testes: oito casos isolados da normalização aprovados; dois testes de hook adicionados, não executados.
+- Arquitetura e ScrollView aprovados; TypeScript integral bloqueado por dependências Expo/Jest ausentes.
+- Sem alterações nas recompensas, áudio, currículo ou tokens. Artes adicionais e demais fases pendentes.
+
+
+### CHG-153 — extensão parcial às seis fases
+
+- Confirmação e modal estendidos à Unidade 1; seleção na reta usa rascunho.
+- Reta com slider e seleção por toque; cinco questões convertidas para teclado, mantendo respostas originais.
+- SVGs originais Maria, Wesley e Beatriz convertidos em componentes; Maria e Wesley exibidos quando há espaço. 78 cores novas autorizadas.
+- Arquitetura e verificação ScrollView: PASSOU.
+- npm run check: FALHOU (dependências Expo/React ausentes nesta base exportada).
+- Jest e Expo Go: NÃO EXECUTADO.
+- Pendências: arraste de objetos, associação, ordenação, agrupamento, animações novas, Gisele, revisão de frações e validação visual/BNCC completa. Não é entrega final.
+
+### CHG-154 — Compatibilidade Web e atualização das mídias oficiais
+
+- **Data:** 14/12/2026.
+- **View:** renderização do cenário original do tutorial por SvgXml, utilizando XML local incorporado em tutorialBackgroundXml.ts.
+- **Assets:** SVG original preservado, sem alteração artística.
+- **Testes:** mock de SvgXml incluído em jest.setup.ts.
+- **Documentação:** README e GitHub Pages atualizados com as mesmas 10 capturas da versão atual, em 390 × 844.
+- **Mídias:** somente 10 novas capturas mantidas em docs/screenshots-v2/. GIF antigo retirado da apresentação do portal; README sem referência ao GIF.
+- **Design System:** CSS do portal e tokens preservados.
+- **Validação visual:** galeria aprovada pelo responsável, com solicitação de retirada do GIF posteriormente atendida.
+- **Verificações:** npm run check — PASSOU; Jest — PASSOU (96 suítes, 441 testes, 39,493 segundos); Harness documental e estrutural — PASSOU; git diff --check — PASSOU.
+- **Integridade:** SVG original sem alterações no Git.
+- **Rastreabilidade:** compatibilidade Web e documentação visual. Sem alteração curricular, pedagógica ou das recompensas.
+- **Limites:** cobertura atualizada, TalkBack, revisão específica dos avisos visuais em duas capturas ainda não confirmados. Renderização do cenário SVG no Android confirmada pelo responsável.
+- **Publicação:** pendente de commit, push e integração à branch principal.
+
+### CHG-155 — Compatibilidade Web e atualização das mídias oficiais
+
+- **Data:** 14/12/2026.
+- **View:** renderização do cenário original do tutorial por SvgXml, utilizando XML local incorporado em tutorialBackgroundXml.ts.
+- **Assets:** SVG original preservado, sem alteração artística.
+- **Testes:** mock de SvgXml incluído em jest.setup.ts.
+- **Documentação:** README e GitHub Pages atualizados com as mesmas 10 capturas da versão atual, em 390 × 844.
+- **Mídias:** somente 10 novas capturas mantidas em docs/screenshots-v2/. GIF antigo retirado da apresentação do portal; README sem referência ao GIF.
+- **Design System:** CSS do portal e tokens preservados.
+- **Validação visual:** galeria aprovada pelo responsável, com solicitação de retirada do GIF posteriormente atendida.
+- **Verificações:** npm run check — PASSOU; Jest — PASSOU (96 suítes, 441 testes, 39,493 segundos); Harness documental e estrutural — PASSOU; git diff --check — PASSOU.
+- **Integridade:** SVG original sem alterações no Git.
+- **Rastreabilidade:** compatibilidade Web e documentação visual. Sem alteração curricular, pedagógica ou das recompensas.
+- **Limites:** cobertura atualizada, TalkBack, revisão específica dos avisos visuais em duas capturas e validação Android após a correção SVG ainda não confirmados.
+- **Publicação:** pendente de commit, push e integração à branch principal.

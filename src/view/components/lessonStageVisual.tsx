@@ -16,22 +16,29 @@ import { TicketsAndCouponsVisual } from "@/view/components/visuals/TicketsAndCou
 import { theme } from "@/view/theme";
 
 type LessonStageVisualProps = {
+  dragEnabled?: boolean;
+  transparentGrid?: boolean;
   visual: LessonVisualSpec;
   topping: ToppingId;
+  visualScale?: number;
   selectedAnswer: string | null;
   onSelectAnswer?: (value: string) => void;
 };
 
 export const LessonStageVisual = ({
+  dragEnabled = false,
+  transparentGrid = false,
   visual,
   topping,
   selectedAnswer,
+  visualScale = 1,
   onSelectAnswer
 }: LessonStageVisualProps) => {
   switch (visual.kind) {
     case "clock-roman":
       return (
         <PizzaClockVisual
+          visualScale={visualScale}
           romanLabel={visual.romanLabel}
           hour={visual.hour}
           minute={visual.minute}
@@ -42,6 +49,8 @@ export const LessonStageVisual = ({
     case "decimal-grid":
       return (
         <DecimalGridVisual
+          transparentBackground={transparentGrid}
+          visualScale={visualScale}
           totalCells={visual.totalCells}
           filledCells={visual.filledCells}
           pizzaSlices={visual.pizzaSlices}
@@ -57,6 +66,7 @@ export const LessonStageVisual = ({
     case "decimal-line":
       return (
         <NumberLineVisual
+          dragEnabled={dragEnabled}
           min={visual.min}
           max={visual.max}
           step={visual.step}

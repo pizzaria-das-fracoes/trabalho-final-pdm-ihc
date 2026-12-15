@@ -113,11 +113,22 @@ export const AdventureShell = ({
                 {lessonMeta.unitTitle}
               </Text>
               <View style={styles.metaRightRow}>
-                {lessonMeta.streak >= 2 && (
-                  <View style={styles.streakPill}>
-                    <Text style={styles.streakText}>Combo ×{lessonMeta.streak}</Text>
-                  </View>
-                )}
+                <View
+                  style={[
+                    styles.streakPill,
+                    lessonMeta.streak < 2 && styles.hiddenStreak
+                  ]}
+                  accessibilityElementsHidden={lessonMeta.streak < 2}
+                  importantForAccessibility={
+                    lessonMeta.streak < 2
+                      ? "no-hide-descendants"
+                      : "auto"
+                  }
+                >
+                  <Text style={styles.streakText}>
+                    Combo ×{Math.max(2, lessonMeta.streak)}
+                  </Text>
+                </View>
                 <Text style={styles.stepCounter}>
                   {lessonMeta.roundIndex + 1}/{lessonMeta.totalRounds}
                 </Text>
@@ -228,6 +239,9 @@ const styles = StyleSheet.create({
     paddingVertical: theme.space.xxs,
     borderRadius: theme.shape.full,
     backgroundColor: theme.color.gold
+  },
+  hiddenStreak: {
+    opacity: 0
   },
   streakText: {
     fontFamily: theme.font.display,

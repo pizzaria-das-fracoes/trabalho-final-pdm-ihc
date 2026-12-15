@@ -13,6 +13,10 @@ import type {
 } from "@/usecase/iActivityUseCases";
 import type { IProgressUseCases } from "@/usecase/iProgressUseCases";
 
+// Fases especiais permanecem acessiveis independentemente da progressao.
+const isSpecialLesson = (lesson: TrailLesson): boolean =>
+  !lesson.route.startsWith("/lesson/");
+
 export type AdventureState = {
   profile: PlayerProfile;
   loading: boolean;
@@ -92,7 +96,7 @@ export function useAdventureViewModel(
 
   const handleOpenLesson = useCallback(
     (lesson: TrailLesson, status: TrailNodeStatus) => {
-      if (status === "locked") {
+      if (status === "locked" && !isSpecialLesson(lesson)) {
         progUseCases.playSound("oops", profile.soundEnabled);
         setLockedHint(`Complete a fase anterior para abrir ${lesson.title}.`);
         return;
@@ -131,7 +135,15 @@ export function useAdventureViewModel(
       totalLessonsCount: curriculum.totalLessonsCount,
       totalCoursePercent: curriculum.totalCoursePercent,
       allCompleted: curriculum.allCompleted,
-      units: curriculum.units,
+      units: curriculum.units.map((unitProgress) => ({
+        ...unitProgress,
+        lessons: unitProgress.lessons.map((item) => ({
+          ...item,
+          status: item.status === "locked" && isSpecialLesson(item.lesson)
+            ? ("available" as const)
+            : item.status
+        }))
+      })),
       activeLesson: curriculum.activeLesson,
       activeLessonMastered,
       lockedHint

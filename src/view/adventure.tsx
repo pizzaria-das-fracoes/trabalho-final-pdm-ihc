@@ -135,7 +135,8 @@ const AdventureScreen = () => {
           <Text style={styles.errorText}>{state.error}</Text>
         </View>
       ) : (
-        <FlatList
+        <>
+      <FlatList
           initialNumToRender={2}
           maxToRenderPerBatch={2}
           windowSize={5}
@@ -146,6 +147,7 @@ const AdventureScreen = () => {
           contentContainerStyle={styles.listContent}
           showsVerticalScrollIndicator={false}
         />
+        </>
       )}
     />
   );

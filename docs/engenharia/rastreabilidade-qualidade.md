@@ -94,14 +94,14 @@ aspectos delimitados dessas características.
    `e2e/maestro-expo-go/02-respostas-pedidos-romanos.yaml` cobre a questão
    sobre XIV pizzas, resposta 16, dica, resposta 14, explicação e permanência
    em 1/4.
-5. **Resultado:** na terceira revalidação da CHG-153, integrada até `27e12e8`,
+5. **Resultado:** na terceira revalidação da CHG-156, integrada até `27e12e8`,
    `npm test -- --coverage` passou: 96/96 suítes, 444/444 testes, zero
    snapshots e código 0. A cobertura configurada do Jest foi Statements
    90,54%, Branches 80,20%, Functions 90,70% e Lines 93,04%; todos os quatro
    indicadores ultrapassaram 80% nesse escopo. O T33 foi aprovado com 18/18
    comandos no código local correspondente a `a8a9871`.
 6. **Limitações:** os percentuais não representam necessariamente todos os
-   arquivos do projeto e não são atribuídos exclusivamente à CHG-153.
+   arquivos do projeto e não são atribuídos exclusivamente à CHG-156.
    Branches ficou somente 0,20 ponto percentual acima do mínimo. O T33 não
    cobre todo o domínio matemático, não conclui a fase e não verifica
    recompensas ou persistência. A avaliação não é certificação de adequação

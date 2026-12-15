@@ -8,13 +8,15 @@ type PizzaClockVisualProps = {
   hour?: number;
   minute?: number;
   badgeText: string;
+  visualScale?: number;
 };
 
 export const PizzaClockVisual = ({
   romanLabel,
   hour,
   minute,
-  badgeText
+  badgeText,
+  visualScale = 1
 }: PizzaClockVisualProps) => {
   const hasClockHands = hour !== undefined;
   const hourVal = hour ?? 0;
@@ -26,7 +28,7 @@ export const PizzaClockVisual = ({
 
   if (!hasClockHands && romanLabel) return (
     <GameSurface style={styles.card} accessible accessibilityRole="image" accessibilityLabel={`${badgeText}: ${romanLabel}`}>
-      <Svg width="100%" height={180} viewBox="0 0 280 180">
+      <Svg width="100%" height={180 * visualScale} viewBox="0 0 280 180">
         <Path d="M25 65 L173 24 L254 77 L105 121 Z" fill={theme.color.goldSoft} stroke={pizzaSvgColors.strokeInk} strokeWidth={3} strokeLinejoin="round" />
         <Path d="M25 65 V93 L105 151 V121 Z" fill={theme.color.woodLight} stroke={pizzaSvgColors.strokeInk} strokeWidth={3} />
         <Path d="M105 121 L254 77 V105 L105 151 Z" fill={theme.color.woodMid} stroke={pizzaSvgColors.strokeInk} strokeWidth={3} />
@@ -44,7 +46,7 @@ export const PizzaClockVisual = ({
         accessibilityRole="image"
         accessibilityLabel={`${badgeText}${romanLabel ? ` ${romanLabel}` : ""}`}
       >
-        <Svg width={196} height={146} viewBox="0 0 196 146">
+        <Svg width={196 * visualScale} height={146 * visualScale} viewBox="0 0 196 146">
         {/* Alça e pá de madeira de pizzaria */}
         <Rect
           x={90}
