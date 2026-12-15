@@ -52,9 +52,11 @@ export const ChoiceList = ({
             disabled={isDisabled}
             onPress={() => onSelect(option)}
             accessibilityRole="radio"
-            accessibilityLabel={stackedFractions ? option : undefined}
+            accessibilityLabel={option}
             accessibilityHint={isCorrect ? "Resposta correta" : undefined}
-            accessibilityState={{ selected: isSelected, disabled: isDisabled }}
+            accessibilityState={{ checked: isSelected, disabled: isDisabled }}
+            aria-checked={isSelected}
+            aria-disabled={isDisabled}
             style={({ pressed }) => [
               styles.card,
               isCompact && styles.cardCompact,

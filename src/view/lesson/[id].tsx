@@ -96,36 +96,6 @@ const LessonScreen = () => {
       )
     : 1;
 
-  useEffect(() => {
-    if (!useModalFeedback) return;
-
-    console.log("[CHG153-CONFERIR]", JSON.stringify({
-      question: state.question.id,
-      interaction: state.question.interaction,
-      loading: state.loading,
-      busy: state.busy,
-      draftAnswer: state.draftAnswer,
-      selectedAnswer: state.selectedAnswer,
-      keyboardAnswer: state.keyboardAnswer,
-      canConfirmKeyboard: state.canConfirmKeyboard,
-      feedback: state.feedback,
-      disabled: isKeyboardQuestion
-        ? !state.canConfirmKeyboard
-        : state.loading || state.busy || state.draftAnswer === null
-    }));
-  }, [
-    useModalFeedback,
-    isKeyboardQuestion,
-    state.question.id,
-    state.question.interaction,
-    state.loading,
-    state.busy,
-    state.draftAnswer,
-    state.selectedAnswer,
-    state.keyboardAnswer,
-    state.canConfirmKeyboard,
-    state.feedback
-  ]);
 
   const renderSection = (item: LessonSection) => {
           if (item === "prompt") {

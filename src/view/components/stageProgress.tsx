@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { Animated, ImageBackground, StyleSheet, Text, View } from "react-native";
+import { Platform, Animated, ImageBackground, StyleSheet, Text, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import { GameSurface } from "@/view/components/screen";
 import type { HatId } from "@/model/entities/progress";
@@ -88,7 +88,7 @@ export const VictoryCard = ({
         delay: index * 110,
         friction: 5,
         tension: 120,
-        useNativeDriver: true
+        useNativeDriver: Platform.OS !== "web"
       }).start();
     });
   }, [starScales, stars]);

@@ -17,7 +17,7 @@ const NumberLineScreen = () => {
 
   return (
     <Screen
-      title="Pista do Entregador"
+      title="Entrega na Reta"
       navigation
       coins={state.profile.coins}
       equippedTopping={state.profile.equippedTopping}
@@ -31,7 +31,7 @@ const NumberLineScreen = () => {
       } : undefined}
     >
       <StageHeader
-        title="Pista do Entregador"
+        title="Entrega na Reta"
         roundIndex={state.roundIndex}
         totalRounds={state.totalRounds}
         coins={state.profile.coins}
@@ -43,7 +43,7 @@ const NumberLineScreen = () => {
 
       {state.completed ? (
         <VictoryCard
-          worldTitle="Pista do Entregador"
+          worldTitle="Entrega na Reta"
           stars={state.earnedStars}
           chefName={state.profile.chefName}
           hat={state.profile.equippedHat}

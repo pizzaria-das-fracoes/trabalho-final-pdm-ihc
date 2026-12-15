@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { AccessibilityInfo, Animated, FlatList, Image, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { Platform, AccessibilityInfo, Animated, FlatList, Image, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import Svg, { Circle, Path } from "react-native-svg";
 import { ActionButton } from "@/view/components/actionButton";
 import { Pizza } from "@/view/components/pizza";
@@ -32,10 +32,10 @@ const HeartIcon = ({ filled, shaking, urgent }: HeartIconProps) => {
       if (!active || reduced) return;
       if (shaking) {
         Animated.sequence([
-          Animated.timing(shakeX, { toValue: -5, duration: 55, useNativeDriver: true }),
-          Animated.timing(shakeX, { toValue: 5, duration: 55, useNativeDriver: true }),
-          Animated.timing(shakeX, { toValue: -4, duration: 55, useNativeDriver: true }),
-          Animated.timing(shakeX, { toValue: 0, duration: 55, useNativeDriver: true })
+          Animated.timing(shakeX, { toValue: -5, duration: 55, useNativeDriver: Platform.OS !== "web" }),
+          Animated.timing(shakeX, { toValue: 5, duration: 55, useNativeDriver: Platform.OS !== "web" }),
+          Animated.timing(shakeX, { toValue: -4, duration: 55, useNativeDriver: Platform.OS !== "web" }),
+          Animated.timing(shakeX, { toValue: 0, duration: 55, useNativeDriver: Platform.OS !== "web" })
         ]).start();
       }
     });
@@ -54,8 +54,8 @@ const HeartIcon = ({ filled, shaking, urgent }: HeartIconProps) => {
       if (reduced) return;
       loop = Animated.loop(
         Animated.sequence([
-          Animated.timing(pulse, { toValue: 1.15, duration: 360, useNativeDriver: true }),
-          Animated.timing(pulse, { toValue: 1, duration: 360, useNativeDriver: true })
+          Animated.timing(pulse, { toValue: 1.15, duration: 360, useNativeDriver: Platform.OS !== "web" }),
+          Animated.timing(pulse, { toValue: 1, duration: 360, useNativeDriver: Platform.OS !== "web" })
         ])
       );
       loop.start();
