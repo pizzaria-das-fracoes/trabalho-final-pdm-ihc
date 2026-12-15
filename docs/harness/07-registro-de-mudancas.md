@@ -1521,3 +1521,39 @@ Complemento documental registrado posteriormente, em 10/12/2026. A revalidação
 - **Rastreabilidade:** compatibilidade Web e documentação visual. Sem alteração curricular, pedagógica ou das recompensas.
 - **Limites:** cobertura atualizada, TalkBack, revisão específica dos avisos visuais em duas capturas e validação Android após a correção SVG ainda não confirmados.
 - **Publicação:** pendente de commit, push e integração à branch principal.
+
+
+### CHG-156 — Auditoria, limpeza e estabilização para apresentação
+
+- **Data:** 15/12/2026.
+- **Escopo:** limpeza de arquivos obsoletos, correções pedagógicas, compatibilidade Web, acessibilidade e ampliação dos testes.
+- **Assets:** remoção de mídias antigas e preservação das dez capturas oficiais.
+- **Model:** remoção de estruturas residuais sem utilização e correção das explicações matemáticas.
+- **View:** correções de animações Web, acessibilidade das alternativas, nomenclaturas e renderização do personagem Carlos.
+- **Design System:** identidade visual e tokens existentes preservados.
+- **Áudio:** efeitos sonoros preservados, sem narração ou síntese de voz.
+- **Jest:** 100 suítes e 522 testes aprovados em 47,149 segundos.
+- **Cobertura:** statements 90,00%; branches 80,05%; functions 90,43%; lines 92,51%.
+- **Playwright:** 16 fluxos distintos, executados três vezes cada, totalizando 48/48 execuções aprovadas.
+- **Verificações:** arquitetura, ScrollView, TypeScript e integridade do diff aprovados.
+- **Limites:** cobertura referente ao escopo configurado no Jest; validação funcional integral das 46 fases ainda não concluída.
+- **Pendências:** Maestro Android, validação pedagógica visual final, TalkBack, build AAB e publicação.
+- **Dívidas técnicas:** avisos de act(), descontinuação futura de ImageBackground e vulnerabilidades moderadas previamente identificadas.
+- **Publicação:** projeto EAS vinculado, perfil production configurado para AAB e versionCode remoto 5.
+
+
+### CHG-157 — Revalidação E2E e preparação Android
+
+- Data: 15/12/2026.
+- README atualizado com nomenclaturas e evidências.
+- Exportação Android: PASSOU.
+- Expo Doctor: 19/20 verificações.
+- Cinco divergências de dependências registradas.
+- Dependências testadas preservadas.
+- Playwright: falhas de conexão diagnosticadas.
+- Causa: servidor Web indisponível na porta 3000.
+- Revalidação: 48/48 execuções aprovadas em 3,9 minutos.
+- Dezesseis fluxos distintos, três repetições cada.
+- Nenhuma alteração nos testes para contornar as falhas.
+- Integridade do Git: PASSOU.
+- AAB, Maestro e validação integral das 46 fases: pendentes.

@@ -149,3 +149,46 @@ describe("Regras de jogo, missões da Bancada e geradores BNCC", () => {
     randomSpy.mockRestore();
   });
 });
+
+
+describe("Regressao pedagogica das operacoes", () => {
+  it("mantem calculos, equivalencias e explicacoes coerentes nas nove questoes", () => {
+    const challenges = generateOperationsSession(9);
+
+    expect(challenges).toHaveLength(9);
+    expect(new Set(challenges.map(q => q.prompt)).size).toBe(9);
+
+    for (const challenge of challenges) {
+      const v = challenge.visualData;
+      const left = v.leftFrac!;
+      const right = v.rightFrac!;
+      const result = v.resultFrac!;
+
+      expect(left.d).toBe(right.d);
+      expect(result.d).toBe(left.d);
+
+      expect(result.n).toBe(
+        v.opSign === "-"
+          ? left.n - right.n
+          : left.n + right.n
+      );
+
+      const [n, d] = challenge.expected.split("/").map(Number);
+
+      expect(n * result.d).toBe(result.n * d);
+      expect(challenge.options).toContain(challenge.expected);
+
+      expect(challenge.explanation).toContain(
+        `Primeira fração: ${v.leftLabel}.`
+      );
+
+      expect(challenge.explanation).toContain(
+        `Segunda fração: ${v.rightLabel}.`
+      );
+
+      expect(challenge.explanation).toContain(
+        `Agora, ${left.n}/${left.d} ${v.opSign} ${right.n}/${right.d} = ${result.n}/${result.d}`
+      );
+    }
+  });
+});

@@ -84,7 +84,7 @@ export const GAME_WORLDS: GameWorld[] = [
   {
     id: "decimal",
     order: 5,
-    title: "Fábrica de Decimais",
+    title: "Medidor da Pizza",
     subtitle: "Transforme fatias em números com vírgula.",
     route: "/decimal",
     category: "Laboratório",
@@ -95,7 +95,7 @@ export const GAME_WORLDS: GameWorld[] = [
   {
     id: "quantity",
     order: 6,
-    title: "Festa dos Pedidos",
+    title: "Ingredientes da Pizza",
     subtitle: "Separe bandejas de docinhos e mini-pizzas.",
     route: "/quantity",
     category: "Banquete",
@@ -120,20 +120,6 @@ export const GAME_WORLDS: GameWorld[] = [
 ];
 
 export type MinigameId = WorldId | "arcade";
-
-export const CASTLE_ARCADE_META: {
-  id: "arcade";
-  title: string;
-  subtitle: string;
-  route: string;
-  accent: "gold";
-} = {
-  id: "arcade",
-  title: "Desafio do Chef Supremo",
-  subtitle: "Vença a disputa acertando frações e números antes de perder 3 corações!",
-  route: "/arcade",
-  accent: "gold"
-};
 
 export type IngredientMeta = {
   id: IngredientId;
@@ -777,119 +763,6 @@ export const getPizzeriaLevelInfo = (profile: PlayerProfile): PizzeriaLevelInfo 
     nextGoalLabel: "Complete fases e decore a loja para evoluir até o Nível 5!"
   };
 };
-
-export type SecretRecipe = {
-  id: string;
-  title: string;
-  regionLabel: string;
-  fractionLabel: string;
-  numerator: number;
-  denominator: number;
-  topping: ToppingId;
-  story: string;
-  unlockHint: string;
-};
-
-export const RECIPE_BOOK: SecretRecipe[] = [
-  {
-    id: "margherita-metade",
-    title: "Margherita da Metade",
-    regionLabel: "Receita Inicial",
-    fractionLabel: "1/2 = 2/4 = 4/8",
-    numerator: 1,
-    denominator: 2,
-    topping: "pepperoni",
-    story: "A receita favorita do Fatinho: divida ao meio ou dobre as fatias mantendo a mesma metade!",
-    unlockHint: "Já vem aberta no seu livro desde o primeiro dia."
-  },
-  {
-    id: "meio-a-meio-vila",
-    title: "Meio a Meio da Vila",
-    regionLabel: "Vila das Fatias",
-    fractionLabel: "1/4 + 2/4 = 3/4",
-    numerator: 3,
-    denominator: 4,
-    topping: "mushroom",
-    story: "Mistura cogumelos com pepperoni mostrando que frações diferentes formam um pedido inteiro.",
-    unlockHint: "Conclua uma partida da Pizzaria Maluca!"
-  },
-  {
-    id: "pizza-monstrinho",
-    title: "Fornada do Monstrinho",
-    regionLabel: "Vila das Fatias",
-    fractionLabel: "5/4 = 1 inteira + 1/4",
-    numerator: 5,
-    denominator: 4,
-    topping: "olive",
-    story: "Quando uma pizza inteira não basta, usamos frações impróprias maiores que 1!",
-    unlockHint: "Alimente o Monstrinho Faminto até completar uma rodada!"
-  },
-  {
-    id: "equivalencia-floresta",
-    title: "Segredo da Floresta",
-    regionLabel: "Floresta das Frações",
-    fractionLabel: "2/3 = 4/6",
-    numerator: 4,
-    denominator: 6,
-    topping: "mushroom",
-    story: "Cortar cada terço pela metade cria o dobro de fatias sem mudar o tamanho da comida.",
-    unlockHint: "Vença uma rodada na Memória das Fatias!"
-  },
-  {
-    id: "colheita-fazenda",
-    title: "Cesta da Fazenda",
-    regionLabel: "Fazenda dos Ingredientes",
-    fractionLabel: "3/4 de 20 = 15",
-    numerator: 3,
-    denominator: 4,
-    topping: "pepperoni",
-    story: "Dividir um grupo em partes iguais ajuda a calcular frações de qualquer quantidade.",
-    unlockHint: "Complete a atividade Colheita dos Ingredientes ou Duelo de Bandejas."
-  },
-  {
-    id: "criacao-chef",
-    title: "Pizza da Soma",
-    regionLabel: "Fábrica das Fatias",
-    fractionLabel: "1/2 + 1/3 + 1/6 = 1",
-    numerator: 6,
-    denominator: 6,
-    topping: "berry",
-    story: "Pedaços diferentes se completam perfeitamente para formar 1 pizza inteira!",
-    unlockHint: "Complete uma rodada de soma de frações na trilha!"
-  }
-];
-
-export type ChestReward = {
-  id: string;
-  title: string;
-  description: string;
-  coins: number;
-  requiredStars: number;
-};
-
-export const CHEST_REWARDS: ChestReward[] = [
-  {
-    id: "chest-vila",
-    title: "Baú da Vila das Fatias",
-    description: "Ganhe pelo menos 3 estrelas nas fases para abrir.",
-    coins: 25,
-    requiredStars: 3
-  },
-  {
-    id: "chest-floresta",
-    title: "Baú da Floresta",
-    description: "Alcance 6 estrelas no Mapa de Aventura.",
-    coins: 40,
-    requiredStars: 6
-  },
-  {
-    id: "chest-supremo",
-    title: "Baú do Chef Supremo",
-    description: "Reúna 12 estrelas para conquistar o tesouro real!",
-    coins: 75,
-    requiredStars: 12
-  }
-];
 
 export type Achievement = {
   id: string;

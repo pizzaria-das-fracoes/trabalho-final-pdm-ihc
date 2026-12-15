@@ -9,7 +9,7 @@ const DecimalScreen = () => {
   return (
     <ActivityShell
       exitConfirmation={{ ...exitState, ...exitActions }}
-      screenTitle="Fábrica de Decimais"
+      screenTitle="Medidor da Pizza"
       visual="decimal"
       coins={state.profile.coins}
       streak={state.profile.streak}

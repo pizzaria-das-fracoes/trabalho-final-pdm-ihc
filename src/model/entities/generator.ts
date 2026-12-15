@@ -275,7 +275,7 @@ export const generateDecimalSession = (count = 4): QuizChallenge[] => {
     return {
       id: `dec-${n}-${d}-${Date.now()}-${idx}`,
       prompt: `Quanto vale ${n}/${d} no medidor digital?`,
-      instruction: "Divida o inteiro pelo número de fatias para achar o decimal.",
+      instruction: "Divida o numerador pelo denominador para encontrar o número decimal.",
       options,
       expected,
       explanation: `${n}/${d} equivale a ${expected} (${n} dividido por ${d}).`,
@@ -398,7 +398,7 @@ export const generateOperationsSession = (count = 4): QuizChallenge[] => {
       instruction: "Use as barras divididas em partes iguais para descobrir o resultado!",
       options: shuffle([expected, ...distractors]),
       expected,
-      explanation: `${leftLabel} ${item.op} ${rightLabel} dá ${resScaled}/${item.commonD}${equivalent(fraction(resScaled, item.commonD), res) && res.denominator !== item.commonD ? ` (que simplifica para ${expected})` : ""}.`,
+      explanation: `Primeira fração: ${leftLabel}. Segunda fração: ${rightLabel}. Agora, ${aScaled}/${item.commonD} ${item.op} ${bScaled}/${item.commonD} = ${resScaled}/${item.commonD}${equivalent(fraction(resScaled, item.commonD), res) && res.denominator !== item.commonD ? ` (que simplifica para ${expected})` : ""}.`,
       hint: `Todas as barras foram divididas em ${item.commonD} partes iguais. Conte o resultado!`,
       visualData: {
         leftLabel,

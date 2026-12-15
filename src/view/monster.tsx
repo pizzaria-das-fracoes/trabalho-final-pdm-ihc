@@ -22,7 +22,7 @@ const MonsterScreen = () => {
 
   return (
     <Screen
-      title="Monstrinho Faminto"
+      title="Monstrinho Comilão"
       match={{
         active: !state.completed,
         exitConfirmation: { ...exitState, ...exitActions },
@@ -44,7 +44,7 @@ const MonsterScreen = () => {
 
       {state.completed ? (
         <VictoryCard
-          worldTitle="Monstrinho Faminto"
+          worldTitle="Monstrinho Comilão"
           stars={state.earnedStars}
           chefName={state.profile.chefName}
           hat={state.profile.equippedHat}

@@ -93,7 +93,7 @@ describe("NumberLineScreen — renderização, jogabilidade e navegação", () =
     await render(<NumberLineScreen />);
 
     await waitFor(() => {
-      expect(screen.getByText("Pista do Entregador")).toBeTruthy();
+      expect(screen.getByText("Entrega na Reta")).toBeTruthy();
     });
 
     expect(screen.getByText("Missão de Entrega")).toBeTruthy();
@@ -268,13 +268,13 @@ describe("NumberLineScreen — renderização, jogabilidade e navegação", () =
     await render(<NumberLineScreen />);
 
     await waitFor(() => {
-      expect(screen.getByText("Pista do Entregador")).toBeTruthy();
+      expect(screen.getByText("Entrega na Reta")).toBeTruthy();
     }, { timeout: 2000 });
   });
 
   it("renderiza layout compacto", async () => {
     const { rerender } = await render(<NumberLineScreen />);
-    await waitFor(() => expect(screen.getByText("Pista do Entregador")).toBeTruthy());
+    await waitFor(() => expect(screen.getByText("Entrega na Reta")).toBeTruthy());
 
     ReactNative.Dimensions.set({
       window: { width: 360, height: 640, scale: 2, fontScale: 1 },

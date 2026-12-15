@@ -8,7 +8,7 @@ const OperationsScreen = () => {
 
   return (
     <ActivityShell
-      screenTitle="Receita Secreta"
+      screenTitle="Somar e Tirar Fatias"
       visual="operations"
       stageExit={state.fromAdventure ? {
         active: true,

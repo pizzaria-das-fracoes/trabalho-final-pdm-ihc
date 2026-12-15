@@ -1,6 +1,6 @@
 # FatiaMática
 
-FatiaMática é um aplicativo educativo em React Native, Expo e TypeScript para apoiar estudantes do 6º ano no aprendizado de frações. O jogador monta pizzas, compara frações, reconhece equivalências, posiciona valores na reta, relaciona frações com decimais, calcula frações de quantidade e realiza operações com denominadores comuns.
+FatiaMática é um aplicativo educativo em React Native, Expo e TypeScript para apoiar estudantes do 6º ano no aprendizado de frações. O jogador monta pizzas, compara frações, reconhece equivalências, posiciona valores na reta, relaciona frações com decimais, calcula frações de quantidade e realiza operações com frações utilizando denominadores comuns.
 
 O app reúne 46 fases na Aventura, Duelo Relâmpago (com Modo Treino), conquistas, personalização integrada ao Perfil e onboarding de boas-vindas. As fases incluem Memória das Fatias, Monstrinho Comilão, Pizzaria Maluca, Chefão da Fornalha e Chef de Memória.
 
@@ -98,13 +98,13 @@ A Aventura abre após as boas-vindas e reúne as fases e os minigames. O menu in
 | `/pizza` | Monte a Pizza | Seleciona as fatias que representam a fração solicitada pelo cliente |
 | `/compare` | Duelo de Pizzas | Compara duas frações e responde se uma é maior, menor ou equivalente |
 | `/equivalent` | Fornada Equivalente | Escolhe representações equivalentes à fração de referência |
-| `/decimal` | Fábrica de Decimais | Relaciona frações positivas a decimais exatos |
-| `/number-line` | Pista do Entregador | Posiciona ou identifica uma fração na reta |
-| `/quantity` | Festa dos Pedidos | Calcula uma fração de uma quantidade informada |
-| `/operations` | Receita Secreta | Soma ou subtrai frações com denominadores comuns |
+| `/decimal` | Medidor da Pizza | Relaciona frações positivas a decimais exatos |
+| `/number-line` | Entrega na Reta | Posiciona ou identifica uma fração na reta |
+| `/quantity` | Ingredientes da Pizza | Calcula uma fração de uma quantidade informada |
+| `/operations` | Somar e Tirar Fatias | Soma ou subtrai frações, utilizando denominadores comuns |
 | `/arcade` | Duelo Relâmpago | Escolhe dificuldade ou Treino e responde perguntas rápidas |
 | `/sandbox` | Bancada Mágica | Mistura e compara frações em um ambiente de experimentação |
-| `/monster` | Monstrinho Faminto | Calcula quantidades para alimentar o monstrinho |
+| `/monster` | Monstrinho Comilão | Calcula quantidades para alimentar o monstrinho |
 | `/memory` | Memória das Fatias | Escolhe um nível e encontra pares de pizzas e frações equivalentes |
 | `/kitchen` | Pizzaria Maluca | Prepara pedidos seguindo regras de frações |
 | `/boss` | Chefão da Fornalha | Enfrenta desafios especiais em uma partida contra o chefão |
@@ -476,3 +476,33 @@ Leia antes de alterar o projeto:
 - `docs/engenharia/casos-de-uso.md`
 - `docs/engenharia/matriz-bncc.md`
 - `docs/design-system/README.md`
+
+
+## Evidências de validação — 15/12/2026
+
+| Indicador | Resultado |
+|---|---:|
+| Suítes Jest | 100/100 |
+| Testes Jest | 522/522 |
+| Statements | 90,00% |
+| Branches | 80,05% |
+| Functions | 90,43% |
+| Lines | 92,51% |
+| Fluxos distintos Playwright | 16 |
+| Última execução Playwright | 48/48 |
+
+A cobertura considera o escopo configurado no Jest.
+
+### Reprodução dos testes Web
+
+1. No primeiro terminal, execute `npm run web`.
+2. Mantenha o servidor ativo na porta 3000.
+3. Em outro terminal, confirme a conexão com
+   `curl -I http://localhost:3000/`.
+4. Execute `npx playwright test --workers=1 --repeat-each=3`.
+
+A revalidação dos 48 testes foi concluída em 3,9 minutos.
+
+A exportação Android do bundle Hermes e dos recursos
+foi aprovada. O build AAB e a validação Maestro
+ainda dependem de confirmação.

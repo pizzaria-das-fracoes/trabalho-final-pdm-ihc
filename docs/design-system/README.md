@@ -55,7 +55,7 @@ O FatiaMática é um aplicativo educacional para estudantes do 6º ano que ensin
 | [Craftpix Freebies](https://craftpix.net/freebies/) | Catálogo complementar consultado | Nenhum arquivo incorporado. |
 | [itch.io — assets 2D de pizza](https://itch.io/game-assets/free/tag-2d/tag-pizza) | Catálogo complementar | Indisponível nesta consulta: resposta HTTP 403. |
 
-Artes reutilizadas do próprio projeto: `assets/stations/*.png`, `MinigameArtwork`, `PizzaAvatar`, `PizzeriaFacade`, `CustomerPortrait` e `Pizza`. Não foram copiados, modificados ou importados arquivos gráficos de terceiros.
+Artes reutilizadas do próprio projeto: `MinigameArtwork`, `PizzaAvatar`, `PizzeriaFacade`, `CustomerPortrait` e `Pizza`. Não foram copiados, modificados ou importados arquivos gráficos de terceiros.
 
 ## 4. Mapa dos arquivos
 

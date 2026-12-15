@@ -1035,3 +1035,41 @@ As validações foram executadas sobre o conteúdo da mesclagem preparada, antes
 - [ ] Revisão específica dos avisos nas capturas — pendente.
 - [ ] Android após correção SVG e TalkBack — não confirmados.
 - [ ] Publicação remota — pendente.
+
+
+## CHG-156 — Estabilização para apresentação
+
+- [x] Backup e inventário do projeto.
+- [x] Limpeza de arquivos e mídias obsoletos.
+- [x] Preservação das dez capturas oficiais.
+- [x] Correções de compatibilidade Web.
+- [x] Correções de nomenclatura e explicações matemáticas.
+- [x] Arquitetura, ScrollView e TypeScript — **PASSOU**.
+- [x] Jest — **PASSOU**: 100 suítes, 522 testes.
+- [x] Statements — **PASSOU**: 90,00%.
+- [x] Branches — **PASSOU**: 80,05%.
+- [x] Functions — **PASSOU**: 90,43%.
+- [x] Lines — **PASSOU**: 92,51%.
+- [x] Playwright — **PASSOU**: 48/48 execuções de 16 fluxos.
+- [x] Auditoria da configuração EAS.
+- [ ] Maestro Android — responsabilidade de Ana Rosa.
+- [ ] Validação pedagógica visual final.
+- [ ] Validação funcional integral das 46 fases.
+- [ ] TalkBack e fontes ampliadas.
+- [ ] Build AAB de produção.
+- [ ] Publicação e validação na Play Store.
+
+Os resultados anteriores permanecem como histórico.
+
+
+## CHG-157 — Revalidação final
+
+- [x] README atualizado.
+- [x] Exportação Android — PASSOU.
+- [x] Diagnóstico das falhas de conexão Web.
+- [x] Playwright — PASSOU: 48/48.
+- [x] Integridade do Git — PASSOU.
+- [ ] Maestro Android.
+- [ ] Validação pedagógica visual.
+- [ ] Validação funcional integral das 46 fases.
+- [ ] Build AAB e publicação.

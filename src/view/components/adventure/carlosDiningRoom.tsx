@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { AccessibilityInfo } from "react-native";
+import { AccessibilityInfo, Platform } from "react-native";
 import Svg, { G, Path, Rect, Text as SvgText } from "react-native-svg";
 import { pizzeriaSceneSvgColors as c, theme } from "@/view/theme";
 
@@ -83,7 +83,9 @@ export const CarlosDiningRoom = ({
       height={width * 230 / 312}
       viewBox={contextualScene ? "10 8 225 222" : "0 0 312 230"}
       fill="none"
-      accessible
+      {...(Platform.OS === "web"
+        ? { role: "img" as const }
+        : { accessible: true })}
       accessibilityRole="image"
       accessibilityLabel={contextualScene ? "Carlos no atendimento da pizzaria" : `Carlos, garçom da pizzaria. Pedido: ${orderLabel} pizzas.`}
     >
@@ -226,8 +228,9 @@ export const CarlosDiningRoom = ({
       </G>
       {/* Olhos */}
       <G
-        originY={66.5}
-        scaleY={blinking ? 0.15 : 1}
+        transform={blinking
+          ? "matrix(1 0 0 0.15 0 56.525)"
+          : "matrix(1 0 0 1 0 0)"}
       >
         <Path
           d="M65 69.5C66.3807 69.5 67.5 67.933 67.5 66C67.5 64.067 66.3807 62.5 65 62.5C63.6193 62.5 62.5 64.067 62.5 66C62.5 67.933 63.6193 69.5 65 69.5Z"
