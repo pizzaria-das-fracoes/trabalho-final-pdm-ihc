@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { AccessibilityInfo, Animated, Easing } from "react-native";
+import { Platform, AccessibilityInfo, Animated, Easing } from "react-native";
 import Svg, { Circle, Ellipse, Path } from "react-native-svg";
 import { monsterSvgColors } from "@/view/theme";
 
@@ -16,7 +16,7 @@ export const MonsterSprite = ({
   mood = "hungry",
   animated = true,
   reducedMotion = false,
-  label = "Monstrinho Faminto esperando fatias de pizza"
+  label = "Monstrinho Comilão esperando fatias de pizza"
 }: MonsterSpriteProps) => {
   const bounce = useRef(new Animated.Value(0)).current;
 
@@ -35,13 +35,13 @@ export const MonsterSprite = ({
             toValue: -5,
             duration: 900,
             easing: Easing.inOut(Easing.sin),
-            useNativeDriver: true
+            useNativeDriver: Platform.OS !== "web"
           }),
           Animated.timing(bounce, {
             toValue: 0,
             duration: 900,
             easing: Easing.inOut(Easing.sin),
-            useNativeDriver: true
+            useNativeDriver: Platform.OS !== "web"
           })
         ])
       );

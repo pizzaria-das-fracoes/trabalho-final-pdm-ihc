@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { Animated, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { Platform, Animated, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import type { HatId } from "@/model/entities/progress";
 import { PizzaAvatar } from "@/view/components/pizzaAvatar";
 import { theme } from "@/view/theme";
@@ -22,7 +22,7 @@ export const Feedback = ({ correct, message, xp, hat = "chef" }: FeedbackProps) 
       toValue: 1,
       friction: 6,
       tension: 120,
-      useNativeDriver: true
+      useNativeDriver: Platform.OS !== "web"
     }).start();
   }, [correct, message, scale]);
 

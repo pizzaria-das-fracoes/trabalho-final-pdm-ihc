@@ -180,7 +180,7 @@ export const ActivityVisual = ({
 
       <View style={styles.opRow}>
         <Text style={[styles.opLabel, isCompact && styles.opLabelCompact]}>
-          {v.opSign ?? "+"} {v.rightLabel}
+          {v.opSign ?? "+"} ({v.rightLabel})
         </Text>
         <SegmentedBar selected={right.n} total={right.d} color={theme.color.magic} />
       </View>

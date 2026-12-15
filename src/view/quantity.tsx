@@ -22,7 +22,7 @@ const QuantityScreen = () => {
 
   return (
     <Screen
-      title="Festa dos Pedidos"
+      title="Ingredientes da Pizza"
       match={{
         active: !state.completed,
         exitConfirmation: { ...exitState, ...exitActions },
@@ -44,7 +44,7 @@ const QuantityScreen = () => {
 
       {state.completed ? (
         <VictoryCard
-          worldTitle="Festa dos Pedidos"
+          worldTitle="Ingredientes da Pizza"
           stars={state.earnedStars}
           chefName={state.profile.chefName}
           hat={state.profile.equippedHat}

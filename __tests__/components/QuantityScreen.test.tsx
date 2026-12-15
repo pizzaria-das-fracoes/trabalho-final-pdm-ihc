@@ -93,7 +93,7 @@ describe("QuantityScreen — renderização, jogabilidade e navegação", () => 
     await render(<QuantityScreen />);
 
     await waitFor(() => {
-      expect(screen.getByText("Festa dos Pedidos")).toBeTruthy();
+      expect(screen.getByText("Ingredientes da Pizza")).toBeTruthy();
     });
 
     expect(screen.getByText("Preparar Bandejas")).toBeTruthy();
@@ -283,13 +283,13 @@ describe("QuantityScreen — renderização, jogabilidade e navegação", () => 
     await render(<QuantityScreen />);
 
     await waitFor(() => {
-      expect(screen.getByText("Festa dos Pedidos")).toBeTruthy();
+      expect(screen.getByText("Ingredientes da Pizza")).toBeTruthy();
     }, { timeout: 2000 });
   });
 
   it("renderiza layout compacto", async () => {
     const { rerender } = await render(<QuantityScreen />);
-    await waitFor(() => expect(screen.getByText("Festa dos Pedidos")).toBeTruthy());
+    await waitFor(() => expect(screen.getByText("Ingredientes da Pizza")).toBeTruthy());
 
     ReactNative.Dimensions.set({
       window: { width: 360, height: 640, scale: 2, fontScale: 1 },

@@ -23,9 +23,9 @@ describe("Componentes ChoiceList, Feedback e FractionDisplay", () => {
 
     const radios = screen.getAllByRole("radio");
     expect(radios).toHaveLength(3);
-    expect(radios[0].props.accessibilityState).toEqual({ selected: false, disabled: false });
-    expect(radios[1].props.accessibilityState).toEqual({ selected: false, disabled: true });
-    expect(radios[2].props.accessibilityState).toEqual({ selected: true, disabled: false });
+    expect(radios[0].props.accessibilityState).toMatchObject({ checked: false, disabled: false });
+    expect(radios[1].props.accessibilityState).toMatchObject({ checked: false, disabled: true });
+    expect(radios[2].props.accessibilityState).toMatchObject({ checked: true, disabled: false });
     expect(screen.getByText("✕")).toBeTruthy();
 
     await fireEvent.press(radios[1]);

@@ -130,7 +130,7 @@ describe("OperationsScreen — renderização, jogabilidade e navegação", () =
     await render(<OperationsScreen />);
 
     await waitFor(() => {
-      expect(screen.getByText("Receita Secreta")).toBeTruthy();
+      expect(screen.getByText("Somar e Tirar Fatias")).toBeTruthy();
     });
 
     expect(screen.getByText("Quanto dá 1/2 + 1/3?")).toBeTruthy();
@@ -320,7 +320,7 @@ describe("OperationsScreen — renderização, jogabilidade e navegação", () =
     await render(<OperationsScreen />);
 
     await waitFor(() => {
-      expect(screen.getByText("Receita Secreta")).toBeTruthy();
+      expect(screen.getByText("Somar e Tirar Fatias")).toBeTruthy();
     }, { timeout: 2000 });
   });
 

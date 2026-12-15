@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { AccessibilityInfo, Animated, Easing } from "react-native";
+import { Platform, AccessibilityInfo, Animated, Easing } from "react-native";
 import Svg, { Circle, Path } from "react-native-svg";
 import { theme } from "@/view/theme";
 
@@ -30,14 +30,14 @@ export const TutorialHand = ({ reducedMotion }: TutorialHandProps) => {
             toValue: 1,
             duration: theme.motion.duration.medium,
             easing: standardEasing,
-            useNativeDriver: true
+            useNativeDriver: Platform.OS !== "web"
           }),
           Animated.delay(theme.motion.duration.short),
           Animated.timing(press, {
             toValue: 0,
             duration: theme.motion.duration.medium,
             easing: standardEasing,
-            useNativeDriver: true
+            useNativeDriver: Platform.OS !== "web"
           }),
           Animated.delay(theme.motion.duration.medium)
         ])
